@@ -43,7 +43,19 @@ FillTrackingIntervalChoices(DataFieldEnum &df, unsigned value) noexcept
       buffer.Format(_("%u min"), seconds / 60);
     df.AddChoice(seconds, buffer);
   }
-  df.SetValue(FindClosestTrackingInterval(value));
+
+  const unsigned closest = FindClosestTrackingInterval(value);
+  if (value > 0 && closest != value) {
+    /* Preserve a valid stored value which is not a fixed choice. */
+    if (value < 60 || value % 60 != 0)
+      buffer.Format(_("%u sec"), value);
+    else
+      buffer.Format(_("%u min"), value / 60);
+    df.AddChoice(value, buffer);
+    df.SetValue(value);
+  } else {
+    df.SetValue(closest);
+  }
 }
 
 void
