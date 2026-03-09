@@ -12,6 +12,7 @@
 #include "Tracking/SkyLines/Settings.hpp"
 #include "Tracking/LiveTrack24/Settings.hpp"
 #include "Tracking/Loctome/Settings.hpp"
+#include "Tracking/PureTrack/Settings.hpp"
 
 #include "util/StaticString.hxx"
 
@@ -21,12 +22,14 @@ struct TrackingSettings {
   CloudSettings cloud;
   LiveTrack24::Settings livetrack24;
   Loctome::Settings loctome;
+  PureTrack::Settings puretrack;
 
   void SetDefaults() {
     skylines.SetDefaults();
     cloud.SetDefaults();
     livetrack24.SetDefaults();
     loctome.SetDefaults();
+    puretrack.SetDefaults();
   }
 };
 
