@@ -837,6 +837,7 @@ XCSOAR_SOURCES += \
 
 # PureTrack Insert API (standalone JSON protocol, not LiveTracking API v2)
 XCSOAR_SOURCES += \
+	$(SRC)/Tracking/PureTrack/Protocol.cpp \
 	$(SRC)/Tracking/PureTrack/Glue.cpp \
 	$(SRC)/Tracking/PureTrack/Client.cpp
 
