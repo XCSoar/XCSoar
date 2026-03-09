@@ -15,6 +15,76 @@ using std::string_view_literals::operator""sv;
 
 namespace PureTrack {
 
+static unsigned
+MapVehicleType(Settings::VehicleType type) noexcept
+{
+  switch (type) {
+  case Settings::VehicleType::GLIDER:
+    return 1;
+  case Settings::VehicleType::TOW:
+    return 2;
+  case Settings::VehicleType::HELICOPTER:
+    return 3;
+  case Settings::VehicleType::PARACHUTE:
+    return 4;
+  case Settings::VehicleType::DROP_PLANE:
+    return 5;
+  case Settings::VehicleType::HANGGLIDER_FLEX:
+  case Settings::VehicleType::HANGGLIDER_RIGID:
+    return 6;
+  case Settings::VehicleType::PARAGLIDER:
+    return 7;
+  case Settings::VehicleType::POWERED_AIRCRAFT:
+    return 8;
+  case Settings::VehicleType::JET:
+    return 9;
+  case Settings::VehicleType::UFO:
+    return 10;
+  case Settings::VehicleType::HOT_AIR_BALLOON:
+    return 11;
+  case Settings::VehicleType::AIRSHIP:
+    return 12;
+  case Settings::VehicleType::DRONE:
+    return 13;
+  case Settings::VehicleType::GYROCOPTER:
+    return 16;
+  case Settings::VehicleType::PARAMOTOR:
+    return 17;
+  case Settings::VehicleType::CROPDUSTER:
+    return 18;
+  case Settings::VehicleType::ROCKET:
+    return 19;
+  case Settings::VehicleType::SEA_PLANE:
+    return 48;
+  case Settings::VehicleType::AMPHIBIAN:
+    return 49;
+  case Settings::VehicleType::TILTROTOR:
+    return 50;
+  case Settings::VehicleType::JET_SUPER:
+    return 51;
+  case Settings::VehicleType::JET_HEAVY:
+    return 52;
+  case Settings::VehicleType::JET_MEDIUM:
+    return 53;
+  case Settings::VehicleType::JET_LIGHT:
+    return 54;
+  case Settings::VehicleType::TURBOPROP_HEAVY:
+    return 55;
+  case Settings::VehicleType::TURBOPROP_MEDIUM:
+    return 56;
+  case Settings::VehicleType::TURBOPROP_LIGHT:
+    return 57;
+  case Settings::VehicleType::PLANE_TWIN_ENGINE:
+    return 58;
+  case Settings::VehicleType::PARAGLIDER_HIKER:
+    return 82;
+  case Settings::VehicleType::COUNT:
+    break;
+  }
+
+  return 1;
+}
+
 static boost::json::object
 BuildPoint(const Sample &sample)
 {
@@ -38,6 +108,7 @@ BuildInsertRequestBody(const Settings &settings, const Sample &sample)
   boost::json::object request;
   request.emplace("key", std::string_view{settings.app_key});
   request.emplace("deviceID", std::string_view{settings.device_id});
+  request.emplace("type", MapVehicleType(settings.vehicle_type));
 
   if (!settings.label.empty())
     request.emplace("label", std::string_view{settings.label});
