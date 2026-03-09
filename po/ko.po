@@ -12713,3 +12713,83 @@ msgstr "자동 줌으로 지도를 얼마나 축소할 수 있는지 설정합�
 
 msgid "No QNH"
 msgstr ""
+
+#, no-c-format
+msgid "Tow"
+msgstr ""
+
+#, no-c-format
+msgid "Jet"
+msgstr ""
+
+#, no-c-format
+msgid "UFO"
+msgstr ""
+
+#, no-c-format
+msgid "Drone"
+msgstr ""
+
+#, no-c-format
+msgid "Gyrocopter"
+msgstr ""
+
+#, no-c-format
+msgid "Paramotor"
+msgstr ""
+
+#, no-c-format
+msgid "Cropduster"
+msgstr ""
+
+#, no-c-format
+msgid "Rocket"
+msgstr ""
+
+#, no-c-format
+msgid "Sea Plane"
+msgstr ""
+
+#, no-c-format
+msgid "Amphibian"
+msgstr ""
+
+#, no-c-format
+msgid "Tiltrotor"
+msgstr ""
+
+#, no-c-format
+msgid "Jet Super"
+msgstr ""
+
+#, no-c-format
+msgid "Jet Heavy"
+msgstr ""
+
+#, no-c-format
+msgid "Jet Medium"
+msgstr ""
+
+#, no-c-format
+msgid "Jet Light"
+msgstr ""
+
+#, no-c-format
+msgid "Turboprop Heavy"
+msgstr ""
+
+#, no-c-format
+msgid "Turboprop Medium"
+msgstr ""
+
+#, no-c-format
+msgid "Turboprop Light"
+msgstr ""
+
+#, no-c-format
+msgid "Plane Twin Engine"
+msgstr ""
+
+#, no-c-format
+msgid "Paraglider Hiker"
+msgstr ""

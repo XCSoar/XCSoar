@@ -30,6 +30,9 @@
 #ifdef HAVE_LOCTOME
 #include "Dialogs/Settings/Panels/LoctomeConfigPanel.hpp"
 #endif
+#ifdef HAVE_PURETRACK
+#include "Dialogs/Settings/Panels/PureTrackConfigPanel.hpp"
+#endif
 #ifdef HAVE_TRACKING
 #include "Dialogs/Settings/Panels/CloudConfigPanel.hpp"
 #endif
@@ -108,6 +111,9 @@ static constexpr ConfigPanelLink config_panel_links[] = {
 #endif
 #ifdef HAVE_LOCTOME
   {"config/loctome",    "Loctome",      CreateLoctomeConfigPanel},
+#endif
+#ifdef HAVE_PURETRACK
+  {"config/puretrack",  "PureTrack",    CreatePureTrackConfigPanel},
 #endif
 #ifdef HAVE_TRACKING
   {"config/cloud",      N_("XCSoar Cloud"), CreateCloudConfigPanel},

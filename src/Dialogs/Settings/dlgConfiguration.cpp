@@ -67,6 +67,9 @@
 #ifdef HAVE_LOCTOME
 #include "Panels/LoctomeConfigPanel.hpp"
 #endif
+#ifdef HAVE_PURETRACK
+#include "Panels/PureTrackConfigPanel.hpp"
+#endif
 #ifdef HAVE_TRACKING
 #include "Panels/CloudConfigPanel.hpp"
 #endif
@@ -175,6 +178,9 @@ static constexpr TabMenuPage online_pages[] = {
 #endif
 #ifdef HAVE_LOCTOME
   { "Loctome", CreateLoctomeConfigPanel },
+#endif
+#ifdef HAVE_PURETRACK
+  { "PureTrack", CreatePureTrackConfigPanel },
 #endif
 #ifdef HAVE_SKYLINES_TRACKING
   { "SkyLines", CreateSkyLinesConfigPanel },
