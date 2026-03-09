@@ -83,7 +83,8 @@ TrackingGlue::TrackingGlue(EventLoop &event_loop,
                            CurlGlobal &curl) noexcept
   :skylines(event_loop, this),
    livetrack24(curl),
-   loctome(curl)
+   loctome(curl),
+   puretrack(curl)
 {
   online_traffic.Clear();
 }
@@ -110,6 +111,7 @@ TrackingGlue::SetSettings(const TrackingSettings &_settings)
   skylines.SetSettings(_settings.skylines, _settings.cloud);
   livetrack24.SetSettings(_settings.livetrack24);
   loctome.SetSettings(_settings.loctome);
+  puretrack.SetSettings(_settings.puretrack);
 }
 
 void
@@ -159,6 +161,7 @@ TrackingGlue::OnTimer(const MoreData &basic, const DerivedInfo &calculated)
 
   livetrack24.OnTimer(basic, calculated);
   loctome.OnTimer(basic, calculated);
+  puretrack.OnTimer(basic, calculated);
 }
 
 void
