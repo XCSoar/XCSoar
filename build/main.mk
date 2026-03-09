@@ -829,6 +829,7 @@ XCSOAR_SOURCES += \
 	$(SRC)/Tracking/LiveTrack24/Protocol.cpp \
 	$(SRC)/Tracking/LiveTrack24/Glue.cpp \
 	$(SRC)/Tracking/LiveTrack24/Client.cpp \
+	$(SRC)/Tracking/PureTrack/Protocol.cpp \
 	$(SRC)/Tracking/PureTrack/Glue.cpp \
 	$(SRC)/Tracking/PureTrack/Client.cpp
 
