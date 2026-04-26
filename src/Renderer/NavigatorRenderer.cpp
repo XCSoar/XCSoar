@@ -36,6 +36,7 @@
 #include "util/StaticString.hxx"
 
 // standard
+#include <algorithm>
 #include <cmath>
 
 namespace {
@@ -919,10 +920,17 @@ NavigatorRenderer::DrawProgressTask(const TaskSummary &summary, Canvas &canvas,
 
   unsigned int progression{};
 
-  if (task_has_started && !task_is_finished)
-    progression = 100 * (1 - summary.p_remaining);
-  else if (task_has_started && task_is_finished) progression = 100;
-  else progression = 0;
+  if (task_has_started && !task_is_finished) {
+    double p{1.0 - summary.p_remaining};
+    if (!std::isfinite(p))
+      p = 0.0;
+    p = std::clamp(p, 0.0, 1.0);
+    progression = static_cast<unsigned>(std::lround(100.0 * p));
+  } else if (task_has_started && task_is_finished) {
+    progression = 100;
+  } else {
+    progression = 0;
+  }
 
   const Color &progress_bg = look_nav.inverse
                                  ? NavigatorLook::color_background_frame_inv
@@ -1032,6 +1040,9 @@ NavigatorRenderer::DrawWaypointsIconsTitle(
   /// without using costing calculation inside renderer
   WaypointReachability wr_before{WaypointReachability::UNREACHABLE};
   WaypointReachability wr_current{WaypointReachability::UNREACHABLE};
+
+  if (backend_components == nullptr)
+    return;
 
   auto *protected_task_manager =
       backend_components->protected_task_manager.get();

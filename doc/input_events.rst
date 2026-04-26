@@ -137,42 +137,43 @@ In ``mode=default``, the number row currently uses this grouping:
    - ``ArmAdvance toggle``
    - Task control toggle
 
-Navigator pane (modes ``Navigator1`` / ``Navigator2``)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+**Nav** menu (``Nav1`` / ``Nav2``) — opened with **APP1** from the map
+(``default``) or the main menu, and also by a **short or double tap** on the
+**navigator** strip (same ``Nav1`` / ``Nav2`` modes, no separate navigator
+input modes). ``Nav1`` has **Status**, **Analysis**, and **Target** on keys
+``2``--``4``, then task manager, waypoint arms, list, and alternates. ``Nav2``
+is **abort task**, **marker drop**, and **pilot event**; **Target** is on
+``Nav1`` page~1.
+
+Navigator strip (gestures)
+~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 When a **navigator** strip is shown above or below the map, touch or mouse
-gestures on that strip invoke input events directly (in addition to any
-hardware keys bound in these modes):
+gestures invoke input events. With no valid task, the strip can show the
+translatable *No task* string (reused from elsewhere in the UI).
 
-- **Short tap** (about 0--200 ms): opens the on-screen button overlay and
-  switches to **mode** ``Navigator1`` (same pattern as ``Display1`` /
-  ``Display2`` for the map sidebar).
-- **Double-tap**: same overlay and **mode** ``Navigator1``.
+- **Short tap** (about 0--200 ms): if there is no valid task, opens the task
+  manager (``Setup`` / ``Task``). Otherwise opens the on-screen **Nav** button
+  overlay and switches to **mode** ``Nav1`` (same idea as **Display1** for the
+  display sidebar).
+- **Double-tap**: same: task manager if no valid task, else overlay and
+  **mode** ``Nav1``.
 - **Medium hold** (about 200--500 ms): ``Status`` with argument ``task``.
 - **Longer hold** (about 500 ms--2 s): ``Analysis`` with argument
   ``AnalysisPage::TASK`` (task statistics page).
 - **Long hold** (about 2--10 s): ``Setup`` with argument ``Task`` (task
   editor).
 
-**Swipe gestures** on the strip (when a drag is classified as a gesture
-instead of a tap): **left** / **right** call ``AdjustWaypoint`` with
-``previouswrap`` or ``nextwrap`` (which edge is “next” depends on the
-**navigator swipe** direction setting in look / UI settings). **RL**
-(right then left) opens ``Setup`` ``Target``; **LR** opens ``Setup``
-``Alternates``. Simple **up** / **down** strokes (and some other patterns)
-open the **MainMenu** overlay. Unrecognised gestures fall through to the
-global gesture map (``processGesture``).
+**Swipe gestures** (when a drag is classified as a gesture instead of a tap):
+**left** / **right** call ``AdjustWaypoint`` with ``previouswrap`` or
+``nextwrap`` (see **navigator swipe** in look / UI settings). **RL** opens
+``Setup`` ``Target``; **LR** opens ``Setup`` ``Alternates``. **Up** / **down**
+(and other patterns) may open the **MainMenu** overlay. Unrecognised
+gestures fall through to ``processGesture``.
 
-The built-in :file:`Data/Input/default.xci` defines two menu pages:
-
-- ``Navigator1`` --- status, analysis, target, waypoint previous/next,
-  alternates, task abort; ``APP1`` (or the key bound like ``APP1``) switches
-  to ``Navigator2``.
-- ``Navigator2`` --- marker drop, pilot event, system setup, task manager,
-  waypoint list; ``APP1`` returns to **mode** ``default``.
-
-You can remap keys and labels under these mode names like any other
-``.xci`` mode.
+**Escape** in :file:`Data/Input/default.xci` includes ``Nav1`` and ``Nav2`` on
+the shared key record, so it returns to **mode** ``default`` from the
+overlay, like other button modes.
 
 File format
 -----------
@@ -358,8 +359,8 @@ Event list
      Use ``reset`` to erase all user markers.
  * - ``Mode M``
    - Sets the current input event mode. The argument is the name of the
-     mode to activate (e.g. ``default``, ``Menu``, ``Navigator1``,
-     ``Navigator2``, ``Display1``, ``pan``). Mode names are whatever labels
+     mode to activate (e.g. ``default``, ``Menu``, ``Nav1``, ``Nav2``,
+     ``Display1``, ``pan``). Mode names are whatever labels
      appear in ``mode=...`` lines in the active ``.xci`` file.
  * - ``NearestAirspaceDetails``
    - If airspace warnings are active, opens the airspace warnings
