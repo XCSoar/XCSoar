@@ -34,6 +34,7 @@
 #include "UIReceiveBlackboard.hpp"
 #include "UISettings.hpp"
 #include "Interface.hpp"
+#include "ui/canvas/Color.hpp"
 #include "Components.hpp"
 #include "BackendComponents.hpp"
 
@@ -1099,7 +1100,9 @@ MainWindow::OnPaint(Canvas &canvas) noexcept
 
   if (look != nullptr)
     inversed = look->info_box.inverse;
-  color_separator_top = inversed ? COLOR_WHITE : COLOR_BLACK;
+  /* Dark mode used COLOR_WHITE here, which reads as a bright hairline above
+     the map under the top navigator; use a muted gray instead. */
+  color_separator_top = inversed ? COLOR_DARK_GRAY : COLOR_BLACK;
 
   if (HaveBottomWidget() && map != nullptr) {
     /* draw a separator between main area and bottom area */
