@@ -96,14 +96,14 @@ NavigatorWindow::OnPaint(Canvas &canvas) noexcept
   case NavType::NAVIGATOR_LITE_ONE_LINE:
   case NavType::NAVIGATOR_LITE_TWO_LINES:
   case NavType::NAVIGATOR:
-    renderer.DrawFrame(canvas, frame_navigator, look_nav, true);
+    renderer.DrawFrame(canvas, frame_navigator, look_nav);
     break;
   case NavType::NAVIGATOR_DETAILED:
-    renderer.DrawFrame(canvas, frame_navigator, look_nav, true);
-    renderer.DrawFrame(canvas, frame_navigator_waypoint, look_nav, false);
+    renderer.DrawFrame(canvas, frame_navigator, look_nav);
+    renderer.DrawFrame(canvas, frame_navigator_waypoint, look_nav);
     break;
   default:
-    renderer.DrawFrame(canvas, frame_navigator, look_nav, true);
+    renderer.DrawFrame(canvas, frame_navigator, look_nav);
     break;
   }
 
