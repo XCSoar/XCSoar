@@ -137,6 +137,43 @@ In ``mode=default``, the number row currently uses this grouping:
    - ``ArmAdvance toggle``
    - Task control toggle
 
+Navigator pane (modes ``Navigator1`` / ``Navigator2``)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+When a **navigator** strip is shown above or below the map, touch or mouse
+gestures on that strip invoke input events directly (in addition to any
+hardware keys bound in these modes):
+
+- **Short tap** (about 0--200 ms): opens the on-screen button overlay and
+  switches to **mode** ``Navigator1`` (same pattern as ``Display1`` /
+  ``Display2`` for the map sidebar).
+- **Double-tap**: same overlay and **mode** ``Navigator1``.
+- **Medium hold** (about 200--500 ms): ``Status`` with argument ``task``.
+- **Longer hold** (about 500 ms--2 s): ``Analysis`` with argument
+  ``AnalysisPage::TASK`` (task statistics page).
+- **Long hold** (about 2--10 s): ``Setup`` with argument ``Task`` (task
+  editor).
+
+**Swipe gestures** on the strip (when a drag is classified as a gesture
+instead of a tap): **left** / **right** call ``AdjustWaypoint`` with
+``previouswrap`` or ``nextwrap`` (which edge is “next” depends on the
+**navigator swipe** direction setting in look / UI settings). **RL**
+(right then left) opens ``Setup`` ``Target``; **LR** opens ``Setup``
+``Alternates``. Simple **up** / **down** strokes (and some other patterns)
+open the **MainMenu** overlay. Unrecognised gestures fall through to the
+global gesture map (``processGesture``).
+
+The built-in :file:`Data/Input/default.xci` defines two menu pages:
+
+- ``Navigator1`` --- status, analysis, target, waypoint previous/next,
+  alternates, task abort; ``APP1`` (or the key bound like ``APP1``) switches
+  to ``Navigator2``.
+- ``Navigator2`` --- marker drop, pilot event, system setup, task manager,
+  waypoint list; ``APP1`` returns to **mode** ``default``.
+
+You can remap keys and labels under these mode names like any other
+``.xci`` mode.
+
 File format
 -----------
 
@@ -213,7 +250,15 @@ Event list
  * - ``AirspaceWarnings``
    - Opens the airspace warnings dialog.
  * - ``Analysis``
-   - Displays the analysis/statistics dialog.
+   - Displays the analysis/statistics dialog. Optional argument selects the
+     initial tab, e.g. ``AnalysisPage::TASK`` (task), ``AnalysisPage::BAROGRAPH``,
+     ``AnalysisPage::CLIMB``, ``AnalysisPage::VARIO_HISTOGRAM``,
+     ``AnalysisPage::THERMAL_BAND``, ``AnalysisPage::WIND``,
+     ``AnalysisPage::POLAR``, ``AnalysisPage::MACCREADY``,
+     ``AnalysisPage::TEMPTRACE``, ``AnalysisPage::CONTEST``,
+     ``AnalysisPage::TASK_SPEED``, ``AnalysisPage::AIRSPACE``.
+     If the argument is missing or not recognised,
+     the **Contest** page is shown.
  * - ``ArmAdvance``
    - Controls waypoint advance trigger arming. Possible arguments:
      ``on`` (arm), ``off`` (disarm), ``toggle``, ``show``
@@ -312,8 +357,10 @@ Event list
    - Marks the current location and creates a user waypoint marker.
      Use ``reset`` to erase all user markers.
  * - ``Mode M``
-   - Sets the current input event mode. The argument is the label
-     of the mode to activate (e.g. ``default``, ``Menu``).
+   - Sets the current input event mode. The argument is the name of the
+     mode to activate (e.g. ``default``, ``Menu``, ``Navigator1``,
+     ``Navigator2``, ``Display1``, ``pan``). Mode names are whatever labels
+     appear in ``mode=...`` lines in the active ``.xci`` file.
  * - ``NearestAirspaceDetails``
    - If airspace warnings are active, opens the airspace warnings
      dialog. Otherwise, finds the nearest airspace (within 30
