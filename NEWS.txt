@@ -322,6 +322,11 @@ Version 7.47 - not yet released
     leaving the area without arming "Area reached, arm turn when
     ready"
 * development
+  - add RunTerrainRenderer to show TerrainRenderer hillshade with a
+    rotating sun; --cpu-shade compares CPU GenerateSlopeImage vs the
+    OpenGL shader, --seconds=N exits for profiling
+  - add RunMapRendererStress to time terrain and topography map paint
+    from an .xcm; --no-cache forces a full rasterize each draw
   - queue a key press from Lua with xcsoar.key.press, for scripted
     UI checks and map benchmarks
   - let an Android start intent choose Fly or Simulator with the
