@@ -86,6 +86,9 @@ Version 7.47 - not yet released
   - keep shaded terrain while panning and fill only the new edge.
     A north or south pan zoomed out keeps the picture until the
     view leaves it. A pinch keeps it until the fingers lift
+* linux
+  - fix -WIDTHxHEIGHT so a Raspberry Pi or other KMS display
+    switches to that resolution when the display lists it
 * map
   - add a filter on the map Waypoints settings page to choose
     which waypoint types are drawn. Task waypoints and watched
