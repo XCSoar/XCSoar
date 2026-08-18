@@ -464,6 +464,8 @@ Version 7.46 - 2026-10-19
   - remove the legacy single-file Windows program; use the OpenGL
     version (installer or zip) #2132
 * Linux
+  - fix -WIDTHxHEIGHT so a Raspberry Pi or other KMS display
+    switches to that resolution when the display lists it
   - add a desktop menu entry and icon #1496
   - add restart and power-off to the Quit dialog
   - add an optional System Tools page for installed maintenance tools
