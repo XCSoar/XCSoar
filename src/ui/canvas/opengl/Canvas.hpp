@@ -138,6 +138,10 @@ public:
     pen = _pen;
   }
 
+  const Pen &GetPen() const noexcept {
+    return pen;
+  }
+
   void Select(const Brush &_brush) noexcept {
     brush = _brush;
   }
@@ -227,6 +231,14 @@ public:
   void DrawPolyline(const BulkPixelPoint *points, unsigned num_points) noexcept;
 
   void DrawPolygon(const BulkPixelPoint *points, unsigned num_points) noexcept;
+
+  /**
+   * Fill triangles whose vertices are in canvas pixel coordinates.
+   * Used for map polygons triangulated in geographic space.
+   */
+  void DrawFilledTriangles(const FloatPoint2D *points,
+                           const GLushort *indices,
+                           unsigned idx_count) noexcept;
 
   /**
    * Draw a triangle fan (GL_TRIANGLE_FAN).  The first point is the
