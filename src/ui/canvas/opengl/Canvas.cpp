@@ -197,7 +197,7 @@ Canvas::DrawPolyline(const BulkPixelPoint *points, unsigned num_points) noexcept
 
   if (SolidPenNeedsTriangles(pen)) {
     unsigned strip_len = LineToTriangles(points, num_points, vertex_buffer,
-                                         pen.GetWidth(), false, false);
+                                         width, false, false);
     if (strip_len > 0) {
       const ScopeVertexPointer vp{vertex_buffer.data()};
       glDrawArrays(GL_TRIANGLE_STRIP, 0, strip_len);
@@ -237,6 +237,20 @@ Canvas::DrawPolygon(const BulkPixelPoint *points, unsigned num_points) noexcept
                           vertex_buffer);
     pen.Unbind();
   }
+}
+
+void
+Canvas::DrawFilledTriangles(const FloatPoint2D *points,
+                            const GLushort *indices,
+                            unsigned idx_count) noexcept
+{
+  if (brush.IsHollow() || idx_count < 3)
+    return;
+
+  OpenGL::solid_shader->Use();
+  brush.Bind();
+  const ScopeVertexPointer vp(points);
+  glDrawElements(GL_TRIANGLES, idx_count, GL_UNSIGNED_SHORT, indices);
 }
 
 void
