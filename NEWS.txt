@@ -145,8 +145,9 @@ Version 7.47 - not yet released
     screen pixel is at least that coarse, so a wide view does not
     decode every fine tile; the first start after this update
     rebuilds the terrain cache
-  - skip tiny topography fills, simplify large areas, clip long roads
-    to the map view, and keep recently seen shapes while panning
+  - skip tiny topography fills, simplify large areas without tearing
+    them, clip long roads to the map view, and keep recently seen
+    shapes while panning
   - fix the value labels on the vario bar and the final glide bar
     overlapping those bars
   - fix the kinked and doubled snail trail while circling with
@@ -158,6 +159,9 @@ Version 7.47 - not yet released
     width, up to 1000 km
   - fix map fills and outlines (airspace, XC Therm, reach, FAI
     areas, weather overlays) vanishing when only partly on the map
+  - fix topography labels flickering on and off while panning,
+    centre them on the feature, and enlarge place names when zoomed
+    in
 * airspace
   - show the bottom airspace warning in bold, white on the red
     Inside fill
