@@ -691,6 +691,51 @@ XCThermAPI::ClearLayer(const std::string &parameter) noexcept
 }
 
 unsigned
+XCThermAPI::ClearAllCachedData() noexcept
+{
+  unsigned undeleted = 0;
+
+  {
+    const std::lock_guard lock{cache_mutex};
+    disk_index.clear();
+    geojson_cache.clear();
+    lru_order.clear();
+  }
+
+  if (disk_cache_dir != nullptr) {
+    struct Deleter final : public File::Visitor {
+      unsigned &undeleted;
+
+      explicit Deleter(unsigned &_undeleted) noexcept
+        :undeleted(_undeleted) {}
+
+      void Visit(Path path, Path) override {
+        if (!File::Delete(path))
+          ++undeleted;
+      }
+    } deleter{undeleted};
+
+    for (unsigned r = 0; r < unsigned(XCTherm::Region::COUNT); ++r) {
+      const auto &region = XCTherm::GetRegion(XCTherm::Region(r));
+      try {
+        const auto model_dir =
+          AllocatedPath::Build(disk_cache_dir, Path(region.api_slug));
+        Directory::VisitSpecificFiles(model_dir, "*.xctcache", deleter);
+      } catch (...) {
+        /* An unreadable model directory also means cached files
+           survive the Delete. */
+        ++undeleted;
+        LogError(std::current_exception(),
+                 "xctherm: failed to clear cache");
+      }
+    }
+  }
+
+  XCTherm::ClearParsedLayerCache();
+  return undeleted;
+}
+
+unsigned
 XCThermAPI::PruneStaleRuns(const std::string &parameter,
                            unsigned current_utc_hour) noexcept
 {
