@@ -613,6 +613,35 @@ in the table below.
 \end{longtable}
 \end{maxipage}
 
+\section{Weather forecast, XC Therm}\label{sec:weather-xctherm}
+
+XC Therm provides vertical wind forecast layers for the Alpine region
+and the United Kingdom, downloaded from the XC Therm service and drawn
+as a colour-coded map overlay. The XC Therm tab in
+\menulabelr{\bmenug{Info}\blink\bmenug{Weather}}
+lists the altitude layers of the current region with their download
+and cache status.
+
+Check all layers you are interested in; the selection is remembered
+for each region separately and restored the next time you open the
+tab. Set the \emph{Span} to how far ahead of the current hour to
+download each selected layer --- a Span of six fetches the current
+hour plus the following six, so seven hourly slots per layer. Press
+\bmenuw{Preload Selected} to download the checked layers one after
+another for offline use. \bmenuw{Stop} cancels the running download
+and discards the queued layers that have not started yet.
+
+The \emph{Time} and \emph{Altitude} controls choose what the current
+map page shows. Use \bmenuw{Apply to page} to commit the choice to
+the current page, \bmenuw{Add page} to create a new page with this
+overlay, and \bmenuw{Pages setup} to open the page configuration
+(Section~\ref{conf:screenpages}).
+
+\bmenuw{Delete} removes \emph{all} cached XC Therm forecast data, for
+every altitude layer and both regions --- not just the selected
+layers. XCSoar asks for confirmation first, and warns if some files
+could not be deleted.
+
 \section{Weather forecast, EDL Soaring}\label{sec:weather-edl}
 
 XCSoar can display wave-oriented weather overlays provided by the
