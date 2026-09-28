@@ -1,5 +1,7 @@
 Version 7.48 - not yet released
 * ui
+  - show a yes/no field as the same switch as on a settings list.
+    Tapping it, or pressing enter, flips the setting
   - show the configuration menu and its pages as the same list as
     Wind Settings. A group opens its pages. A page scrolls only
     when the rows do not fit
