@@ -138,6 +138,7 @@ Version 7.47 - not yet released
   - fix the kinked and doubled snail trail while circling with
     Trail drift on #3027
   - fix small gaps in the scaled vario snail trail in tight turns
+  - fix terrain shifting sideways against the map as you zoom
 * airspace
   - show the bottom airspace warning in bold, white on the red
     Inside fill
