@@ -333,6 +333,8 @@ Version 7.47 - not yet released
     OpenGL shader, --seconds=N exits for profiling
   - add RunMapRendererStress to time terrain and topography map paint
     from an .xcm; --no-cache forces a full rasterize each draw
+  - build system: add DEBUG_PROCESS_LOAD=y to draw a CPU / map-paint
+    sparkline and topography vertex counts on the map
   - queue a key press from Lua with xcsoar.key.press, for scripted
     UI checks and map benchmarks
   - let an Android start intent choose Fly or Simulator with the
