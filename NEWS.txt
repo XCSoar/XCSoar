@@ -75,6 +75,10 @@ Version 7.47 - not yet released
     A north or south pan zoomed out keeps the picture until the
     view leaves it. A pinch keeps it until the fingers lift
 * map
+  - cache a 4× terrain grid with the overview and use it when one
+    screen pixel is at least that coarse, so a wide view does not
+    decode every fine tile; the first start after this update
+    rebuilds the terrain cache
   - add a filter on the map Waypoints settings page to choose
     which waypoint types are drawn. Task waypoints and watched
     waypoints stay visible
