@@ -75,6 +75,9 @@ Version 7.47 - not yet released
     A north or south pan zoomed out keeps the picture until the
     view leaves it. A pinch keeps it until the fingers lift
 * map
+  - fix mouse-wheel and Zoom In/Out stopping at about 170 km on
+    high-DPI screens; the discrete scale list is the scale-bar
+    width, up to 1000 km
   - cache a 4× terrain grid with the overview and use it when one
     screen pixel is at least that coarse, so a wide view does not
     decode every fine tile; the first start after this update
