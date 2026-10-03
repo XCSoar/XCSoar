@@ -139,6 +139,9 @@ Version 7.47 - not yet released
     Trail drift on #3027
   - fix small gaps in the scaled vario snail trail in tight turns
   - fix terrain shifting sideways against the map as you zoom
+  - fix mouse-wheel and Zoom In/Out stopping at about 170 km on
+    high-DPI screens; the discrete scale list is the scale-bar
+    width, up to 1000 km
 * airspace
   - show the bottom airspace warning in bold, white on the red
     Inside fill
