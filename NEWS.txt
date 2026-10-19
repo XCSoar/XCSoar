@@ -87,7 +87,8 @@ Version 7.47 - not yet released
     in, with the colour legend.  Info → Weather has a WeGlide page
     to sign in, disconnect, and apply the overlay.  The cursor bar
     steps back from the live frame by 15 minutes and switches the
-    layer #1403
+    layer.  The same sign-in uploads an IGC file and loads the
+    pilot's tasks #1403
   - add a filter on the map Waypoints settings page to choose
     which waypoint types are drawn. Task waypoints and watched
     waypoints stay visible
