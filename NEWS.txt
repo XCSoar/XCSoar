@@ -83,6 +83,9 @@ Version 7.47 - not yet released
     A north or south pan zoomed out keeps the picture until the
     view leaves it. A pinch keeps it until the fingers lift
 * map
+  - show WeGlide Copilot thermals or vario on the map after signing
+    in, with the colour legend.  The cursor bar steps back from the
+    live frame by 15 minutes and switches the layer #1403
   - add a filter on the map Waypoints settings page to choose
     which waypoint types are drawn. Task waypoints and watched
     waypoints stay visible
