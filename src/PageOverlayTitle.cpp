@@ -119,6 +119,10 @@ FormatOverlayLabel(std::span<char> buffer,
     builder.Append(_("Satellite"));
     break;
 
+  case PageLayout::Overlay::WEGLIDE:
+    builder.Append("WeGlide");
+    break;
+
   case PageLayout::Overlay::MAX:
     gcc_unreachable();
   }
