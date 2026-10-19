@@ -385,6 +385,15 @@ TEST_LIVETRACK24_SOURCES = \
 TEST_LIVETRACK24_DEPENDS = FMT GEO MATH UTIL
 $(eval $(call link-program,TestLiveTrack24,TEST_LIVETRACK24))
 
+TEST_NAMES += TestWeGlideTiles
+
+TEST_WEGLIDE_TILES_SOURCES = \
+	$(SRC)/net/client/WeGlide/Tiles.cpp \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestWeGlideTiles.cpp
+TEST_WEGLIDE_TILES_DEPENDS = JSON FMT UTIL
+$(eval $(call link-program,TestWeGlideTiles,TEST_WEGLIDE_TILES))
+
 TEST_NAMES += TestWeatherUIState
 
 TEST_WEATHER_UI_STATE_SOURCES = \
