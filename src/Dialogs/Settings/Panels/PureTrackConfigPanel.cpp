@@ -6,6 +6,7 @@
 #include "Profile/Keys.hpp"
 #include "Form/Edit.hpp"
 #include "Form/DataField/Boolean.hpp"
+#include "Form/DataField/Enum.hpp"
 #include "Form/DataField/Listener.hpp"
 #include "Language/Language.hpp"
 #include "Tracking/Features.hpp"
@@ -119,7 +120,8 @@ PureTrackConfigPanel::Prepare(ContainerWindow &parent,
           (unsigned)settings.puretrack.vehicle_type);
   AddText(_("Vehicle Name"), _("Name shown by PureTrack."),
           settings.puretrack.label);
-  AddPassword(_("Key"), _("PureTrack Insert API application key."),
+  AddPassword(C_("Setting", "Key"),
+              _("PureTrack Insert API application key."),
               settings.puretrack.app_key);
   AddText(_("Device ID"), _("Unique device identifier sent to PureTrack."),
           settings.puretrack.device_id);
