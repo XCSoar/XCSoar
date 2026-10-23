@@ -138,8 +138,13 @@ Version 7.48 - not yet released
     its own settings page (Config / Services / Loctome), profile
     keys, device id and end-of-flight status; enable it from Lua
     with xcsoar.tracking.enable_loctome()
+  - add PureTrack live tracking via its Insert API: settings page
+    (Config / Services / PureTrack), profile keys, device id and all
+    air vehicle types #1626
   - improve live tracking session handling when tracking is disabled
     or credentials change, and when a new flight starts
+  - fix custom tracking intervals being replaced by the nearest preset
+    when saving the settings
 * documentation
   - document the "Alt IGC" InfoBox in the InfoBox reference: logger
     pressure altitude only, blank when no connected device provides one;
@@ -149,6 +154,9 @@ Version 7.48 - not yet released
     including the behaviour when the GNSS drops from a 3D to a 2D
     fix #2458
   - describe repository descriptions in the File Manager's downloaded-file list
+  - document PureTrack live tracking under Services
+  - document preservation of custom tracking intervals for LiveTrack24,
+    Loctome, PureTrack, and SkyLines
 
 * development
   - documentation: add an altitude domain map to doc/architecture.rst:
