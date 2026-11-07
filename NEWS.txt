@@ -3,7 +3,7 @@ Version 7.47 - not yet released
   - remember water ballast, crew weight, and bugs when XCSoar is
     restarted during a flight. Startup asks before restoring and
     restores after 5 seconds; No keeps the logger crew template and
-    empty ballast #1019
+    empty ballast. Simulator mode does not ask #1019
   - remember QNH and the maximum forecast temperature with that
     same question
   - leave the glide polar unset until a plane or a device provides
