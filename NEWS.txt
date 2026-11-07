@@ -272,6 +272,9 @@ Version 7.47 - not yet released
 * development
   - queue a key press from Lua with xcsoar.key.press, for scripted
     UI checks and map benchmarks
+  - let an Android start intent choose Fly or Simulator with the
+    extra org.xcsoar.startup set to fly or simulator, the same
+    choice as the desktop -fly and -simulator options
   - document which reload runs when a map zip finishes loading and
     when File Manager updates a configured file #3095
   - consolidate and simplify cross-compilation flags and options for

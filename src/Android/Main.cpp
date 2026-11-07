@@ -49,6 +49,7 @@
 #include "util/Compiler.h"
 #include "org_xcsoar_NativeView.h"
 #include "Simulator.hpp"
+#include "util/StringAPI.hxx"
 #include "io/async/GlobalAsioThread.hpp"
 #include "io/async/AsioThread.hpp"
 #include "net/http/Init.hpp"
@@ -227,6 +228,37 @@ try {
   return nullptr;
 } catch (...) {
   return env->NewStringUTF(GetFullMessage(std::current_exception()).c_str());
+}
+
+gcc_visibility_default
+void
+Java_org_xcsoar_NativeView_setStartupMode(JNIEnv *env,
+                                          [[maybe_unused]] jclass cls,
+                                          jstring mode)
+{
+#ifdef SIMULATOR_AVAILABLE
+  if (mode == nullptr)
+    return;
+
+  const char *value = env->GetStringUTFChars(mode, nullptr);
+  if (value == nullptr)
+    return;
+
+  /* Do not log here.  LogFile opens the data directory, and this
+     runs before InitialiseDataPath(). */
+  if (StringIsEqual(value, "simulator")) {
+    global_simulator_flag = true;
+    sim_set_in_cmd_line_flag = true;
+  } else if (StringIsEqual(value, "fly")) {
+    global_simulator_flag = false;
+    sim_set_in_cmd_line_flag = true;
+  }
+
+  env->ReleaseStringUTFChars(mode, value);
+#else
+  (void)env;
+  (void)mode;
+#endif
 }
 
 gcc_visibility_default

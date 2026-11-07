@@ -373,6 +373,7 @@ public class XCSoar extends Activity implements PermissionManager {
 
   @Override protected void onNewIntent(Intent intent) {
     super.onNewIntent(intent);
+    setIntent(intent);
 
     /* an IOIO plugged in while XCSoar runs (launchMode singleInstance
        delivers USB_*_ATTACHED here); wake the connect attempt that is
