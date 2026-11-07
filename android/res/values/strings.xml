@@ -4,4 +4,6 @@
   <string name="app_name_testing">XCS-test</string>
   <string name="shortcut_fly">Fly</string>
   <string name="shortcut_simulator">Simulator</string>
+  <string name="shortcut_files">Files</string>
+  <string name="no_file_manager">The file manager is not available on this device.</string>
 </resources>

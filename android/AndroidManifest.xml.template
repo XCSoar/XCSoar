@@ -60,6 +60,13 @@
                  android:resource="@xml/shortcuts" />
     </activity>
 
+    <!-- Launcher shortcut. Opens the documents root, then goes away. -->
+    <activity android:name="org.xcsoar.BrowseDataActivity"
+              android:exported="true"
+              android:theme="@android:style/Theme.NoDisplay"
+              android:excludeFromRecents="true"
+              android:noHistory="true"/>
+
     <service android:name="org.xcsoar.MyService" android:foregroundServiceType="location"/>
 
     <!-- this Activity scans task QR codes with the built-in camera.

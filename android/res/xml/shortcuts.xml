@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Ids sort as Fly, Simulator, Files. Some launchers
+       list shortcuts by id and ignore this element order. -->
   <shortcut
-      android:shortcutId="fly"
+      android:shortcutId="0-fly"
       android:enabled="true"
-      android:icon="@mipmap/ic_launcher"
+      android:icon="@drawable/ic_shortcut_fly"
       android:shortcutShortLabel="@string/shortcut_fly"
       android:shortcutLongLabel="@string/shortcut_fly">
     <intent
@@ -14,9 +16,9 @@
     </intent>
   </shortcut>
   <shortcut
-      android:shortcutId="simulator"
+      android:shortcutId="1-simulator"
       android:enabled="true"
-      android:icon="@mipmap/ic_launcher"
+      android:icon="@drawable/ic_shortcut_simulator"
       android:shortcutShortLabel="@string/shortcut_simulator"
       android:shortcutLongLabel="@string/shortcut_simulator">
     <intent
@@ -25,5 +27,16 @@
         android:targetClass="org.xcsoar.XCSoar">
       <extra android:name="org.xcsoar.startup" android:value="simulator" />
     </intent>
+  </shortcut>
+  <shortcut
+      android:shortcutId="2-files"
+      android:enabled="true"
+      android:icon="@drawable/ic_shortcut_files"
+      android:shortcutShortLabel="@string/shortcut_files"
+      android:shortcutLongLabel="@string/shortcut_files">
+    <intent
+        android:action="android.intent.action.MAIN"
+        android:targetPackage="@PACKAGE_NAME@"
+        android:targetClass="org.xcsoar.BrowseDataActivity" />
   </shortcut>
 </shortcuts>
