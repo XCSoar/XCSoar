@@ -382,6 +382,8 @@ public class XCSoar extends Activity implements PermissionManager {
     if (UsbManager.ACTION_USB_ACCESSORY_ATTACHED.equals(action) ||
         UsbManager.ACTION_USB_DEVICE_ATTACHED.equals(action))
       IOIOHelper.onUsbAttached();
+
+    NativeView.applyLaunchIntent(this);
   }
 
   @Override protected void onResume() {

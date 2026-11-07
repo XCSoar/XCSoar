@@ -30,7 +30,7 @@ namespace CommandLine {
   bool full_screen = false;
 #endif
 
-#ifdef HAVE_CMDLINE_REPLAY
+#ifdef HAVE_REPLAY_PATH
   const char *replay_path;
 #endif
 
