@@ -347,7 +347,7 @@ try {
 static void
 ConfirmSessionRestore() noexcept
 {
-  if (!Session::State().flying)
+  if (!Session::State().flying || is_simulator())
     return;
 
   /* No answer restores.  A crash restart should not wait on a tap. */
@@ -364,7 +364,7 @@ static void
 RestoreSessionComputer(GlidePolar &gp) noexcept
 {
   const SessionState &state = Session::State();
-  if (!state.flying)
+  if (!state.flying || is_simulator())
     return;
 
   auto &settings = CommonInterface::SetComputerSettings();
@@ -398,7 +398,7 @@ static void
 RestoreSessionGoto() noexcept
 {
   const SessionState &state = Session::State();
-  if (!state.flying || !state.have_goto)
+  if (!state.flying || is_simulator() || !state.have_goto)
     return;
 
   if (!state.ShouldRestoreGoto() ||
