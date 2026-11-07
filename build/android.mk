@@ -381,18 +381,24 @@ $(SOUND_FILES): $(RAW_DIR)/%.ogg: Data/sound/%.wav | $(RAW_DIR)/dirstamp
 
 # XMLs
 ANDROID_XML_RES := $(wildcard android/res/*/*.xml)
-ANDROID_XML_RES_NO_STRINGS := $(filter-out android/res/values/strings.xml,$(ANDROID_XML_RES))
+ANDROID_XML_RES_NO_STRINGS := $(filter-out android/res/values/strings.xml android/res/xml/shortcuts.xml,$(ANDROID_XML_RES))
 ANDROID_XML_RES_COPIES_NO_STRINGS := $(patsubst android/res/%,$(RES_DIR)/%,$(ANDROID_XML_RES_NO_STRINGS))
 $(ANDROID_XML_RES_COPIES_NO_STRINGS): $(RES_DIR)/%: android/res/%
 	$(Q)-$(MKDIR) -p $(dir $@)
 	$(Q)cp $< $@
+
+# Launcher shortcuts name the installed package, which differs for the
+# FOSS and Play builds.
+$(RES_DIR)/xml/shortcuts.xml: android/res/xml/shortcuts.xml $(MANIFEST_PACKAGE_STAMP)
+	$(Q)-$(MKDIR) -p $(dir $@)
+	$(Q)sed -e 's/@PACKAGE_NAME@/$(MANIFEST_PACKAGE)/g' $< > $@
 
 $(RES_DIR)/values/strings.xml: android/res/values/strings.xml | $(RES_DIR)/values/dirstamp
 	$(Q)-$(MKDIR) -p $(dir $@)
 	$(Q)sed 's/XCSoar/$(PRODUCT_NAME)/g' $< > $@
 
 # Convert resources to protobuf format with AAPT2 (build and unzip an apk)
-$(PROTOBUF_OUT_DIR)/dirstamp: $(PNG_FILES) $(FASTLANE_ICON) $(SOUND_FILES) $(ANDROID_XML_RES_COPIES_NO_STRINGS) $(RES_DIR)/values/strings.xml $(MANIFEST) | $(GEN_DIR)/dirstamp $(COMPILED_RES_DIR)/dirstamp
+$(PROTOBUF_OUT_DIR)/dirstamp: $(PNG_FILES) $(FASTLANE_ICON) $(SOUND_FILES) $(ANDROID_XML_RES_COPIES_NO_STRINGS) $(RES_DIR)/xml/shortcuts.xml $(RES_DIR)/values/strings.xml $(MANIFEST) | $(GEN_DIR)/dirstamp $(COMPILED_RES_DIR)/dirstamp
 	@$(NQ)echo "  AAPT2"
 	$(Q)find $(RES_DIR) -name dirstamp -type f -delete
 	$(Q)$(AAPT2) compile \

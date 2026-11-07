@@ -173,6 +173,7 @@ Version 7.47 - not yet released
     simulator, for the place the map is showing, every 5 seconds,
     without uploading a track
 * android
+  - hold the launcher icon to start in Fly or Simulator mode
   - add Share to Export flights so selected IGC/NMEA files can be
     sent via the system share sheet (Nearby Share, Drive, mail, …)
   - show the Export flights Share button as the Android share mark
