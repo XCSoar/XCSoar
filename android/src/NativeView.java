@@ -4,6 +4,11 @@
 package org.xcsoar;
 
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.Locale;
 import android.util.Log;
 import android.util.DisplayMetrics;
 import android.app.Activity;
@@ -20,6 +25,8 @@ import android.view.WindowInsets;
 import android.os.Build;
 import android.os.Handler;
 import android.net.Uri;
+import android.database.Cursor;
+import android.provider.OpenableColumns;
 import android.content.Intent;
 import android.content.ClipData;
 import android.content.Context;
@@ -460,17 +467,8 @@ class NativeView extends SurfaceView
          Simulator mode the service is not needed. */
 
       try {
-        /* org.xcsoar.startup=simulator|fly, same as -simulator / -fly.
-           Read before runNative(); a running process ignores a later
-           start. */
-        if (context instanceof Activity) {
-          Intent intent = ((Activity)context).getIntent();
-          if (intent != null) {
-            String startup = intent.getStringExtra("org.xcsoar.startup");
-            if (startup != null && !startup.isEmpty())
-              setStartupMode(startup);
-          }
-        }
+        if (context instanceof Activity)
+          applyLaunchIntent((Activity)context);
 
         runNative(context, permissionManager,
                   r.width(), r.height(),
@@ -504,6 +502,89 @@ class NativeView extends SurfaceView
    * {@code mode} is {@code "fly"} or {@code "simulator"}.
    */
   static native void setStartupMode(String mode);
+  static native void setReplayFile(String path);
+
+  /**
+   * Apply a launcher shortcut or an opened IGC file.
+   * Safe before native startup and from {@code onNewIntent}.
+   */
+  static void applyLaunchIntent(Activity activity) {
+    Intent intent = activity.getIntent();
+    if (intent == null)
+      return;
+
+    if (Intent.ACTION_VIEW.equals(intent.getAction())) {
+      Uri data = intent.getData();
+      if (data != null && isIgc(activity, intent, data)) {
+        /* Same choice as the Simulator launcher shortcut. */
+        setStartupMode("simulator");
+        String path = replayPath(activity, data);
+        if (path != null)
+          setReplayFile(path);
+        return;
+      }
+    }
+
+    /* org.xcsoar.startup=simulator|fly, same as -simulator / -fly. */
+    String startup = intent.getStringExtra("org.xcsoar.startup");
+    if (startup != null && !startup.isEmpty())
+      setStartupMode(startup);
+  }
+
+  private static boolean isIgc(Context context, Intent intent, Uri data) {
+    String type = intent.getType();
+    if (type != null) {
+      String lower = type.toLowerCase(Locale.US);
+      if (lower.equals("application/vnd.fai.igc") ||
+          lower.equals("application/x-igc"))
+        return true;
+    }
+
+    if (endsWithIgc(data.getPath()) || endsWithIgc(data.getLastPathSegment()))
+      return true;
+
+    /* MediaStore hands out content://media/.../id with
+       application/octet-stream. The filename is the display name. */
+    try (Cursor cursor = context.getContentResolver().query(
+           data, new String[] { OpenableColumns.DISPLAY_NAME },
+           null, null, null)) {
+      if (cursor != null && cursor.moveToFirst())
+        return endsWithIgc(cursor.getString(0));
+    } catch (RuntimeException e) {
+      return false;
+    }
+    return false;
+  }
+
+  private static boolean endsWithIgc(String value) {
+    return value != null && value.toLowerCase(Locale.US).endsWith(".igc");
+  }
+
+  /** A filesystem path, or a copy in the cache named {@code replay.igc}. */
+  private static String replayPath(Context context, Uri uri) {
+    if ("file".equals(uri.getScheme())) {
+      String path = uri.getPath();
+      if (path != null && new File(path).isFile())
+        return path;
+      return null;
+    }
+
+    File dest = new File(context.getCacheDir(), "replay.igc");
+    try (InputStream in = context.getContentResolver().openInputStream(uri);
+         OutputStream out = new FileOutputStream(dest)) {
+      if (in == null)
+        return null;
+
+      byte[] buffer = new byte[8192];
+      int n;
+      while ((n = in.read(buffer)) > 0)
+        out.write(buffer, 0, n);
+    } catch (IOException e) {
+      Log.e("XCSoar", "IGC copy failed", e);
+      return null;
+    }
+    return dest.getAbsolutePath();
+  }
 
   /**
    * Show a native permission disclosure dialog on the XCSoar UI

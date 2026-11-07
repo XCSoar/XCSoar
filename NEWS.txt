@@ -176,6 +176,7 @@ Version 7.47 - not yet released
   - hold the launcher icon to start in Fly or Simulator mode
   - hold the launcher icon and choose Files to open the data
     directory in the file manager
+  - open an IGC file to replay that flight in simulator mode at 6x
   - add Share to Export flights so selected IGC/NMEA files can be
     sent via the system share sheet (Nearby Share, Drive, mail, …)
   - show the Export flights Share button as the Android share mark

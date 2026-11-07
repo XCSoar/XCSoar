@@ -431,6 +431,27 @@ RestoreSessionGoto() noexcept
     Session::ClearGoto();
 }
 
+#ifdef HAVE_REPLAY_PATH
+void
+CommandLine::StartReplay() noexcept
+{
+  if (replay_path == nullptr || backend_components == nullptr ||
+      backend_components->replay == nullptr)
+    return;
+
+  try {
+    backend_components->replay->Start(Path(replay_path),
+      CommonInterface::GetSystemSettings().devices[0]);
+#ifdef ANDROID
+    /* An opened IGC replays at 6x. Desktop -replay stays at 1x. */
+    backend_components->replay->SetTimeScale(6);
+#endif
+  } catch (...) {
+    LogError(std::current_exception());
+  }
+}
+#endif
+
 /**
  * "Boots" up XCSoar
  * @param lpCmdLine Command line string
@@ -731,15 +752,8 @@ Startup(UI::Display &display)
                              backend_components->igc_logger.get(),
                              *backend_components->protected_task_manager);
 
-#ifdef HAVE_CMDLINE_REPLAY
-  if (CommandLine::replay_path != nullptr) {
-    try {
-      backend_components->replay->Start(Path(CommandLine::replay_path),
-        CommonInterface::GetSystemSettings().devices[0]);
-    } catch (...) {
-      LogError(std::current_exception());
-    }
-  }
+#ifdef HAVE_REPLAY_PATH
+  CommandLine::StartReplay();
 #endif
 
   // Show unified Quick Guide dialog (warranty + guide pages)
