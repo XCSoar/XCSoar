@@ -34,6 +34,18 @@ a settings profile; ``-datapath=PATH`` selects an alternate data directory
 
 See ``./output/UNIX/bin/xcsoar --help`` for all desktop options.
 
+On Android the same choice is an intent extra, read when the native
+code starts. Stop XCSoar first; a process that is already running
+ignores it. The package name below is the one you installed
+(``org.xcsoar`` or ``org.xcsoar.foss``)::
+
+  adb shell am force-stop org.xcsoar.foss
+  adb shell am start -n org.xcsoar.foss/org.xcsoar.XCSoar \
+      --es org.xcsoar.startup simulator
+
+Use ``fly`` instead of ``simulator`` to skip the prompt in fly mode.
+Any other value leaves the prompt in place.
+
 Replaying NMEA into a running XCSoar
 ------------------------------------
 

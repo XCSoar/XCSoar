@@ -460,6 +460,18 @@ class NativeView extends SurfaceView
          Simulator mode the service is not needed. */
 
       try {
+        /* org.xcsoar.startup=simulator|fly, same as -simulator / -fly.
+           Read before runNative(); a running process ignores a later
+           start. */
+        if (context instanceof Activity) {
+          Intent intent = ((Activity)context).getIntent();
+          if (intent != null) {
+            String startup = intent.getStringExtra("org.xcsoar.startup");
+            if (startup != null && !startup.isEmpty())
+              setStartupMode(startup);
+          }
+        }
+
         runNative(context, permissionManager,
                   r.width(), r.height(),
                   metrics.widthPixels, metrics.heightPixels,
@@ -486,6 +498,12 @@ class NativeView extends SurfaceView
 
   static native void initNative();
   static native void deinitNative();
+
+  /**
+   * Select Fly or Simulator before the startup prompt.
+   * {@code mode} is {@code "fly"} or {@code "simulator"}.
+   */
+  static native void setStartupMode(String mode);
 
   /**
    * Show a native permission disclosure dialog on the XCSoar UI
