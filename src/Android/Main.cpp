@@ -266,6 +266,13 @@ Java_org_xcsoar_NativeView_setStartupMode(JNIEnv *env,
 
 static char android_replay_path[512];
 
+/* CommandLine.cpp is not linked on Android. The opened IGC uses the
+   same slot as desktop -replay. */
+namespace CommandLine {
+const char *replay_path;
+double replay_time_scale = 6;
+}
+
 static UI::Notify replay_notify{[](){ CommandLine::StartReplay(); }};
 
 gcc_visibility_default

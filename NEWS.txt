@@ -279,6 +279,8 @@ Version 7.47 - not yet released
   - let an Android start intent choose Fly or Simulator with the
     extra org.xcsoar.startup set to fly or simulator, the same
     choice as the desktop -fly and -simulator options
+  - start -replay and an opened IGC at 6x, unless -replay-speed=
+    sets another rate. The replay dialog can change it afterwards
   - document which reload runs when a map zip finishes loading and
     when File Manager updates a configured file #3095
   - consolidate and simplify cross-compilation flags and options for

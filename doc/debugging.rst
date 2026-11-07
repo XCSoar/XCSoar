@@ -26,7 +26,9 @@ simulator mode from the command line::
   ./output/UNIX/bin/xcsoar -simulator
   ./output/UNIX/bin/xcsoar -fly -profile=test/data/issue-2661/trail-on.prf
 
-``-replay=PATH`` loads an IGC (or other supported log) at startup.
+``-replay=PATH`` loads an IGC (or other supported log) at startup and
+plays it at 6x. ``-replay-speed=N`` sets another rate (``1`` is real
+time, ``0`` pauses). The replay dialog can change the rate afterwards.
 ``-simulator`` skips the fly/sim prompt and opens simulator mode (manual
 position/speed control — useful for UI testing). ``-profile=FNAME`` loads
 a settings profile; ``-datapath=PATH`` selects an alternate data directory
