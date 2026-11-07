@@ -442,10 +442,7 @@ CommandLine::StartReplay() noexcept
   try {
     backend_components->replay->Start(Path(replay_path),
       CommonInterface::GetSystemSettings().devices[0]);
-#ifdef ANDROID
-    /* An opened IGC replays at 6x. Desktop -replay stays at 1x. */
-    backend_components->replay->SetTimeScale(6);
-#endif
+    backend_components->replay->SetTimeScale(replay_time_scale);
   } catch (...) {
     LogError(std::current_exception());
   }
