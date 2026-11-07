@@ -44,7 +44,9 @@ ignores it. The package name below is the one you installed
       --es org.xcsoar.startup simulator
 
 Use ``fly`` instead of ``simulator`` to skip the prompt in fly mode.
-Any other value leaves the prompt in place.
+Any other value leaves the prompt in place. The same extras are on
+the launcher icon: hold it and choose Fly or Simulator. That also
+applies only when XCSoar is not already running.
 
 Replaying NMEA into a running XCSoar
 ------------------------------------
