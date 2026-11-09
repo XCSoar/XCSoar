@@ -1,5 +1,7 @@
 Version 7.48 - not yet released
 * ui
+  - size dialog rows and buttons to at least 30 pt on a mouse,
+    the same as on a touch screen #3021
   - show a floating dialog's title as a heading on the page, in line
     with the contents. A dialog that fills the screen keeps a title
     bar
