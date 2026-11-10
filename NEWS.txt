@@ -1,13 +1,16 @@
 Version 7.48 - not yet released
 * ui
-  - describe the Devices list flags: brackets mean XCSoar is using
-    that device's value; a red badge on a colour display for Bad
-    GPS or Battery=N% below 10%; and Baro (QNH height), QNE
+  - describe the Devices list flags: a filled badge means XCSoar
+    is using that device's value, an outlined badge means an
+    earlier device already supplies it; a red badge on a colour
+    display for Bad GPS, Battery N% below 10%, or a port error,
+    and yellow No data and Debug; and Baro (QNH height), QNE
     (pressure altitude) and Alt IGC (logger altitude)
-  - show Bad GPS, and Battery=N% below 10%, as a red badge on a
-    colour display
-  - put a Devices list flag in brackets when XCSoar is using that
-    device's value
+  - show Bad GPS, Battery N% below 10%, and a port error as a
+    red badge on a colour display, and No data and Debug in yellow
+  - show a Devices list flag as a badge: filled when XCSoar is
+    using that device's value, outlined when an earlier device
+    already supplies it
   - show a yes/no field as the same switch as on a settings list.
     Tapping it, or pressing enter, flips the setting
   - show Map Item List Settings as a floating list of its two
