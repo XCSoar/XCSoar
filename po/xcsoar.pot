@@ -7328,11 +7328,6 @@ msgstr ""
 
 #, no-c-format
 msgctxt "Setting"
-msgid "No contour lines"
-msgstr ""
-
-#, no-c-format
-msgctxt "Setting"
 msgid "Mountains"
 msgstr ""
 
