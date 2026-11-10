@@ -10,6 +10,7 @@ Version 7.48 - not yet released
   - show Bad GPS, Battery N% below 10%, and a port error as a
     red badge on a colour display, and No data and Debug in yellow
   - show that explanation below the device list
+  - allow the Devices Manage dialog in the simulator
   - show a Devices list flag as a badge: filled when XCSoar is
     using that device's value, outlined when an earlier device
     already supplies it
