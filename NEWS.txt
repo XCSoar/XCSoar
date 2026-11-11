@@ -75,6 +75,15 @@ Version 7.47 - not yet released
     A north or south pan zoomed out keeps the picture until the
     view leaves it. A pinch keeps it until the fingers lift
 * map
+  - cache a 4× terrain grid with the overview and use it when one
+    screen pixel is at least that coarse, so a wide view does not
+    decode every fine tile; the first start after this update
+    rebuilds the terrain cache
+  - keep terrain, topography and airspace in discrete zoom bands so
+    pinch inside a band stretches the picture instead of rebuilding
+    it; rotating the map does not rebuild those caches; FIR, UIR and
+    similar large volumes are outlined only at the widest overview,
+    not filled
   - skip tiny topography fills, simplify large areas without tearing
     them, clip long roads to the map view, and keep recently seen
     shapes while panning
@@ -83,6 +92,9 @@ Version 7.47 - not yet released
     in
   - fix map fills and outlines (airspace, XC Therm, reach, FAI
     areas, weather overlays) vanishing when only partly on the map
+  - note discrete map zoom bands for terrain, topography and
+    airspace, and that FIR-class volumes are outlined only at the
+    widest overview
   - add RunTerrainRenderer to show TerrainRenderer hillshade with a
     rotating sun; --cpu-shade compares CPU GenerateSlopeImage vs the
     OpenGL shader, --seconds=N exits for profiling
@@ -297,6 +309,10 @@ Version 7.47 - not yet released
   - fix the task advance and MAT turn point questions disappearing
     for good when switching pages or panning; they now stay shown,
     above the cross section or weather controls of the page
+* documentation
+  - note discrete map zoom bands for terrain, topography and
+    airspace, and that FIR-class volumes are outlined only at the
+    widest overview
 * development
   - build system: add DEBUG_PROCESS_LOAD=y to draw a CPU / map-paint
     sparkline and topography vertex counts on the map
