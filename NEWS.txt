@@ -14,6 +14,8 @@ Version 7.48 - not yet released
   - show the FLARM manage page as the same list. Setup, range
     statistics and simulation open from a row, and Reboot is a
     button
+  - show an empty map, Waypoints or Airspace row on Site files in
+    yellow
   - show a Devices list flag as a badge: filled when XCSoar is
     using that device's value, outlined when an earlier device
     already supplies it
