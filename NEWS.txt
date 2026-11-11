@@ -90,6 +90,11 @@ Version 7.47 - not yet released
   - fix -WIDTHxHEIGHT so a Raspberry Pi or other KMS display
     switches to that resolution when the display lists it
 * map
+  - keep terrain, topography and airspace in discrete zoom bands so
+    pinch inside a band stretches the picture instead of rebuilding
+    it; rotating the map does not rebuild those caches; FIR, UIR and
+    similar large volumes are outlined only at the widest overview,
+    not filled
   - add a filter on the map Waypoints settings page to choose
     which waypoint types are drawn. Task waypoints and watched
     waypoints stay visible
@@ -329,6 +334,10 @@ Version 7.47 - not yet released
     In an AAT area it says "In area, arm turn when ready", and after
     leaving the area without arming "Area reached, arm turn when
     ready"
+* documentation
+  - note discrete map zoom bands for terrain, topography and
+    airspace, and that FIR-class volumes are outlined only at the
+    widest overview
 * development
   - add RunTerrainRenderer to show TerrainRenderer hillshade with a
     rotating sun; --cpu-shade compares CPU GenerateSlopeImage vs the
