@@ -69,6 +69,7 @@ Version 7.47 - not yet released
     below the risk MacCready, and red when it is below two thirds
     of that value
   - add the traffic list to the QuickMenu, beside FLARM Radar
+  - show the current operation in full-screen progress dialogs
   - fix the progress dialog staying on the light splash colours
     when Dark mode is on
   - fix latitude and longitude displays that showed 60 seconds or
