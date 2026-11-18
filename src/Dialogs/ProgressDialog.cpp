@@ -27,6 +27,7 @@ ProgressDialog::ProgressDialog(SingleWindow &parent,
    progress(GetClientAreaWindow(), dialog_look.dark_mode, false)
 {
   SetFillsClient(true);
+  progress.SetMessage(GetCaption());
 
   auto layout_client = [this]() noexcept {
     const PixelRect rc = GetClientAreaWindow().GetClientRect();
