@@ -84,6 +84,27 @@ release, build release artifacts, and run the configured publication jobs.
 Release branches are maintained according to the branch policy in
 :doc:`policy`.
 
+Linux packages on OBS
+---------------------
+
+The Open Build Service builds the Debian and RPM packages and the
+AppImages (``.github/workflows/obs.yml``):
+
+- A release tag without ``-rc`` moves the ``obs-release`` branch to the
+  tag, unless it already holds a newer release.  ``home:xcsoar/xcsoar``
+  syncs that branch, and the workflow asks OBS to sync and build it.
+- Every Monday, with the Play open-testing promotion,
+  ``home:xcsoar:testing/xcsoar`` syncs and builds ``master``.
+
+OBS builds neither package on a plain push.  Each has a runservice
+token, stored as ``OBS_RELEASE_TOKEN`` and ``OBS_TESTING_TOKEN``::
+
+  osc token --create --operation runservice home:xcsoar xcsoar
+
+OBS publishes only the latest build.  After a release, copy the signed
+AppImages from the ``AppImage`` repository to the XCSoar download
+server.
+
 Starting the next development cycle
 ===================================
 

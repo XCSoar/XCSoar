@@ -1,0 +1,76 @@
+# Trigger the Open Build Service builds; see "Linux packages on OBS" in
+# doc/release.rst. build-native.yml calls this for release tags and
+# promote-play-open-testing.yml every Monday.
+---
+name: OBS
+
+on:
+  workflow_call:
+    inputs:
+      channel:
+        description: "release (move obs-release to the tag) or testing"
+        required: true
+        type: string
+    secrets:
+      # runservice tokens, each bound to one OBS package
+      OBS_RELEASE_TOKEN:
+        required: false
+      OBS_TESTING_TOKEN:
+        required: false
+
+jobs:
+  release:
+    # home:xcsoar/xcsoar syncs the obs-release branch.
+    if: inputs.channel == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Point obs-release at the tag
+        run: |
+          # A patch release of an older line must not replace a newer release.
+          current=
+          if git rev-parse -q --verify origin/obs-release >/dev/null; then
+            current=$(git tag --points-at origin/obs-release 'v*' |
+              grep -v -- - | sort -V | tail -n 1 || true)
+          fi
+          newest=$(printf '%s\n' "$current" "$GITHUB_REF_NAME" | sort -V | tail -n 1)
+          if [ "$newest" != "$GITHUB_REF_NAME" ]; then
+            echo "obs-release already has the newer $current; skipping."
+            echo "SKIP=true" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          git push --force origin "HEAD:refs/heads/obs-release"
+
+      - name: Sync and build on OBS
+        if: env.SKIP != 'true'
+        run: |
+          if [ -z "$OBS_TOKEN" ]; then
+            echo "::notice::No OBS token configured; skipping the OBS build."
+            exit 0
+          fi
+          curl -fsS -X POST -H "Authorization: Token $OBS_TOKEN" \
+            "https://api.opensuse.org/trigger/runservice?project=home:xcsoar&package=xcsoar"
+        env:
+          OBS_TOKEN: ${{ secrets.OBS_RELEASE_TOKEN }}
+
+  testing:
+    # home:xcsoar:testing/xcsoar syncs master, only when asked to.
+    if: inputs.channel == 'testing'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sync and build on OBS
+        run: |
+          if [ -z "$OBS_TOKEN" ]; then
+            echo "::notice::No OBS token configured; skipping the OBS build."
+            exit 0
+          fi
+          curl -fsS -X POST -H "Authorization: Token $OBS_TOKEN" \
+            "https://api.opensuse.org/trigger/runservice?project=home:xcsoar:testing&package=xcsoar"
+        env:
+          OBS_TOKEN: ${{ secrets.OBS_TESTING_TOKEN }}
