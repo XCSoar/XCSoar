@@ -306,7 +306,7 @@ CoarseGridBytesOK(UnsignedPoint2D size, std::size_t max_bytes) noexcept
   return cells * sizeof(TerrainHeight) <= max_bytes;
 }
 
-void
+bool
 RasterTileCache::SetSize(UnsignedPoint2D _size,
                          Point2D<uint_least16_t> _tile_size,
                          UnsignedPoint2D _n_tiles) noexcept
@@ -321,7 +321,7 @@ RasterTileCache::SetSize(UnsignedPoint2D _size,
     step.Reset();
     overview_size_fine = {0, 0};
     tiles.GrowDiscard(0, 0);
-    return;
+    return false;
   }
 
   /* round the overview size up, because PutOverviewTile() does the
@@ -333,6 +333,7 @@ RasterTileCache::SetSize(UnsignedPoint2D _size,
   overview_size_fine = size << RasterTraits::SUBPIXEL_BITS;
 
   tiles.GrowDiscard(_n_tiles.x, _n_tiles.y);
+  return true;
 }
 
 void
@@ -454,11 +455,8 @@ RasterTileCache::LoadCache(BufferedReader &r)
       header.bounds.IsEmpty())
     throw std::runtime_error("Malformed terrain cache header");
 
-  if (!CoarseGridBytesOK(header.size, MAX_COARSE_GRID_BYTES))
-    throw std::runtime_error("Terrain cache grids exceed size budget");
-
-  SetSize(header.size, header.tile_size, header.n_tiles);
-  if (size.x == 0 || size.y == 0)
+  if (!CoarseGridBytesOK(header.size, MAX_COARSE_GRID_BYTES) ||
+      !SetSize(header.size, header.tile_size, header.n_tiles))
     throw std::runtime_error("Terrain cache grids exceed size budget");
   bounds = header.bounds;
   if (!bounds.IsValid())

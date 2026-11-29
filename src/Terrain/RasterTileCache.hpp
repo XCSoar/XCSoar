@@ -266,7 +266,12 @@ public:
       segments.back().tile = index;
   }
 
-  void SetSize(UnsignedPoint2D size,
+  /**
+   * Prepare overview/step grids and the tile table.  Returns false
+   * when the coarse grids would exceed the size budget; the cache
+   * is left empty and the caller must stop decoding.
+   */
+  bool SetSize(UnsignedPoint2D size,
                Point2D<uint_least16_t> tile_size,
                UnsignedPoint2D n_tiles) noexcept;
 

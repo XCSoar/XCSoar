@@ -34,6 +34,12 @@ class TerrainLoader {
   /** How many tiles this pass asked the decoder to store. */
   unsigned tiles_wanted = 0;
 
+  /**
+   * Set when RasterTileCache::SetSize() rejects the DEM.  Further
+   * jasper callbacks must no-op and SkipMarkerSegment aborts decode.
+   */
+  bool size_rejected = false;
+
 public:
   TerrainLoader(SharedMutex &_mutex, RasterTileCache &_rtc,
                 bool _scan_overview, bool _scan_all,
@@ -64,6 +70,11 @@ public:
    */
   bool HasAllTiles() const noexcept {
     return tiles_wanted > 0 && tiles_stored >= tiles_wanted;
+  }
+
+  /** True when SetSize rejected the DEM; decode should stop. */
+  bool IsSizeRejected() const noexcept {
+    return size_rejected;
   }
 
   long SkipMarkerSegment(long file_offset) const;
