@@ -24,6 +24,9 @@ struct MapHudLayout {
   /** #content, bottom edge clear of the portrait pan menu. */
   PixelRect bottom;
 
+  /** #bottom, right edge clear of zoom when it sits at the bottom. */
+  PixelRect scale;
+
   /** How far the pan readout drops while the north arrow is drawn. */
   unsigned compass_slot = 0;
 
@@ -42,7 +45,8 @@ struct MapHudLayout {
                             unsigned top_right_margin,
                             unsigned bottom_margin,
                             unsigned compass_slot,
-                            unsigned scale_title_clearance) noexcept;
+                            unsigned scale_title_clearance,
+                            unsigned bottom_right_margin = 0) noexcept;
 
   /** Top fifth of #content, along its left edge. */
   [[gnu::pure]]

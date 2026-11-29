@@ -116,6 +116,8 @@ Version 7.47 - not yet released
     warnings keep their fill
   - draw the menu, QuickMenu and zoom buttons as translucent
     rounded buttons with a light shadow
+  - place zoom at the bottom of the map when all four overlay
+    buttons are on, so they stay clear of the final glide bar
   - fix the value labels on the vario bar and the final glide bar
     overlapping those bars
   - fix the kinked and doubled snail trail while circling with
@@ -218,7 +220,8 @@ Version 7.47 - not yet released
     title as black text with a white outline, and coloured
     warnings as filled labels
   - describe the menu, QuickMenu and zoom buttons as translucent
-    rounded buttons with a light shadow
+    rounded buttons with a light shadow, with zoom at the bottom
+    when all four are on
   - describe the map Waypoints filter: a type can be hidden, the
     choice is saved, and task or watched waypoints stay drawn
   - describe the MacCready InfoBox speed-to-fly comment as true

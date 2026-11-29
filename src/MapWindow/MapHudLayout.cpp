@@ -22,7 +22,8 @@ MapHudLayout::Build(PixelRect hud,
                     unsigned top_right_margin,
                     unsigned bottom_margin,
                     unsigned compass_slot,
-                    unsigned scale_title_clearance) noexcept
+                    unsigned scale_title_clearance,
+                    unsigned bottom_right_margin) noexcept
 {
   MapHudLayout layout;
   layout.content = InsetPadding(hud);
@@ -33,6 +34,10 @@ MapHudLayout::Build(PixelRect hud,
 
   layout.bottom = layout.content;
   layout.bottom.bottom -= int(bottom_margin);
+
+  layout.scale = layout.bottom;
+  layout.scale.right -= std::min(int(bottom_right_margin),
+                                 int(layout.scale.GetWidth()));
 
   layout.compass_slot = compass_slot;
   layout.scale_title_clearance = scale_title_clearance;

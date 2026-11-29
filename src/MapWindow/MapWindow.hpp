@@ -161,6 +161,12 @@ protected:
   unsigned top_right_margin = 0;
 
   /**
+   * Same width at the bottom right, when zoom sits there so the final
+   * glide bar stays clear.  The flight mode icon moves left by this.
+   */
+  unsigned bottom_right_margin = 0;
+
+  /**
    * Margins that keep the HUD elements clear of the areas covered by
    * system UI (display cutout, status bar, home indicator) while the
    * map itself uses the whole screen.

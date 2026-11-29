@@ -313,6 +313,12 @@ public:
   void SetTopRightMargin(unsigned margin) noexcept;
 
   /**
+   * Sets the width at the bottom right covered by the zoom buttons
+   * when they sit there.  The flight mode icon moves left by it.
+   */
+  void SetBottomRightMargin(unsigned margin) noexcept;
+
+  /**
    * Edge-chrome slots for this paint: HUD, margins, vario column and
    * scale clearance.  Projection-space items are not included.
    */

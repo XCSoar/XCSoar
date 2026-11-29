@@ -511,7 +511,7 @@ GlueMapWindow::DrawWarnings(Canvas &canvas,
       &look.overlay.auto_zoom_icon,
     };
     const bool on_scale_row = MapScaleHasRoom(
-      canvas, render_projection, layout.bottom, look.overlay,
+      canvas, render_projection, layout.scale, look.overlay,
       ContourSpacingMeters(render_projection, GetMapSettings(),
                            background),
       GetMapSettings().auto_zoom_enabled ? &auto_zoom : nullptr,
@@ -547,8 +547,9 @@ GlueMapWindow::DrawFlightMode(Canvas &canvas,
 
   offset += int(bmp->GetSize().width);
 
+  const int right = area.right - int(bottom_right_margin);
   bmp->Draw(canvas,
-            PixelPoint(area.right - offset,
+            PixelPoint(right - offset,
                        area.bottom - int(bmp->GetSize().height)));
 
   // draw flarm status
@@ -580,7 +581,7 @@ GlueMapWindow::DrawFlightMode(Canvas &canvas,
   offset += int(bmp->GetSize().width) + gap;
 
   bmp->Draw(canvas,
-            PixelPoint(area.right - offset,
+            PixelPoint(right - offset,
                        area.bottom - int(bmp->GetSize().height)));
 }
 
@@ -669,14 +670,24 @@ GlueMapWindow::SetTopRightMargin(unsigned margin) noexcept
   QuickRedraw();
 }
 
+void
+GlueMapWindow::SetBottomRightMargin(unsigned margin) noexcept
+{
+  if (margin == bottom_right_margin)
+    return;
+
+  bottom_right_margin = margin;
+  QuickRedraw();
+}
+
 MapHudLayout
 GlueMapWindow::GetHudLayout(PixelRect hud_rc) const noexcept
 {
-  return MapHudLayout::Build(hud_rc,
-                             top_right_margin,
-                             bottom_margin,
-                             CompassRenderer::GetSlotHeight(),
-                             GetMapScaleAndTitleClearance(*look.overlay.overlay_font));
+  return MapHudLayout::Build(
+    hud_rc, top_right_margin, bottom_margin,
+    CompassRenderer::GetSlotHeight(),
+    GetMapScaleAndTitleClearance(*look.overlay.overlay_font),
+    bottom_right_margin);
 }
 
 void
@@ -704,7 +715,7 @@ void
 GlueMapWindow::DrawMapScale(Canvas &canvas, const MapHudLayout &layout,
                             const MapWindowProjection &projection) const noexcept
 {
-  const PixelRect &scale_pos = layout.bottom;
+  const PixelRect &scale_pos = layout.scale;
   const unsigned contour_spacing_m =
     ContourSpacingMeters(projection, GetMapSettings(), background);
 
@@ -760,7 +771,8 @@ GlueMapWindow::DrawMapScale(Canvas &canvas, const MapHudLayout &layout,
   const int height = int(GetMapScaleBandHeight(font));
   const int gap = int(Layout::GetTextPadding());
   const int bottom = scale_pos.bottom - height - 1 - gap;
-  DrawMapLabelRow(canvas, font, scale_pos.left, bottom, titles, true);
+  DrawMapLabelRow(canvas, font, scale_pos.left, bottom, titles, true,
+                  scale_pos.right);
 }
 
 void

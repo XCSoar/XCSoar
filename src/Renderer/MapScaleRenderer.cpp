@@ -233,12 +233,16 @@ int
 DrawMapLabelRow(Canvas &canvas, const Font &font,
                int left, int bottom,
                const MapLabelList &list,
-               bool outlined) noexcept
+               bool outlined,
+               int right_limit) noexcept
 {
   const int gap = int(Layout::GetTextPadding()) * 2;
   int right = left;
 
   for (const MapLabel &item : list) {
+    if (left + int(MapLabelWidth(canvas, font, item)) > right_limit)
+      break;
+
     right = DrawMapLabel(canvas, font, left, bottom, item, outlined).right;
     left = right + gap;
   }

@@ -123,6 +123,16 @@ MainWindow::GetShowMenuButtonRect(const PixelRect rc) noexcept
   return GetMapOverlayButtonRect(rc, rc.top + Layout::GetTextPadding());
 }
 
+/** True when menu, QuickMenu and both zoom buttons are shown. */
+[[gnu::pure]]
+static bool
+MapOverlayButtonsSplitTopBottom() noexcept
+{
+  const UISettings &settings = CommonInterface::GetUISettings();
+  return settings.show_menu_button && settings.show_quickmenu_button &&
+         settings.show_zoom_button;
+}
+
 /**
  * The width of the overlay button column in the top right corner, or 0
  * if there is none.
@@ -162,6 +172,15 @@ MainWindow::GetShowZoomButtonRect(const PixelRect rc,
 {
   const UISettings &settings = CommonInterface::GetUISettings();
   const unsigned padding = Layout::GetTextPadding();
+
+  /* Four in one column reach the final glide bar. */
+  if (settings.show_menu_button && settings.show_quickmenu_button) {
+    const unsigned size = std::max(1u, Layout::GetMaximumControlHeight());
+    int top = rc.bottom - int(padding) - int(size);
+    if (sign == ShowZoomButton::Sign::ZOOM_IN)
+      top -= int(size + padding);
+    return GetMapOverlayButtonRect(rc, top);
+  }
 
   int top = rc.top + int(padding);
   if (settings.show_quickmenu_button)
@@ -622,11 +641,17 @@ MainWindow::UpdateMapOverlayButtonLayout() noexcept
     show_rotate_button->Move(GetShowRotateButtonRect(button_rc));
 #endif
 
-  if (map != nullptr)
+  if (map != nullptr) {
     /* keep the north arrow clear of the overlay buttons */
-    map->SetTopRightMargin(overlay_buttons_active
-                           ? GetMapOverlayTopRightWidth(button_rc)
-                           : 0);
+    const unsigned width = overlay_buttons_active
+      ? GetMapOverlayTopRightWidth(button_rc)
+      : 0;
+    map->SetTopRightMargin(width);
+    /* zoom at the bottom covers the flight mode icon */
+    map->SetBottomRightMargin(overlay_buttons_active &&
+                              MapOverlayButtonsSplitTopBottom()
+                              ? width : 0);
+  }
 
   /* Newly created overlay buttons are added after the map; keep the map
      underneath them (same as ReinitialiseLayout()). */
