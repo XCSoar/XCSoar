@@ -95,7 +95,6 @@ private:
   GeoBounds visible_bounds = GeoBounds::Invalid();
   unsigned visible_lod = ~0u;
   unsigned visible_settings_key = 0;
-  unsigned visible_altitude_key = 0;
   Serial visible_airspaces_serial;
   Serial visible_warning_serial;
 
@@ -144,7 +143,6 @@ public:
     visible_bounds = GeoBounds::Invalid();
     visible_lod = ~0u;
     visible_settings_key = 0;
-    visible_altitude_key = 0;
 #endif
   }
 
