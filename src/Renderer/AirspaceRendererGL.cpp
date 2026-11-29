@@ -1398,17 +1398,25 @@ AirspaceRenderer::UpdateVisibleAirspaces(const WindowProjection &projection,
     visible_lod = lod;
     visible_settings_key = settings_key;
     visible_bounds = screen.Scale(VIS_BOUNDS_SCALE);
-    visible_airspaces.clear();
+    {
+      std::vector<VisibleAirspace> empty;
+      visible_airspaces.swap(empty);
+    }
+    visible_airspaces.reserve(MAX_VISIBLE_AIRSPACES);
 
     const auto range =
       airspaces->QueryWithinRange(projection.GetGeoScreenCenter(),
                                   projection.GetScreenDistanceMeters() *
                                   VIS_BOUNDS_SCALE);
 
-    /* Keep every in-range airspace; altitude filtering happens when
-       painting so a climb across a floor can reveal one. */
-    for (const auto &i : range)
+    /* Keep in-range airspaces up to the cap; altitude filtering
+       happens when painting so a climb across a floor can reveal
+       one. */
+    for (const auto &i : range) {
+      if (visible_airspaces.size() >= MAX_VISIBLE_AIRSPACES)
+        break;
       visible_airspaces.push_back({&i.GetAirspace(), false});
+    }
 
     TrimAirspaceCaches();
   }

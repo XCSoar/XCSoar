@@ -99,6 +99,13 @@ private:
   Serial visible_warning_serial;
 
   static constexpr double VIS_BOUNDS_SCALE = 2;
+
+  /**
+   * Cap on in-range paint candidates.  Each entry is a pointer plus a
+   * fill flag (about 16 bytes); 4096 entries are about 64 KiB and
+   * bound an overview query that would otherwise retain every match.
+   */
+  static constexpr unsigned MAX_VISIBLE_AIRSPACES = 4096;
 #endif
 
 public:
