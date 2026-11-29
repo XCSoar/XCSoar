@@ -208,6 +208,7 @@ struct FlarmTraffic {
   void Clear() noexcept {
     valid.Clear();
     name.clear();
+    alarm_level = AlarmType::NONE;
     source = SourceType::FLARM;
     id_type = IdType::UNKNOWN;
     rssi = 0;
@@ -255,7 +256,8 @@ struct FlarmTraffic {
 
   /**
    * Merge an online (SkyLines/cloud) traffic update into this record.
-   * Preserves track when @p built has no new track data.
+   * Preserves track when @p built has no new track data, and preserves
+   * the alarm when this record's source is FLARM.
    */
   void UpdateOnline(const FlarmTraffic &built) noexcept;
 };

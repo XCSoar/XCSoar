@@ -115,6 +115,9 @@ FlarmTraffic::UpdateOnline(const FlarmTraffic &built) noexcept
   altitude_available = built.altitude_available;
   absolute_altitude = built.absolute_altitude;
   name = built.name;
+  /* FLARM owns the alarm. A cleared slot is also FLARM until filled. */
+  if (source != SourceType::FLARM)
+    alarm_level = built.alarm_level;
   source = built.source;
   type = built.type;
   id_type = built.id_type;

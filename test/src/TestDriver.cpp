@@ -4811,6 +4811,19 @@ TestFlarmTrafficBuilder()
   merged.UpdateOnline(partial);
   ok1(merged.track_received);
 
+  /* Online traffic has no collision alarm. A FLARM alarm stays. */
+  FlarmTraffic online_slot{};
+  online_slot.source = FlarmTraffic::SourceType::OGN;
+  online_slot.alarm_level = FlarmTraffic::AlarmType::URGENT;
+  online_slot.UpdateOnline(traffic);
+  ok1(online_slot.alarm_level == FlarmTraffic::AlarmType::NONE);
+
+  FlarmTraffic flarm_slot{};
+  flarm_slot.source = FlarmTraffic::SourceType::FLARM;
+  flarm_slot.alarm_level = FlarmTraffic::AlarmType::URGENT;
+  flarm_slot.UpdateOnline(traffic);
+  ok1(flarm_slot.alarm_level == FlarmTraffic::AlarmType::URGENT);
+
   const FlarmId radio = FlarmId::FromValue(0xABCDEFu);
   const FlarmId other = FlarmId::FromValue(0x123456u);
   const FlarmId own_ids[] = { radio };
@@ -5147,7 +5160,7 @@ int main()
              + 13 /* GGAEllipsoid */ + 9 /* EllipsoidComplement */
              + 13 /* GLL */ + 20 /* GSA */ + 23 /* MalformedInput */
              + 30 /* Condor3UDP */ + 10 /* Condor3Spectate */
-             + 29 /* FlarmTrafficBuilder */
+             + 31 /* FlarmTrafficBuilder */
              + 24 /* TrafficExtensionsWire */
              + 42 /* LK8EX1 */
              + 30 /* LXV7PolarWrite */
