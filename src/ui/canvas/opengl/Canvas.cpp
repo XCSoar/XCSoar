@@ -197,7 +197,7 @@ Canvas::DrawPolyline(const BulkPixelPoint *points, unsigned num_points) noexcept
 
   if (SolidPenNeedsTriangles(pen)) {
     unsigned strip_len = LineToTriangles(points, num_points, vertex_buffer,
-                                         width, false, false);
+                                         pen.GetWidth(), false, false);
     if (strip_len > 0) {
       const ScopeVertexPointer vp{vertex_buffer.data()};
       glDrawArrays(GL_TRIANGLE_STRIP, 0, strip_len);
