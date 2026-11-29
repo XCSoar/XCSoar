@@ -29,14 +29,16 @@ static void
 DrawMapOverlayFrame(Canvas &canvas, const PixelRect &rc,
                     ButtonState state) noexcept
 {
-  /* Pressed and focused become opaque so the click reads. */
-  const bool solid = state == ButtonState::PRESSED ||
-                     state == ButtonState::FOCUSED ||
-                     state == ButtonState::SELECTED;
+  /* Pressed and focused become opaque so the click reads. On a
+     monochrome panel that is a black face; the symbol is drawn white. */
+  const bool pressed = state == ButtonState::PRESSED ||
+                       state == ButtonState::FOCUSED ||
+                       state == ButtonState::SELECTED;
   if (IsDithered() || !HasColors())
-    DrawRoundedLabel(canvas, rc);
+    DrawRoundedLabel(canvas, rc, 0xff,
+                     pressed ? COLOR_BLACK : COLOR_WHITE);
   else
-    DrawRoundedLabel(canvas, rc, 0xff, COLOR_WHITE, solid);
+    DrawRoundedLabel(canvas, rc, 0xff, COLOR_WHITE, pressed);
 }
 
 class ShowMapOverlayButtonRenderer : public ButtonRenderer {
