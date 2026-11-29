@@ -606,6 +606,7 @@ RasterRenderer::GenerateImage(bool do_shading,
      shader stay on the CPU bitmap. */
   if ((do_shading || far_zoom) &&
       OpenGL::hillshade_shader != nullptr &&
+      !force_cpu_hillshade &&
       !has_alpha &&
       height_matrix.GetSize().x > 0 && height_matrix.GetSize().y > 0) {
     UploadHeightTexture();

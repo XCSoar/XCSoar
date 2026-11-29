@@ -85,6 +85,8 @@ class RasterRenderer {
   std::unique_ptr<GLTexture> ramp_texture;
   std::unique_ptr<uint8_t[]> ramp_rgba;
   bool shader_hillshade = false;
+  /** When true, skip the GPU hillshade path (benchmark / --cpu-shade). */
+  bool force_cpu_hillshade = false;
   bool ramp_texture_dirty = true;
   int sun_sx = 0, sun_sy = 0, sun_sz = 255;
   int contrast_for_draw = 65;
@@ -181,6 +183,10 @@ public:
   [[gnu::pure]]
   bool IsShaderHillshade() const noexcept {
     return shader_hillshade;
+  }
+
+  void SetUseCpuHillshade(bool cpu) noexcept {
+    force_cpu_hillshade = cpu;
   }
 
   /** True when a height grid is already stored for Draw(). */

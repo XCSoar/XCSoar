@@ -682,7 +682,14 @@ private:
         DrawEvenOddNative(canvas, cache.ring.data(), cache.n, pad,
                           fill_airspace ? FILL_STENCIL : POLYGON_STENCIL,
                           fill_airspace ? 0 : FILL_STENCIL,
-                          FILL_STENCIL | OUTLINE_STENCIL);
+                          FILL_STENCIL | OUTLINE_STENCIL |
+                          CLEARANCE_STENCIL);
+
+        if (WantsClearedBoundaryPadding(airspace, fill_airspace)) {
+          DrawEvenOddNative(canvas, cache.ring.data(), cache.n, pad,
+                            POLYGON_STENCIL, CLEARED_RING_STENCIL,
+                            CLEARED_RING_PADDING_MASK);
+        }
       }
 
       if (!fill_airspace) {
@@ -818,7 +825,9 @@ public:
 
     case AbstractAirspace::Shape::POLYGON: {
       const auto &polygon = (const AirspacePolygon &)airspace;
-      if (!PreparePolygon(polygon.GetPoints()))
+      /* Even-odd clearance needs the view-box clip ring, not the
+         triangulated path that leaves raster_points empty. */
+      if (!PreparePolygon(polygon.GetPoints(), true))
         break;
 
       if (use_even_odd && num_raster_points <= MAX_AIRSPACE_VERTICES)
@@ -1086,7 +1095,8 @@ private:
       const GLModelviewIdentity restore_mv;
       SetGeoModelview(wproj, cache.origin);
       DrawEvenOddNative(canvas, cache.ring.data(), cache.n, pad,
-                        FILL_STENCIL, 0, OUTLINE_STENCIL);
+                        FILL_STENCIL, 0,
+                        OUTLINE_STENCIL | CLEARANCE_STENCIL);
     }
 
     DrawOutline(airspace);
