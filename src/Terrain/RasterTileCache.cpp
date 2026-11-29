@@ -81,39 +81,24 @@ PutSubsampledTile(RasterBuffer &dest, unsigned shift,
   if (dest_x >= dest.GetSize().x || dest_y >= dest.GetSize().y)
     return;
 
-  /* Partial trailing tile: the preferred mid sample lies past the
-     tile edge.  Still cover the ceil span with the last in-tile
-     sample so overview/step cells are not left unwritten. */
-  if (phase_x >= numcols || phase_y >= numrows) {
-    if (numcols == 0 || numrows == 0)
-      return;
-
-    const unsigned sx = phase_x >= numcols ? numcols - 1 : phase_x;
-    const unsigned sy = phase_y >= numrows ? numrows - 1 : phase_y;
-    const unsigned end_x =
-      (start.x + numcols + skip - 1) >> shift;
-    unsigned span_w = end_x > dest_x ? end_x - dest_x : 0;
-    if (dest_x + span_w > dest.GetSize().x)
-      span_w = dest.GetSize().x - dest_x;
-    const unsigned end_y =
-      (start.y + numrows + skip - 1) >> shift;
-    unsigned span_h = end_y > dest_y ? end_y - dest_y : 0;
-    if (dest_y + span_h > dest.GetSize().y)
-      span_h = dest.GetSize().y - dest_y;
-
-    const TerrainHeight sample(*(m.rows_[sy] + sx));
-    auto *gcc_restrict out = dest.GetData()
-      + dest_y * dest_pitch + dest_x;
-    for (unsigned i = 0; i < span_h; ++i, out += dest_pitch)
-      for (unsigned x = 0; x < span_w; ++x)
-        out[x] = sample;
+  if (numcols == 0 || numrows == 0)
     return;
-  }
 
-  unsigned width = SubsampleCount(numcols, phase_x, skip);
+  /* Clamp only the short axis when the preferred mid lies past the
+     tile edge; keep sampling the long axis at its normal stride. */
+  const bool clamp_x = phase_x >= numcols;
+  const bool clamp_y = phase_y >= numrows;
+  const unsigned sample_x = clamp_x ? numcols - 1 : phase_x;
+  const unsigned sample_y = clamp_y ? numrows - 1 : phase_y;
+
+  unsigned width = clamp_x
+    ? 1u
+    : SubsampleCount(numcols, phase_x, skip);
   if (dest_x + width > dest.GetSize().x)
     width = dest.GetSize().x - dest_x;
-  unsigned height = SubsampleCount(numrows, phase_y, skip);
+  unsigned height = clamp_y
+    ? 1u
+    : SubsampleCount(numrows, phase_y, skip);
   if (dest_y + height > dest.GetSize().y)
     height = dest.GetSize().y - dest_y;
 
@@ -133,12 +118,18 @@ PutSubsampledTile(RasterBuffer &dest, unsigned shift,
   auto *gcc_restrict out = dest.GetData()
     + dest_y * dest_pitch + dest_x;
 
-  for (unsigned i = 0, y = phase_y; i < height;
-       ++i, y += skip, out += dest_pitch) {
-    CopyOverviewRow(out, m.rows_[y] + phase_x, width, skip);
-    if (width > 0)
-      for (unsigned x = width; x < span_w; ++x)
-        out[x] = out[width - 1];
+  for (unsigned i = 0, y = sample_y; i < height;
+       ++i, y += clamp_y ? 0 : skip, out += dest_pitch) {
+    if (clamp_x) {
+      const TerrainHeight sample(*(m.rows_[y] + sample_x));
+      for (unsigned x = 0; x < span_w; ++x)
+        out[x] = sample;
+    } else {
+      CopyOverviewRow(out, m.rows_[y] + sample_x, width, skip);
+      if (width > 0)
+        for (unsigned x = width; x < span_w; ++x)
+          out[x] = out[width - 1];
+    }
   }
 
   if (height > 0 && span_h > height) {

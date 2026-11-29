@@ -93,7 +93,7 @@ TEST_NAMES = \
 	TestWaypointReachability TestWaypointElevation TestBackupPaths \
 	TestTarArchive \
 	TestAllocatedGrid \
-	TestRasterTraits \
+	TestRasterTraits TestRasterSubsample \
 	TestRadixTree TestGeoBounds TestGeoClip \
 	TestPCMetGeoreference \
 	TestOperaRadar \
@@ -954,6 +954,12 @@ TEST_RASTER_TRAITS_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \
 	$(TEST_SRC_DIR)/TestRasterTraits.cpp
 $(eval $(call link-program,TestRasterTraits,TEST_RASTER_TRAITS))
+
+TEST_RASTER_SUBSAMPLE_SOURCES = \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestRasterSubsample.cpp
+TEST_RASTER_SUBSAMPLE_DEPENDS = TERRAIN OPERATION IO ZZIP OS GEO MATH UTIL
+$(eval $(call link-program,TestRasterSubsample,TEST_RASTER_SUBSAMPLE))
 
 TEST_GRAHAM_SCAN_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \
