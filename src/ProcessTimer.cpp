@@ -208,7 +208,9 @@ UTCOffsetProcessTimer() noexcept
 static void
 SessionProcessTimer() noexcept
 {
-  if (!Session::IsReady())
+  /* Simulator must not rewrite the saved flight.  The next Fly
+     start still asks, and still has the Goto from before. */
+  if (!Session::IsReady() || is_simulator())
     return;
 
   const auto &settings = CommonInterface::GetComputerSettings();
@@ -232,9 +234,7 @@ SessionProcessTimer() noexcept
       lease{*backend_components->protected_task_manager};
     /* Abort keeps the Goto task.  Resume() puts that mode back. */
     const auto mode = lease->GetMode();
-    /* A simulator run leaves the saved Goto for the next Fly start. */
-    if (!is_simulator() &&
-        mode != TaskType::GOTO && mode != TaskType::ABORT &&
+    if (mode != TaskType::GOTO && mode != TaskType::ABORT &&
         Session::State().have_goto)
       Session::ClearGoto();
   }

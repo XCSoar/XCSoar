@@ -727,7 +727,11 @@ Startup(UI::Display &display)
   backend_components->protected_task_manager =
     std::make_unique<ProtectedTaskManager>(*task_manager, computer_settings.task);
   backend_components->protected_task_manager->SetGotoPersistedHandler(
-    Session::NoteGoto);
+    [](unsigned id, const GeoPoint &location, bool has_elevation,
+       double elevation, std::string_view name) noexcept {
+      if (!is_simulator())
+        Session::NoteGoto(id, location, has_elevation, elevation, name);
+    });
 
   // Read the terrain file
   main_window->LoadTerrain();
