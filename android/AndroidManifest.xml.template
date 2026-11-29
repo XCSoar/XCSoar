@@ -50,18 +50,24 @@
         <data android:mimeType="application/vnd.fai.igc" />
         <data android:mimeType="application/x-igc" />
       </intent-filter>
-      <!-- host is required. Without it Android ignores pathPattern
-           and this filter would claim every VIEW. -->
+      <!-- host is required or Android ignores pathPattern and this
+           filter claims every VIEW. A type is required too: the file
+           manager sets application/octet-stream, and a filter with no
+           type does not match that intent. -->
       <intent-filter>
         <action android:name="android.intent.action.VIEW" />
         <category android:name="android.intent.category.DEFAULT" />
         <data android:scheme="content" android:host="*"
+              android:mimeType="*/*"
               android:pathPattern=".*\\.igc" />
         <data android:scheme="content" android:host="*"
+              android:mimeType="*/*"
               android:pathPattern=".*\\.IGC" />
         <data android:scheme="file" android:host="*"
+              android:mimeType="*/*"
               android:pathPattern=".*\\.igc" />
         <data android:scheme="file" android:host="*"
+              android:mimeType="*/*"
               android:pathPattern=".*\\.IGC" />
       </intent-filter>
 
