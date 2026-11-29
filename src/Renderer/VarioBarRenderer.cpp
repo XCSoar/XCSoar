@@ -121,7 +121,9 @@ VarioBarRenderer::Draw(Canvas &canvas, const PixelRect &rc,
   if (mc_val > 5)
     mc_val = 5;
   if (mc_val <= 0) {
-    dy_variobar_mc = int(text_size.height) + label_pad;
+    /* The arrow points up. Its tip is 11 units above the baseline. */
+    dy_variobar_mc = int(text_size.height) + label_pad
+      + Layout::Scale(11);
   }else{
     dy_variobar_mc = -label_pad;
   }
