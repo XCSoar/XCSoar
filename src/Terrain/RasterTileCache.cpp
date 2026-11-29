@@ -40,11 +40,6 @@ SubsampleCount(unsigned n, unsigned phase, unsigned skip) noexcept
 }
 
 /**
- * Copy one sample from the middle of each coarse block.  The sample
- * stays in the same block a fine-tile lookup uses, so loading the
- * tile does not slide the terrain east or south.
- */
-/**
  * Dest cell and in-tile offset of the first mid-block sample that
  * falls inside a tile starting at @p start.  Mid samples sit at
  * global (block << shift) + prefer.
@@ -126,9 +121,15 @@ PutSubsampledTile(RasterBuffer &dest, unsigned shift,
         out[x] = sample;
     } else {
       CopyOverviewRow(out, m.rows_[y] + sample_x, width, skip);
-      if (width > 0)
+      /* Edge cells past the last mid-block: use the tile's last
+         column, not the last mid sample.  Overlap into the next
+         tile's first cell is intentional when tiles decode in
+         raster order. */
+      if (width > 0) {
+        const TerrainHeight edge(*(m.rows_[y] + (numcols - 1)));
         for (unsigned x = width; x < span_w; ++x)
-          out[x] = out[width - 1];
+          out[x] = edge;
+      }
     }
   }
 
@@ -251,10 +252,16 @@ RasterTileCache::GetHeight(RasterLocation p) const noexcept
   if (tile.IsLoaded())
     return tile.GetHeight(p);
 
-  // still not found, so go to the step grid
-  constexpr unsigned shift =
-    RasterTraits::SUBPIXEL_BITS - RasterTraits::STEP_BITS;
-  return step.GetInterpolated(p << shift);
+  /* Prefer the 4× step grid; fall back to 16× overview when the
+     step allocation was skipped for budget. */
+  if (step.GetSize().x > 0 && step.GetSize().y > 0) {
+    constexpr unsigned shift =
+      RasterTraits::SUBPIXEL_BITS - RasterTraits::STEP_BITS;
+    return step.GetInterpolated(p << shift);
+  }
+  constexpr unsigned oshift =
+    RasterTraits::SUBPIXEL_BITS - RasterTraits::OVERVIEW_BITS;
+  return overview.GetInterpolated(p << oshift);
 }
 
 TerrainHeight
@@ -271,15 +278,33 @@ RasterTileCache::GetInterpolatedHeight(RasterLocation l) const noexcept
   if (tile.IsLoaded())
     return tile.GetInterpolatedHeight(px, py, ix, iy);
 
-  // still not found, so go to the step grid
-  return step.GetInterpolated({RasterTraits::ToStep(l.x),
-                               RasterTraits::ToStep(l.y)});
+  if (step.GetSize().x > 0 && step.GetSize().y > 0)
+    return step.GetInterpolated({RasterTraits::ToStep(l.x),
+                                 RasterTraits::ToStep(l.y)});
+  return overview.GetInterpolated({RasterTraits::ToOverview(l.x),
+                                   RasterTraits::ToOverview(l.y)});
 }
 
 /**
- * True when overview+step fit @p max_bytes without wrapping on
- * 32-bit size_t.  A malformed header of 1M×1M would otherwise make
- * the product overflow to zero and pass a naive budget check.
+ * True when a w×h TerrainHeight grid fits @p max_bytes without
+ * wrapping on 32-bit size_t.
+ */
+static bool
+GridBytesOK(std::size_t w, std::size_t h,
+            std::size_t max_bytes) noexcept
+{
+  if (w == 0 || h == 0)
+    return false;
+  if (w > SIZE_MAX / h)
+    return false;
+  const std::size_t n = w * h;
+  if (n > SIZE_MAX / sizeof(TerrainHeight))
+    return false;
+  return n * sizeof(TerrainHeight) <= max_bytes;
+}
+
+/**
+ * True when overview+step fit @p max_bytes without wrapping.
  */
 static bool
 CoarseGridBytesOK(UnsignedPoint2D size, std::size_t max_bytes) noexcept
@@ -289,9 +314,7 @@ CoarseGridBytesOK(UnsignedPoint2D size, std::size_t max_bytes) noexcept
   const std::size_t sw = RasterTraits::ToStepCeil(size.x);
   const std::size_t sh = RasterTraits::ToStepCeil(size.y);
 
-  if (ow == 0 || oh == 0 || sw == 0 || sh == 0)
-    return false;
-  if (ow > SIZE_MAX / oh || sw > SIZE_MAX / sh)
+  if (!GridBytesOK(ow, oh, max_bytes) || !GridBytesOK(sw, sh, max_bytes))
     return false;
 
   const std::size_t overview_n = ow * oh;
@@ -314,8 +337,13 @@ RasterTileCache::SetSize(UnsignedPoint2D _size,
   size = _size;
   tile_size = _tile_size;
 
-  if (!CoarseGridBytesOK(size, MAX_COARSE_GRID_BYTES)) {
-    /* Leave empty rather than allocating an oversized grid. */
+  const std::size_t ow = RasterTraits::ToOverviewCeil(size.x);
+  const std::size_t oh = RasterTraits::ToOverviewCeil(size.y);
+  const std::size_t sw = RasterTraits::ToStepCeil(size.x);
+  const std::size_t sh = RasterTraits::ToStepCeil(size.y);
+
+  /* Overview alone must fit; otherwise reject the DEM entirely. */
+  if (!GridBytesOK(ow, oh, MAX_COARSE_GRID_BYTES)) {
     size = {0, 0};
     overview.Reset();
     step.Reset();
@@ -326,11 +354,15 @@ RasterTileCache::SetSize(UnsignedPoint2D _size,
 
   /* round the overview size up, because PutOverviewTile() does the
      same */
-  overview.Resize({RasterTraits::ToOverviewCeil(size.x),
-                   RasterTraits::ToOverviewCeil(size.y)});
-  step.Resize({RasterTraits::ToStepCeil(size.x),
-               RasterTraits::ToStepCeil(size.y)});
+  overview.Resize({unsigned(ow), unsigned(oh)});
   overview_size_fine = size << RasterTraits::SUBPIXEL_BITS;
+
+  /* Prefer overview+step when both fit; otherwise keep overview only
+     so large maps still load (upstream behaviour). */
+  if (CoarseGridBytesOK(size, MAX_COARSE_GRID_BYTES))
+    step.Resize({unsigned(sw), unsigned(sh)});
+  else
+    step.Reset();
 
   tiles.GrowDiscard(_n_tiles.x, _n_tiles.y);
   return true;
@@ -455,8 +487,9 @@ RasterTileCache::LoadCache(BufferedReader &r)
       header.bounds.IsEmpty())
     throw std::runtime_error("Malformed terrain cache header");
 
-  if (!CoarseGridBytesOK(header.size, MAX_COARSE_GRID_BYTES) ||
-      !SetSize(header.size, header.tile_size, header.n_tiles))
+  if (!SetSize(header.size, header.tile_size, header.n_tiles) ||
+      step.GetSize().Area() == 0)
+    /* Cache files always store the step grid; refuse overview-only. */
     throw std::runtime_error("Terrain cache grids exceed size budget");
   bounds = header.bounds;
   if (!bounds.IsValid())

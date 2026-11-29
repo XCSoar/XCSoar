@@ -91,10 +91,11 @@ private:
   std::unordered_map<const AbstractAirspace *, GeoPolyCache>
     geo_poly_cache;
 
+  /** Running resident size of #geo_poly_cache + #triangle_cache. */
+  std::size_t airspace_cache_bytes = 0;
+
   std::vector<VisibleAirspace> visible_airspaces;
   GeoBounds visible_bounds = GeoBounds::Invalid();
-  unsigned visible_lod = ~0u;
-  unsigned visible_settings_key = 0;
   Serial visible_airspaces_serial;
   Serial visible_warning_serial;
 
@@ -154,12 +155,11 @@ public:
 #else
     triangle_cache.clear();
     geo_poly_cache.clear();
+    airspace_cache_bytes = 0;
     visible_airspaces.clear();
     visible_airspaces.shrink_to_fit();
     visible_airspaces_overflow = false;
     visible_bounds = GeoBounds::Invalid();
-    visible_lod = ~0u;
-    visible_settings_key = 0;
 #endif
   }
 
@@ -177,13 +177,27 @@ public:
                             const AirspacePolygon &airspace,
                             bool skip_triangulate) noexcept;
 
-  GeoPolyCache &GetGeoPoly(const AbstractAirspace &airspace) noexcept {
-    return geo_poly_cache[&airspace];
-  }
+  /**
+   * Fill or reuse the geographic ring for @p airspace.  Failed fills
+   * do not leave empty map entries.  Updates #airspace_cache_bytes.
+   */
+  [[nodiscard]] bool
+  EnsureGeoPoly(const AbstractAirspace &airspace,
+                GeoPolyCache *&cache) noexcept;
 
   [[nodiscard]] bool
   HasGeoPoly(const AbstractAirspace &airspace) const noexcept {
     return geo_poly_cache.find(&airspace) != geo_poly_cache.end();
+  }
+
+  /** Adjust #airspace_cache_bytes after padding capacity changes. */
+  void AdjustCacheBytes(std::size_t old_bytes,
+                        std::size_t new_bytes) noexcept {
+    if (old_bytes > airspace_cache_bytes)
+      airspace_cache_bytes = 0;
+    else
+      airspace_cache_bytes -= old_bytes;
+    airspace_cache_bytes += new_bytes;
   }
 
   /** Drop cold / oversized polygon geometry to stay under the cap. */

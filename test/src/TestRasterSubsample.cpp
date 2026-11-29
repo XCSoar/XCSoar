@@ -2,6 +2,7 @@
 // Copyright The XCSoar Project
 
 #include "Terrain/RasterTileCache.hpp"
+#include "Terrain/RasterTraits.hpp"
 #include "TestUtil.hpp"
 
 extern "C" {
@@ -15,14 +16,14 @@ extern "C" {
  */
 int main()
 {
-  plan_tests(3);
+  plan_tests(7);
 
   constexpr unsigned WIDTH = 257;
   constexpr unsigned HEIGHT = 256;
   constexpr unsigned TILE = 256;
 
   RasterTileCache cache;
-  cache.SetSize({WIDTH, HEIGHT}, {TILE, TILE}, {2, 1});
+  ok1(cache.SetSize({WIDTH, HEIGHT}, {TILE, TILE}, {2, 1}));
   cache.SetLatLonBounds(-0.25, 0.25, -0.25, 0.25);
   ok1(cache.IsValid());
 
@@ -41,6 +42,22 @@ int main()
 
   ok1(h_near > 0);
   ok1(h_near != h_far);
+
+  /* Overview still has height variation on the trailing column. */
+  const int o_near =
+    cache.GetInterpolatedHeight(
+      {TILE << RasterTraits::SUBPIXEL_BITS,
+       2u << RasterTraits::SUBPIXEL_BITS}).GetValueOr0();
+  const int o_far =
+    cache.GetInterpolatedHeight(
+      {TILE << RasterTraits::SUBPIXEL_BITS,
+       80u << RasterTraits::SUBPIXEL_BITS}).GetValueOr0();
+  ok1(o_near != o_far);
+
+  /* Oversized DEM: SetSize must reject (overview alone too big). */
+  RasterTileCache huge;
+  ok1(!huge.SetSize({1u << 20, 1u << 20}, {TILE, TILE}, {1, 1}));
+  ok1(!huge.IsValid());
 
   return exit_status();
 }

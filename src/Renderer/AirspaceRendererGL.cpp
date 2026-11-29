@@ -646,13 +646,10 @@ private:
     if (!clip.Overlaps(airspace.GetGeoBounds()))
       return true;
 
-    auto &cache = owner.GetGeoPoly(airspace);
-    if (!FillGeoRing(airspace.GetPoints(), cache))
+    AirspaceRenderer::GeoPolyCache *cache_ptr = nullptr;
+    if (!owner.EnsureGeoPoly(airspace, cache_ptr))
       return false;
-    owner.TrimAirspaceCaches();
-    if (!owner.HasGeoPoly(airspace))
-      /* Evicted under the shared byte budget — fall back. */
-      return false;
+    auto &cache = *cache_ptr;
 
     const AirspaceClassRendererSettings &class_settings =
       settings.classes[as_type_or_class];
@@ -674,10 +671,16 @@ private:
       SetGeoModelview(wproj, cache.origin);
 
       if (!fill_airspace) {
+        const std::size_t before =
+          std::size_t(cache.ring.capacity()) * sizeof(FloatPoint2D) +
+          std::size_t(cache.padding.capacity()) * sizeof(FloatPoint2D);
         EnsureGeoPadding(cache, wproj,
                          float(look.thick_pen.GetWidth()));
-        owner.TrimAirspaceCaches();
-        if (!owner.HasGeoPoly(airspace) || cache.padding_n == 0)
+        const std::size_t after =
+          std::size_t(cache.ring.capacity()) * sizeof(FloatPoint2D) +
+          std::size_t(cache.padding.capacity()) * sizeof(FloatPoint2D);
+        owner.AdjustCacheBytes(before, after);
+        if (cache.padding_n == 0)
           return false;
         SetFillStencil();
         canvas.DrawFilledTriangles(cache.padding.data(),
@@ -1088,12 +1091,10 @@ private:
     if (!clip.Overlaps(airspace.GetGeoBounds()))
       return true;
 
-    auto &cache = owner.GetGeoPoly(airspace);
-    if (!FillGeoRing(airspace.GetPoints(), cache))
+    AirspaceRenderer::GeoPolyCache *cache_ptr = nullptr;
+    if (!owner.EnsureGeoPoly(airspace, cache_ptr))
       return false;
-    owner.TrimAirspaceCaches();
-    if (!owner.HasGeoPoly(airspace))
-      return false;
+    auto &cache = *cache_ptr;
 
     const auto &wproj =
       static_cast<const WindowProjection &>(projection);
@@ -1234,49 +1235,88 @@ private:
   }
 };
 
+static std::size_t
+GeoPolyBytes(const AirspaceRenderer::GeoPolyCache &c) noexcept
+{
+  return std::size_t(c.ring.capacity()) * sizeof(FloatPoint2D) +
+    std::size_t(c.padding.capacity()) * sizeof(FloatPoint2D);
+}
+
+bool
+AirspaceRenderer::EnsureGeoPoly(const AbstractAirspace &airspace,
+                                GeoPolyCache *&cache) noexcept
+{
+  auto it = geo_poly_cache.find(&airspace);
+  if (it != geo_poly_cache.end()) {
+    if (!FillGeoRing(airspace.GetPoints(), it->second))
+      return false;
+    cache = &it->second;
+    return true;
+  }
+
+  GeoPolyCache built;
+  if (!FillGeoRing(airspace.GetPoints(), built))
+    return false;
+
+  const std::size_t bytes = GeoPolyBytes(built);
+  if (bytes > MAX_AIRSPACE_CACHE_BYTES)
+    return false;
+
+  it = geo_poly_cache.emplace(&airspace, std::move(built)).first;
+  airspace_cache_bytes += GeoPolyBytes(it->second);
+  cache = &it->second;
+  return true;
+}
+
 void
 AirspaceRenderer::TrimAirspaceCaches() noexcept
 {
-  auto estimate = [this]() noexcept {
-    std::size_t bytes = 0;
-    for (const auto &e : geo_poly_cache)
-      bytes += std::size_t(e.second.ring.capacity()) * sizeof(FloatPoint2D) +
-        std::size_t(e.second.padding.capacity()) * sizeof(FloatPoint2D);
-    for (const auto &e : triangle_cache)
-      bytes += std::size_t(e.second.indices.capacity()) * sizeof(uint16_t);
-    return bytes;
-  };
-
-  if (estimate() <= MAX_AIRSPACE_CACHE_BYTES)
+  if (airspace_cache_bytes <= MAX_AIRSPACE_CACHE_BYTES)
     return;
 
-  /* Drop geometry that is not in the current candidate set first. */
-  std::unordered_set<const AbstractAirspace *> keep;
-  keep.reserve(visible_airspaces.size());
-  for (const auto &e : visible_airspaces)
-    keep.insert(e.airspace);
+  /* Drop geometry that is not in the current candidate set first.
+     DrawInternal fills visible_airspaces even on overflow so this
+     frame's painted set is kept. */
+  if (!visible_airspaces.empty()) {
+    std::unordered_set<const AbstractAirspace *> keep;
+    keep.reserve(visible_airspaces.size());
+    for (const auto &e : visible_airspaces)
+      keep.insert(e.airspace);
 
-  auto drop_cold = [&keep](auto &cache) noexcept {
-    for (auto it = cache.begin(); it != cache.end();) {
+    for (auto it = geo_poly_cache.begin(); it != geo_poly_cache.end();) {
       if (keep.contains(it->first))
         ++it;
-      else
-        it = cache.erase(it);
+      else {
+        airspace_cache_bytes -= GeoPolyBytes(it->second);
+        it = geo_poly_cache.erase(it);
+      }
     }
-  };
-  drop_cold(geo_poly_cache);
-  drop_cold(triangle_cache);
+    for (auto it = triangle_cache.begin(); it != triangle_cache.end();) {
+      if (keep.contains(it->first))
+        ++it;
+      else {
+        airspace_cache_bytes -=
+          std::size_t(it->second.indices.capacity()) * sizeof(uint16_t);
+        it = triangle_cache.erase(it);
+      }
+    }
+  }
 
-  /* Still over: evict arbitrary remaining entries until under budget.
-     Draw rebuilds on-screen geometry; a single ring larger than the
-     cap is drawn uncached. */
-  while (estimate() > MAX_AIRSPACE_CACHE_BYTES) {
-    if (!geo_poly_cache.empty())
-      geo_poly_cache.erase(geo_poly_cache.begin());
-    else if (!triangle_cache.empty())
-      triangle_cache.erase(triangle_cache.begin());
-    else
+  /* Still over: evict arbitrary remaining entries until under budget. */
+  while (airspace_cache_bytes > MAX_AIRSPACE_CACHE_BYTES) {
+    if (!geo_poly_cache.empty()) {
+      auto it = geo_poly_cache.begin();
+      airspace_cache_bytes -= GeoPolyBytes(it->second);
+      geo_poly_cache.erase(it);
+    } else if (!triangle_cache.empty()) {
+      auto it = triangle_cache.begin();
+      airspace_cache_bytes -=
+        std::size_t(it->second.indices.capacity()) * sizeof(uint16_t);
+      triangle_cache.erase(it);
+    } else {
+      airspace_cache_bytes = 0;
       break;
+    }
   }
 }
 
@@ -1307,10 +1347,8 @@ AirspaceRenderer::PrepareCachedPolygon(MapCanvas &canvas,
       return canvas.PreparePolygon(points, true);
 
     it = triangle_cache.emplace(&airspace, std::move(built)).first;
-    TrimAirspaceCaches();
-    it = triangle_cache.find(&airspace);
-    if (it == triangle_cache.end())
-      return canvas.PreparePolygon(points, true);
+    airspace_cache_bytes +=
+      std::size_t(it->second.indices.capacity()) * sizeof(uint16_t);
   }
 
   if (it->second.ok)
@@ -1321,19 +1359,6 @@ AirspaceRenderer::PrepareCachedPolygon(MapCanvas &canvas,
   /* Degenerate / self-touching: even-odd clip path.  Do not ear-clip
      again every frame. */
   return canvas.PreparePolygon(points, true);
-}
-
-static unsigned
-AirspaceVisSettingsKey(const AirspaceRendererSettings &s) noexcept
-{
-  unsigned h = unsigned(s.fill_mode);
-  h = h * 33u + unsigned(s.altitude_mode);
-  h = h * 33u + s.clip_altitude;
-  for (unsigned i = 0; i < AIRSPACECLASSCOUNT; ++i) {
-    h = h * 33u + unsigned(s.classes[i].display);
-    h = h * 33u + unsigned(s.classes[i].fill_mode);
-  }
-  return h;
 }
 
 static bool
@@ -1373,17 +1398,14 @@ AirspaceRenderer::UpdateVisibleAirspaces(const WindowProjection &projection,
                                          const AirspacePredicate &visible) noexcept
 {
   const unsigned lod = MapLod(projection.GetMapScale());
-  const unsigned settings_key = AirspaceVisSettingsKey(settings);
   const GeoBounds screen = projection.GetScreenBounds();
   const auto view = projection.GetGeoQuadrilateral();
 
-  /* Spatial keys only — altitude is applied below each draw so a
-     fractional MSL floor crossing cannot keep a stale hide. */
+  /* Spatial keys only — altitude / fill / settings are applied each
+     draw so a fractional MSL floor crossing cannot keep a stale hide. */
   const bool spatial_hit =
     airspaces->GetSerial() == visible_airspaces_serial &&
     awc.GetSerial() == visible_warning_serial &&
-    lod == visible_lod &&
-    settings_key == visible_settings_key &&
     MapLodQuadInside(visible_bounds, view);
 
   if (!spatial_hit) {
@@ -1391,19 +1413,14 @@ AirspaceRenderer::UpdateVisibleAirspaces(const WindowProjection &projection,
     if (airspaces->GetSerial() != visible_airspaces_serial) {
       triangle_cache.clear();
       geo_poly_cache.clear();
+      airspace_cache_bytes = 0;
     }
 
     visible_airspaces_serial = airspaces->GetSerial();
     visible_warning_serial = awc.GetSerial();
-    visible_lod = lod;
-    visible_settings_key = settings_key;
     visible_bounds = screen.Scale(VIS_BOUNDS_SCALE);
-    {
-      std::vector<VisibleAirspace> empty;
-      visible_airspaces.swap(empty);
-    }
+    visible_airspaces.clear();
     visible_airspaces_overflow = false;
-    visible_airspaces.reserve(MAX_VISIBLE_AIRSPACES);
 
     const auto range =
       airspaces->QueryWithinRange(projection.GetGeoScreenCenter(),
@@ -1421,12 +1438,8 @@ AirspaceRenderer::UpdateVisibleAirspaces(const WindowProjection &projection,
       }
       visible_airspaces.push_back({&i.GetAirspace(), false});
     }
-    if (visible_airspaces_overflow) {
-      std::vector<VisibleAirspace> empty;
-      visible_airspaces.swap(empty);
-    }
-
-    TrimAirspaceCaches();
+    if (visible_airspaces_overflow)
+      visible_airspaces.clear();
   }
 
   if (!visible_airspaces_overflow)
@@ -1447,50 +1460,45 @@ AirspaceRenderer::DrawInternal(Canvas &canvas,
   const unsigned lod = MapLod(projection.GetMapScale());
   const auto view = projection.GetGeoQuadrilateral();
 
-  auto for_each_visible = [&](auto &&fn) {
-    if (visible_airspaces_overflow) {
-      const auto range =
-        airspaces->QueryWithinRange(projection.GetGeoScreenCenter(),
-                                    projection.GetScreenDistanceMeters() *
-                                    VIS_BOUNDS_SCALE);
-      for (const auto &i : range) {
-        const AbstractAirspace &as = i.GetAirspace();
-        if (!visible(as))
-          continue;
-        fn(as, WantAreaFill(as, settings, awc, lod, view));
-      }
-      return;
+  /* Overflow: one unscaled index walk shared by clearance and paint.
+     Also fills visible_airspaces so Trim keeps this frame's set. */
+  if (visible_airspaces_overflow) {
+    visible_airspaces.clear();
+    const auto range =
+      airspaces->QueryWithinRange(projection.GetGeoScreenCenter(),
+                                  projection.GetScreenDistanceMeters());
+    for (const auto &i : range) {
+      const AbstractAirspace &as = i.GetAirspace();
+      if (!visible(as))
+        continue;
+      visible_airspaces.push_back({
+        &as, WantAreaFill(as, settings, awc, lod, view)});
     }
+  }
 
+  auto paint = [&](auto &renderer) {
     for (const auto &e : visible_airspaces) {
       if (!visible(*e.airspace))
         continue;
-      fn(*e.airspace, e.fill);
+      renderer.SetAreaFill(e.fill);
+      renderer.Visit(*e.airspace);
     }
-  };
-
-  auto paint = [&](auto &renderer) {
-    for_each_visible([&](const AbstractAirspace &as, bool fill) {
-      renderer.SetAreaFill(fill);
-      renderer.Visit(as);
-    });
   };
 
   if (settings.fill_mode == AirspaceRendererSettings::FillMode::NONE) {
     AirspaceFillRenderer renderer(canvas, projection, *this, look, awc,
                                   settings, false, false, false);
     paint(renderer);
+    TrimAirspaceCaches();
     return;
   }
 
+  /* Query each draw — a function-static would outlive Android EGL
+     surface recreation. */
   GLint stencil_bits = 0;
-  static GLint cached_stencil_bits = -1;
-  if (cached_stencil_bits < 0) {
-    glGetIntegerv(GL_STENCIL_BITS, &cached_stencil_bits);
-    if (cached_stencil_bits < 0)
-      cached_stencil_bits = 0;
-  }
-  stencil_bits = cached_stencil_bits;
+  glGetIntegerv(GL_STENCIL_BITS, &stencil_bits);
+  if (stencil_bits < 0)
+    stencil_bits = 0;
   const auto as_bench = GetMapBenchAirspace();
   bool use_even_odd = stencil_bits >= EVEN_ODD_STENCIL_BITS;
   if (as_bench == MapBenchAirspace::Cache ||
@@ -1518,13 +1526,17 @@ AirspaceRenderer::DrawInternal(Canvas &canvas,
        those areas empty.  Needs a fourth stencil bit; bit 2 is
        POLYGON_STENCIL. */
     if (stencil_bits >= 4) {
-      for_each_visible([&](const AbstractAirspace &as, bool) {
-        renderer.VisitClearance(as);
-      });
+      for (const auto &e : visible_airspaces) {
+        if (!visible(*e.airspace))
+          continue;
+        renderer.VisitClearance(*e.airspace);
+      }
     }
 
     paint(renderer);
   }
+
+  TrimAirspaceCaches();
 }
 
 #endif /* ENABLE_OPENGL */

@@ -65,21 +65,9 @@ TerrainThread::Tick() noexcept
     last_lod = lod;
   }
 
-  if (center.IsValid() && !IsStopped()) {
-    const ScopeUnlock unlock(mutex);
-    if (lod > 0) {
-      const double f =
-        MapLodRepresentativeMapScale(lod - 1) /
-        MapLodRepresentativeMapScale(lod);
-      terrain.UpdateTiles(center, radius * f, pixel_size * f);
-    }
-    if (lod + 1 < MAP_LOD_COUNT) {
-      const double f =
-        MapLodRepresentativeMapScale(lod + 1) /
-        MapLodRepresentativeMapScale(lod);
-      terrain.UpdateTiles(center, radius * f, pixel_size * f);
-    }
-  }
+  /* Neighbouring-band JPEG2000 passes were dropped: each tick already
+     loads the current band, and two extra decode passes dominate on
+     slow CPUs (Pi 3 / Cubieboard). */
 
   /* notify the client */
   if (callback) {
