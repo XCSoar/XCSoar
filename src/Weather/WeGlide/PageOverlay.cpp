@@ -454,6 +454,10 @@ public:
     canvas.Select(*font);
     canvas.SetBackgroundTransparent();
     const Color ink = HasColors() ? COLOR_WHITE : COLOR_BLACK;
+    /* windows.h renames this after Canvas.hpp has cleared it. */
+#ifdef DrawText
+#undef DrawText
+#endif
     const auto paint = [&](PixelPoint at, std::string_view text) {
       if (HasColors()) {
         canvas.SetTextColor(COLOR_BLACK);
