@@ -230,7 +230,13 @@ struct TrafficList {
   }
 
   /**
-   * Is set if traffic is present and closer than 4Km.
+   * Small radar shows a target only inside this distance (metres).
+   * The gauge itself opens when any target is inside it.
+   */
+  static constexpr unsigned CLOSE_RANGE_METRES = 4000;
+
+  /**
+   * Is set if traffic is present and closer than #CLOSE_RANGE_METRES.
    */
   bool InCloseRange() const noexcept;
 };

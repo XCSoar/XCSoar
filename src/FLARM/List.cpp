@@ -25,5 +25,5 @@ bool
 TrafficList::InCloseRange() const noexcept
 {
   return std::any_of(list.begin(), list.end(), [](const auto &traffic)
-    { return traffic.distance < (RoughDistance)4000; });
+    { return traffic.distance < RoughDistance(CLOSE_RANGE_METRES); });
 }
