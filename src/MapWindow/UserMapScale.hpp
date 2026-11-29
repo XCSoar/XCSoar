@@ -57,8 +57,8 @@ PhaseMapScale(double speed, bool circling,
 
 /**
  * True when a climb's scale should move to @p next.
- * One zoom step is a factor of sqrt(2); a smaller change stays put
- * so the map does not chase every sample of the turn.
+ * The circle must roughly double or halve.  A smaller change stays
+ * put so a wobble in the turn does not move the map.
  */
 [[nodiscard]] [[gnu::const]]
 constexpr bool
@@ -70,7 +70,7 @@ CirclingScaleChanged(double current, double next) noexcept
     return true;
 
   const double ratio = next > current ? next / current : current / next;
-  return ratio >= 1.41421356237;
+  return ratio >= 2.;
 }
 
 /**
