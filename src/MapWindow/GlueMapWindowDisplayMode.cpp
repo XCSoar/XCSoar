@@ -376,8 +376,16 @@ GlueMapWindow::SaveDisplayModeScales() noexcept
   Profile::Set(ProfileKeys::CruiseMapScale, (int)(settings.cruise_scale * 10000));
 }
 
-inline void
-GlueMapWindow::SwitchZoomClimb() noexcept
+void
+GlueMapWindow::HoldClimbZoom() noexcept
+{
+  if (CommonInterface::GetUIState().display_mode == DisplayMode::CIRCLING &&
+      CommonInterface::GetMapSettings().circle_zoom_enabled)
+    climb_zoom_held = true;
+}
+
+void
+GlueMapWindow::SwitchZoomClimb(bool follow) noexcept
 {
   const MapSettings &settings = CommonInterface::GetMapSettings();
 
@@ -386,6 +394,9 @@ GlueMapWindow::SwitchZoomClimb() noexcept
 
   const bool circling =
     CommonInterface::GetUIState().display_mode == DisplayMode::CIRCLING;
+  if (follow && (!circling || climb_zoom_held))
+    return;
+
   const auto &polar =
     CommonInterface::GetComputerSettings().polar.glide_polar_task;
   if (polar.IsValid()) {
@@ -413,19 +424,29 @@ GlueMapWindow::SwitchZoomClimb() noexcept
       }
       if (calculated.wind_available && calculated.wind.norm > 0)
         wind = calculated.wind.norm;
+
+      /* A later sample must not replace a measured turn with the
+         30 degree guess.  The entry still uses that guess. */
+      if (follow && !(turn_rate > 0))
+        return;
     }
 
     const double scale = PhaseMapScale(speed, circling, turn_rate, wind);
     if (scale > 0) {
+      const double current = visible_projection.IsValid()
+        ? visible_projection.GetMapScale() : 0;
       /* Straight flight shows two minutes at minimum speed.  A climb
-         shows the turn being flown.  A manual zoom stays until the
-         next change. */
-      SetFreeMapScale(scale);
+         shows the turn being flown and follows it when the circle
+         changes by a zoom step.  A manual zoom stays until the climb
+         ends. */
+      if (!follow || CirclingScaleChanged(current, scale))
+        SetFreeMapScale(scale);
       return;
     }
   }
 
-  RestoreMapScale();
+  if (!follow)
+    RestoreMapScale();
 }
 
 void
@@ -443,6 +464,9 @@ GlueMapWindow::UpdateDisplayMode() noexcept
 
   last_display_mode = new_mode;
 
+  if (!is_circling)
+    climb_zoom_held = false;
+
   if (is_circling != was_circling)
     switch_zoom_climb_pending = true;
 
@@ -451,8 +475,10 @@ GlueMapWindow::UpdateDisplayMode() noexcept
      the scale away - apply the switch once pan mode is left */
   if (switch_zoom_climb_pending && !IsPanning() && !GestureOwnsMap()) {
     switch_zoom_climb_pending = false;
-    SwitchZoomClimb();
-  }
+    SwitchZoomClimb(false);
+  } else if (is_circling && was_circling &&
+             !IsPanning() && !GestureOwnsMap())
+    SwitchZoomClimb(true);
 }
 
 void

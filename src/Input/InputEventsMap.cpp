@@ -194,6 +194,7 @@ InputEvents::sub_SetZoom(double value)
 
   if (!IsPanning())
     DisableAutoZoomForManualScale();
+  map_window->HoldClimbZoom();
 
   value = ClampUserMapScale(value);
   /* SetFreeMapScale keeps the factor just applied.  SetMapScale would

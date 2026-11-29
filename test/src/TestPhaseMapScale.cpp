@@ -8,7 +8,7 @@
 int
 main()
 {
-  plan_tests(6);
+  plan_tests(11);
 
   ok1(PhaseMapScale(0, false) == 0);
   ok1(PhaseMapScale(-1, true) == 0);
@@ -32,6 +32,12 @@ main()
   const double drift = wind * 6.283185307179586 / omega;
   ok1(equals(PhaseMapScale(8.5, true, omega, wind),
              radius + drift / 8.));
+
+  ok1(!CirclingScaleChanged(100, 0));
+  ok1(CirclingScaleChanged(0, 100));
+  ok1(!CirclingScaleChanged(100, 130));
+  ok1(CirclingScaleChanged(100, 150));
+  ok1(CirclingScaleChanged(150, 100));
 
   return exit_status();
 }

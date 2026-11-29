@@ -3572,10 +3572,10 @@ msgid "Circling zoom"
 msgstr "盤轉縮放"
 
 msgid ""
-"If enabled, then the map will zoom in automatically when entering circling "
-"mode and zoom out automatically when leaving circling mode."
+"In a climb the map follows the turn being flown. Zooming by hand holds "
+"until the climb ends. Cruise and final glide show two minutes at minimum "
+"speed."
 msgstr ""
-"如果啟用，則當進入盤轉模式時，地圖將自動放大，並在離開盤轉模式時自動縮小。"
 
 msgid "Map shift reference"
 msgstr "地圖位移參考"
