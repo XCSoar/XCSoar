@@ -183,7 +183,10 @@ MaskedIcon::Draw(Canvas &canvas, PixelPoint p,
 {
   assert(IsDefined());
 
-  if (target_height == 0 || size.height == 0)
+  /* Zero asks for the native size. A zero bitmap still draws nothing. */
+  if (target_height == 0)
+    target_height = size.height;
+  if (size.height == 0)
     return;
 
   /* The unscaled Draw() ignores the text colour. This overload must
