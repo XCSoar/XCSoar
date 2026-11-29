@@ -3,10 +3,8 @@
 
 #include "SymbolButtonRenderer.hpp"
 #include "SymbolRenderer.hpp"
-#include "TextInBox.hpp"
 #include "ui/canvas/Canvas.hpp"
 #include "Look/ButtonLook.hpp"
-#include "Asset.hpp"
 
 bool
 SymbolButtonRenderer::IsSymbolCaption(const char *caption) noexcept
@@ -108,27 +106,13 @@ SymbolButtonRenderer::DrawSymbol(Canvas &canvas, PixelRect rc,
     SymbolRenderer::DrawShare(canvas, rc);
 }
 
-static void
-DrawMapOverlayFrame(Canvas &canvas, const PixelRect &rc,
-                    ButtonState state) noexcept
-{
-  /* Pressed and focused become opaque so the click reads. */
-  const bool solid = state == ButtonState::PRESSED ||
-                     state == ButtonState::FOCUSED ||
-                     state == ButtonState::SELECTED;
-  if (IsDithered() || !HasColors())
-    DrawRoundedLabel(canvas, rc);
-  else
-    DrawRoundedLabel(canvas, rc, 0xff, COLOR_WHITE, solid);
-}
-
 void
 SymbolButtonRenderer::DrawButton(Canvas &canvas, const PixelRect &rc,
                                  ButtonState state) const noexcept
 {
-  if (map_overlay)
-    DrawMapOverlayFrame(canvas, rc, state);
-  else
+  /* The overlay face is drawn by the map button. This library is
+     linked into programs that do not have DrawRoundedLabel. */
+  if (!map_overlay)
     frame_renderer.DrawButton(canvas, rc, state);
 
   if (!caption.empty())
