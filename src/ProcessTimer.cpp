@@ -232,7 +232,9 @@ SessionProcessTimer() noexcept
       lease{*backend_components->protected_task_manager};
     /* Abort keeps the Goto task.  Resume() puts that mode back. */
     const auto mode = lease->GetMode();
-    if (mode != TaskType::GOTO && mode != TaskType::ABORT &&
+    /* A simulator run leaves the saved Goto for the next Fly start. */
+    if (!is_simulator() &&
+        mode != TaskType::GOTO && mode != TaskType::ABORT &&
         Session::State().have_goto)
       Session::ClearGoto();
   }

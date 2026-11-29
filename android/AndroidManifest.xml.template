@@ -50,21 +50,19 @@
         <data android:mimeType="application/vnd.fai.igc" />
         <data android:mimeType="application/x-igc" />
       </intent-filter>
+      <!-- host is required. Without it Android ignores pathPattern
+           and this filter would claim every VIEW. -->
       <intent-filter>
         <action android:name="android.intent.action.VIEW" />
         <category android:name="android.intent.category.DEFAULT" />
-        <data android:scheme="content" />
-        <data android:scheme="file" />
-        <data android:mimeType="*/*" />
-        <data android:pathPattern=".*\\.igc" />
-        <data android:pathPattern=".*\\.IGC" />
-      </intent-filter>
-      <intent-filter>
-        <action android:name="android.intent.action.VIEW" />
-        <category android:name="android.intent.category.DEFAULT" />
-        <data android:scheme="file" />
-        <data android:pathPattern=".*\\.igc" />
-        <data android:pathPattern=".*\\.IGC" />
+        <data android:scheme="content" android:host="*"
+              android:pathPattern=".*\\.igc" />
+        <data android:scheme="content" android:host="*"
+              android:pathPattern=".*\\.IGC" />
+        <data android:scheme="file" android:host="*"
+              android:pathPattern=".*\\.igc" />
+        <data android:scheme="file" android:host="*"
+              android:pathPattern=".*\\.IGC" />
       </intent-filter>
 
       <intent-filter>
