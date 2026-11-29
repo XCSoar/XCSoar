@@ -1402,6 +1402,7 @@ AirspaceRenderer::UpdateVisibleAirspaces(const WindowProjection &projection,
       std::vector<VisibleAirspace> empty;
       visible_airspaces.swap(empty);
     }
+    visible_airspaces_overflow = false;
     visible_airspaces.reserve(MAX_VISIBLE_AIRSPACES);
 
     const auto range =
@@ -1409,21 +1410,29 @@ AirspaceRenderer::UpdateVisibleAirspaces(const WindowProjection &projection,
                                   projection.GetScreenDistanceMeters() *
                                   VIS_BOUNDS_SCALE);
 
-    /* Keep in-range airspaces up to the cap; altitude filtering
-       happens when painting so a climb across a floor can reveal
-       one. */
+    /* Cache in-range airspaces up to the cap.  Past the cap, drop the
+       truncated list and paint from the index so a warning beyond
+       the 4096th hit is not omitted.  Altitude filtering still runs
+       each draw. */
     for (const auto &i : range) {
-      if (visible_airspaces.size() >= MAX_VISIBLE_AIRSPACES)
+      if (visible_airspaces.size() >= MAX_VISIBLE_AIRSPACES) {
+        visible_airspaces_overflow = true;
         break;
+      }
       visible_airspaces.push_back({&i.GetAirspace(), false});
+    }
+    if (visible_airspaces_overflow) {
+      std::vector<VisibleAirspace> empty;
+      visible_airspaces.swap(empty);
     }
 
     TrimAirspaceCaches();
   }
 
-  for (auto &e : visible_airspaces)
-    e.fill = visible(*e.airspace) &&
-      WantAreaFill(*e.airspace, settings, awc, lod, view);
+  if (!visible_airspaces_overflow)
+    for (auto &e : visible_airspaces)
+      e.fill = visible(*e.airspace) &&
+        WantAreaFill(*e.airspace, settings, awc, lod, view);
 }
 
 void
@@ -1435,13 +1444,36 @@ AirspaceRenderer::DrawInternal(Canvas &canvas,
 {
   UpdateVisibleAirspaces(projection, settings, awc, visible);
 
-  auto paint = [&](auto &renderer) {
+  const unsigned lod = MapLod(projection.GetMapScale());
+  const auto view = projection.GetGeoQuadrilateral();
+
+  auto for_each_visible = [&](auto &&fn) {
+    if (visible_airspaces_overflow) {
+      const auto range =
+        airspaces->QueryWithinRange(projection.GetGeoScreenCenter(),
+                                    projection.GetScreenDistanceMeters() *
+                                    VIS_BOUNDS_SCALE);
+      for (const auto &i : range) {
+        const AbstractAirspace &as = i.GetAirspace();
+        if (!visible(as))
+          continue;
+        fn(as, WantAreaFill(as, settings, awc, lod, view));
+      }
+      return;
+    }
+
     for (const auto &e : visible_airspaces) {
       if (!visible(*e.airspace))
         continue;
-      renderer.SetAreaFill(e.fill);
-      renderer.Visit(*e.airspace);
+      fn(*e.airspace, e.fill);
     }
+  };
+
+  auto paint = [&](auto &renderer) {
+    for_each_visible([&](const AbstractAirspace &as, bool fill) {
+      renderer.SetAreaFill(fill);
+      renderer.Visit(as);
+    });
   };
 
   if (settings.fill_mode == AirspaceRendererSettings::FillMode::NONE) {
@@ -1486,11 +1518,9 @@ AirspaceRenderer::DrawInternal(Canvas &canvas,
        those areas empty.  Needs a fourth stencil bit; bit 2 is
        POLYGON_STENCIL. */
     if (stencil_bits >= 4) {
-      for (const auto &e : visible_airspaces) {
-        if (!visible(*e.airspace))
-          continue;
-        renderer.VisitClearance(*e.airspace);
-      }
+      for_each_visible([&](const AbstractAirspace &as, bool) {
+        renderer.VisitClearance(as);
+      });
     }
 
     paint(renderer);

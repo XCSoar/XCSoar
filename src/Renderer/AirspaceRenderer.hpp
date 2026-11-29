@@ -98,12 +98,20 @@ private:
   Serial visible_airspaces_serial;
   Serial visible_warning_serial;
 
+  /**
+   * True when the in-range query exceeded #MAX_VISIBLE_AIRSPACES.
+   * Paint then walks the airspace index each draw so a warning past
+   * the cap is not dropped by a truncated candidate list.
+   */
+  bool visible_airspaces_overflow = false;
+
   static constexpr double VIS_BOUNDS_SCALE = 2;
 
   /**
-   * Cap on in-range paint candidates.  Each entry is a pointer plus a
-   * fill flag (about 16 bytes); 4096 entries are about 64 KiB and
-   * bound an overview query that would otherwise retain every match.
+   * Cap on cached in-range paint candidates.  Each entry is a pointer
+   * plus a fill flag (about 16 bytes); 4096 entries are about 64 KiB.
+   * Past this count, #visible_airspaces_overflow forces an uncached
+   * index walk instead of truncating.
    */
   static constexpr unsigned MAX_VISIBLE_AIRSPACES = 4096;
 #endif
@@ -148,6 +156,7 @@ public:
     geo_poly_cache.clear();
     visible_airspaces.clear();
     visible_airspaces.shrink_to_fit();
+    visible_airspaces_overflow = false;
     visible_bounds = GeoBounds::Invalid();
     visible_lod = ~0u;
     visible_settings_key = 0;
