@@ -4,9 +4,11 @@
 #include "ShowButton.hpp"
 #include "Renderer/ButtonRenderer.hpp"
 #include "Renderer/SymbolButtonRenderer.hpp"
+#include "Renderer/TextInBox.hpp"
 #include "Look/ButtonLook.hpp"
 #include "Input/InputEvents.hpp"
 #include "PageActions.hpp"
+#include "Asset.hpp"
 
 #include <memory>
 
@@ -23,6 +25,20 @@
  * Map overlay buttons (menu, QuickMenu, zoom) are hidden on special
  * pages; see PageActions::AllowMapOverlayButtons().
  */
+static void
+DrawMapOverlayFrame(Canvas &canvas, const PixelRect &rc,
+                    ButtonState state) noexcept
+{
+  /* Pressed and focused become opaque so the click reads. */
+  const bool solid = state == ButtonState::PRESSED ||
+                     state == ButtonState::FOCUSED ||
+                     state == ButtonState::SELECTED;
+  if (IsDithered() || !HasColors())
+    DrawRoundedLabel(canvas, rc);
+  else
+    DrawRoundedLabel(canvas, rc, 0xff, COLOR_WHITE, solid);
+}
+
 class ShowMapOverlayButtonRenderer : public ButtonRenderer {
   std::unique_ptr<ButtonRenderer> inner;
 
@@ -39,6 +55,7 @@ public:
     if (!PageActions::AllowMapOverlayButtons())
       return;
 
+    DrawMapOverlayFrame(canvas, rc, state);
     inner->DrawButton(canvas, rc, state);
   }
 };
