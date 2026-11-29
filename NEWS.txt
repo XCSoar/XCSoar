@@ -56,9 +56,9 @@ Version 7.47 - not yet released
     airspeed
   - glide the map when panning with the cursor keys, the same way
     keyboard zoom moves
-  - keep the panel's own dots per inch when both axes agree, so
-    buttons stay the right size on a phone whose Android density
-    is one step higher
+  - keep the panel's own dots per inch for buttons when both axes
+    agree, so a phone whose Android density is one step higher does
+    not draw them an inch tall. Text stays on that density
   - size dialog rows and buttons to at least 30 pt on a mouse,
     the same as on a touch screen #3021
   - fix the progress dialog staying on the light splash colours

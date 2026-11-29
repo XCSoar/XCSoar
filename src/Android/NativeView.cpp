@@ -140,9 +140,10 @@ NativeView::NativeView(JNIEnv *env, jobject _obj,
   /* xdpi/ydpi belong to the real display, not the surface.  A rotated
      or multi-window surface can disagree with that pixel grid. */
   const PixelSize display_size{_display_width, _display_height};
-  const auto dpi = Display::SanitizeDisplayDpi(display_size,
-                                               {_xdpi, _ydpi},
-                                               _density_dpi);
+  const auto sanitized = Display::SanitizeDisplayDpi(display_size,
+                                                     {_xdpi, _ydpi},
+                                                     _density_dpi);
+  const auto dpi = sanitized.dpi;
   if (dpi.x != _xdpi || dpi.y != _ydpi)
     LogFmt("Corrected display DPI {}x{} (density {}) -> {}x{}",
            _xdpi, _ydpi, _density_dpi, dpi.x, dpi.y);
@@ -155,8 +156,10 @@ NativeView::NativeView(JNIEnv *env, jobject _obj,
   /* setTextSize() is already framebuffer pixels from this DPI.
      Scaling the em or adding letter-spacing from the OEM axes
      stretches the run and changes bold and regular by different
-     ratios. */
-  Display::ProvideDPI(dpi.x, dpi.y);
+     ratios.  Type uses the density when geometry kept the
+     measurement, so map labels stay the size they had. */
+  Display::ProvideDPI(dpi.x, dpi.y,
+                      sanitized.font.x, sanitized.font.y);
 }
 
 static void
