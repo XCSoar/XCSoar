@@ -62,10 +62,19 @@ public:
    */
   void RevokeClearance(ConstAirspacePtr airspace) noexcept;
 
+  /**
+   * Highlight the first Revoke button.  The map keeps the keyboard
+   * focus and offers keys here.
+   *
+   * @return false if no row has a Revoke button
+   */
+  bool FocusFirstButton() noexcept;
+
   /* virtual methods from class Widget */
   PixelSize GetMinimumSize() const noexcept override;
   PixelSize GetMaximumSize() const noexcept override;
   void Prepare(ContainerWindow &parent, const PixelRect &rc) noexcept override;
+  bool KeyPress(unsigned key_code) noexcept override;
 
 private:
   AirspaceWarningMonitor &monitor;

@@ -20,6 +20,7 @@
 #include "Gauge/GaugeThermalAssistant.hpp"
 #include "Gauge/GlueGaugeVario.hpp"
 #include "Form/Form.hpp"
+#include "Monitor/CurrentAirspacesWidget.hpp"
 #include "Widget/QuestionWidget.hpp"
 #include "Widget/Widget.hpp"
 #include "Widget/WindowWidget.hpp"
@@ -1560,21 +1561,25 @@ MainWindow::OnMouseMove(PixelPoint p, unsigned keys) noexcept
 }
 
 inline /**
- * Let a #QuestionWidget overlay take the cursor keys.  Other overlays
- * (e.g. the list of current airspaces) are not operated with keys.
- * Only on devices with cursor keys: elsewhere the selection would not
- * be drawn (see Button::GetState()), e.g. after the Android "back"
- * button.
+ * Let a bottom overlay take the cursor keys: a #QuestionWidget, or
+ * the clearance list's Revoke button.  Only on devices with cursor
+ * keys: elsewhere the selection would not be drawn (see
+ * Button::GetState()), e.g. after the Android "back" button.
  */
 static bool
 TakeCursorKeys(WindowWidget *widget) noexcept
 {
-  if (!HasCursorKeys())
+  if (!HasCursorKeys() || widget == nullptr ||
+      !widget->GetWindow().IsVisible())
     return false;
 
-  auto *question = dynamic_cast<QuestionWidget *>(widget);
-  return question != nullptr && question->GetWindow().IsVisible() &&
-    question->FocusButton(0);
+  if (auto *question = dynamic_cast<QuestionWidget *>(widget))
+    return question->FocusButton(0);
+
+  if (auto *current = dynamic_cast<CurrentAirspacesWidget *>(widget))
+    return current->FocusFirstButton();
+
+  return false;
 }
 
 bool
