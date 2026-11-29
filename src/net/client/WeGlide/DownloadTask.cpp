@@ -20,7 +20,7 @@
 
 #include <boost/json.hpp>
 
-#include <cassert>
+#include <stdexcept>
 #include <string>
 
 using std::string_view_literals::operator""sv;
@@ -99,13 +99,22 @@ Co::Task<std::unique_ptr<OrderedTask>>
 DownloadDeclaredTask(CurlGlobal &curl, const WeGlideSettings &settings,
                      const TaskBehaviour &task_behaviour,
                      const Waypoints *waypoints,
-                     ProgressListener &progress)
+                     ProgressListener &progress,
+                     std::string_view access_token,
+                     uint32_t user_id)
 {
-  assert(settings.pilot_id != 0);
+  const uint32_t id = user_id != 0 ? user_id : settings.pilot_id;
+  if (id == 0)
+    throw std::runtime_error{"No WeGlide user id"};
 
   const auto url = FmtBuffer<256>("{}/task/declaration/{}?cup=false&tsk=true",
-                                  settings.default_url, settings.pilot_id);
-  return DownloadTask(curl, CurlEasy{url}, {},
+                                  settings.default_url, id);
+  std::string authorization;
+  if (!access_token.empty()) {
+    authorization = "Authorization: Bearer ";
+    authorization.append(access_token);
+  }
+  return DownloadTask(curl, CurlEasy{url}, std::move(authorization),
                       task_behaviour, waypoints,
                       progress);
 }

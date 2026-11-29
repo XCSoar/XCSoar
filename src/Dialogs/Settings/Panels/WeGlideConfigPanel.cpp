@@ -17,15 +17,9 @@
 #include "Dialogs/Settings/WeGlideDeviceSignIn.hpp"
 #endif
 
-#include <stdio.h>
-
-// #define HAVE_WEGLIDE_PILOTNAME
-
 enum ControlIndex {
   WeGlideEnabled,
   WeGlideAutomaticUpload,
-  WeGlidePilotID,
-  WeGlidePilotBirthDate,
 #ifdef HAVE_HTTP
   WeGlideConnect,
 #endif
@@ -63,8 +57,6 @@ void
 WeGlideConfigPanel::SetEnabled(bool enabled) noexcept
 {
   SetRowEnabled(WeGlideAutomaticUpload, enabled);
-  SetRowEnabled(WeGlidePilotBirthDate, enabled);
-  SetRowEnabled(WeGlidePilotID, enabled);
 #ifdef HAVE_HTTP
   UpdateAccountButton();
 #endif
@@ -115,13 +107,6 @@ WeGlideConfigPanel::Prepare(ContainerWindow &parent,
   AddBoolean(_("Automatic Upload"), automatic_upload_help.c_str(),
              weglide.automatic_upload, this);
 
-  AddInteger(_("Pilot"),
-             _("Take this from your WeGlide Profile. Or set to 0 if not used."),
-             "%d", "%d", 1, 99999, 1, weglide.pilot_id);
-
-  AddDate(_("Pilot date of birth"), nullptr,
-          weglide.pilot_birthdate);
-
 #ifdef HAVE_HTTP
   account_button = AddButton(C_("Button", "Connect"), [this]() {
     if (WeGlideAccountConnected())
@@ -154,13 +139,6 @@ WeGlideConfigPanel::Save(bool &_changed) noexcept
   changed |= SaveValue(WeGlideAutomaticUpload,
                        ProfileKeys::WeGlideAutomaticUpload,
                        weglide.automatic_upload);
-
-  changed |= SaveValueInteger(WeGlidePilotID, ProfileKeys::WeGlidePilotID,
-                              weglide.pilot_id);
-
-  changed |= SaveValue(WeGlidePilotBirthDate,
-                       ProfileKeys::WeGlidePilotBirthDate,
-                       weglide.pilot_birthdate);
 
   changed |= SaveValue(WeGlideEnabled, ProfileKeys::WeGlideEnabled,
                        weglide.enabled);

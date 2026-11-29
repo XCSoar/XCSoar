@@ -128,8 +128,13 @@ invalid; store only the new one.
 
 ### 1.4 What the same token also allows
 
-- `POST /v1/igcfile` without `user_id` and without `date_of_birth`
-- `GET /v1/task`, including private tasks
+- `POST /v1/igcfile` without `user_id` and without `date_of_birth`.
+  The question after a logger flight download uses this when an
+  access token is usable.
+- `GET /v1/user/me` returns the numeric `id`. Store it with the
+  token (`WeGlideUserId`).
+- `GET /v1/task/declaration/{id}` and `GET /v1/task?user_id_in={id}`
+  send the bearer. The task list includes private tasks.
 
 ## 2. Tile token (about every 90 minutes)
 

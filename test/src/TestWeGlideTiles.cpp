@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright The XCSoar Project
 
+#include "net/client/WeGlide/Account.hpp"
 #include "net/client/WeGlide/Tiles.hpp"
 #include "TestUtil.hpp"
 
@@ -206,12 +207,27 @@ TestCacheDrop()
   ok1(history_drop[1] == 3);
 }
 
+static void
+TestUserId()
+{
+  const auto id = WeGlide::ParseUserId(R"({"id":42,"name":"A"})");
+  ok1(id && *id == 42u);
+  const auto later = WeGlide::ParseUserId(R"({"name":"A","id":7})");
+  ok1(later && *later == 7u);
+  ok1(!WeGlide::ParseUserId(R"({"id":0})"));
+  ok1(!WeGlide::ParseUserId(R"({"id":"no"})"));
+  ok1(!WeGlide::ParseUserId("{}"));
+  ok1(!WeGlide::ParseUserId("{"));
+  ok1(!WeGlide::ParseUserId(R"({"id":4294967296})"));
+}
+
 int
 main()
 {
-  plan_tests(27 + 32 + 9);
+  plan_tests(27 + 32 + 9 + 7);
   TestParse();
   TestUrlAndPolicy();
   TestCacheDrop();
+  TestUserId();
   return exit_status();
 }

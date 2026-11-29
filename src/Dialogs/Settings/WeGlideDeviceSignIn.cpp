@@ -144,7 +144,13 @@ StoreToken(const Net::Client::Auth::DeviceFlow &flow) noexcept
  * dialog stops it before form, headers, or the body string are
  * destroyed. status, body, and error are written on the network
  * thread and read on the UI thread from OnUi(), after the notify.
+ *
+ * This class stays in this file's anonymous namespace. SoaringScoring
+ * has its own SignInPoll; a shared name links one copy and the other
+ * dialog polls the wrong host.
  */
+namespace {
+
 struct SignInPoll final : CurlResponseHandler
 {
   Net::Client::Auth::DeviceFlow flow;
@@ -274,7 +280,9 @@ struct SignInPoll final : CurlResponseHandler
     case DeviceFlowAction::READY:
       StoreToken(flow);
       signed_in = true;
-      dialog->SetModalResult(mrOK);
+      /* mrOK would ask the page to save and stay open if it refused. */
+      dialog->Hide();
+      dialog->WndForm::SetModalResult(mrOK);
       break;
 
     case DeviceFlowAction::DENIED:
@@ -301,6 +309,8 @@ struct SignInPoll final : CurlResponseHandler
     }
   }
 };
+
+} // namespace
 
 bool
 RunWeGlideDeviceSignIn() noexcept
@@ -385,12 +395,27 @@ RunWeGlideDeviceSignIn() noexcept
 
   poll.Schedule();
   dialog.ShowModal();
+  dialog.Hide();
 
   poll.closed = true;
   timer.Cancel();
   poll.Stop();
 
   if (poll.signed_in) {
+    auto account = WeGlide::LoadAccountToken();
+    if (account.user_id == 0 && !account.access_token.empty()) {
+      try {
+        PluggableOperationEnvironment env;
+        const auto id_known =
+          ShowCoFunctionDialog(dialog.GetMainWindow(), look,
+                               _("WeGlide"),
+                               WeGlide::EnsureUserId(*Net::curl, account),
+                               &env);
+        if (id_known && *id_known)
+          WeGlide::SaveAccountToken(account);
+      } catch (...) {
+      }
+    }
     ShowMessageBox(_("Connected"), _("WeGlide"), MB_OK);
     return true;
   }

@@ -44,6 +44,7 @@
 #include "co/InvokeTask.hxx"
 #include "net/client/FlarmHub/Client.hpp"
 #include "net/client/SoaringScoring/Account.hpp"
+#include "net/client/WeGlide/Account.hpp"
 #include "net/http/Init.hpp"
 #endif
 
@@ -586,8 +587,14 @@ ExternalLogger::DownloadFlightFrom(DeviceDescriptor &device)
       CommonInterface::GetComputerSettings().weglide;
     // %s is the service name and is not translated.
     StaticString<256> question;
+    bool weglide_known = weglide_settings.pilot_id > 0;
+#ifdef HAVE_HTTP
+    if (!weglide_known)
+      weglide_known =
+        WeGlide::AccessTokenUsable(WeGlide::LoadAccountToken());
+#endif
     if (weglide_settings.enabled && weglide_settings.automatic_upload &&
-      weglide_settings.pilot_id > 0) {
+        weglide_known) {
       question.Format(_("Do you want to upload this flight to %s?"),
                       "WeGlide");
       if (ShowMessageBox(question.c_str(), _("Upload Flight"),

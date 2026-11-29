@@ -299,12 +299,12 @@ LookupMacro(std::string_view name, bool &invalid) noexcept
       return C_("Weather control", "Altitude\nList\n(F2/+)");
 
     case PageLayout::Overlay::SKYSIGHT:
+    case PageLayout::Overlay::WEGLIDE:
       return "";
 
     case PageLayout::Overlay::RASP:
     case PageLayout::Overlay::RADAR:
     case PageLayout::Overlay::SATELLITE:
-    case PageLayout::Overlay::WEGLIDE:
     case PageLayout::Overlay::NONE:
     case PageLayout::Overlay::MAX:
       return C_("Weather control", "Layer\nList\n(F2/+)");

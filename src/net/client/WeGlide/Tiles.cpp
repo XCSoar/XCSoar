@@ -2,6 +2,7 @@
 // Copyright The XCSoar Project
 
 #include "Tiles.hpp"
+#include "Account.hpp"
 
 #include <boost/json.hpp>
 
@@ -413,6 +414,25 @@ TilesToDrop(std::span<const StoredTile> tiles,
     dropped.push_back(oldest);
   }
   return dropped;
+}
+
+std::optional<uint32_t>
+ParseUserId(std::string_view json) noexcept
+{
+  try {
+    const auto body = boost::json::parse(json);
+    if (!body.is_object())
+      return std::nullopt;
+    const auto *id = body.as_object().if_contains("id");
+    if (id == nullptr)
+      return std::nullopt;
+    const auto value = ReadUint32(*id);
+    if (!value || *value == 0)
+      return std::nullopt;
+    return value;
+  } catch (...) {
+    return std::nullopt;
+  }
 }
 
 } // namespace WeGlide

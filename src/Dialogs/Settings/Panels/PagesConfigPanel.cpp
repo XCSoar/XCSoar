@@ -506,7 +506,7 @@ PageLayoutEditWidget::Prepare([[maybe_unused]] ContainerWindow &parent, [[maybe_
 #ifdef HAVE_WEATHER_OVERLAY
     { PageLayout::Overlay::RADAR, N_("Rain radar") },
     { PageLayout::Overlay::SATELLITE, N_("Satellite") },
-    { PageLayout::Overlay::WEGLIDE, N_("WeGlide") },
+    { PageLayout::Overlay::WEGLIDE, "WeGlide" },
 #endif
     nullptr
   };

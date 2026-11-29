@@ -4,6 +4,7 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -18,6 +19,8 @@ struct AccountToken {
   std::string access_token;
   std::string refresh_token;
   uint32_t access_expires_at = 0;
+  /** From `GET /v1/user/me`. Not written into the Pilot setting. */
+  uint32_t user_id = 0;
 };
 
 enum class RefreshOutcome : uint8_t {
@@ -49,16 +52,29 @@ SaveAccountToken(const AccountToken &account) noexcept;
 /**
  * Save a refresh result only when this operation still owns the
  * refresh token. A newer sign-in or refresh must not be overwritten.
- * An unchanged result is not written back.
+ * An unchanged result is not written back, unless this call learned
+ * a user id while it still owned the refresh token.
  */
 [[nodiscard]] constexpr bool
 ShouldSaveRefreshedAccount(RefreshOutcome outcome,
                            std::string_view profile_refresh,
-                           std::string_view refresh_at_start) noexcept
+                           std::string_view refresh_at_start,
+                           bool learned_user_id = false) noexcept
 {
-  return outcome != RefreshOutcome::UNCHANGED &&
-         profile_refresh == refresh_at_start;
+  return profile_refresh == refresh_at_start &&
+         (outcome != RefreshOutcome::UNCHANGED || learned_user_id);
 }
+
+/** Typed pilot id when it is set, otherwise the id from the token. */
+[[nodiscard]] constexpr uint32_t
+RequestUserId(uint32_t pilot_id, uint32_t account_user_id) noexcept
+{
+  return pilot_id != 0 ? pilot_id : account_user_id;
+}
+
+/** `id` from `GET /v1/user/me`. Zero and a missing id are rejected. */
+[[nodiscard]] std::optional<uint32_t>
+ParseUserId(std::string_view json) noexcept;
 
 /**
  * The access token can still be sent. An unset expiry is treated as
@@ -76,6 +92,8 @@ AccessTokenUsable(const AccountToken &account) noexcept;
 
 /**
  * One refresh POST when the access token is inside the margin.
+ * A second caller while that POST is running returns
+ * UNCHANGED and does not POST.
  *
  * Runs on the network thread. The caller saves @p account on the UI
  * thread after this returns. Does nothing while the sign-in dialog
@@ -83,5 +101,12 @@ AccessTokenUsable(const AccountToken &account) noexcept;
  */
 [[nodiscard]] Co::Task<RefreshOutcome>
 RefreshAccount(CurlGlobal &curl, AccountToken &account);
+
+/**
+ * Set @c account.user_id from `GET /v1/user/me` when it is still 0
+ * and an access token is present.
+ */
+[[nodiscard]] Co::Task<bool>
+EnsureUserId(CurlGlobal &curl, AccountToken &account);
 
 } // namespace WeGlide
