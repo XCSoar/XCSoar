@@ -452,9 +452,15 @@ TerrainRenderer::Generate(const WindowProjection &map_projection,
 
   /* In-band pinch, pan, and rotate that stay inside the last height
      matrix only stretch the texture.  Do not use AABB size: a twist
-     inflates GetScreenBounds() without a real zoom. */
+     inflates GetScreenBounds() without a real zoom.  Cap zoom-in
+     stretch at 2× using GetScale() (rotation-safe). */
+  const double cur_scale = map_projection.GetScale();
+  const bool stretch_ok =
+    last_projection_scale > 0 &&
+    cur_scale < 2 * last_projection_scale;
   const bool in_band_stretch =
     same_lod &&
+    stretch_ok &&
     MapLodQuadInside(old_bounds, map_projection.GetGeoQuadrilateral());
   if (!quantisation_improved &&
       in_band_stretch &&

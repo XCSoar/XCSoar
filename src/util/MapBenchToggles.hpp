@@ -50,14 +50,18 @@ enum class MapBenchAirspace {
 inline MapBenchAirspace
 GetMapBenchAirspace() noexcept
 {
-  const char *e = std::getenv("XCSOAR_BENCH_AS");
-  if (e == nullptr || *e == '\0' || std::strcmp(e, "geo") == 0)
+  /* Read once — paint paths call this per polygon. */
+  static const MapBenchAirspace value = []() noexcept {
+    const char *e = std::getenv("XCSOAR_BENCH_AS");
+    if (e == nullptr || *e == '\0' || std::strcmp(e, "geo") == 0)
+      return MapBenchAirspace::Geo;
+    if (std::strcmp(e, "clip") == 0)
+      return MapBenchAirspace::Clip;
+    if (std::strcmp(e, "cache") == 0)
+      return MapBenchAirspace::Cache;
+    if (std::strcmp(e, "ear") == 0)
+      return MapBenchAirspace::Ear;
     return MapBenchAirspace::Geo;
-  if (std::strcmp(e, "clip") == 0)
-    return MapBenchAirspace::Clip;
-  if (std::strcmp(e, "cache") == 0)
-    return MapBenchAirspace::Cache;
-  if (std::strcmp(e, "ear") == 0)
-    return MapBenchAirspace::Ear;
-  return MapBenchAirspace::Geo;
+  }();
+  return value;
 }
