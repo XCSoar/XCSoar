@@ -233,12 +233,14 @@ SkyLinesTracking::MakeTrafficRequest(uint64_t key, bool followees, bool club,
 SkyLinesTracking::LocatedTrafficRequestPacket
 SkyLinesTracking::MakeLocatedTrafficRequest(uint64_t key, bool followees,
                                            bool club, bool nearby,
-                                           ::GeoPoint location, int altitude)
+                                           ::GeoPoint location, int altitude,
+                                           uint32_t cookie)
 {
   LocatedTrafficRequestPacket packet{};
   packet.request = MakeTrafficRequest(key, followees, club, nearby);
   packet.request.header.crc = 0;
   packet.request.flags |= ToBE32(TrafficRequestPacket::FLAG_LOCATION);
+  packet.request.reserved = ToBE32(cookie);
   packet.tail.location = ExportGeoPoint(location);
   packet.tail.altitude = ToBE16(uint16_t(int16_t(altitude)));
   packet.tail.reserved = 0;

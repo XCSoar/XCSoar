@@ -157,6 +157,11 @@ struct ReceivedTrafficRequest {
    * Altitude in metres, or below 0 if the client did not send one.
    */
   int altitude;
+
+  /**
+   * #TrafficRequestPacket::reserved.  Zero for a 24-byte client.
+   */
+  uint32_t cookie;
 };
 
 /**
@@ -185,6 +190,7 @@ ImportTrafficRequest(std::span<const std::byte> datagram) noexcept
   result.nearby = flags & TrafficRequestPacket::FLAG_NEAR;
   result.location = ::GeoPoint::Invalid();
   result.altitude = -1;
+  result.cookie = FromBE32(packet.reserved);
 
   if ((flags & TrafficRequestPacket::FLAG_LOCATION) &&
       datagram.size() >= sizeof(LocatedTrafficRequestPacket)) {

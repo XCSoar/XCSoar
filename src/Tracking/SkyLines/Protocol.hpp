@@ -159,6 +159,11 @@ struct ACKPacket {
    */
   uint16_t reserved;
 
+  /**
+   * SkyLines leaves this zero, or sets #FLAG_BAD_KEY.  The XCSoar
+   * Cloud puts the traffic cookie here.  Clients that only read
+   * #id ignore it.  Zero is not a cookie.
+   */
   uint32_t flags;
 };
 
@@ -346,6 +351,11 @@ struct TrafficRequestPacket {
 
   uint32_t flags;
 
+  /**
+   * XCSoar Cloud traffic cookie copied from #ACKPacket::flags.
+   * Existing clients and SkyLines send zero.  A 24-byte request
+   * does not use it.
+   */
   uint32_t reserved;
 };
 

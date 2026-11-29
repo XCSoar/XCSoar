@@ -102,7 +102,7 @@ Server::OnDatagramReceived(Client &&client,
     if (const auto request =
           ImportTrafficRequest({(const std::byte *)data, length}))
       OnTrafficRequest(client, request->nearby, request->location,
-                       request->altitude);
+                       request->altitude, request->cookie);
     break;
 
   case USER_NAME_REQUEST:

@@ -174,10 +174,11 @@ TestTrafficRequest()
       !imported->club);
   ok1(imported && !imported->location.IsValid());
   ok1(imported && imported->altitude == -1);
+  ok1(imported && imported->cookie == 0);
 
   const ::GeoPoint where(Angle::Degrees(11.5), Angle::Degrees(48.5));
   const LocatedTrafficRequestPacket located =
-    MakeLocatedTrafficRequest(KEY, false, false, true, where, 1500);
+    MakeLocatedTrafficRequest(KEY, false, false, true, where, 1500, 0);
   ok1(sizeof(located) == 40);
   const uint32_t located_flags = FromBE32(located.request.flags);
   ok1(located_flags & TrafficRequestPacket::FLAG_NEAR);
@@ -192,9 +193,21 @@ TestTrafficRequest()
   ok1(back && back->nearby);
   ok1(back && equals(back->location, where));
   ok1(back && back->altitude == 1500);
+  ok1(back && back->cookie == 0);
+
+  constexpr uint32_t COOKIE = 0xaabbccdd;
+  const auto with_cookie =
+    MakeLocatedTrafficRequest(KEY, false, false, true, where, 1500,
+                              COOKIE);
+  ok1(sizeof(with_cookie) == 40);
+  ok1(FromBE32(with_cookie.request.reserved) == COOKIE);
+  const auto cookie_back =
+    ImportTrafficRequest(ReferenceAsBytes(with_cookie));
+  ok1(cookie_back && cookie_back->cookie == COOKIE);
+  ok1(cookie_back && equals(cookie_back->location, where));
 
   const auto no_alt = ImportTrafficRequest(ReferenceAsBytes(
-    MakeLocatedTrafficRequest(KEY, false, false, true, where, -1)));
+    MakeLocatedTrafficRequest(KEY, false, false, true, where, -1, 0)));
   ok1(no_alt && no_alt->location.IsValid());
   ok1(no_alt && no_alt->altitude == -1);
 
@@ -213,7 +226,7 @@ TestTrafficRequest()
 int
 main()
 {
-  plan_tests(9 + 13 + 4 + 3 + 21);
+  plan_tests(9 + 13 + 4 + 3 + 27);
 
   TestSkyLinesFix();
   TestOGNFix();

@@ -296,7 +296,7 @@ protected:
 
   void OnTrafficRequest(const Client &client, bool nearby,
                         const ::GeoPoint &location,
-                        int altitude) override;
+                        int altitude, uint32_t cookie) override;
 
   void OnUserNameRequest(const Client &client,
                          uint32_t user_id) override;
@@ -631,7 +631,8 @@ CloudServer::OnFix(const Client &c,
 
 void
 CloudServer::OnTrafficRequest(const Client &c, bool nearby,
-                             const ::GeoPoint &location, int altitude)
+                             const ::GeoPoint &location, int altitude,
+                             [[maybe_unused]] uint32_t cookie)
 {
   if (!nearby) {
     if (GetEnvBool("XCS_CLOUD_DEBUG"))
