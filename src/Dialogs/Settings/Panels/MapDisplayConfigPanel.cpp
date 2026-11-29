@@ -102,7 +102,9 @@ MapDisplayConfigPanel::Prepare(ContainerWindow &parent,
           this);
 
   AddBoolean(_("Circling zoom"),
-             _("If enabled, then the map will zoom in automatically when entering circling mode and zoom out automatically when leaving circling mode."),
+             _("In a climb the map follows the turn being flown. "
+               "Zooming by hand holds until the climb ends. "
+               "Cruise and final glide show two minutes at minimum speed."),
              settings_map.circle_zoom_enabled);
 
   AddEnum(_("Map shift reference"),

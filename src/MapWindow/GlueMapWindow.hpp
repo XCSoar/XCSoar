@@ -217,6 +217,9 @@ private:
    */
   bool switch_zoom_climb_pending = false;
 
+  /** Hand zoom during this climb.  Cleared on leaving the climb. */
+  bool climb_zoom_held = false;
+
   OffsetHistory offset_history;
 
   /*
@@ -483,7 +486,7 @@ private:
    */
   void DrawPageIndicator(Canvas &canvas) const noexcept;
 
-  void SwitchZoomClimb() noexcept;
+  void SwitchZoomClimb(bool follow) noexcept;
 
   void SaveDisplayModeScales() noexcept;
 
@@ -588,6 +591,9 @@ public:
   void SetMapScale(double scale) noexcept;
   void SetFreeMapScale(double scale) noexcept;
 
+  /** Keep the current scale until this climb ends. */
+  void HoldClimbZoom() noexcept;
+
   /**
    * Smoothly animate to a free map scale (keyboard / mouse wheel).
    * No-op path on builds without OpenGL: applies the scale immediately.
@@ -605,6 +611,12 @@ public:
    * A key repeat steps from here so it keeps the rest of that glide.
    */
   GeoPoint GetAnimatedPanTarget() const noexcept;
+
+  /**
+   * Scale a zoom step starts from.  A glide still in progress steps
+   * from its target, so the next press keeps the rest of that step.
+   */
+  double GetZoomStepScale() const noexcept;
 
 protected:
   DisplayMode GetDisplayMode() const noexcept {

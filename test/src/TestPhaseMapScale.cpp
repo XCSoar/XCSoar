@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright The XCSoar Project
+
+#include "MapWindow/UserMapScale.hpp"
+#include "Geo/Gravity.hpp"
+#include "TestUtil.hpp"
+
+int
+main()
+{
+  plan_tests(12);
+
+  ok1(PhaseMapScale(0, false) == 0);
+  ok1(PhaseMapScale(-1, true) == 0);
+
+  /* Two minutes at 20 m/s is 2400 m.  GetMapScale is that over 8. */
+  ok1(equals(PhaseMapScale(20, false), 20. * 15.));
+
+  /* No measured turn: 30 degrees at this speed.  The scale number
+     equals that radius. */
+  constexpr double tan_bank = 0.57735026919;
+  const double radius_30 = 20. * 20. / (GRAVITY * tan_bank);
+  ok1(equals(PhaseMapScale(20, true), radius_30));
+
+  /* 15 degrees at 8.5 m/s.  Four diameters, so the scale equals the
+     radius.  10 km/h of wind is the drift during one turn. */
+  constexpr double tan_15 = 0.267949192431;
+  const double omega = GRAVITY * tan_15 / 8.5;
+  const double radius = 8.5 / omega;
+  ok1(equals(PhaseMapScale(8.5, true, omega), radius));
+  const double wind = 10. / 3.6;
+  const double drift = wind * 6.283185307179586 / omega;
+  ok1(equals(PhaseMapScale(8.5, true, omega, wind),
+             radius + drift / 8.));
+
+  ok1(!CirclingScaleChanged(100, 0));
+  ok1(CirclingScaleChanged(0, 100));
+  ok1(!CirclingScaleChanged(100, 130));
+  ok1(!CirclingScaleChanged(100, 150));
+  ok1(CirclingScaleChanged(100, 200));
+  ok1(CirclingScaleChanged(200, 100));
+
+  return exit_status();
+}

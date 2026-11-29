@@ -194,10 +194,13 @@ InputEvents::sub_SetZoom(double value)
 
   if (!IsPanning())
     DisableAutoZoomForManualScale();
+  map_window->HoldClimbZoom();
 
   value = ClampUserMapScale(value);
+  /* SetFreeMapScale keeps the factor just applied.  SetMapScale would
+     snap back onto the fixed rung list. */
   if (HasEPaper() || IsSlowCPU()) {
-    map_window->SetMapScale(value);
+    map_window->SetFreeMapScale(value);
     map_window->QuickRedraw();
   } else
     map_window->AnimateFreeMapScale(value);
@@ -238,34 +241,13 @@ InputEvents::sub_ScaleZoom(int vswitch)
   if (!projection.IsValid())
     return;
 
-  auto value = projection.GetMapScale();
+  if (vswitch == 0)
+    return;
 
-  /* Stay on the discrete scale list when the current scale already
-     sits on a list value (or on e-ink / slow CPUs).  After a pinch the
-     scale is usually off-list; then step with free factors so zoom
-     continues from that value instead of snapping first.
-     StepMapScale(..., 0) returns the nearest list value. */
-  const bool use_scale_list = projection.HaveScaleList() &&
-    (HasEPaper() || IsSlowCPU() ||
-     (value > 0 &&
-      std::fabs(value - projection.StepMapScale(value, 0)) / value < 0.02));
-
-  if (use_scale_list) {
-    value = projection.StepMapScale(value, -vswitch);
-  } else {
-    if (vswitch == 1)
-      // zoom in a little
-      value /= M_SQRT2;
-    else if (vswitch == -1)
-      // zoom out a little
-      value *= M_SQRT2;
-    else if (vswitch == 2)
-      // zoom in a lot
-      value /= 2;
-    else if (vswitch == -2)
-      // zoom out a lot
-      value *= 2;
-  }
-
+  /* One step is half an octave, a factor of sqrt(2).  Two steps
+     is a factor of two.  Positive zooms in.  A glide still running
+     steps from its target, so the next press adds to that step. */
+  auto value = map_window->GetZoomStepScale();
+  value *= std::pow(M_SQRT1_2, vswitch);
   sub_SetZoom(value);
 }

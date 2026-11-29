@@ -6261,7 +6261,7 @@ msgstr ""
 msgid "Circling zoom"
 msgstr ""
 
-msgid "If enabled, then the map will zoom in automatically when entering circling mode and zoom out automatically when leaving circling mode."
+msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide show two minutes at minimum speed."
 msgstr ""
 
 msgid "Map shift reference"

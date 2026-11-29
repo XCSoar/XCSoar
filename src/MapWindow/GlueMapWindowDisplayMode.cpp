@@ -335,6 +335,16 @@ GlueMapWindow::GetAnimatedPanTarget() const noexcept
   return GeoPoint::Invalid();
 }
 
+double
+GlueMapWindow::GetZoomStepScale() const noexcept
+{
+#ifdef ENABLE_OPENGL
+  if (zoom_timer.IsPending() && zoom_to_map_scale > 0)
+    return zoom_to_map_scale;
+#endif
+  return visible_projection.GetMapScale();
+}
+
 void
 GlueMapWindow::RestoreMapScale() noexcept
 {
@@ -376,15 +386,86 @@ GlueMapWindow::SaveDisplayModeScales() noexcept
   Profile::Set(ProfileKeys::CruiseMapScale, (int)(settings.cruise_scale * 10000));
 }
 
-inline void
-GlueMapWindow::SwitchZoomClimb() noexcept
+void
+GlueMapWindow::HoldClimbZoom() noexcept
 {
-  const MapSettings &settings = CommonInterface::GetMapSettings();
-
+  /* A pan zoom is thrown away on leaving pan.  It must not freeze
+     circle-follow for the rest of the climb. */
   if (IsPanning())
     return;
 
-  if (settings.circle_zoom_enabled)
+  if (CommonInterface::GetUIState().display_mode == DisplayMode::CIRCLING &&
+      CommonInterface::GetMapSettings().circle_zoom_enabled)
+    climb_zoom_held = true;
+}
+
+void
+GlueMapWindow::SwitchZoomClimb(bool follow) noexcept
+{
+  const MapSettings &settings = CommonInterface::GetMapSettings();
+
+  if (IsPanning() || !settings.circle_zoom_enabled)
+    return;
+
+  const bool circling =
+    CommonInterface::GetUIState().display_mode == DisplayMode::CIRCLING;
+  /* A hand zoom during this climb stays, including one made while a
+     pinch deferred the entry.  Leaving the climb clears the hold
+     first, so cruise still changes scale. */
+  if (circling && climb_zoom_held)
+    return;
+  if (follow && !circling)
+    return;
+
+  const auto &polar =
+    CommonInterface::GetComputerSettings().polar.glide_polar_task;
+  if (polar.IsValid()) {
+    double speed = polar.GetVMin();
+    double turn_rate = 0;
+    double wind = 0;
+    if (circling) {
+      const MoreData &basic = CommonInterface::Basic();
+      const DerivedInfo &calculated = CommonInterface::Calculated();
+      /* Same 4°/s floor as the circling detector. */
+      constexpr double min_rate = 4. * 0.01745329251994;
+      const double heading_rate =
+        calculated.turn_rate_heading_smoothed.AbsoluteRadians();
+      const double track_rate =
+        calculated.turn_rate_smoothed.AbsoluteRadians();
+      if (basic.airspeed_available && basic.true_airspeed > 0 &&
+          heading_rate >= min_rate) {
+        speed = basic.true_airspeed;
+        turn_rate = heading_rate;
+      } else if (basic.ground_speed_available &&
+                 basic.ground_speed > 0 &&
+                 track_rate >= min_rate) {
+        speed = basic.ground_speed;
+        turn_rate = track_rate;
+      }
+      if (calculated.wind_available && calculated.wind.norm > 0)
+        wind = calculated.wind.norm;
+
+      /* A later sample must not replace a measured turn with the
+         30 degree guess.  The entry still uses that guess. */
+      if (follow && !(turn_rate > 0))
+        return;
+    }
+
+    const double scale = PhaseMapScale(speed, circling, turn_rate, wind);
+    if (scale > 0) {
+      const double current = visible_projection.IsValid()
+        ? visible_projection.GetMapScale() : 0;
+      /* Straight flight shows two minutes at minimum speed.  A climb
+         shows the turn being flown and follows it when the circle
+         roughly doubles or halves.  A manual zoom stays until the
+         climb ends. */
+      if (!follow || CirclingScaleChanged(current, scale))
+        SetFreeMapScale(scale);
+      return;
+    }
+  }
+
+  if (!follow)
     RestoreMapScale();
 }
 
@@ -403,6 +484,9 @@ GlueMapWindow::UpdateDisplayMode() noexcept
 
   last_display_mode = new_mode;
 
+  if (!is_circling)
+    climb_zoom_held = false;
+
   if (is_circling != was_circling)
     switch_zoom_climb_pending = true;
 
@@ -411,8 +495,10 @@ GlueMapWindow::UpdateDisplayMode() noexcept
      the scale away - apply the switch once pan mode is left */
   if (switch_zoom_climb_pending && !IsPanning() && !GestureOwnsMap()) {
     switch_zoom_climb_pending = false;
-    SwitchZoomClimb();
-  }
+    SwitchZoomClimb(false);
+  } else if (is_circling && was_circling &&
+             !IsPanning() && !GestureOwnsMap())
+    SwitchZoomClimb(true);
 }
 
 void
