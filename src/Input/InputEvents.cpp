@@ -30,6 +30,7 @@ https://xcsoar.readthedocs.io/en/latest/input_events.html
 #include "InputParser.hpp"
 #include "Interface.hpp"
 #include "MainWindow.hpp"
+#include "UIState.hpp"
 #include "Protection.hpp"
 #include "Menu/ButtonLabel.hpp"
 #include "Profile/Keys.hpp"
@@ -46,9 +47,7 @@ https://xcsoar.readthedocs.io/en/latest/input_events.html
 #include "Language/Language.hpp"
 #include "util/StringAPI.hxx"
 
-#ifdef KOBO
 #include "ui/event/KeyCode.hpp"
-#endif
 
 #include "lua/InputEvent.hpp"
 
@@ -370,8 +369,12 @@ InputEvents::processKey(unsigned key_code) noexcept
   /* the airspace warning banner and the task questions never get the
      keyboard focus, so the map and the pages offer them the key
      first; not in the menu or while panning (MODE_PAN), where the
-     keys have other jobs */
-  if (mode == MODE_DEFAULT && CommonInterface::main_window != nullptr &&
+     keys have other jobs.  Escape restores a special page before an
+     overlay sees it; eventPage() does that restore. */
+  const bool restore_page = key_code == KEY_ESCAPE &&
+    CommonInterface::GetUIState().pages.special_page.IsDefined();
+  if (mode == MODE_DEFAULT && !restore_page &&
+      CommonInterface::main_window != nullptr &&
       CommonInterface::main_window->OverlayKeyPress(key_code))
     return true;
 
