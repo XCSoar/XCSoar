@@ -437,8 +437,8 @@ GlueMapWindow::SwitchZoomClimb(bool follow) noexcept
         ? visible_projection.GetMapScale() : 0;
       /* Straight flight shows two minutes at minimum speed.  A climb
          shows the turn being flown and follows it when the circle
-         changes by a zoom step.  A manual zoom stays until the climb
-         ends. */
+         roughly doubles or halves.  A manual zoom stays until the
+         climb ends. */
       if (!follow || CirclingScaleChanged(current, scale))
         SetFreeMapScale(scale);
       return;

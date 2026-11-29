@@ -84,11 +84,11 @@ Version 7.47 - not yet released
   - make each map zoom step the same size, about 1.4 times the
     distance across the screen. Keys, buttons, swipe, and the mouse
     wheel all use that step #3555
-  - let Circling zoom follow the turn being flown, including when
-    that circle changes size during the climb, plus the wind drift
-    during one turn. Cruise and final glide show two minutes at
-    minimum speed. A zoom by hand holds until the climb ends and can
-    go closer, down to about 100 m
+  - let Circling zoom follow the turn being flown. During the climb
+    the scale moves when that circle roughly doubles or halves, plus
+    the wind drift during one turn. Cruise and final glide show two
+    minutes at minimum speed. A zoom by hand holds until the climb
+    ends and can go closer, down to about 100 m
   - draw the map scale, the contour spacing, and auto-zoom (with a
     magnifying glass) on one line, and each part of the line above
     them (PAN with a four-arrow mark, the page name, an overlay,
@@ -238,7 +238,8 @@ Version 7.47 - not yet released
     choice is saved, and task or watched waypoints stay drawn
   - describe that each map zoom step changes the distance across
     the map by the same factor, and that Circling zoom follows the
-    turn being flown, including while that circle changes size
+    turn being flown and moves when the circle roughly doubles or
+    halves
   - describe the MacCready InfoBox speed-to-fly comment as true
     airspeed, labelled TAS, and the Setup switch for indicated
     airspeed
