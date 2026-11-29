@@ -27,4 +27,7 @@ namespace SymbolRenderer
    * joined by two arms.
    */
   void DrawShare(Canvas &canvas, PixelRect rc) noexcept;
+
+  /** Circular arrow for the Android rotate suggestion. */
+  void DrawRotate(Canvas &canvas, PixelRect rc) noexcept;
 }

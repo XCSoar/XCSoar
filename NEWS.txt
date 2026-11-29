@@ -173,6 +173,8 @@ Version 7.47 - not yet released
     simulator, for the place the map is showing, every 5 seconds,
     without uploading a track
 * android
+  - draw the rotate suggestion with the same button style as the
+    map overlay buttons
   - hold the launcher icon to start in Fly or Simulator mode
   - hold the launcher icon and choose Files to open the data
     directory in the file manager
