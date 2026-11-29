@@ -109,6 +109,8 @@ Version 7.47 - not yet released
   - span the vario trail's colours over its readings without the 5 %
     strongest lift and sink, so a gust spike does not take the
     brightest colours away from the rest
+  - fix the value labels on the vario bar and the final glide bar
+    overlapping those bars
   - fix the kinked and doubled snail trail while circling with
     Trail drift on #3027
   - fix small gaps in the scaled vario snail trail in tight turns
