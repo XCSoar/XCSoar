@@ -10216,13 +10216,6 @@ msgid "Spd"
 msgstr "速度"
 
 #, c-format
-msgid "REPLAY %.0fx "
-msgstr "再生 %.0fx "
-
-msgid "REPLAY "
-msgstr "再生 "
-
-#, c-format
 msgid "%s is not available in this build."
 msgstr "このビルドでは %s を利用できません。"
 
@@ -12794,4 +12787,7 @@ msgid "No further cruise phase found."
 msgstr ""
 
 msgid "+10'"
+msgstr ""
+
+msgid "Sim"
 msgstr ""

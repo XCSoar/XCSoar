@@ -10850,13 +10850,6 @@ msgstr ""
 msgid "GPS waiting for fix"
 msgstr ""
 
-#, c-format
-msgid "REPLAY %.0fx "
-msgstr ""
-
-msgid "REPLAY "
-msgstr ""
-
 msgid "Expect early task arrival"
 msgstr ""
 
@@ -11628,4 +11621,7 @@ msgid "No further cruise phase found."
 msgstr ""
 
 msgid "+10'"
+msgstr ""
+
+msgid "Sim"
 msgstr ""

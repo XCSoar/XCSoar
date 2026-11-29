@@ -10170,13 +10170,6 @@ msgid "Spd"
 msgstr "Fart"
 
 #, c-format
-msgid "REPLAY %.0fx "
-msgstr "REPLAY %.0fx "
-
-msgid "REPLAY "
-msgstr "REPLAY "
-
-#, c-format
 msgid "%s is not available in this build."
 msgstr "%s er ikke tilgjengeligt i denne bygge."
 
@@ -12846,4 +12839,7 @@ msgid "No further cruise phase found."
 msgstr ""
 
 msgid "+10'"
+msgstr ""
+
+msgid "Sim"
 msgstr ""
