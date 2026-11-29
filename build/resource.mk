@@ -319,7 +319,7 @@ ifneq ($(TARGET),IOS)
 
 ####### permission disclosure graphics
 
-SVG_DISCLOSURE = Data/graphics/location_pin.svg Data/graphics/notification_bell.svg Data/graphics/bluetooth.svg Data/graphics/warning_triangle.svg Data/graphics/rotate.svg
+SVG_DISCLOSURE = Data/graphics/location_pin.svg Data/graphics/notification_bell.svg Data/graphics/bluetooth.svg Data/graphics/warning_triangle.svg
 PNG_DISCLOSURE_DST = $(patsubst Data/graphics/%.svg,$(DATA)/graphics2/%.png,$(SVG_DISCLOSURE))
 
 GESTURES_DST = $(addprefix $(DATA)/graphics2/gesture_, \

@@ -858,7 +858,8 @@ MainWindow::InitialiseConfigured()
       native_view != nullptr &&
       native_view->IsAutoRotateEnabled(Java::GetEnv())) {
     show_rotate_button = new ShowRotateButton();
-    show_rotate_button->Create(*this, GetShowRotateButtonRect(map_area_rect));
+    show_rotate_button->Create(*this, look->dialog.button,
+                               GetShowRotateButtonRect(map_area_rect));
     show_rotate_button->Hide();
   }
 #endif

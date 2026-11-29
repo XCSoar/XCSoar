@@ -17,7 +17,6 @@
 #include "DisplayOrientation.hpp"
 #include "Android/Main.hpp"
 #include "Android/NativeView.hpp"
-#include "Renderer/BitmapButtonRenderer.hpp"
 #include "java/Global.hxx"
 #endif
 
@@ -123,15 +122,13 @@ ShowZoomButton::OnClicked() noexcept
 
 #ifdef ANDROID
 
-#include "Resources.hpp"
-
 void
-ShowRotateButton::Create(ContainerWindow &parent, const PixelRect &rc,
+ShowRotateButton::Create(ContainerWindow &parent, const ButtonLook &look,
+                         const PixelRect &rc,
                          WindowStyle style) noexcept
 {
-  bitmap.Load(IDB_ROTATE);
-  Button::Create(parent, rc, style,
-                 std::make_unique<BitmapButtonRenderer>(bitmap, true));
+  Button::Create(parent, rc, style, MakeMapOverlaySymbolButton(look, "r"));
+  SetTransparent();
 }
 
 bool
