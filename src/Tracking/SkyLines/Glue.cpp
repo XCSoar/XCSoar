@@ -290,6 +290,16 @@ SkyLinesTracking::Glue::SendCloudTrafficRequest(const MoreData &basic)
   if (!location.IsValid())
     return;
 
+  const auto now = steady_clock::now();
+  if (cloud_cookie == 0 || now >= cloud_cookie_refresh_at) {
+    /* the snapshot waits until the ACK comes back */
+    if (cloud_client.IsConnected() && now >= cloud_ping_at) {
+      cloud_client.SendPing(cloud_ping_id++);
+      cloud_ping_at = now + seconds{5};
+    }
+    return;
+  }
+
   if (!cloud_traffic_clock.CheckAdvance(basic.clock, seconds(5)))
     return;
 

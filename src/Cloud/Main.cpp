@@ -9,6 +9,8 @@
 #include "Sender.hpp"
 #include "Serialiser.hpp"
 #include "TimeOfDay.hpp"
+#include "TrafficCookie.hpp"
+#include "Tracking/SkyLines/Assemble.hpp"
 #include "Tracking/SkyLines/Server.hpp"
 #include "Tracking/SkyLines/Protocol.hpp"
 #include "Tracking/SkyLines/Import.hpp"
@@ -29,6 +31,7 @@
 #include "util/EnvParser.hpp"
 
 #include <array>
+#include <chrono>
 #include <cstdlib>
 #include <cstring>
 #include <iostream>
@@ -36,6 +39,7 @@
 #include <iterator>
 #include <memory>
 #include <optional>
+#include <unordered_map>
 
 #include <signal.h>
 
@@ -121,6 +125,47 @@ IsTrafficRelevantToClient(const GeoPoint &client_location,
     separation >= -MAX_TRAFFIC_ALTITUDE_SEPARATION;
 }
 
+/**
+ * Source address of a located traffic reply.  4096 slots, each about
+ * 160 bytes, so the map stays around 640 kB.
+ */
+struct LocatedReplyKey {
+  static constexpr std::size_t MAX_ADDRESS = 128;
+
+  uint8_t size = 0;
+  std::array<std::byte, MAX_ADDRESS> data{};
+
+  static LocatedReplyKey From(SocketAddress address) noexcept {
+    LocatedReplyKey key;
+    if (address.IsNull() || address.GetSize() <= 0)
+      return key;
+
+    auto n = std::size_t(address.GetSize());
+    if (n > MAX_ADDRESS)
+      n = MAX_ADDRESS;
+    key.size = uint8_t(n);
+    std::memcpy(key.data.data(), address.GetAddress(), n);
+    return key;
+  }
+
+  bool operator==(const LocatedReplyKey &other) const noexcept {
+    return size == other.size &&
+      std::memcmp(data.data(), other.data.data(), size) == 0;
+  }
+};
+
+struct LocatedReplyKeyHash {
+  [[nodiscard]]
+  std::size_t operator()(const LocatedReplyKey &key) const noexcept {
+    std::size_t hash = 14695981039346656037ull;
+    for (uint8_t i = 0; i < key.size; ++i) {
+      hash ^= std::size_t(key.data[i]);
+      hash *= 1099511628211ull;
+    }
+    return hash;
+  }
+};
+
 class CloudServer final
   : public SkyLinesTracking::Server,
     CloudData,
@@ -141,6 +186,20 @@ class CloudServer final
    */
   OGNDeviceDatabase ogn_ddb;
 
+  std::array<std::byte, TRAFFIC_COOKIE_SECRET_SIZE> cookie_secret;
+
+  /** One reply time per source address.  See #LocatedReplyKey. */
+  static constexpr std::size_t MAX_LOCATED_REPLY_SLOTS = 4096;
+  std::unordered_map<LocatedReplyKey,
+                     std::chrono::steady_clock::time_point,
+                     LocatedReplyKeyHash> located_reply_at;
+
+  /**
+   * After the cookie matches: at most one snapshot per address per
+   * 5 seconds.  A forged packet never reaches this map.
+   */
+  bool AllowLocatedReply(SocketAddress address) noexcept;
+
 public:
   CloudServer(AllocatedPath &&_db_path, EventLoop &event_loop,
               SocketAddress bind_address, bool enable_ogn)
@@ -149,7 +208,8 @@ public:
      cares_channel(event_loop),
      save_timer(event_loop, BIND_THIS_METHOD(OnSaveTimer)),
      expire_timer(event_loop, BIND_THIS_METHOD(OnExpireTimer)),
-     ogn_expire_timer(event_loop, BIND_THIS_METHOD(OnOgnExpireTimer))
+     ogn_expire_timer(event_loop, BIND_THIS_METHOD(OnOgnExpireTimer)),
+     cookie_secret(ReadTrafficCookieSecret())
   {
 #ifndef _WIN32
     SignalMonitorRegister(SIGINT, BIND_THIS_METHOD(OnQuitSignal));
@@ -293,6 +353,8 @@ protected:
    */
   void ForwardToOGN(CloudClient &client,
                     const SkyLinesTracking::ReceivedFix &fix) noexcept;
+
+  void OnPing(const Client &client, unsigned id) override;
 
   void OnTrafficRequest(const Client &client, bool nearby,
                         const ::GeoPoint &location,
@@ -630,9 +692,54 @@ CloudServer::OnFix(const Client &c,
 }
 
 void
+CloudServer::OnPing(const Client &client, unsigned id)
+{
+  using namespace std::chrono;
+  const auto minute = duration_cast<minutes>(
+    system_clock::now().time_since_epoch()).count();
+  const uint32_t cookie =
+    MakeTrafficCookie(cookie_secret, client.address, client.key, minute);
+  SendPacket(client.address,
+             SkyLinesTracking::MakeAck(client.key, id, cookie));
+}
+
+bool
+CloudServer::AllowLocatedReply(SocketAddress address) noexcept
+{
+  using namespace std::chrono;
+  const auto now = steady_clock::now();
+  const auto stale_before = now - seconds{60};
+
+  if (located_reply_at.size() >= MAX_LOCATED_REPLY_SLOTS) {
+    for (auto i = located_reply_at.begin(); i != located_reply_at.end();) {
+      if (i->second < stale_before)
+        i = located_reply_at.erase(i);
+      else
+        ++i;
+    }
+  }
+
+  const auto key = LocatedReplyKey::From(address);
+  const auto it = located_reply_at.find(key);
+  if (it != located_reply_at.end()) {
+    if (now < it->second + seconds{5})
+      return false;
+
+    it->second = now;
+    return true;
+  }
+
+  if (located_reply_at.size() >= MAX_LOCATED_REPLY_SLOTS)
+    return false;
+
+  located_reply_at.emplace(key, now);
+  return true;
+}
+
+void
 CloudServer::OnTrafficRequest(const Client &c, bool nearby,
                              const ::GeoPoint &location, int altitude,
-                             [[maybe_unused]] uint32_t cookie)
+                             uint32_t cookie)
 {
   if (!nearby) {
     if (GetEnvBool("XCS_CLOUD_DEBUG"))
@@ -644,6 +751,14 @@ CloudServer::OnTrafficRequest(const Client &c, bool nearby,
   /* the position in the request is where the client wants traffic;
      it is not stored and not forwarded */
   if (location.IsValid()) {
+    using namespace std::chrono;
+    const auto minute = duration_cast<minutes>(
+      system_clock::now().time_since_epoch()).count();
+    if (!CheckTrafficCookie(cookie_secret, cookie, c.address, c.key,
+                            minute) ||
+        !AllowLocatedReply(c.address))
+      return;
+
     SendNearTrafficSnapshot(c.address, c.key, location, altitude,
                             0, "TRAFFIC_REQUEST");
     return;
