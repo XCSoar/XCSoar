@@ -3,24 +3,14 @@
 
 #pragma once
 
-#include "DisplayMode.hpp"
-
 /**
  * Clamp a continuous user map scale (keyboard, mouse wheel, pinch,
  * Lua) to the same min/max used by InputEvents::sub_SetZoom().
  *
- * @param vmin  polar minimum speed (m/s); used for the cruise
- *              "2 minute" minimum scale
+ * The closest view is about 100 m across the short edge.  Manual zoom
+ * is not held out at the cruise distance.
  */
 [[nodiscard]] [[gnu::pure]]
-double
-ClampUserMapScale(double scale, DisplayMode mode, double vmin) noexcept;
-
-/**
- * Clamp using the current display mode and polar from
- * #CommonInterface.
- */
-[[nodiscard]]
 double
 ClampUserMapScale(double scale) noexcept;
 
