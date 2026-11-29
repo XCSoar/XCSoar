@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <color name="ic_launcher_background">#FF1C1C1C</color>
+  <color name="shortcut_icon">#FFFFFFFF</color>
 </resources>
