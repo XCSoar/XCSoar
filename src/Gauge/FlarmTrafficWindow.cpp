@@ -334,6 +334,12 @@ FlarmTrafficWindow::PaintRadarTarget(Canvas &canvas,
   if (traffic.absolute_location && traffic.distance.IsZero())
     return;
 
+  /* One target inside 4 km opens the small gauge. Leave the rest,
+     out to the cloud relay range, off it. */
+  if (small &&
+      !(traffic.distance < RoughDistance(TrafficList::CLOSE_RANGE_METRES)))
+    return;
+
   // Save relative East/North
   DoublePoint2D p(traffic.relative_east, -traffic.relative_north);
 

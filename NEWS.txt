@@ -24,6 +24,8 @@ Version 7.47 - not yet released
     never over a FLARM or airspace warning. English only, off by
     default (Config → Setup → Audio, "Spoken climb rate")
 * ui
+  - leave targets farther than 4 km off the small FLARM radar. The
+    radar still opens when something is inside 4 km
   - add a ground-side shadow to the artificial horizon line so it
     stays visible on both sky and ground
   - draw the artificial-horizon aircraft reference as a yellow bar
