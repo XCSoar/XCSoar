@@ -38,7 +38,8 @@ GetMapScaleBandHeight(const Font &font) noexcept;
  */
 PixelRect
 DrawMapLabel(Canvas &canvas, const Font &font,
-            int left, int bottom, const MapLabel &label) noexcept;
+            int left, int bottom, const MapLabel &label,
+            bool outlined = false) noexcept;
 
 /**
  * Draw @p list left to right. The gap is two text paddings, the same
@@ -48,7 +49,8 @@ DrawMapLabel(Canvas &canvas, const Font &font,
 int
 DrawMapLabelRow(Canvas &canvas, const Font &font,
                int left, int bottom,
-               const MapLabelList &list) noexcept;
+               const MapLabelList &list,
+               bool outlined = false) noexcept;
 
 /**
  * How far above the bottom of the scale rectangle the condition stack
@@ -60,8 +62,9 @@ GetMapScaleAndTitleClearance(const Font &font) noexcept;
 
 /**
  * Draw the scale, then the contour spacing when @p contour_spacing_m
- * is set, then @p tail when it is set. Returns the right edge of the
- * last label, or @c rc.left when the scale is not drawn.
+ * is set, then @p tail, then @p extra, each only when it fits.
+ * Returns the right edge of the last label, or @c rc.left when the
+ * scale is not drawn.
  */
 int
 RenderMapScale(Canvas &canvas,
@@ -69,4 +72,19 @@ RenderMapScale(Canvas &canvas,
                const PixelRect &rc,
                const OverlayLook &look,
                unsigned contour_spacing_m = 0,
-               const MapLabel *tail = nullptr);
+               const MapLabel *tail = nullptr,
+               bool outlined = false,
+               const MapLabel *extra = nullptr);
+
+/**
+ * True when @p extra fits on the scale row after the scale, the
+ * contour spacing, and @p tail. False when the scale is not drawn.
+ */
+bool
+MapScaleHasRoom(Canvas &canvas,
+                const WindowProjection &projection,
+                const PixelRect &rc,
+                const OverlayLook &look,
+                unsigned contour_spacing_m,
+                const MapLabel *tail,
+                const MapLabel &extra) noexcept;

@@ -88,8 +88,10 @@ Version 7.47 - not yet released
     translucent as a NOTAM label
   - show a yellow "Battery low" with a battery symbol on the lower
     left while the internal battery is below 10% and not charging
-  - show Simulator, with a joystick symbol, and Replay, with a
-    circular arrow, as white labels at the top of that lower-left
+  - show Sim, with a joystick symbol, and Replay with its speed
+    (Replay 2x) and a circular arrow, on the map scale row when
+    they fit.
+    Otherwise they stay white labels at the top of that lower-left
     stack. Errors sit at the bottom, warnings between
   - draw the wind arrow light blue when the wind comes from an
     external sensor, grey when XCSoar estimated it
@@ -109,6 +111,9 @@ Version 7.47 - not yet released
   - span the vario trail's colours over its readings without the 5 %
     strongest lift and sink, so a gust spike does not take the
     brightest colours away from the rest
+  - draw map labels that are not a warning colour as black
+    outlined text with a white ring, icons included. Coloured
+    warnings keep their fill
   - fix the value labels on the vario bar and the final glide bar
     overlapping those bars
   - fix the kinked and doubled snail trail while circling with
@@ -204,6 +209,12 @@ Version 7.47 - not yet released
   - fix the selected row in Map elements at this location using
     black text in light mode
 * documentation
+  - describe the simulator map label as Sim and the replay label as
+    Replay with the speed, such as Replay 2x, on the map scale row
+    when they fit
+  - describe the map scale, contour spacing, page name and overlay
+    title as black text with a white outline, and coloured
+    warnings as filled labels
   - describe the map Waypoints filter: a type can be hidden, the
     choice is saved, and task or watched waypoints stay drawn
   - describe the MacCready InfoBox speed-to-fly comment as true

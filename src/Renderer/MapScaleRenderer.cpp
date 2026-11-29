@@ -13,8 +13,11 @@
 #include "util/StaticString.hxx"
 #include "util/StringBuffer.hxx"
 #include "Formatter/UserUnits.hpp"
+#include "Math/Angle.hpp"
 
+#include <algorithm>
 #include <cassert>
+#include <cmath>
 
 unsigned
 GetMapScaleBandHeight(const Font &font) noexcept
@@ -59,16 +62,54 @@ IconSlot(const MaskedIcon *icon, unsigned icon_px,
     : icon->GetScaledSize(icon_px).width + padding;
 }
 
+/**
+ * Black icon, white ring, matching outlined text. E-paper keeps the
+ * black icon. @p at is the same point MaskedIcon::Draw() takes.
+ */
+static void
+DrawOutlinedIcon(Canvas &canvas, const MaskedIcon &icon,
+                 PixelPoint at, unsigned icon_px) noexcept
+{
+  if (HasEPaper() || IsDithered()) {
+    canvas.SetTextColor(COLOR_BLACK);
+    icon.Draw(canvas, at, icon_px);
+    return;
+  }
+
+  /* same ring as RenderShadowedText */
+  const unsigned halo = std::max(1u, canvas.GetFontHeight() / 12u);
+  const unsigned n = std::clamp(4u * halo, 8u, 16u);
+
+  canvas.SetTextColor(COLOR_WHITE);
+  for (unsigned i = 0; i < n; ++i) {
+    const auto [sin, cos] =
+      (Angle::FullCircle() * (double(i) / n)).SinCos();
+    icon.Draw(canvas,
+              {at.x + (int)lround(cos * halo),
+               at.y + (int)lround(sin * halo)},
+              icon_px);
+  }
+
+  canvas.SetTextColor(COLOR_BLACK);
+  icon.Draw(canvas, at, icon_px);
+}
+
 static void
 DrawSlotIcon(Canvas &canvas, const MaskedIcon &icon,
              int slot_left, unsigned slot,
-             int top, unsigned height, unsigned icon_px) noexcept
+             int top, unsigned height, unsigned icon_px,
+             bool outlined) noexcept
 {
   const PixelSize scaled = icon.GetScaledSize(icon_px);
-  icon.Draw(canvas,
-            {slot_left + (int(slot) - int(scaled.width)) / 2,
-             top + (int(height) - int(scaled.height)) / 2},
-            icon_px);
+  const PixelPoint at{
+    slot_left + (int(slot) - int(scaled.width)) / 2,
+    top + (int(height) - int(scaled.height)) / 2,
+  };
+
+  if (outlined)
+    DrawOutlinedIcon(canvas, icon, at, icon_px);
+  else
+    icon.Draw(canvas, at, icon_px);
 }
 
 static unsigned
@@ -105,9 +146,37 @@ MapLabelRowWidth(Canvas &canvas, const Font &font,
   return width;
 }
 
+/** @p item plus the row gap fits in @p rc. */
+static bool
+FitsOnRow(Canvas &canvas, const Font &font,
+          const MapLabelList &list, const PixelRect &rc,
+          const MapLabel &item) noexcept
+{
+  const unsigned gap = Layout::GetTextPadding() * 2;
+  return MapLabelRowWidth(canvas, font, list) + gap
+         + MapLabelWidth(canvas, font, item)
+         <= unsigned(rc.GetWidth());
+}
+
+static bool
+AppendIfFits(MapLabelList &list, Canvas &canvas, const Font &font,
+             const PixelRect &rc, const MapLabel &item) noexcept
+{
+  if (!FitsOnRow(canvas, font, list, rc, item))
+    return false;
+
+  if (!list.checked_append(item)) {
+    assert(false);
+    return false;
+  }
+
+  return true;
+}
+
 PixelRect
 DrawMapLabel(Canvas &canvas, const Font &font,
-            int left, int bottom, const MapLabel &label) noexcept
+            int left, int bottom, const MapLabel &label,
+            bool outlined) noexcept
 {
   canvas.Select(font);
 
@@ -129,36 +198,48 @@ DrawMapLabel(Canvas &canvas, const Font &font,
   rc.top = bottom - int(height);
   rc.right = left + int(before_text + text.width + padding + trail);
 
-  /* white stays translucent; a warning or an error is opaque */
-  const bool solid = label.fill != COLOR_WHITE;
-  const Color ink = LabelInk(label.fill);
-  DrawRoundedLabel(canvas, rc, 0xff, LabelFill(label.fill), solid);
-  canvas.SetTextColor(ink);
+  /* A warning colour stays a filled label. */
+  const bool draw_outlined = outlined && label.fill == COLOR_WHITE;
+
+  if (!draw_outlined) {
+    /* white stays translucent; a warning or an error is opaque */
+    const bool solid = label.fill != COLOR_WHITE;
+    const Color ink = LabelInk(label.fill);
+    DrawRoundedLabel(canvas, rc, 0xff, LabelFill(label.fill), solid);
+    canvas.SetTextColor(ink);
+  }
 
   if (label.icon != nullptr)
     DrawSlotIcon(canvas, *label.icon, rc.left, lead,
-                 rc.top, height, icon_px);
+                 rc.top, height, icon_px, draw_outlined);
   if (label.right_icon != nullptr)
     DrawSlotIcon(canvas, *label.right_icon, rc.right - int(trail), trail,
-                 rc.top, height, icon_px);
+                 rc.top, height, icon_px, draw_outlined);
 
-  canvas.SetBackgroundTransparent();
-  canvas.DrawText({rc.left + int(before_text),
-                   rc.top + (int(height) - int(text.height)) / 2},
-                  label.text);
+  const PixelPoint text_at{
+    rc.left + int(before_text),
+    rc.top + (int(height) - int(text.height)) / 2,
+  };
+  if (draw_outlined)
+    RenderShadowedText(canvas, label.text, text_at, false);
+  else {
+    canvas.SetBackgroundTransparent();
+    canvas.DrawText(text_at, label.text);
+  }
   return rc;
 }
 
 int
 DrawMapLabelRow(Canvas &canvas, const Font &font,
                int left, int bottom,
-               const MapLabelList &list) noexcept
+               const MapLabelList &list,
+               bool outlined) noexcept
 {
   const int gap = int(Layout::GetTextPadding()) * 2;
   int right = left;
 
   for (const MapLabel &item : list) {
-    right = DrawMapLabel(canvas, font, left, bottom, item).right;
+    right = DrawMapLabel(canvas, font, left, bottom, item, outlined).right;
     left = right + gap;
   }
 
@@ -204,14 +285,10 @@ AppendMapScale(MapLabelList &list,
       contour.c_str(),
       &look.contour_spacing_icon,
     };
-    const unsigned gap = Layout::GetTextPadding() * 2;
-    const unsigned used = MapLabelRowWidth(canvas, font, list);
-    if (used + gap + MapLabelWidth(canvas, font, contour_label)
-        <= unsigned(rc.GetWidth())) {
-      if (!list.checked_append(contour_label)) {
-        assert(false);
-        return false;
-      }
+    if (FitsOnRow(canvas, font, list, rc, contour_label) &&
+        !list.checked_append(contour_label)) {
+      assert(false);
+      return false;
     }
   }
 
@@ -227,32 +304,76 @@ GetMapScaleAndTitleClearance(const Font &font) noexcept
   return band + 1 + gap + band + gap;
 }
 
+enum class ScaleRow {
+  HIDDEN,
+  DRAWN,
+  WITH_EXTRA,
+};
+
+/** Scale, then contour, then @p tail, then @p extra, each when it fits. */
+static ScaleRow
+BuildMapScaleRow(MapLabelList &list,
+                 StaticString<80> &range,
+                 BasicStringBuffer<char, 32> &contour,
+                 Canvas &canvas,
+                 const WindowProjection &projection,
+                 const PixelRect &rc,
+                 const OverlayLook &look,
+                 unsigned contour_spacing_m,
+                 const MapLabel *tail,
+                 const MapLabel *extra) noexcept
+{
+  if (!AppendMapScale(list, range, contour, canvas, projection, rc,
+                      look, contour_spacing_m))
+    return ScaleRow::HIDDEN;
+
+  const Font &font = *look.overlay_font;
+  if (tail != nullptr)
+    AppendIfFits(list, canvas, font, rc, *tail);
+
+  if (extra != nullptr &&
+      AppendIfFits(list, canvas, font, rc, *extra))
+    return ScaleRow::WITH_EXTRA;
+
+  return ScaleRow::DRAWN;
+}
+
 int
 RenderMapScale(Canvas &canvas,
                const WindowProjection& projection,
                const PixelRect &rc,
                const OverlayLook &look,
                unsigned contour_spacing_m,
-               const MapLabel *tail)
+               const MapLabel *tail,
+               bool outlined,
+               const MapLabel *extra)
 {
   StaticString<80> range;
   BasicStringBuffer<char, 32> contour;
   MapLabelList list;
 
-  if (!AppendMapScale(list, range, contour, canvas, projection, rc,
-                      look, contour_spacing_m))
+  if (BuildMapScaleRow(list, range, contour, canvas, projection, rc,
+                       look, contour_spacing_m, tail, extra)
+      == ScaleRow::HIDDEN)
     return rc.left;
 
-  if (tail != nullptr) {
-    const Font &font = *look.overlay_font;
-    const unsigned gap = Layout::GetTextPadding() * 2;
-    const unsigned used = MapLabelRowWidth(canvas, font, list);
-    const unsigned tail_width = MapLabelWidth(canvas, font, *tail);
-    if (used + gap + tail_width <= unsigned(rc.GetWidth()) &&
-        !list.checked_append(*tail))
-      assert(false);
-  }
-
   return DrawMapLabelRow(canvas, *look.overlay_font,
-                        rc.left, rc.bottom - 1, list);
+                        rc.left, rc.bottom - 1, list, outlined);
+}
+
+bool
+MapScaleHasRoom(Canvas &canvas,
+                const WindowProjection &projection,
+                const PixelRect &rc,
+                const OverlayLook &look,
+                unsigned contour_spacing_m,
+                const MapLabel *tail,
+                const MapLabel &extra) noexcept
+{
+  StaticString<80> range;
+  BasicStringBuffer<char, 32> contour;
+  MapLabelList list;
+  return BuildMapScaleRow(list, range, contour, canvas, projection, rc,
+                          look, contour_spacing_m, tail, &extra)
+         == ScaleRow::WITH_EXTRA;
 }
