@@ -57,44 +57,18 @@
       <intent-filter>
         <action android:name="android.intent.action.VIEW" />
         <category android:name="android.intent.category.DEFAULT" />
-        <!-- .* stops at the first dot and does not back up, so each
-             extra dot in the name needs another pattern. -->
         <data android:scheme="content" android:host="*"
               android:mimeType="*/*"
               android:pathPattern=".*\\.igc" />
         <data android:scheme="content" android:host="*"
               android:mimeType="*/*"
-              android:pathPattern=".*\\..*\\.igc" />
-        <data android:scheme="content" android:host="*"
-              android:mimeType="*/*"
-              android:pathPattern=".*\\..*\\..*\\.igc" />
-        <data android:scheme="content" android:host="*"
-              android:mimeType="*/*"
               android:pathPattern=".*\\.IGC" />
-        <data android:scheme="content" android:host="*"
-              android:mimeType="*/*"
-              android:pathPattern=".*\\..*\\.IGC" />
-        <data android:scheme="content" android:host="*"
-              android:mimeType="*/*"
-              android:pathPattern=".*\\..*\\..*\\.IGC" />
         <data android:scheme="file" android:host="*"
               android:mimeType="*/*"
               android:pathPattern=".*\\.igc" />
         <data android:scheme="file" android:host="*"
               android:mimeType="*/*"
-              android:pathPattern=".*\\..*\\.igc" />
-        <data android:scheme="file" android:host="*"
-              android:mimeType="*/*"
-              android:pathPattern=".*\\..*\\..*\\.igc" />
-        <data android:scheme="file" android:host="*"
-              android:mimeType="*/*"
               android:pathPattern=".*\\.IGC" />
-        <data android:scheme="file" android:host="*"
-              android:mimeType="*/*"
-              android:pathPattern=".*\\..*\\.IGC" />
-        <data android:scheme="file" android:host="*"
-              android:mimeType="*/*"
-              android:pathPattern=".*\\..*\\..*\\.IGC" />
       </intent-filter>
 
       <intent-filter>
