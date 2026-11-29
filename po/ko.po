@@ -3635,9 +3635,10 @@ msgid "Circling zoom"
 msgstr "써클링 확대/축소"
 
 msgid ""
-"If enabled, then the map will zoom in automatically when entering circling "
-"mode and zoom out automatically when leaving circling mode."
-msgstr "써클링할때, 지도가 자동으로 확대/축소된다."
+"In a climb the map follows the turn being flown. Zooming by hand holds "
+"until the climb ends. Cruise and final glide show two minutes at minimum "
+"speed."
+msgstr ""
 
 msgid "Map shift reference"
 msgstr "지도 중심 보정"

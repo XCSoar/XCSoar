@@ -606,6 +606,7 @@ GlueMapWindow::OnMultiTouchMove(PixelPoint a, PixelPoint b) noexcept
   if (pinch_scaling) {
     if (!IsPanning())
       DisableAutoZoomForManualScale();
+    HoldClimbZoom();
 
     const double new_scale = ClampUserMapScale(
       pinch_start_map_scale * (pinch_start_distance / distance));

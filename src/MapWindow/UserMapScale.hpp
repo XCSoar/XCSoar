@@ -56,6 +56,24 @@ PhaseMapScale(double speed, bool circling,
 }
 
 /**
+ * True when a climb's scale should move to @p next.
+ * One zoom step is a factor of sqrt(2); a smaller change stays put
+ * so the map does not chase every sample of the turn.
+ */
+[[nodiscard]] [[gnu::const]]
+constexpr bool
+CirclingScaleChanged(double current, double next) noexcept
+{
+  if (!(next > 0))
+    return false;
+  if (!(current > 0))
+    return true;
+
+  const double ratio = next > current ? next / current : current / next;
+  return ratio >= 1.41421356237;
+}
+
+/**
  * Turn auto-zoom off after a manual scale change.  No-op when
  * auto-zoom is already off, or while circling with circle-zoom.
  *
