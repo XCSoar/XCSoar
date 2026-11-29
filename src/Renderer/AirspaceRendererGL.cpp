@@ -32,6 +32,7 @@
 #include <array>
 #include <cmath>
 #include <limits>
+#include <unordered_set>
 
 /**
  * Stencil bits used by the airspace renderers.
@@ -1340,6 +1341,26 @@ AirspaceRenderer::UpdateVisibleAirspaces(const WindowProjection &projection,
       &airspace,
       WantAreaFill(airspace, settings, awc, lod, view),
     });
+  }
+
+  /* Drop polygon geometry that left the candidate set so a long
+     flight cannot retain every visited ring. */
+  if (!triangle_cache.empty() || !geo_poly_cache.empty()) {
+    std::unordered_set<const AbstractAirspace *> keep;
+    keep.reserve(visible_airspaces.size());
+    for (const auto &e : visible_airspaces)
+      keep.insert(e.airspace);
+
+    auto prune = [&keep](auto &cache) noexcept {
+      for (auto it = cache.begin(); it != cache.end();) {
+        if (keep.contains(it->first))
+          ++it;
+        else
+          it = cache.erase(it);
+      }
+    };
+    prune(triangle_cache);
+    prune(geo_poly_cache);
   }
 }
 

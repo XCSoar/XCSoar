@@ -43,6 +43,25 @@ SubsampleCount(unsigned n, unsigned phase, unsigned skip) noexcept
  * stays in the same block a fine-tile lookup uses, so loading the
  * tile does not slide the terrain east or south.
  */
+/**
+ * Dest cell and in-tile offset of the first mid-block sample that
+ * falls inside a tile starting at @p start.  Mid samples sit at
+ * global (block << shift) + prefer.
+ */
+static constexpr void
+SubsampleOrigin(unsigned start, unsigned shift, unsigned prefer,
+                unsigned &dest0, unsigned &phase) noexcept
+{
+  const unsigned skip = 1u << shift;
+  dest0 = start >> shift;
+  unsigned global = (dest0 << shift) + prefer;
+  if (global < start) {
+    ++dest0;
+    global += skip;
+  }
+  phase = global - start;
+}
+
 static void
 PutSubsampledTile(RasterBuffer &dest, unsigned shift,
                   RasterLocation start, const struct jas_matrix &m) noexcept
@@ -52,32 +71,39 @@ PutSubsampledTile(RasterBuffer &dest, unsigned shift,
   const unsigned prefer = RasterTraits::SubsamplePhase(shift);
   const unsigned numcols = unsigned(m.numcols_);
   const unsigned numrows = unsigned(m.numrows_);
-  const unsigned phase_x = prefer < numcols ? prefer : 0u;
-  const unsigned phase_y = prefer < numrows ? prefer : 0u;
 
-  start.x >>= shift;
-  start.y >>= shift;
+  unsigned dest_x, phase_x;
+  SubsampleOrigin(start.x, shift, prefer, dest_x, phase_x);
+  unsigned dest_y, phase_y;
+  SubsampleOrigin(start.y, shift, prefer, dest_y, phase_y);
 
-  if (start.x >= dest.GetSize().x || start.y >= dest.GetSize().y)
+  if (dest_x >= dest.GetSize().x || dest_y >= dest.GetSize().y)
+    return;
+  if (phase_x >= numcols || phase_y >= numrows)
     return;
 
   unsigned width = SubsampleCount(numcols, phase_x, skip);
-  if (start.x + width > dest.GetSize().x)
-    width = dest.GetSize().x - start.x;
+  if (dest_x + width > dest.GetSize().x)
+    width = dest.GetSize().x - dest_x;
   unsigned height = SubsampleCount(numrows, phase_y, skip);
-  if (start.y + height > dest.GetSize().y)
-    height = dest.GetSize().y - start.y;
+  if (dest_y + height > dest.GetSize().y)
+    height = dest.GetSize().y - dest_y;
 
-  /* Zero-phase ceil span can be one past the last mid-phase sample. */
-  unsigned span_w = (numcols + skip - 1) / skip;
-  if (start.x + span_w > dest.GetSize().x)
-    span_w = dest.GetSize().x - start.x;
-  unsigned span_h = (numrows + skip - 1) / skip;
-  if (start.y + span_h > dest.GetSize().y)
-    span_h = dest.GetSize().y - start.y;
+  /* Zero-phase ceil span of the tile in dest cells, starting at the
+     first mid-sample cell this write covers. */
+  const unsigned end_x =
+    (start.x + numcols + skip - 1) >> shift;
+  unsigned span_w = end_x > dest_x ? end_x - dest_x : 0;
+  if (dest_x + span_w > dest.GetSize().x)
+    span_w = dest.GetSize().x - dest_x;
+  const unsigned end_y =
+    (start.y + numrows + skip - 1) >> shift;
+  unsigned span_h = end_y > dest_y ? end_y - dest_y : 0;
+  if (dest_y + span_h > dest.GetSize().y)
+    span_h = dest.GetSize().y - dest_y;
 
   auto *gcc_restrict out = dest.GetData()
-    + start.y * dest_pitch + start.x;
+    + dest_y * dest_pitch + dest_x;
 
   for (unsigned i = 0, y = phase_y; i < height;
        ++i, y += skip, out += dest_pitch) {
@@ -89,10 +115,10 @@ PutSubsampledTile(RasterBuffer &dest, unsigned shift,
 
   if (height > 0 && span_h > height) {
     const auto *src_row = dest.GetData()
-      + (start.y + height - 1) * dest_pitch + start.x;
+      + (dest_y + height - 1) * dest_pitch + dest_x;
     for (unsigned i = height; i < span_h; ++i) {
       auto *dst_row = dest.GetData()
-        + (start.y + i) * dest_pitch + start.x;
+        + (dest_y + i) * dest_pitch + dest_x;
       for (unsigned x = 0; x < span_w; ++x)
         dst_row[x] = src_row[x];
     }
