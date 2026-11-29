@@ -1184,7 +1184,11 @@ static void
 RetireShown(uint32_t now) noexcept
 {
   const auto *tick = TickFor(selected);
-  const uint32_t wanted = tick != nullptr ? FrameFor(*tick, now) : now;
+  /* No series for this layer. A chosen frame must not be judged
+     against the clock. */
+  if (tick == nullptr)
+    return;
+  const uint32_t wanted = FrameFor(*tick, now);
   auto *map = UIGlobals::GetMapIfActive();
   for (unsigned i = 0; i < TILE_SLOTS; ++i) {
     auto &slot = shown[i];
