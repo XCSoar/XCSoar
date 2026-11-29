@@ -115,9 +115,17 @@ UpdateInfoBoxThermalAvg(InfoBoxData &data) noexcept
 
   SetVSpeed(data, thermal.lift_rate);
 
-  // Set Color (red/black)
-  data.SetValueColor(thermal.lift_rate * 1.5 <
-      CommonInterface::Calculated().common_stats.current_risk_mc ? 1 : 0);
+  /* Red below two thirds of the MacCready setting. Orange once this
+     climb is no longer better than that setting. Set every time:
+     UpdateContent() keeps the previous colour. */
+  const double risk_mc =
+    CommonInterface::Calculated().common_stats.current_risk_mc;
+  unsigned color = 0;
+  if (thermal.lift_rate * 1.5 < risk_mc)
+    color = 1;
+  else if (thermal.lift_rate <= risk_mc)
+    color = InfoBoxData::COLOR_ORANGE;
+  data.SetValueColor(color);
 }
 
 void
