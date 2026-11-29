@@ -86,7 +86,8 @@ ParseUserId(std::string_view json) noexcept;
  * The access token can still be sent. An unset expiry is treated as
  * usable. @p now is Unix seconds.
  */
-[[nodiscard]] constexpr bool
+/* Not constexpr: Kobo's libstdc++ string::empty() is not. */
+[[nodiscard]] inline bool
 AccessTokenUsableAt(const AccountToken &account, uint32_t now) noexcept
 {
   return !account.access_token.empty() &&
