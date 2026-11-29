@@ -781,6 +781,9 @@ WeGlideDownloadGlue::StartRefresh(WeGlide::AccountToken _account) noexcept
     task.Start(Run(), BIND_THIS_METHOD(OnCompletion));
   } catch (...) {
     LogError(std::current_exception(), "WeGlide overlay");
+    /* Nothing was started. Re-arm, or the overlay stalls until the
+       next external event calls Poll() again. */
+    Schedule(std::chrono::seconds{kSoonSeconds});
   }
 }
 
@@ -807,6 +810,9 @@ WeGlideDownloadGlue::StartGet(Kind _kind, std::string _url,
     task.Start(Run(), BIND_THIS_METHOD(OnCompletion));
   } catch (...) {
     LogError(std::current_exception(), "WeGlide overlay");
+    /* Nothing was started. Re-arm, or the overlay stalls until the
+       next external event calls Poll() again. */
+    Schedule(std::chrono::seconds{kSoonSeconds});
   }
 }
 
@@ -950,7 +956,8 @@ FinishToken(std::string_view body, unsigned status) noexcept
   query_valid = true;
   catalog_valid = false;
   failures = 0;
-  renew_attempted = false;
+  /* A fresh token does not mean the CDN accepted it. renew_attempted
+     stays set until a tile comes back. */
   notice = Notice::NONE;
   LogDebug("WeGlide: token expires={}", query.expires);
 }
@@ -978,6 +985,9 @@ FinishLatest(std::string_view body) noexcept
 {
   auto parsed = WeGlide::ParseLatest(body);
   if (!parsed)
+    return false;
+
+  if (WeGlide::SmallestInterval(*parsed) == 0)
     return false;
 
   const uint32_t now = UnixNow();
@@ -1033,7 +1043,16 @@ try {
     }
   } else if (kind == Kind::TILE && wrote_file) {
     failures = 0;
-    InstallTile(path, requested);
+    renew_attempted = false;
+    /* The file stays cached. A layer change must not paint the old one. */
+    if (requested.layer == selected && !InstallTile(path, requested)) {
+      /* A file that does not decode must not stay in the cache, or
+         every pass deletes and re-fetches it. */
+      File::Delete(path);
+      CoolTile(requested, UnixNow());
+      Schedule(std::chrono::seconds{kSoonSeconds});
+      return;
+    }
   } else if (kind == Kind::TILE) {
     CoolTile(requested, UnixNow());
     Schedule(std::chrono::seconds{5});
@@ -1160,28 +1179,26 @@ try {
   LogError(std::current_exception(), "WeGlide overlay");
 }
 
-/** Take the picture down once the frame on the map is too old. */
+/** Drop a live tile that fell behind the frame this page wants. */
 static void
 RetireShown(uint32_t now) noexcept
 {
-  uint32_t newest = 0;
-  bool any = false;
-  for (const auto &slot : shown) {
-    if (!slot.used)
-      continue;
-    any = true;
-    if (slot.time > newest)
-      newest = slot.time;
-  }
-  if (!any)
-    return;
-  /* A frame the pilot stepped back to is old by design. Drop the
-     picture only when it is stale against the frame this page wants. */
   const auto *tick = TickFor(selected);
   const uint32_t wanted = tick != nullptr ? FrameFor(*tick, now) : now;
-  if (wanted <= newest || wanted - newest <= kMaxShownAgeSeconds)
-    return;
-  ClearTiles();
+  auto *map = UIGlobals::GetMapIfActive();
+  for (unsigned i = 0; i < TILE_SLOTS; ++i) {
+    auto &slot = shown[i];
+    if (!slot.used || slot.time == wanted)
+      continue;
+    /* A chosen older frame matches wanted and stays. A neighbour
+       that kept updating must not preserve this one. */
+    if (wanted > slot.time &&
+        wanted - slot.time > kMaxShownAgeSeconds) {
+      slot = {};
+      if (map != nullptr)
+        map->SetOverlay(i, nullptr);
+    }
+  }
 }
 
 void
@@ -1266,6 +1283,8 @@ ActivatePageOverlay(std::string_view layer_id, bool first_enter,
     ClearTiles();
   if (first_enter)
     catalog_valid = false;
+  if (changed && catalog_valid)
+    InstallLegend();
 
   LogDebug("WeGlide: show layer={} first={}", selected, first_enter);
   if (auto *glue = GetWeGlideDownloadGlue(); glue != nullptr)

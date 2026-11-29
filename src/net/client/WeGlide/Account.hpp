@@ -46,8 +46,14 @@ IsSignInOpen() noexcept;
 [[nodiscard]] AccountToken
 LoadAccountToken() noexcept;
 
+/**
+ * @param keep_stored_id When the saved account has no user id, keep
+ * the id already in the profile. A new sign-in passes false so the
+ * previous account's id is not reused.
+ */
 void
-SaveAccountToken(const AccountToken &account) noexcept;
+SaveAccountToken(const AccountToken &account,
+                 bool keep_stored_id = true) noexcept;
 
 /**
  * Save a refresh result only when this operation still owns the

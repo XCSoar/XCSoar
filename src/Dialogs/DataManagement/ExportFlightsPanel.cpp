@@ -275,8 +275,10 @@ WeGlideIdentityReady() noexcept
   if (settings.IsConfigured())
     return true;
 #ifdef HAVE_HTTP
+  const auto account = WeGlide::LoadAccountToken();
   return settings.enabled &&
-         WeGlide::AccessTokenUsable(WeGlide::LoadAccountToken());
+         (WeGlide::AccessTokenUsable(account) ||
+          !account.refresh_token.empty());
 #else
   return false;
 #endif

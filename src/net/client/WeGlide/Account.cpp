@@ -70,12 +70,14 @@ LoadAccountToken() noexcept
 }
 
 void
-SaveAccountToken(const AccountToken &account) noexcept
+SaveAccountToken(const AccountToken &account,
+                 bool keep_stored_id) noexcept
 {
   // A refresh that loaded before the id was known must not clear it.
   // Disconnect saves an empty refresh token and does clear it.
+  // A new sign-in does not keep the previous account's id.
   uint32_t user_id = account.user_id;
-  if (user_id == 0 && !account.refresh_token.empty()) {
+  if (keep_stored_id && user_id == 0 && !account.refresh_token.empty()) {
     unsigned existing = 0;
     if (Profile::Get(ProfileKeys::WeGlideUserId, existing))
       user_id = existing;
