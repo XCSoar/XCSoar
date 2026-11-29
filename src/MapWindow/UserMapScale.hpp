@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include "Geo/Gravity.hpp"
+
 /**
  * Clamp a continuous user map scale (keyboard, mouse wheel, pinch,
  * Lua) to the same min/max used by InputEvents::sub_SetZoom().
@@ -13,6 +15,45 @@
 [[nodiscard]] [[gnu::pure]]
 double
 ClampUserMapScale(double scale) noexcept;
+
+/**
+ * Map scale for one phase of flight, in #WindowProjection::GetMapScale()
+ * units.  The short edge is eight times this value.
+ *
+ * Straight flight shows two minutes at @p speed.  A climb shows four
+ * diameters of the turn being flown, plus how far the wind carries
+ * that circle during one turn.  @p turn_rate is radians per second.
+ * With no turn rate, the circle is minimum speed at 30 degrees of bank.
+ *
+ * @param speed  airspeed, or minimum speed when the turn is not known (m/s)
+ * @param wind  wind speed (m/s), ignored when not circling
+ * @return 0 when @p speed is not positive
+ */
+[[nodiscard]] [[gnu::pure]]
+constexpr double
+PhaseMapScale(double speed, bool circling,
+              double turn_rate = 0, double wind = 0) noexcept
+{
+  if (!(speed > 0))
+    return 0;
+
+  double distance_m;
+  if (circling) {
+    /* Below the circling detector's 4°/s, there is no measured turn. */
+    constexpr double min_turn_rate = 4. * 0.01745329251994;
+    constexpr double tan_bank_30 = 0.57735026919;
+    constexpr double two_pi = 6.283185307179586;
+    const double omega = turn_rate >= min_turn_rate
+      ? turn_rate
+      : GRAVITY * tan_bank_30 / speed;
+    const double radius = speed / omega;
+    const double drift = wind > 0 ? wind * two_pi / omega : 0.;
+    distance_m = 8. * radius + drift;
+  } else
+    distance_m = speed * 120.;
+
+  return distance_m / 8.;
+}
 
 /**
  * Turn auto-zoom off after a manual scale change.  No-op when
