@@ -589,9 +589,11 @@ ExternalLogger::DownloadFlightFrom(DeviceDescriptor &device)
     StaticString<256> question;
     bool weglide_known = weglide_settings.pilot_id > 0;
 #ifdef HAVE_HTTP
-    if (!weglide_known)
-      weglide_known =
-        WeGlide::AccessTokenUsable(WeGlide::LoadAccountToken());
+    if (!weglide_known) {
+      const auto account = WeGlide::LoadAccountToken();
+      weglide_known = WeGlide::AccessTokenUsable(account) ||
+                      !account.refresh_token.empty();
+    }
 #endif
     if (weglide_settings.enabled && weglide_settings.automatic_upload &&
         weglide_known) {

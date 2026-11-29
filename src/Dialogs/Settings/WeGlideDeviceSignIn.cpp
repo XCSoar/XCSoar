@@ -134,7 +134,7 @@ StoreToken(const Net::Client::Auth::DeviceFlow &flow) noexcept
   account.access_token = flow.token.access_token;
   account.refresh_token = flow.token.refresh_token;
   account.access_expires_at = flow.access_expires_at;
-  WeGlide::SaveAccountToken(account);
+  WeGlide::SaveAccountToken(account, false);
 }
 
 /**
