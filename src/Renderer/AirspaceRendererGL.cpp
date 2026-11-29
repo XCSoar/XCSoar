@@ -1301,66 +1301,66 @@ AirspaceRenderer::UpdateVisibleAirspaces(const WindowProjection &projection,
 {
   const unsigned lod = MapLod(projection.GetMapScale());
   const unsigned settings_key = AirspaceVisSettingsKey(settings);
-  const unsigned altitude_key = awc.GetVisibilityAltitudeKey();
   const GeoBounds screen = projection.GetScreenBounds();
   const auto view = projection.GetGeoQuadrilateral();
-  if (airspaces->GetSerial() == visible_airspaces_serial &&
-      awc.GetSerial() == visible_warning_serial &&
-      lod == visible_lod &&
-      settings_key == visible_settings_key &&
-      altitude_key == visible_altitude_key &&
-      MapLodQuadInside(visible_bounds, view))
-    return;
 
-  /* Reload can reuse AbstractAirspace addresses with new rings. */
-  if (airspaces->GetSerial() != visible_airspaces_serial) {
-    triangle_cache.clear();
-    geo_poly_cache.clear();
+  /* Spatial keys only — altitude is applied below each draw so a
+     fractional MSL floor crossing cannot keep a stale hide. */
+  const bool spatial_hit =
+    airspaces->GetSerial() == visible_airspaces_serial &&
+    awc.GetSerial() == visible_warning_serial &&
+    lod == visible_lod &&
+    settings_key == visible_settings_key &&
+    MapLodQuadInside(visible_bounds, view);
+
+  if (!spatial_hit) {
+    /* Reload can reuse AbstractAirspace addresses with new rings. */
+    if (airspaces->GetSerial() != visible_airspaces_serial) {
+      triangle_cache.clear();
+      geo_poly_cache.clear();
+    }
+
+    visible_airspaces_serial = airspaces->GetSerial();
+    visible_warning_serial = awc.GetSerial();
+    visible_lod = lod;
+    visible_settings_key = settings_key;
+    visible_bounds = screen.Scale(VIS_BOUNDS_SCALE);
+    visible_airspaces.clear();
+
+    const auto range =
+      airspaces->QueryWithinRange(projection.GetGeoScreenCenter(),
+                                  projection.GetScreenDistanceMeters() *
+                                  VIS_BOUNDS_SCALE);
+
+    /* Keep every in-range airspace; altitude filtering happens when
+       painting so a climb across a floor can reveal one. */
+    for (const auto &i : range)
+      visible_airspaces.push_back({&i.GetAirspace(), false});
+
+    /* Drop polygon geometry that left the candidate set so a long
+       flight cannot retain every visited ring. */
+    if (!triangle_cache.empty() || !geo_poly_cache.empty()) {
+      std::unordered_set<const AbstractAirspace *> keep;
+      keep.reserve(visible_airspaces.size());
+      for (const auto &e : visible_airspaces)
+        keep.insert(e.airspace);
+
+      auto prune = [&keep](auto &cache) noexcept {
+        for (auto it = cache.begin(); it != cache.end();) {
+          if (keep.contains(it->first))
+            ++it;
+          else
+            it = cache.erase(it);
+        }
+      };
+      prune(triangle_cache);
+      prune(geo_poly_cache);
+    }
   }
 
-  visible_airspaces_serial = airspaces->GetSerial();
-  visible_warning_serial = awc.GetSerial();
-  visible_lod = lod;
-  visible_settings_key = settings_key;
-  visible_altitude_key = altitude_key;
-  visible_bounds = screen.Scale(VIS_BOUNDS_SCALE);
-  visible_airspaces.clear();
-
-  const auto range =
-    airspaces->QueryWithinRange(projection.GetGeoScreenCenter(),
-                                projection.GetScreenDistanceMeters() *
-                                VIS_BOUNDS_SCALE);
-
-  for (const auto &i : range) {
-    const AbstractAirspace &airspace = i.GetAirspace();
-    if (!visible(airspace))
-      continue;
-
-    visible_airspaces.push_back({
-      &airspace,
-      WantAreaFill(airspace, settings, awc, lod, view),
-    });
-  }
-
-  /* Drop polygon geometry that left the candidate set so a long
-     flight cannot retain every visited ring. */
-  if (!triangle_cache.empty() || !geo_poly_cache.empty()) {
-    std::unordered_set<const AbstractAirspace *> keep;
-    keep.reserve(visible_airspaces.size());
-    for (const auto &e : visible_airspaces)
-      keep.insert(e.airspace);
-
-    auto prune = [&keep](auto &cache) noexcept {
-      for (auto it = cache.begin(); it != cache.end();) {
-        if (keep.contains(it->first))
-          ++it;
-        else
-          it = cache.erase(it);
-      }
-    };
-    prune(triangle_cache);
-    prune(geo_poly_cache);
-  }
+  for (auto &e : visible_airspaces)
+    e.fill = visible(*e.airspace) &&
+      WantAreaFill(*e.airspace, settings, awc, lod, view);
 }
 
 void
@@ -1374,6 +1374,8 @@ AirspaceRenderer::DrawInternal(Canvas &canvas,
 
   auto paint = [&](auto &renderer) {
     for (const auto &e : visible_airspaces) {
+      if (!visible(*e.airspace))
+        continue;
       renderer.SetAreaFill(e.fill);
       renderer.Visit(*e.airspace);
     }

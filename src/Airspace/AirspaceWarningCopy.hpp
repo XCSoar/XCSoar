@@ -46,25 +46,6 @@ public:
     altitude_state = state;
   }
 
-  /**
-   * Key for airspace-visibility caches that depend on altitude.
-   * Exact metres (floored); includes the warning margin when a
-   * config is present.  Coarse buckets would hide floor crossings
-   * inside the same bucket (e.g. 1005 m → 1015 m across 1010 m).
-   */
-  [[nodiscard]] unsigned
-  GetVisibilityAltitudeKey() const noexcept {
-    unsigned h;
-    if (altitude_state.has_value()) {
-      const int alt = int(altitude_state->altitude);
-      h = alt > 0 ? unsigned(alt) : 0u;
-    } else
-      h = ~0u >> 1;
-    if (warning_config != nullptr)
-      h = h * 33u + warning_config->altitude_warning_margin;
-    return h;
-  }
-
   void Visit(const AirspaceWarning& as) noexcept {
     if (!as.IsCoveredByClearance() && !as.IsCleared()) {
       if (as.IsInside()) {
