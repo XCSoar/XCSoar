@@ -65,6 +65,8 @@ FinalGlideBarRenderer::Draw(Canvas &canvas, const PixelRect &rc,
                             Value, false);
   canvas.Select(*look.font);
   const PixelSize text_size = canvas.CalcTextSize(Value);
+  /* One padding is the box. The second matches the map-label gap. */
+  const int label_pad = int(Layout::GetTextPadding()) * 2;
 
   int clipping_arrow_offset = Layout::Scale(4);
   int clipping_arrow0_offset = Layout::Scale(4);
@@ -88,7 +90,7 @@ FinalGlideBarRenderer::Draw(Canvas &canvas, const PixelRect &rc,
   Offset = Layout::Scale(Offset);
   if (altitude_difference <= 0) {
     GlideBar[1].y = Layout::Scale(9);
-    dy_glidebar = text_size.height + 2;
+    dy_glidebar = int(text_size.height) + label_pad;
   } else {
     GlideBar[1].y = -Layout::Scale(9);
     clipping_arrow[1].y = -clipping_arrow[1].y;
@@ -96,7 +98,7 @@ FinalGlideBarRenderer::Draw(Canvas &canvas, const PixelRect &rc,
     clipping_arrow[4].y = -clipping_arrow[4].y;
     clipping_arrow[5].y = -clipping_arrow[5].y;
     clipping_arrow_offset = -clipping_arrow_offset;
-    dy_glidebar = -1;
+    dy_glidebar = -label_pad;
   }
 
   // cut altitude_difference0 at +- 468 meters (55 units)
@@ -111,14 +113,14 @@ FinalGlideBarRenderer::Draw(Canvas &canvas, const PixelRect &rc,
   Offset0 = Layout::Scale(Offset0);
   if (altitude_difference0 <= 0) {
     GlideBar0[1].y = Layout::Scale(9);
-    dy_glidebar0 = text_size.height + 2;
+    dy_glidebar0 = int(text_size.height) + label_pad;
   } else {
     GlideBar0[1].y = -Layout::Scale(9);
     clipping_arrow0[1].y = -clipping_arrow0[1].y;
     clipping_arrow0[2].y = -clipping_arrow0[2].y;
     clipping_arrow0[3].y = -clipping_arrow0[3].y;
     clipping_arrow0_offset = -clipping_arrow0_offset;
-    dy_glidebar0 = -1;
+    dy_glidebar0 = -label_pad;
   }
 
   for (unsigned i = 0; i < 6; i++) {

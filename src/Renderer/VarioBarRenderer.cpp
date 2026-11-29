@@ -67,6 +67,8 @@ VarioBarRenderer::Draw(Canvas &canvas, const PixelRect &rc,
   FormatUserVerticalSpeed(vario_gross, Value, false, true);
   canvas.Select(*look.font);
   const PixelSize text_size = canvas.CalcTextSize(Value);
+  /* One padding is the box. The second matches the map-label gap. */
+  const int label_pad = int(Layout::GetTextPadding()) * 2;
 
   auto vario_avg = calculated.average;
 
@@ -81,7 +83,7 @@ VarioBarRenderer::Draw(Canvas &canvas, const PixelRect &rc,
   Offset = Layout::Scale(Offset);
   if (vario_gross <= 0) {
     VarioBar[1].y = Layout::Scale(9);
-    dy_variobar = text_size.height + 2;
+    dy_variobar = int(text_size.height) + label_pad;
   } else {
     VarioBar[1].y = -Layout::Scale(9);
     clipping_arrow[1].y = -clipping_arrow[1].y;
@@ -89,7 +91,7 @@ VarioBarRenderer::Draw(Canvas &canvas, const PixelRect &rc,
     clipping_arrow[4].y = -clipping_arrow[4].y;
     clipping_arrow[5].y = -clipping_arrow[5].y;
     clipping_arrow_offset = -clipping_arrow_offset;
-    dy_variobar = -1;
+    dy_variobar = -label_pad;
   }
 
   // cut vario_avg at +- 5 meters/s
@@ -103,14 +105,14 @@ VarioBarRenderer::Draw(Canvas &canvas, const PixelRect &rc,
   OffsetAvg = Layout::Scale(OffsetAvg);
   if (vario_avg <= 0) {
     VarioBarAvg[1].y = Layout::Scale(9);
-    dy_variobar_av = text_size.height + 2;
+    dy_variobar_av = int(text_size.height) + label_pad;
   } else {
     VarioBarAvg[1].y = -Layout::Scale(9);
     clipping_arrow_av[1].y = -clipping_arrow_av[1].y;
     clipping_arrow_av[2].y = -clipping_arrow_av[2].y;
     clipping_arrow_av[3].y = -clipping_arrow_av[3].y;
     clipping_arrow_av_offset = -clipping_arrow_av_offset;
-    dy_variobar_av = -1;
+    dy_variobar_av = -label_pad;
   }
 
 
@@ -119,9 +121,9 @@ VarioBarRenderer::Draw(Canvas &canvas, const PixelRect &rc,
   if (mc_val > 5)
     mc_val = 5;
   if (mc_val <= 0) {
-    dy_variobar_mc = text_size.height + 2;
+    dy_variobar_mc = int(text_size.height) + label_pad;
   }else{
-    dy_variobar_mc = -1;
+    dy_variobar_mc = -label_pad;
   }
 
   int OffsetMC = int(mc_val / size_divisor);
