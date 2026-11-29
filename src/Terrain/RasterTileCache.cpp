@@ -2,6 +2,7 @@
 // Copyright The XCSoar Project
 
 #include "RasterTileCache.hpp"
+#include "Height.hpp"
 #include "Math/Angle.hpp"
 #include "io/BufferedOutputStream.hxx"
 #include "io/BufferedReader.hxx"
@@ -79,8 +80,35 @@ PutSubsampledTile(RasterBuffer &dest, unsigned shift,
 
   if (dest_x >= dest.GetSize().x || dest_y >= dest.GetSize().y)
     return;
-  if (phase_x >= numcols || phase_y >= numrows)
+
+  /* Partial trailing tile: the preferred mid sample lies past the
+     tile edge.  Still cover the ceil span with the last in-tile
+     sample so overview/step cells are not left unwritten. */
+  if (phase_x >= numcols || phase_y >= numrows) {
+    if (numcols == 0 || numrows == 0)
+      return;
+
+    const unsigned sx = phase_x >= numcols ? numcols - 1 : phase_x;
+    const unsigned sy = phase_y >= numrows ? numrows - 1 : phase_y;
+    const unsigned end_x =
+      (start.x + numcols + skip - 1) >> shift;
+    unsigned span_w = end_x > dest_x ? end_x - dest_x : 0;
+    if (dest_x + span_w > dest.GetSize().x)
+      span_w = dest.GetSize().x - dest_x;
+    const unsigned end_y =
+      (start.y + numrows + skip - 1) >> shift;
+    unsigned span_h = end_y > dest_y ? end_y - dest_y : 0;
+    if (dest_y + span_h > dest.GetSize().y)
+      span_h = dest.GetSize().y - dest_y;
+
+    const TerrainHeight sample(*(m.rows_[sy] + sx));
+    auto *gcc_restrict out = dest.GetData()
+      + dest_y * dest_pitch + dest_x;
+    for (unsigned i = 0; i < span_h; ++i, out += dest_pitch)
+      for (unsigned x = 0; x < span_w; ++x)
+        out[x] = sample;
     return;
+  }
 
   unsigned width = SubsampleCount(numcols, phase_x, skip);
   if (dest_x + width > dest.GetSize().x)
@@ -265,6 +293,23 @@ RasterTileCache::SetSize(UnsignedPoint2D _size,
   size = _size;
   tile_size = _tile_size;
 
+  const std::size_t overview_n =
+    std::size_t(RasterTraits::ToOverviewCeil(size.x)) *
+    RasterTraits::ToOverviewCeil(size.y);
+  const std::size_t step_n =
+    std::size_t(RasterTraits::ToStepCeil(size.x)) *
+    RasterTraits::ToStepCeil(size.y);
+  if ((overview_n + step_n) * sizeof(TerrainHeight) >
+      MAX_COARSE_GRID_BYTES) {
+    /* Leave empty rather than allocating an oversized grid. */
+    size = {0, 0};
+    overview.Resize({0, 0});
+    step.Resize({0, 0});
+    overview_size_fine = {0, 0};
+    tiles.GrowDiscard(0, 0);
+    return;
+  }
+
   /* round the overview size up, because PutOverviewTile() does the
      same */
   overview.Resize({RasterTraits::ToOverviewCeil(size.x),
@@ -395,7 +440,19 @@ RasterTileCache::LoadCache(BufferedReader &r)
       header.bounds.IsEmpty())
     throw std::runtime_error("Malformed terrain cache header");
 
+  const std::size_t overview_n =
+    std::size_t(RasterTraits::ToOverviewCeil(header.size.x)) *
+    RasterTraits::ToOverviewCeil(header.size.y);
+  const std::size_t step_n =
+    std::size_t(RasterTraits::ToStepCeil(header.size.x)) *
+    RasterTraits::ToStepCeil(header.size.y);
+  if ((overview_n + step_n) * sizeof(TerrainHeight) >
+      MAX_COARSE_GRID_BYTES)
+    throw std::runtime_error("Terrain cache grids exceed size budget");
+
   SetSize(header.size, header.tile_size, header.n_tiles);
+  if (size.x == 0 || size.y == 0)
+    throw std::runtime_error("Terrain cache grids exceed size budget");
   bounds = header.bounds;
   if (!bounds.IsValid())
     throw std::runtime_error("Malformed terrain cache bounds");

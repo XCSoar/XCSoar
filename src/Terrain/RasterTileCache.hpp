@@ -11,6 +11,7 @@
 #include "util/Serial.hpp"
 
 #include <cassert>
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 
@@ -34,6 +35,14 @@ class RasterTileCache {
   // desktop: use a lot of memory
   static constexpr unsigned MAX_ACTIVE_TILES = 512;
 #endif
+
+  /**
+   * Shared resident size for the overview and step grids.  Cubieboard
+   * 2 / Pi 3 share about 1 GB with the system; keep the coarse DEM
+   * caches well under a quarter of that so a malformed cache header
+   * cannot allocate a multi-gigabyte step grid.
+   */
+  static constexpr std::size_t MAX_COARSE_GRID_BYTES = 256u << 20;
 
   /**
    * Target number of steps in intersection searches; total distance

@@ -140,6 +140,7 @@ public:
     triangle_cache.clear();
     geo_poly_cache.clear();
     visible_airspaces.clear();
+    visible_airspaces.shrink_to_fit();
     visible_bounds = GeoBounds::Invalid();
     visible_lod = ~0u;
     visible_settings_key = 0;
