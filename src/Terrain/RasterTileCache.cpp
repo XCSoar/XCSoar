@@ -68,12 +68,35 @@ PutSubsampledTile(RasterBuffer &dest, unsigned shift,
   if (start.y + height > dest.GetSize().y)
     height = dest.GetSize().y - start.y;
 
+  /* Zero-phase ceil span can be one past the last mid-phase sample. */
+  unsigned span_w = (numcols + skip - 1) / skip;
+  if (start.x + span_w > dest.GetSize().x)
+    span_w = dest.GetSize().x - start.x;
+  unsigned span_h = (numrows + skip - 1) / skip;
+  if (start.y + span_h > dest.GetSize().y)
+    span_h = dest.GetSize().y - start.y;
+
   auto *gcc_restrict out = dest.GetData()
     + start.y * dest_pitch + start.x;
 
   for (unsigned i = 0, y = phase_y; i < height;
-       ++i, y += skip, out += dest_pitch)
+       ++i, y += skip, out += dest_pitch) {
     CopyOverviewRow(out, m.rows_[y] + phase_x, width, skip);
+    if (width > 0)
+      for (unsigned x = width; x < span_w; ++x)
+        out[x] = out[width - 1];
+  }
+
+  if (height > 0 && span_h > height) {
+    const auto *src_row = dest.GetData()
+      + (start.y + height - 1) * dest_pitch + start.x;
+    for (unsigned i = height; i < span_h; ++i) {
+      auto *dst_row = dest.GetData()
+        + (start.y + i) * dest_pitch + start.x;
+      for (unsigned x = 0; x < span_w; ++x)
+        dst_row[x] = src_row[x];
+    }
+  }
 }
 
 void

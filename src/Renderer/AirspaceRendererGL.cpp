@@ -1256,6 +1256,8 @@ static unsigned
 AirspaceVisSettingsKey(const AirspaceRendererSettings &s) noexcept
 {
   unsigned h = unsigned(s.fill_mode);
+  h = h * 33u + unsigned(s.altitude_mode);
+  h = h * 33u + s.clip_altitude;
   for (unsigned i = 0; i < AIRSPACECLASSCOUNT; ++i) {
     h = h * 33u + unsigned(s.classes[i].display);
     h = h * 33u + unsigned(s.classes[i].fill_mode);
@@ -1299,19 +1301,28 @@ AirspaceRenderer::UpdateVisibleAirspaces(const WindowProjection &projection,
 {
   const unsigned lod = MapLod(projection.GetMapScale());
   const unsigned settings_key = AirspaceVisSettingsKey(settings);
+  const unsigned altitude_key = awc.GetVisibilityAltitudeKey();
   const GeoBounds screen = projection.GetScreenBounds();
   const auto view = projection.GetGeoQuadrilateral();
   if (airspaces->GetSerial() == visible_airspaces_serial &&
       awc.GetSerial() == visible_warning_serial &&
       lod == visible_lod &&
       settings_key == visible_settings_key &&
+      altitude_key == visible_altitude_key &&
       MapLodQuadInside(visible_bounds, view))
     return;
+
+  /* Reload can reuse AbstractAirspace addresses with new rings. */
+  if (airspaces->GetSerial() != visible_airspaces_serial) {
+    triangle_cache.clear();
+    geo_poly_cache.clear();
+  }
 
   visible_airspaces_serial = airspaces->GetSerial();
   visible_warning_serial = awc.GetSerial();
   visible_lod = lod;
   visible_settings_key = settings_key;
+  visible_altitude_key = altitude_key;
   visible_bounds = screen.Scale(VIS_BOUNDS_SCALE);
   visible_airspaces.clear();
 
