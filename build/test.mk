@@ -124,6 +124,7 @@ TEST_NAMES = \
 	TestAirspaceParser \
 	TestAirspaceLabelPlacement \
 	TestOGNAprsParser \
+	TestTrafficCookie \
 	TestCloudTimeOfDay \
 	TestAirspaceIntervalMath \
 	TestObservationStore \
@@ -569,6 +570,13 @@ TEST_OGN_APRS_PARSER_SOURCES = \
 	$(TEST_SRC_DIR)/TestOGNAprsParser.cpp
 TEST_OGN_APRS_PARSER_DEPENDS = IO OS GEO MATH UTIL UNITS
 $(eval $(call link-program,TestOGNAprsParser,TEST_OGN_APRS_PARSER))
+
+TEST_TRAFFIC_COOKIE_SOURCES = \
+	$(SRC)/Cloud/TrafficCookie.cpp \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestTrafficCookie.cpp
+TEST_TRAFFIC_COOKIE_DEPENDS = LIBSODIUM IO OS UTIL
+$(eval $(call link-program,TestTrafficCookie,TEST_TRAFFIC_COOKIE))
 
 TEST_CLOUD_TIME_OF_DAY_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \
