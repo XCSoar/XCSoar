@@ -39,6 +39,7 @@
 #include "Renderer/TextRowRenderer.hpp"
 #include "io/FileMapping.hpp"
 #include "net/client/SoaringScoring/Account.hpp"
+#include "net/client/WeGlide/Account.hpp"
 #include "net/client/SoaringScoring/Client.hpp"
 #include "net/http/Init.hpp"
 #include "ui/canvas/Canvas.hpp"
@@ -268,10 +269,23 @@ PickFlightUploadService() noexcept
 }
 
 static bool
+WeGlideIdentityReady() noexcept
+{
+  const auto &settings = CommonInterface::GetComputerSettings().weglide;
+  if (settings.IsConfigured())
+    return true;
+#ifdef HAVE_HTTP
+  return settings.enabled &&
+         WeGlide::AccessTokenUsable(WeGlide::LoadAccountToken());
+#else
+  return false;
+#endif
+}
+
+static bool
 FlightUploadReady(FlightUploadService service) noexcept
 {
-  if (service != FlightUploadService::WEGLIDE ||
-      CommonInterface::GetComputerSettings().weglide.IsConfigured())
+  if (service != FlightUploadService::WEGLIDE || WeGlideIdentityReady())
     return true;
 
   HandleInternalLink("xcsoar://config/weglide");
@@ -446,11 +460,13 @@ PerformSoaringScoringUpload(FileMultiSelectWidget *file_widget)
 static bool
 EnsureWeGlideConfigured() noexcept
 {
-  if (CommonInterface::GetComputerSettings().weglide.IsConfigured())
+  if (WeGlideIdentityReady())
     return true;
 
-  ShowMessageBox(_("WeGlide is not configured. Please set your pilot ID and birthdate in the settings."),
-                 _("WeGlide Upload"), MB_OK | MB_ICONERROR);
+  StaticString<128> message;
+  message.Format(_("Sign in from Services, %s."), "WeGlide");
+  ShowMessageBox(message.c_str(), _("WeGlide Upload"),
+                 MB_OK | MB_ICONERROR);
   return false;
 }
 

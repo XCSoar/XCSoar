@@ -93,7 +93,13 @@ StoreToken(const Net::Client::Auth::DeviceFlow &flow) noexcept
  * dialog stops it before the form or the body string are destroyed.
  * status, body, and error are written on the network thread and read
  * on the UI thread from OnUi(), after the notify.
+ *
+ * This class stays in this file's anonymous namespace. WeGlide has
+ * its own SignInPoll; a shared name links one copy and the other
+ * dialog polls the wrong host.
  */
+namespace {
+
 struct SignInPoll final : CurlResponseHandler
 {
   Net::Client::Auth::DeviceFlow flow;
@@ -253,6 +259,8 @@ struct SignInPoll final : CurlResponseHandler
     }
   }
 };
+
+} // namespace
 
 bool
 RunSoaringScoringDeviceSignIn() noexcept

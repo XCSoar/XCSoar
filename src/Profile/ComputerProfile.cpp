@@ -9,6 +9,7 @@
 #include "Keys.hpp"
 #include "ContestProfile.hpp"
 #include "Map.hpp"
+#include "ProfileMap.hpp"
 #include "Computer/Settings.hpp"
 
 namespace Profile {
@@ -72,14 +73,11 @@ Profile::Load(const ProfileMap &map, WeGlideSettings &settings)
 {
   map.Get(ProfileKeys::WeGlideEnabled, settings.enabled);
   map.Get(ProfileKeys::WeGlideAutomaticUpload, settings.automatic_upload);
-  map.Get(ProfileKeys::WeGlidePilotID, settings.pilot_id);
 
-  const char *date = map.Get(ProfileKeys::WeGlidePilotBirthDate);
-  if (date != nullptr) {
-    unsigned day, month, year;
-    if (sscanf(date, "%04u-%02u-%02u", &year, &month, &day) == 3)
-      settings.pilot_birthdate = {year, month, day};
-  }
+  /* Drop the typed pilot id and birthdate. Sign-in stores the user
+     id with the token. */
+  Profile::Remove("WeGlidePilotID");
+  Profile::Remove("WeGlidePilotBirthDate");
 }
 
 void

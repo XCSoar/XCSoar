@@ -36,6 +36,7 @@
 #include "Interface.hpp"
 
 #include <cassert>
+#include <stdexcept>
 
 class WeGlideTasksPanel final
   : public ListWidget {
@@ -60,6 +61,7 @@ class WeGlideTasksPanel final
   WeGlide::AccountToken account;
   /** Refresh token @c account was loaded with. */
   std::string refresh_at_start;
+  uint32_t user_id_at_start = 0;
   WeGlide::RefreshOutcome account_outcome =
     WeGlide::RefreshOutcome::UNCHANGED;
 
@@ -178,11 +180,13 @@ WeGlideTasksPanel::OnPaintItem(Canvas &canvas, const PixelRect rc,
 static void
 SaveRefreshedAccount(const WeGlide::AccountToken &account,
                      WeGlide::RefreshOutcome outcome,
-                     std::string_view refresh_at_start) noexcept
+                     std::string_view refresh_at_start,
+                     uint32_t user_id_at_start) noexcept
 {
+  const bool learned = account.user_id != 0 && user_id_at_start == 0;
   const auto profile = WeGlide::LoadAccountToken().refresh_token;
   if (!WeGlide::ShouldSaveRefreshedAccount(outcome, profile,
-                                           refresh_at_start))
+                                           refresh_at_start, learned))
     return;
   WeGlide::SaveAccountToken(account);
 }
@@ -195,8 +199,14 @@ LoadUserTasks(const WeGlideSettings &settings,
 {
   auto refresh = WeGlide::RefreshAccount(*Net::curl, account);
   outcome = co_await refresh;
+  if (WeGlide::RequestUserId(settings.pilot_id, account.user_id) == 0)
+    co_await WeGlide::EnsureUserId(*Net::curl, account);
+  const auto user_id =
+    WeGlide::RequestUserId(settings.pilot_id, account.user_id);
+  if (user_id == 0)
+    throw std::runtime_error{_("Failed")};
   auto tasks = WeGlide::ListTasksByUser(*Net::curl, settings,
-                                        settings.pilot_id, progress,
+                                        user_id, progress,
                                         account.access_token);
   co_return co_await tasks;
 }
@@ -258,23 +268,27 @@ WeGlideTasksPanel::ReloadList() noexcept
   }
 
   inject_reload.Cancel();
-  SaveRefreshedAccount(account, account_outcome, refresh_at_start);
+  SaveRefreshedAccount(account, account_outcome, refresh_at_start,
+                       user_id_at_start);
   account_outcome = WeGlide::RefreshOutcome::UNCHANGED;
   auto on_success = [this](List &&_list){
-    SaveRefreshedAccount(account, account_outcome, refresh_at_start);
+    SaveRefreshedAccount(account, account_outcome, refresh_at_start,
+                         user_id_at_start);
     list = std::move(_list);
     GetList().SetLength(list.empty() ? 1 : list.size());
     UpdateButtons();
     RefreshView();
   };
   auto on_error = [this](std::exception_ptr error){
-    SaveRefreshedAccount(account, account_outcome, refresh_at_start);
+    SaveRefreshedAccount(account, account_outcome, refresh_at_start,
+                         user_id_at_start);
     ShowError(error, "Error");
     RefreshView();
   };
   if (selection == WeGlideTaskSelection::USER) {
     account = WeGlide::LoadAccountToken();
     refresh_at_start = account.refresh_token;
+    user_id_at_start = account.user_id;
     inject_reload.Start(LoadUserTasks(settings.weglide, account,
                                       account_outcome,
                                       null_progress_listener),
@@ -334,12 +348,14 @@ try {
   PluggableOperationEnvironment env;
   account = WeGlide::LoadAccountToken();
   refresh_at_start = account.refresh_token;
+  user_id_at_start = account.user_id;
   account_outcome = WeGlide::RefreshOutcome::UNCHANGED;
   struct SaveOnExit {
     WeGlideTasksPanel &panel;
     ~SaveOnExit() noexcept {
       SaveRefreshedAccount(panel.account, panel.account_outcome,
-                           panel.refresh_at_start);
+                           panel.refresh_at_start,
+                           panel.user_id_at_start);
     }
   } save_on_exit{*this};
 
@@ -397,7 +413,8 @@ void
 WeGlideTasksPanel::Hide() noexcept
 {
   inject_reload.Cancel();
-  SaveRefreshedAccount(account, account_outcome, refresh_at_start);
+  SaveRefreshedAccount(account, account_outcome, refresh_at_start,
+                       user_id_at_start);
   account_outcome = WeGlide::RefreshOutcome::UNCHANGED;
   ListWidget::Hide();
 }

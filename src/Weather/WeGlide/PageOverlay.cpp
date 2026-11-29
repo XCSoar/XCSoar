@@ -1173,10 +1173,15 @@ RetireShown(uint32_t now) noexcept
     if (slot.time > newest)
       newest = slot.time;
   }
-  if (!any || now <= newest)
+  if (!any)
     return;
-  if (now - newest > kMaxShownAgeSeconds)
-    ClearTiles();
+  /* A frame the pilot stepped back to is old by design. Drop the
+     picture only when it is stale against the frame this page wants. */
+  const auto *tick = TickFor(selected);
+  const uint32_t wanted = tick != nullptr ? FrameFor(*tick, now) : now;
+  if (wanted <= newest || wanted - newest <= kMaxShownAgeSeconds)
+    return;
+  ClearTiles();
 }
 
 void

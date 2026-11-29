@@ -40,6 +40,8 @@ Co::Task<std::unique_ptr<OrderedTask>>
 DownloadDeclaredTask(CurlGlobal &curl, const WeGlideSettings &settings,
                      const TaskBehaviour &task_behaviour,
                      const Waypoints *waypoints,
-                     ProgressListener &progress);
+                     ProgressListener &progress,
+                     std::string_view access_token = {},
+                     uint32_t user_id = 0);
 
 } // namespace WeGlide
