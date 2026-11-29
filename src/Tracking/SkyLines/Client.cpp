@@ -126,12 +126,13 @@ void
 SkyLinesTracking::Client::SendTrafficRequest(bool followees, bool club,
                                              bool near_,
                                              ::GeoPoint location,
-                                             int altitude)
+                                             int altitude,
+                                             uint32_t cookie)
 {
   assert(key != 0);
 
   SendPacket(MakeLocatedTrafficRequest(key, followees, club, near_,
-                                      location, altitude));
+                                      location, altitude, cookie));
 }
 
 void
@@ -260,7 +261,7 @@ SkyLinesTracking::Client::OnDatagramReceived(void *data, size_t length)
 
   case ACK:
     if (length >= sizeof(ack))
-      handler->OnAck(FromBE16(ack.id));
+      handler->OnAck(FromBE16(ack.id), FromBE32(ack.flags));
     break;
 
   case TRAFFIC_RESPONSE:

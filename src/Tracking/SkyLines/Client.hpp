@@ -114,7 +114,8 @@ public:
    * this to SkyLines.
    */
   void SendTrafficRequest(bool followees, bool club, bool near_,
-                          ::GeoPoint location, int altitude);
+                          ::GeoPoint location, int altitude,
+                          uint32_t cookie);
   void SendUserNameRequest(uint32_t user_id);
 
 private:

@@ -29,7 +29,8 @@ public:
    */
   virtual void OnSkyLinesReady() {}
 
-  virtual void OnAck([[maybe_unused]] unsigned id) {}
+  virtual void OnAck([[maybe_unused]] unsigned id,
+                     [[maybe_unused]] uint32_t flags) {}
   virtual void OnTraffic([[maybe_unused]] uint32_t pilot_id,
                          [[maybe_unused]] unsigned time_of_day_ms,
                          [[maybe_unused]] const ::GeoPoint &location,

@@ -92,11 +92,14 @@ MakeTrafficRequest(uint64_t key, bool followees, bool club, bool nearby);
 /**
  * A traffic request for the XCSoar Cloud, with the position where
  * the client wants traffic.  Do not send it to SkyLines.
+ *
+ * @param cookie the value from #ACKPacket::flags, or 0
  */
 [[gnu::const]]
 LocatedTrafficRequestPacket
 MakeLocatedTrafficRequest(uint64_t key, bool followees, bool club,
-                          bool nearby, ::GeoPoint location, int altitude);
+                          bool nearby, ::GeoPoint location, int altitude,
+                          uint32_t cookie);
 
 [[gnu::const]]
 UserNameRequestPacket

@@ -42,7 +42,7 @@ public:
 
   void OnSkyLinesReady() override;
 
-  virtual void OnAck(unsigned id) override {
+  virtual void OnAck(unsigned id, uint32_t) override {
     printf("received ack %u\n", id);
     event_loop.Break();
   }

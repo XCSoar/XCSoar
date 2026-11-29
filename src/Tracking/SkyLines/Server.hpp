@@ -73,7 +73,8 @@ protected:
   virtual void OnTrafficRequest([[maybe_unused]] const Client &client,
                                 [[maybe_unused]] bool nearby,
                                 [[maybe_unused]] const ::GeoPoint &location,
-                                [[maybe_unused]] int altitude) {}
+                                [[maybe_unused]] int altitude,
+                                [[maybe_unused]] uint32_t cookie) {}
 
   virtual void OnUserNameRequest([[maybe_unused]] const Client &client, [[maybe_unused]] uint32_t user_id) {}
 

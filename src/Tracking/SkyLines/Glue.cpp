@@ -45,10 +45,28 @@ SkyLinesTracking::Glue::~Glue()
 }
 
 void
+SkyLinesTracking::Glue::ClearCloudCookie() noexcept
+{
+  cloud_cookie = 0;
+  cloud_cookie_refresh_at = {};
+}
+
+void
+SkyLinesTracking::Glue::SetCloudCookie(uint32_t flags) noexcept
+{
+  if (flags == 0)
+    return;
+
+  cloud_cookie = flags;
+  cloud_cookie_refresh_at = steady_clock::now() + seconds{50};
+}
+
+void
 SkyLinesTracking::Glue::BeginShutdown() noexcept
 {
   client.Close();
   cloud_client.Close();
+  ClearCloudCookie();
   delete queue;
   queue = nullptr;
 }
@@ -276,7 +294,8 @@ SkyLinesTracking::Glue::SendCloudTrafficRequest(const MoreData &basic)
     return;
 
   cloud_client.SendTrafficRequest(false, false, true, location,
-                                  CloudRequestAltitude(basic));
+                                  CloudRequestAltitude(basic),
+                                  cloud_cookie);
   if (GetEnvBool("XCS_CLOUD_DEBUG"))
     LogFmt("Cloud: sent TRAFFIC_REQUEST (near)");
 }
@@ -289,6 +308,7 @@ SkyLinesTracking::Glue::ReconnectCloud()
       !cloud_host.empty() && IsNetConnected(cloud_roaming) &&
       now >= cloud_retry_at) {
     cloud_retry_at = now + RECONNECT_INTERVAL;
+    ClearCloudCookie();
     cloud_client.Open(*global_cares_channel, cloud_host.c_str(), cloud_port);
   }
 }
@@ -322,8 +342,10 @@ SkyLinesTracking::Glue::SetSettings(const Settings &skylines_settings,
     const unsigned port = cloud_settings.EffectivePort();
     const bool endpoint_changed =
       !StringIsEqual(cloud_host, host) || cloud_port != port;
-    if (endpoint_changed && cloud_client.IsDefined())
+    if (endpoint_changed && cloud_client.IsDefined()) {
       cloud_client.Close();
+      ClearCloudCookie();
+    }
 
     cloud_host = host;
     cloud_port = port;
@@ -334,6 +356,7 @@ SkyLinesTracking::Glue::SetSettings(const Settings &skylines_settings,
        ReconnectClients() retries later when connectivity returns. */
     if (!cloud_client.IsDefined() && IsNetConnected(cloud_roaming)) {
       cloud_retry_at = steady_clock::now() + RECONNECT_INTERVAL;
+      ClearCloudCookie();
       cloud_client.Open(*global_cares_channel, host, port);
       if (GetEnvBool("XCS_CLOUD_DEBUG"))
         LogFmt("Cloud: opening {}:{} (simulator override enabled)",
@@ -341,6 +364,7 @@ SkyLinesTracking::Glue::SetSettings(const Settings &skylines_settings,
     }
   } else {
     cloud_client.Close();
+    ClearCloudCookie();
     cloud_client.SetKey(0);
     cloud_retry_at = {};
     cloud_host.clear();

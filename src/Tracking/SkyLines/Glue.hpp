@@ -45,6 +45,12 @@ class Glue {
   bool cloud_roaming = true;
   bool cloud_forward_to_ogn = false;
 
+  /** Cookie from the cloud ACK.  Zero until the ACK arrives. */
+  uint32_t cloud_cookie = 0;
+  std::chrono::steady_clock::time_point cloud_cookie_refresh_at{};
+  std::chrono::steady_clock::time_point cloud_ping_at{};
+  uint16_t cloud_ping_id = 0;
+
   StaticString<64> cloud_host;
 
   unsigned cloud_port = 0;
@@ -59,6 +65,9 @@ public:
                    const CloudSettings &cloud_settings);
 
   void BeginShutdown() noexcept;
+
+  /** Remember the cookie from a cloud ACK.  Zero is ignored. */
+  void SetCloudCookie(uint32_t flags) noexcept;
 
   void Tick(const MoreData &basic, const DerivedInfo &calculated);
 
@@ -80,6 +89,7 @@ private:
   void SendFixes(const NMEAInfo &basic);
   void SendCloudFix(const MoreData &basic, const DerivedInfo &calculated);
   void SendCloudTrafficRequest(const MoreData &basic);
+  void ClearCloudCookie() noexcept;
 };
 
 } /* namespace SkyLinesTracking */
