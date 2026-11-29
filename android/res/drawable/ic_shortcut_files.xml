@@ -5,6 +5,6 @@
     android:viewportWidth="24"
     android:viewportHeight="24">
   <path
-      android:fillColor="#FF212121"
+      android:fillColor="@color/shortcut_icon"
       android:pathData="M3.5,8.5V19h17V8.5H12L10,6.5H3.5z" />
 </vector>
