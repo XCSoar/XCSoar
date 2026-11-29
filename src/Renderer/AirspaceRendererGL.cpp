@@ -411,6 +411,9 @@ FillGeoRing(const SearchPointVector &src,
     n--;
   if (n < 3 || n > MAX_AIRSPACE_VERTICES)
     return false;
+  if (std::size_t(n) * sizeof(FloatPoint2D) >
+      AirspaceRenderer::MAX_AIRSPACE_CACHE_BYTES)
+    return false;
 
   cache.origin = src[0].GetLocation();
   cache.ring.GrowDiscard(n);
@@ -646,6 +649,10 @@ private:
     auto &cache = owner.GetGeoPoly(airspace);
     if (!FillGeoRing(airspace.GetPoints(), cache))
       return false;
+    owner.TrimAirspaceCaches();
+    if (!owner.HasGeoPoly(airspace))
+      /* Evicted under the shared byte budget — fall back. */
+      return false;
 
     const AirspaceClassRendererSettings &class_settings =
       settings.classes[as_type_or_class];
@@ -669,7 +676,8 @@ private:
       if (!fill_airspace) {
         EnsureGeoPadding(cache, wproj,
                          float(look.thick_pen.GetWidth()));
-        if (cache.padding_n == 0)
+        owner.TrimAirspaceCaches();
+        if (!owner.HasGeoPoly(airspace) || cache.padding_n == 0)
           return false;
         SetFillStencil();
         canvas.DrawFilledTriangles(cache.padding.data(),
@@ -1082,6 +1090,9 @@ private:
     auto &cache = owner.GetGeoPoly(airspace);
     if (!FillGeoRing(airspace.GetPoints(), cache))
       return false;
+    owner.TrimAirspaceCaches();
+    if (!owner.HasGeoPoly(airspace))
+      return false;
 
     const auto &wproj =
       static_cast<const WindowProjection &>(projection);
@@ -1222,6 +1233,52 @@ private:
   }
 };
 
+void
+AirspaceRenderer::TrimAirspaceCaches() noexcept
+{
+  auto estimate = [this]() noexcept {
+    std::size_t bytes = 0;
+    for (const auto &e : geo_poly_cache)
+      bytes += std::size_t(e.second.ring.capacity()) * sizeof(FloatPoint2D) +
+        std::size_t(e.second.padding.capacity()) * sizeof(FloatPoint2D);
+    for (const auto &e : triangle_cache)
+      bytes += std::size_t(e.second.indices.capacity()) * sizeof(uint16_t);
+    return bytes;
+  };
+
+  if (estimate() <= MAX_AIRSPACE_CACHE_BYTES)
+    return;
+
+  /* Drop geometry that is not in the current candidate set first. */
+  std::unordered_set<const AbstractAirspace *> keep;
+  keep.reserve(visible_airspaces.size());
+  for (const auto &e : visible_airspaces)
+    keep.insert(e.airspace);
+
+  auto drop_cold = [&keep](auto &cache) noexcept {
+    for (auto it = cache.begin(); it != cache.end();) {
+      if (keep.contains(it->first))
+        ++it;
+      else
+        it = cache.erase(it);
+    }
+  };
+  drop_cold(geo_poly_cache);
+  drop_cold(triangle_cache);
+
+  /* Still over: evict arbitrary remaining entries until under budget.
+     Draw rebuilds on-screen geometry; a single ring larger than the
+     cap is drawn uncached. */
+  while (estimate() > MAX_AIRSPACE_CACHE_BYTES) {
+    if (!geo_poly_cache.empty())
+      geo_poly_cache.erase(geo_poly_cache.begin());
+    else if (!triangle_cache.empty())
+      triangle_cache.erase(triangle_cache.begin());
+    else
+      break;
+  }
+}
+
 bool
 AirspaceRenderer::PrepareCachedPolygon(MapCanvas &canvas,
                                        const AirspacePolygon &airspace,
@@ -1235,17 +1292,30 @@ AirspaceRenderer::PrepareCachedPolygon(MapCanvas &canvas,
     /* View-box clip + even-odd fill.  No O(n²) ear-clip. */
     return canvas.PreparePolygon(points, true);
 
-  auto &entry = triangle_cache[&airspace];
-  if (!entry.tried) {
-    entry.tried = true;
-    entry.ok = MapCanvas::BuildTriangleCache(points, entry.indices,
-                                             entry.index_count,
-                                             entry.vertex_count);
+  auto it = triangle_cache.find(&airspace);
+  if (it == triangle_cache.end()) {
+    TriangleCacheEntry built;
+    built.tried = true;
+    built.ok = MapCanvas::BuildTriangleCache(points, built.indices,
+                                             built.index_count,
+                                             built.vertex_count);
+    const std::size_t alone =
+      std::size_t(built.indices.capacity()) * sizeof(uint16_t);
+    if (alone > MAX_AIRSPACE_CACHE_BYTES)
+      /* Too large to retain — draw even-odd without caching. */
+      return canvas.PreparePolygon(points, true);
+
+    it = triangle_cache.emplace(&airspace, std::move(built)).first;
+    TrimAirspaceCaches();
+    it = triangle_cache.find(&airspace);
+    if (it == triangle_cache.end())
+      return canvas.PreparePolygon(points, true);
   }
 
-  if (entry.ok)
-    return canvas.PreparePolygon(points, entry.indices.data(),
-                                 entry.index_count, entry.vertex_count);
+  if (it->second.ok)
+    return canvas.PreparePolygon(points, it->second.indices.data(),
+                                 it->second.index_count,
+                                 it->second.vertex_count);
 
   /* Degenerate / self-touching: even-odd clip path.  Do not ear-clip
      again every frame. */
@@ -1337,25 +1407,7 @@ AirspaceRenderer::UpdateVisibleAirspaces(const WindowProjection &projection,
     for (const auto &i : range)
       visible_airspaces.push_back({&i.GetAirspace(), false});
 
-    /* Drop polygon geometry that left the candidate set so a long
-       flight cannot retain every visited ring. */
-    if (!triangle_cache.empty() || !geo_poly_cache.empty()) {
-      std::unordered_set<const AbstractAirspace *> keep;
-      keep.reserve(visible_airspaces.size());
-      for (const auto &e : visible_airspaces)
-        keep.insert(e.airspace);
-
-      auto prune = [&keep](auto &cache) noexcept {
-        for (auto it = cache.begin(); it != cache.end();) {
-          if (keep.contains(it->first))
-            ++it;
-          else
-            it = cache.erase(it);
-        }
-      };
-      prune(triangle_cache);
-      prune(geo_poly_cache);
-    }
+    TrimAirspaceCaches();
   }
 
   for (auto &e : visible_airspaces)

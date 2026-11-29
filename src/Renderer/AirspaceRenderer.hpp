@@ -147,6 +147,15 @@ public:
   }
 
 #ifdef ENABLE_OPENGL
+  /**
+   * Shared resident size for #geo_poly_cache and #triangle_cache.
+   * A full #MAX_AIRSPACE_VERTICES ring is about 0.5 MiB; thick-pen
+   * padding at 12× is about 6 MiB more.  Sixteen megabytes holds a
+   * handful of dense rings without retaining a whole country's
+   * airspace file across a long pan.
+   */
+  static constexpr std::size_t MAX_AIRSPACE_CACHE_BYTES = 16u << 20;
+
   bool PrepareCachedPolygon(MapCanvas &canvas,
                             const AirspacePolygon &airspace,
                             bool skip_triangulate) noexcept;
@@ -154,6 +163,14 @@ public:
   GeoPolyCache &GetGeoPoly(const AbstractAirspace &airspace) noexcept {
     return geo_poly_cache[&airspace];
   }
+
+  [[nodiscard]] bool
+  HasGeoPoly(const AbstractAirspace &airspace) const noexcept {
+    return geo_poly_cache.find(&airspace) != geo_poly_cache.end();
+  }
+
+  /** Drop cold / oversized polygon geometry to stay under the cap. */
+  void TrimAirspaceCaches() noexcept;
 
   void UpdateVisibleAirspaces(const WindowProjection &projection,
                               const AirspaceRendererSettings &settings,
