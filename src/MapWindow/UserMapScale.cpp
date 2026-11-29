@@ -16,9 +16,11 @@
 #include <algorithm>
 
 double
-ClampUserMapScale(double scale, DisplayMode mode, double vmin) noexcept
+ClampUserMapScale(double scale) noexcept
 {
-  const double scale_2min_distance = vmin * 12;
+  /* About 100 m across the short edge.  Cruise no longer raises this
+     with minimum speed, so a manual zoom can go closer than that
+     distance and a resize is not pulled back on the next step. */
   constexpr double scale_100m = 10;
   double scale_1600km = 1600 * 100;
 
@@ -27,25 +29,10 @@ ClampUserMapScale(double scale, DisplayMode mode, double vmin) noexcept
     scale_1600km = std::min(scale_1600km, double(OpenGL::max_map_scale));
 #endif
 
-  double minreasonable = mode == DisplayMode::CIRCLING
-    ? scale_100m
-    : std::max(scale_100m, scale_2min_distance);
-
   /* a small GPU max_map_scale can push the upper bound below the
      lower one; keep std::clamp() defined */
-  minreasonable = std::min(minreasonable, scale_1600km);
-
-  return std::clamp(scale, minreasonable, scale_1600km);
-}
-
-double
-ClampUserMapScale(double scale) noexcept
-{
-  const DisplayMode mode = CommonInterface::GetUIState().display_mode;
-  const auto &polar =
-    CommonInterface::GetComputerSettings().polar.glide_polar_task;
-  const auto vmin = polar.IsValid() ? polar.GetVMin() : 0.;
-  return ClampUserMapScale(scale, mode, vmin);
+  const double closest = std::min(scale_100m, scale_1600km);
+  return std::clamp(scale, closest, scale_1600km);
 }
 
 bool
