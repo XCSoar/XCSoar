@@ -50,7 +50,8 @@ int
 DrawMapLabelRow(Canvas &canvas, const Font &font,
                int left, int bottom,
                const MapLabelList &list,
-               bool outlined = false) noexcept;
+               bool outlined = false,
+               int right_limit = 0x7fffffff) noexcept;
 
 /**
  * How far above the bottom of the scale rectangle the condition stack
