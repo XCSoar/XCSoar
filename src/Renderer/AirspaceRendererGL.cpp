@@ -1349,7 +1349,9 @@ WantAreaFill(const AbstractAirspace &airspace,
   const auto toc = airspace.GetTypeOrClass();
   const AirspaceClass c = settings.classes[toc].display
     ? toc : airspace.GetClass();
-  if (settings.classes[c].fill_mode ==
+  /* Class NONE applies only when the parent mode is not ALL. */
+  if (settings.fill_mode != AirspaceRendererSettings::FillMode::ALL &&
+      settings.classes[c].fill_mode ==
       AirspaceClassRendererSettings::FillMode::NONE)
     return false;
 
@@ -1475,8 +1477,11 @@ AirspaceRenderer::DrawInternal(Canvas &canvas,
        those areas empty.  Needs a fourth stencil bit; bit 2 is
        POLYGON_STENCIL. */
     if (stencil_bits >= 4) {
-      for (const auto &e : visible_airspaces)
+      for (const auto &e : visible_airspaces) {
+        if (!visible(*e.airspace))
+          continue;
         renderer.VisitClearance(*e.airspace);
+      }
     }
 
     paint(renderer);
