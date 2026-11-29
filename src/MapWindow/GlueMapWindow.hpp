@@ -608,6 +608,12 @@ public:
    */
   GeoPoint GetAnimatedPanTarget() const noexcept;
 
+  /**
+   * Scale a zoom step starts from.  A glide still in progress steps
+   * from its target, so the next press keeps the rest of that step.
+   */
+  double GetZoomStepScale() const noexcept;
+
 protected:
   DisplayMode GetDisplayMode() const noexcept {
     return GetUIState().display_mode;

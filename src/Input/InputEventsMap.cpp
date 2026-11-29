@@ -245,8 +245,9 @@ InputEvents::sub_ScaleZoom(int vswitch)
     return;
 
   /* One step is half an octave, a factor of sqrt(2).  Two steps
-     is a factor of two.  Positive zooms in. */
-  auto value = projection.GetMapScale();
+     is a factor of two.  Positive zooms in.  A glide still running
+     steps from its target, so the next press adds to that step. */
+  auto value = map_window->GetZoomStepScale();
   value *= std::pow(M_SQRT1_2, vswitch);
   sub_SetZoom(value);
 }
