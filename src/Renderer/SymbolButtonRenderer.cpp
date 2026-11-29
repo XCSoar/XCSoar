@@ -5,6 +5,7 @@
 #include "SymbolRenderer.hpp"
 #include "ui/canvas/Canvas.hpp"
 #include "Look/ButtonLook.hpp"
+#include "Asset.hpp"
 
 bool
 SymbolButtonRenderer::IsSymbolCaption(const char *caption) noexcept
@@ -42,8 +43,13 @@ SymbolButtonRenderer::DrawSymbol(Canvas &canvas, PixelRect rc,
   canvas.SelectNullPen();
 
   if (map_overlay) {
+    const bool pressed = state == ButtonState::FOCUSED ||
+                         state == ButtonState::PRESSED ||
+                         state == ButtonState::SELECTED;
     if (state == ButtonState::DISABLED)
       canvas.Select(look.disabled.brush);
+    else if (pressed && (IsDithered() || !HasColors()))
+      canvas.SelectWhiteBrush();
     else
       canvas.SelectBlackBrush();
   } else {
