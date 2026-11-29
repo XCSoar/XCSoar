@@ -381,11 +381,51 @@ GlueMapWindow::SwitchZoomClimb() noexcept
 {
   const MapSettings &settings = CommonInterface::GetMapSettings();
 
-  if (IsPanning())
+  if (IsPanning() || !settings.circle_zoom_enabled)
     return;
 
-  if (settings.circle_zoom_enabled)
-    RestoreMapScale();
+  const bool circling =
+    CommonInterface::GetUIState().display_mode == DisplayMode::CIRCLING;
+  const auto &polar =
+    CommonInterface::GetComputerSettings().polar.glide_polar_task;
+  if (polar.IsValid()) {
+    double speed = polar.GetVMin();
+    double turn_rate = 0;
+    double wind = 0;
+    if (circling) {
+      const MoreData &basic = CommonInterface::Basic();
+      const DerivedInfo &calculated = CommonInterface::Calculated();
+      /* Same 4°/s floor as the circling detector. */
+      constexpr double min_rate = 4. * 0.01745329251994;
+      const double heading_rate =
+        calculated.turn_rate_heading_smoothed.AbsoluteRadians();
+      const double track_rate =
+        calculated.turn_rate_smoothed.AbsoluteRadians();
+      if (basic.airspeed_available && basic.true_airspeed > 0 &&
+          heading_rate >= min_rate) {
+        speed = basic.true_airspeed;
+        turn_rate = heading_rate;
+      } else if (basic.ground_speed_available &&
+                 basic.ground_speed > 0 &&
+                 track_rate >= min_rate) {
+        speed = basic.ground_speed;
+        turn_rate = track_rate;
+      }
+      if (calculated.wind_available && calculated.wind.norm > 0)
+        wind = calculated.wind.norm;
+    }
+
+    const double scale = PhaseMapScale(speed, circling, turn_rate, wind);
+    if (scale > 0) {
+      /* Straight flight shows two minutes at minimum speed.  A climb
+         shows the turn being flown.  A manual zoom stays until the
+         next change. */
+      SetFreeMapScale(scale);
+      return;
+    }
+  }
+
+  RestoreMapScale();
 }
 
 void
