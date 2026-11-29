@@ -335,6 +335,16 @@ GlueMapWindow::GetAnimatedPanTarget() const noexcept
   return GeoPoint::Invalid();
 }
 
+double
+GlueMapWindow::GetZoomStepScale() const noexcept
+{
+#ifdef ENABLE_OPENGL
+  if (zoom_timer.IsPending() && zoom_to_map_scale > 0)
+    return zoom_to_map_scale;
+#endif
+  return visible_projection.GetMapScale();
+}
+
 void
 GlueMapWindow::RestoreMapScale() noexcept
 {
@@ -379,6 +389,11 @@ GlueMapWindow::SaveDisplayModeScales() noexcept
 void
 GlueMapWindow::HoldClimbZoom() noexcept
 {
+  /* A pan zoom is thrown away on leaving pan.  It must not freeze
+     circle-follow for the rest of the climb. */
+  if (IsPanning())
+    return;
+
   if (CommonInterface::GetUIState().display_mode == DisplayMode::CIRCLING &&
       CommonInterface::GetMapSettings().circle_zoom_enabled)
     climb_zoom_held = true;
@@ -394,7 +409,12 @@ GlueMapWindow::SwitchZoomClimb(bool follow) noexcept
 
   const bool circling =
     CommonInterface::GetUIState().display_mode == DisplayMode::CIRCLING;
-  if (follow && (!circling || climb_zoom_held))
+  /* A hand zoom during this climb stays, including one made while a
+     pinch deferred the entry.  Leaving the climb clears the hold
+     first, so cruise still changes scale. */
+  if (circling && climb_zoom_held)
+    return;
+  if (follow && !circling)
     return;
 
   const auto &polar =
