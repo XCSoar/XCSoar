@@ -16,6 +16,7 @@
 #include "Version.hpp"
 #include "system/StandardVersion.hpp"
 
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #ifdef _WIN32
@@ -174,7 +175,8 @@ CommandLine::Parse(Args &args)
       s += 14;
       char *end = nullptr;
       const double scale = ParseDouble(s, &end);
-      if (end == s || *end != '\0' || scale < 0)
+      if (end == s || *end != '\0' ||
+          !std::isfinite(scale) || scale < 0)
         args.UsageError();
       replay_time_scale = scale;
 #endif

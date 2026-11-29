@@ -24,6 +24,8 @@ import android.view.Window;
 import android.view.WindowInsets;
 import android.os.Build;
 import android.os.Handler;
+import android.os.Looper;
+import android.widget.Toast;
 import android.net.Uri;
 import android.database.Cursor;
 import android.provider.OpenableColumns;
@@ -38,6 +40,8 @@ import android.provider.Settings;
 import android.webkit.MimeTypeMap;
 
 import java.util.ArrayList;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 class EGLException extends Exception {
   private static final long serialVersionUID = 5928634879321047581L;
@@ -468,7 +472,7 @@ class NativeView extends SurfaceView
 
       try {
         if (context instanceof Activity)
-          applyLaunchIntent((Activity)context);
+          applyLaunchIntent((Activity)context, true);
 
         runNative(context, permissionManager,
                   r.width(), r.height(),
@@ -504,11 +508,19 @@ class NativeView extends SurfaceView
   static native void setStartupMode(String mode);
   static native void setReplayFile(String path);
 
+  /** One copy at a time. A newer open drops a copy still running. */
+  private static final ExecutorService replayCopy =
+    Executors.newSingleThreadExecutor();
+  private static int replayGeneration;
+
   /**
    * Apply a launcher shortcut or an opened IGC file.
-   * Safe before native startup and from {@code onNewIntent}.
+   *
+   * @param coldStart true before native startup. A running XCSoar
+   * ignores the Fly or Simulator extra. An IGC opened then is copied
+   * off the main thread and still selects simulator mode.
    */
-  static void applyLaunchIntent(Activity activity) {
+  static void applyLaunchIntent(Activity activity, boolean coldStart) {
     Intent intent = activity.getIntent();
     if (intent == null)
       return;
@@ -518,17 +530,44 @@ class NativeView extends SurfaceView
       if (data != null && isIgc(activity, intent, data)) {
         /* Same choice as the Simulator launcher shortcut. */
         setStartupMode("simulator");
-        String path = replayPath(activity, data);
-        if (path != null)
-          setReplayFile(path);
+        if (coldStart) {
+          String path = replayPath(activity, data);
+          if (path != null)
+            setReplayFile(path);
+        } else
+          copyReplayAsync(activity, data);
         return;
       }
     }
+
+    if (!coldStart)
+      return;
 
     /* org.xcsoar.startup=simulator|fly, same as -simulator / -fly. */
     String startup = intent.getStringExtra("org.xcsoar.startup");
     if (startup != null && !startup.isEmpty())
       setStartupMode(startup);
+  }
+
+  private static void copyReplayAsync(Activity activity, Uri uri) {
+    final int generation = ++replayGeneration;
+    final Context app = activity.getApplicationContext();
+    Toast.makeText(activity, R.string.opening_igc,
+                   Toast.LENGTH_SHORT).show();
+    replayCopy.execute(() -> {
+      String path = replayPath(app, uri);
+      if (generation != replayGeneration)
+        return;
+
+      if (path != null) {
+        setReplayFile(path);
+        return;
+      }
+
+      new Handler(Looper.getMainLooper()).post(() ->
+        Toast.makeText(app, R.string.igc_open_failed,
+                       Toast.LENGTH_LONG).show());
+    });
   }
 
   private static boolean isIgc(Context context, Intent intent, Uri data) {
