@@ -61,6 +61,9 @@ Version 7.47 - not yet released
     not draw them an inch tall. Text stays on that density
   - size dialog rows and buttons to at least 30 pt on a mouse,
     the same as on a touch screen #3021
+  - turn the Thermal average InfoBox orange when the climb is at or
+    below the MacCready setting, and red when it is below two thirds
+    of that setting
   - fix the progress dialog staying on the light splash colours
     when Dark mode is on
   - fix latitude and longitude displays that showed 60 seconds or
