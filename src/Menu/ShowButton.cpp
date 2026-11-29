@@ -48,7 +48,8 @@ MakeMapOverlaySymbolButton(const ButtonLook &look,
                            const char *caption) noexcept
 {
   return std::make_unique<ShowMapOverlayButtonRenderer>(
-    std::make_unique<SymbolButtonRenderer>(look, caption));
+    std::make_unique<SymbolButtonRenderer>(
+      look, caption, SymbolButtonRenderer::Style::OVERLAY));
 }
 
 void
@@ -56,6 +57,7 @@ ShowMenuButton::Create(ContainerWindow &parent, const ButtonLook &look,
                        const PixelRect &rc, WindowStyle style) noexcept
 {
   Button::Create(parent, rc, style, MakeMapOverlaySymbolButton(look, "h"));
+  SetTransparent();
 }
 
 bool
@@ -71,6 +73,7 @@ ShowQuickMenuButton::Create(ContainerWindow &parent, const ButtonLook &look,
                             WindowStyle style) noexcept
 {
   Button::Create(parent, rc, style, MakeMapOverlaySymbolButton(look, "q"));
+  SetTransparent();
 }
 
 bool
@@ -89,6 +92,7 @@ ShowZoomButton::Create(ContainerWindow &parent, const ButtonLook &look,
   Button::Create(parent, rc, style,
                  MakeMapOverlaySymbolButton(look,
                                           sign == Sign::ZOOM_IN ? "+" : "-"));
+  SetTransparent();
 }
 
 bool
