@@ -197,6 +197,8 @@ Version 7.47 - not yet released
   - say why SkySight does not load when the server rejects the
     login (wrong e-mail or password, subscription not active, too
     many devices) instead of "Loading SkySight catalog..." #2860
+  - fix the selected row in Map elements at this location using
+    black text in light mode
 * documentation
   - describe the map Waypoints filter: a type can be hidden, the
     choice is saved, and task or watched waypoints stay drawn
