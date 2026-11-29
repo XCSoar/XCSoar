@@ -150,6 +150,14 @@ TopographyGpuStatsBeginDraw() noexcept
   topo_frame_n_layers = 0;
 }
 
+void
+TopographyGpuStatsClearLast() noexcept
+{
+  topo_last_n_layers = 0;
+  topo_last_vertices = 0;
+  topo_last_polygons = 0;
+}
+
 static void
 TopoAddLayer(unsigned cpu_us, unsigned line_draws, unsigned fill_draws,
              unsigned point_n, bool vis_rebuild, bool vbo_rebuild,

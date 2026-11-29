@@ -144,6 +144,9 @@ void TopographyGpuStatsBeginDraw() noexcept;
 void TopographyGpuStatsEndDraw(const WindowProjection &projection) noexcept;
 void TopographyGpuStatsAddLabels(unsigned cpu_us) noexcept;
 
+/** Drop retained layer-name pointers after TopographyStore::Reset(). */
+void TopographyGpuStatsClearLast() noexcept;
+
 /** Indices submitted and fill primitives in the last Draw(). */
 unsigned GetLastTopographyVertexCount() noexcept;
 unsigned GetLastTopographyPolygonCount() noexcept;

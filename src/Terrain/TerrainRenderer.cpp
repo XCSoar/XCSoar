@@ -489,7 +489,14 @@ TerrainRenderer::Generate(const WindowProjection &map_projection,
 
   {
     RasterTerrain::Lease map(terrain);
+#ifdef ENABLE_OPENGL
+    /* A MapLod band change must rebuild the grid even when the new
+       view still fits the keep window of the previous scan. */
+    raster_renderer.ScanMap(map, map_projection,
+                            !tiles_current || !same_lod);
+#else
     raster_renderer.ScanMap(map, map_projection, !tiles_current);
+#endif
   }
 
   /* A pan only reads the strip that entered the view.  A tile that
@@ -500,6 +507,10 @@ TerrainRenderer::Generate(const WindowProjection &map_projection,
     terrain_serial = terrain.GetSerial();
 
 #ifdef ENABLE_OPENGL
+  /* Record the band before any early return so the next Generate()
+     does not keep treating a finished crossing as a band change. */
+  last_lod = lod;
+
   /* A finger move smaller than one sample used to rebuild the
      whole slope bitmap.  The colours are already right. */
   if (!raster_renderer.IsHeightMatrixChanged() &&
@@ -515,9 +526,6 @@ TerrainRenderer::Generate(const WindowProjection &map_projection,
                                 last_contour_spacing);
 
   last_projection_scale = map_projection.GetScale();
-#ifdef ENABLE_OPENGL
-  last_lod = lod;
-#endif
 
   return true;
 }
