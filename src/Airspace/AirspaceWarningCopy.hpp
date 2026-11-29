@@ -46,6 +46,22 @@ public:
     altitude_state = state;
   }
 
+  /**
+   * Coarse key for airspace-visibility caches that depend on altitude.
+   * 25 m buckets; includes the warning margin when a config is present.
+   */
+  [[nodiscard]] unsigned
+  GetVisibilityAltitudeKey() const noexcept {
+    unsigned h;
+    if (altitude_state.has_value())
+      h = unsigned(int(altitude_state->altitude) / 25);
+    else
+      h = ~0u >> 1;
+    if (warning_config != nullptr)
+      h = h * 33u + warning_config->altitude_warning_margin;
+    return h;
+  }
+
   void Visit(const AirspaceWarning& as) noexcept {
     if (!as.IsCoveredByClearance() && !as.IsCleared()) {
       if (as.IsInside()) {

@@ -99,11 +99,11 @@ TopographyThread::Tick() noexcept
 
     {
       const ScopeUnlock unlock(mutex);
+      /* Zoom-in only.  A zoom-out scan would replace the active
+         2× bounds/list with a coarser LOD area and keep distant
+         shapes alive under eviction. */
       if (lod > 0)
         extra += ScanLodLookahead(store, projection, lod - 1,
-                                  layout_scale);
-      if (lod + 1 < MAP_LOD_COUNT)
-        extra += ScanLodLookahead(store, projection, lod + 1,
                                   layout_scale);
     }
 
