@@ -824,7 +824,9 @@ public:
 
     case AbstractAirspace::Shape::POLYGON: {
       const auto &polygon = (const AirspacePolygon &)airspace;
-      if (!PreparePolygon(polygon.GetPoints()))
+      /* Even-odd clearance needs the view-box clip ring, not the
+         triangulated path that leaves raster_points empty. */
+      if (!PreparePolygon(polygon.GetPoints(), true))
         break;
 
       if (use_even_odd && num_raster_points <= MAX_AIRSPACE_VERTICES)
