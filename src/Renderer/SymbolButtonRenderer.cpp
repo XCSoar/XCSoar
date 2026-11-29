@@ -3,8 +3,10 @@
 
 #include "SymbolButtonRenderer.hpp"
 #include "SymbolRenderer.hpp"
+#include "TextInBox.hpp"
 #include "ui/canvas/Canvas.hpp"
 #include "Look/ButtonLook.hpp"
+#include "Asset.hpp"
 
 bool
 SymbolButtonRenderer::IsSymbolCaption(const char *caption) noexcept
@@ -41,23 +43,30 @@ SymbolButtonRenderer::DrawSymbol(Canvas &canvas, PixelRect rc,
 
   canvas.SelectNullPen();
 
-  switch (state) {
-  case ButtonState::DISABLED:
-    canvas.Select(look.disabled.brush);
-    break;
+  if (map_overlay) {
+    if (state == ButtonState::DISABLED)
+      canvas.Select(look.disabled.brush);
+    else
+      canvas.SelectBlackBrush();
+  } else {
+    switch (state) {
+    case ButtonState::DISABLED:
+      canvas.Select(look.disabled.brush);
+      break;
 
-  case ButtonState::FOCUSED:
-  case ButtonState::PRESSED:
-    canvas.Select(look.focused.foreground_brush);
-    break;
+    case ButtonState::FOCUSED:
+    case ButtonState::PRESSED:
+      canvas.Select(look.focused.foreground_brush);
+      break;
 
-  case ButtonState::SELECTED:
-    canvas.Select(look.selected.foreground_brush);
-    break;
+    case ButtonState::SELECTED:
+      canvas.Select(look.selected.foreground_brush);
+      break;
 
-  case ButtonState::ENABLED:
-    canvas.Select(look.standard.foreground_brush);
-    break;
+    case ButtonState::ENABLED:
+      canvas.Select(look.standard.foreground_brush);
+      break;
+    }
   }
 
   const char ch = (char)caption[0u];
@@ -99,11 +108,28 @@ SymbolButtonRenderer::DrawSymbol(Canvas &canvas, PixelRect rc,
     SymbolRenderer::DrawShare(canvas, rc);
 }
 
+static void
+DrawMapOverlayFrame(Canvas &canvas, const PixelRect &rc,
+                    ButtonState state) noexcept
+{
+  /* Pressed and focused become opaque so the click reads. */
+  const bool solid = state == ButtonState::PRESSED ||
+                     state == ButtonState::FOCUSED ||
+                     state == ButtonState::SELECTED;
+  if (IsDithered() || !HasColors())
+    DrawRoundedLabel(canvas, rc);
+  else
+    DrawRoundedLabel(canvas, rc, 0xff, COLOR_WHITE, solid);
+}
+
 void
 SymbolButtonRenderer::DrawButton(Canvas &canvas, const PixelRect &rc,
                                  ButtonState state) const noexcept
 {
-  frame_renderer.DrawButton(canvas, rc, state);
+  if (map_overlay)
+    DrawMapOverlayFrame(canvas, rc, state);
+  else
+    frame_renderer.DrawButton(canvas, rc, state);
 
   if (!caption.empty())
     DrawSymbol(canvas, frame_renderer.GetDrawingRect(rc, state),

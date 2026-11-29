@@ -114,6 +114,8 @@ Version 7.47 - not yet released
   - draw map labels that are not a warning colour as black
     outlined text with a white ring, icons included. Coloured
     warnings keep their fill
+  - draw the menu, QuickMenu and zoom buttons as translucent
+    rounded buttons with a light shadow
   - fix the value labels on the vario bar and the final glide bar
     overlapping those bars
   - fix the kinked and doubled snail trail while circling with
@@ -215,6 +217,8 @@ Version 7.47 - not yet released
   - describe the map scale, contour spacing, page name and overlay
     title as black text with a white outline, and coloured
     warnings as filled labels
+  - describe the menu, QuickMenu and zoom buttons as translucent
+    rounded buttons with a light shadow
   - describe the map Waypoints filter: a type can be hidden, the
     choice is saved, and task or watched waypoints stay drawn
   - describe the MacCready InfoBox speed-to-fly comment as true

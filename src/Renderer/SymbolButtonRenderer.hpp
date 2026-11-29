@@ -17,17 +17,22 @@ class SymbolButtonRenderer : public ButtonRenderer {
 
   bool menu_scale;
 
+  bool map_overlay;
+
 public:
   enum class Style {
     DEFAULT,
     MENU,
+    /** Rounded translucent face, the old map-label mark. */
+    OVERLAY,
   };
 
   SymbolButtonRenderer(const ButtonLook &_look,
                        StaticString<64>::const_pointer _caption,
                        Style style=Style::DEFAULT) noexcept
     :frame_renderer(_look), caption(_caption),
-     menu_scale(style == Style::MENU) {}
+     menu_scale(style == Style::MENU),
+     map_overlay(style == Style::OVERLAY) {}
 
   const ButtonLook &GetLook() const noexcept {
     return frame_renderer.GetLook();
