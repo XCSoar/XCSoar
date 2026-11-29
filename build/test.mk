@@ -3239,6 +3239,7 @@ RUN_FAI_TRIANGLE_SECTOR_RENDERER_SOURCES = \
 	$(MORE_SCREEN_SOURCES) \
 	$(SRC)/Look/ButtonLook.cpp \
 	$(SRC)/Renderer/FAITriangleAreaRenderer.cpp \
+	$(SRC)/MapWindow/MapCanvas.cpp \
 	$(SRC)/Projection/Projection.cpp \
 	$(SRC)/Projection/WindowProjection.cpp \
 	$(ENGINE_SRC_DIR)/Task/Shapes/FAITriangleSettings.cpp \
