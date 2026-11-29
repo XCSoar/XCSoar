@@ -260,9 +260,10 @@ Version 7.47 - not yet released
     times #2520
   - let a keyboard or remote stick pick an airspace warning banner
     button: Escape on the map highlights it, Left and Right move the
-    highlight, and Enter presses it. The task advance and MAT turn
-    point questions work the same way; Escape goes from the banner
-    to the question and then back to the map
+    highlight, and Enter presses it. The clearance list's Revoke
+    button and the task advance and MAT turn point questions work
+    the same way; Escape goes from the banner to the question and
+    then back to the map #3499
 * task
   - scan task QR codes with the camera on iOS, like on Android
   - fix the task advance and MAT turn point questions disappearing
