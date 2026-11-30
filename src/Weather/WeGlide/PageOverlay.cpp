@@ -1245,8 +1245,7 @@ WeGlideDownloadGlue::Poll() noexcept
       WeGlide::TileQueryAction::RENEW;
     if (renew) {
       StartGet(Kind::TOKEN,
-               std::string{WeGlideSettings::default_url} +
-               "/copilot/tiles/token",
+               WeGlideSettings::Url("/copilot/tiles/token"),
                Bearer(account));
       return;
     }
