@@ -6,6 +6,7 @@
 #include "LocalPath.hpp"
 #include "system/FileUtil.hpp"
 #include "system/Path.hpp"
+#include "util/StringAPI.hxx"
 
 #include <utility>
 
@@ -127,6 +128,29 @@ ResolveLocalDataFile(AllocatedPath path, FileType file_type) noexcept
     return resolved;
 
   return path;
+}
+
+AllocatedPath
+DataPathForProfile(Path profile) noexcept
+{
+  if (profile == nullptr)
+    return nullptr;
+
+  auto parent = profile.GetParent();
+  if (parent == nullptr)
+    return nullptr;
+
+  const auto profiles = GetFileTypeDefaultDir(FileType::PROFILE);
+  const auto base = parent.GetBase();
+  if (profiles != nullptr && base != nullptr &&
+      StringIsEqual(base.c_str(), profiles.c_str())) {
+    auto root = parent.GetParent();
+    /* GetParent() of a single component is "." */
+    if (root != nullptr && !StringIsEqual(root.c_str(), "."))
+      return root;
+  }
+
+  return parent;
 }
 
 AllocatedPath

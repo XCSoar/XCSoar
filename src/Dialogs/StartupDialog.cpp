@@ -8,6 +8,7 @@
 #include "Form/Form.hpp"
 #include "Gauge/LogoView.hpp"
 #include "Language/Language.hpp"
+#include "DataFilePath.hpp"
 #include "LocalPath.hpp"
 #include "LogFile.hpp"
 #include "Look/DialogLook.hpp"
@@ -165,10 +166,12 @@ SelectProfile(Path path) noexcept
 
   Profile::SetFiles(path);
 
-  if (RelativePath(path) == nullptr)
-    /* When a profile from a secondary data path is used, this path
-       becomes the primary data path */
-    SetPrimaryDataPath(path.GetParent());
+  if (RelativePath(path) == nullptr) {
+    /* A profile outside the current data root brings its own root.
+       profiles/foo.prf belongs to the directory above profiles/. */
+    if (const auto root = DataPathForProfile(path); root != nullptr)
+      SetPrimaryDataPath(root);
+  }
 
   File::Touch(path);
   return true;
