@@ -26,6 +26,7 @@ on:
       - '.github/workflows/build-unix.yml'
       - '.github/workflows/build-translation.yml'
       - '.github/workflows/complexity.yml'
+      - '.github/workflows/obs.yml'
       - '.readthedocs.yaml'
       - '.pre-commit-config.yaml'
       - 'renovate.json'
@@ -60,6 +61,7 @@ on:
       - '.github/workflows/build-unix.yml'
       - '.github/workflows/build-translation.yml'
       - '.github/workflows/complexity.yml'
+      - '.github/workflows/obs.yml'
       - '.readthedocs.yaml'
       - '.pre-commit-config.yaml'
       - 'renovate.json'
@@ -254,6 +256,22 @@ jobs:
     uses: ./.github/workflows/build-docs.yml
     with:
       release_version: ${{ needs.release.outputs.version }}
+    secrets: inherit
+
+  obs:
+    name: "Build Linux packages on OBS"
+    needs: release
+    # Release candidates (v7.48-rc1) stay out of the OBS release channel;
+    # the weekly testing build picks them up from master.
+    if: >-
+      github.repository == 'XCSoar/XCSoar' &&
+      startsWith(github.ref, 'refs/tags/v') &&
+      !contains(github.ref_name, '-')
+    permissions:
+      contents: write
+    uses: ./.github/workflows/obs.yml
+    with:
+      channel: release
     secrets: inherit
 
   build:
