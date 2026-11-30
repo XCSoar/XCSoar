@@ -1580,7 +1580,7 @@ data=0
 event=FlarmDetails
 event=Mode default
 label=Traffic
-location=47
+location=29
 
 mode=RemoteStick
 type=key
@@ -1590,7 +1590,7 @@ event=StatusMessage Dropped marker
 event=Logger note Mark
 event=MarkLocation
 label=Marker Drop
-location=29
+location=30
 
 mode=RemoteStick
 type=key
@@ -1598,7 +1598,7 @@ data=0
 event=Zoom auto show
 event=Zoom auto toggle
 label=Zoom\n$(ZoomAutoToggleActionName)
-location=30
+location=31
 
 # Analysis and info screens (outer ring)
 mode=RemoteStick
@@ -1607,7 +1607,7 @@ data=0
 event=Analysis
 event=Mode default
 label=Analysis
-location=31
+location=32
 
 mode=RemoteStick
 type=key
@@ -1615,7 +1615,7 @@ data=0
 event=Status all
 event=Mode default
 label=Status
-location=32
+location=33
 
 mode=RemoteStick
 type=key
@@ -1623,7 +1623,7 @@ data=0
 event=QuickGuide
 event=Mode default
 label=Quick Guide
-location=33
+location=34
 
 mode=RemoteStick
 type=key
@@ -1631,7 +1631,7 @@ data=0
 event=ThermalAssistant
 event=Mode default
 label=Thermal Assistant
-location=34
+location=35
 
 mode=RemoteStick
 type=key
@@ -1639,7 +1639,7 @@ data=0
 event=AirSpace list
 event=Mode default
 label=Airspaces
-location=35
+location=36
 
 # Low priority: System functions (far from center)
 mode=RemoteStick
@@ -1648,14 +1648,14 @@ data=0
 event=Logger show
 event=Logger toggle ask
 label=Logger\n$(LoggerActive)$(CheckLogger)
-location=36
+location=37
 
 mode=RemoteStick
 type=key
 data=0
 event=Logger nmea
 label=NMEA Logger$(CheckLogger)
-location=37
+location=38
 
 mode=RemoteStick
 type=key
@@ -1663,7 +1663,7 @@ data=0
 event=Setup Replay
 event=Mode default
 label=Replay$(CheckReplay)
-location=38
+location=39
 
 mode=RemoteStick
 type=key
@@ -1671,7 +1671,7 @@ data=0
 event=Device list
 event=Mode default
 label=Devices
-location=39
+location=40
 
 mode=RemoteStick
 type=key
@@ -1679,14 +1679,14 @@ data=0
 event=DataManagement
 event=Mode default
 label=Data Management
-location=40
+location=41
 
 mode=RemoteStick
 type=key
 data=0
 event=RepeatStatusMessage
 label=Message Repeat
-location=41
+location=42
 
 mode=RemoteStick
 type=key
@@ -1694,7 +1694,7 @@ data=0
 event=DistanceRings show
 event=DistanceRings toggle
 label=Distance Rings\n$(DistanceRingsToggleActionName)
-location=42
+location=43
 
 mode=RemoteStick
 type=key
@@ -1702,21 +1702,21 @@ data=0
 event=UploadIGCFile
 event=Mode default
 label=Upload Flight$(CheckFlightUpload)
-location=43
+location=44
 
 mode=RemoteStick
 type=key
 data=0
 event=Exit
 label=Quit
-location=44
+location=45
 
 mode=RemoteStick
 type=key
 data=0
 event=Mode weather
 label=Forecast\nControls
-location=45
+location=46
 
 mode=RemoteStick
 type=key
@@ -1724,7 +1724,7 @@ data=0
 event=ArrangeInfoBoxes
 event=Mode default
 label=Arrange\nInfoBoxes
-location=46
+location=47
 
 # -------------
 # Define gesture to open Quickmenu without keyboard or remote
