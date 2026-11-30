@@ -4,25 +4,9 @@
 #include "Account.hpp"
 #include "Profile/Keys.hpp"
 #include "Profile/Profile.hpp"
-
-#include <chrono>
+#include "time/SystemClock.hxx"
 
 namespace SoaringScoring {
-namespace {
-
-uint32_t
-UnixNow() noexcept
-{
-  const auto seconds = std::chrono::duration_cast<std::chrono::seconds>(
-    std::chrono::system_clock::now().time_since_epoch()).count();
-  if (seconds <= 0)
-    return 0;
-  if (static_cast<uint64_t>(seconds) > 0xffffffffu)
-    return 0xffffffffu;
-  return static_cast<uint32_t>(seconds);
-}
-
-} // namespace
 
 AccountToken
 LoadAccountToken() noexcept

@@ -11,8 +11,8 @@
 #include "Weather/WeGlide/PageOverlay.hpp"
 #include "net/client/WeGlide/Tiles.hpp"
 #include "time/BrokenDateTime.hpp"
+#include "time/SystemClock.hxx"
 
-#include <chrono>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -42,18 +42,6 @@ CurrentPage() noexcept
 }
 
 uint32_t
-NowSeconds() noexcept
-{
-  const auto seconds = std::chrono::duration_cast<std::chrono::seconds>(
-    std::chrono::system_clock::now().time_since_epoch()).count();
-  if (seconds <= 0)
-    return 0;
-  if (uint64_t(seconds) > 0xffffffffu)
-    return 0xffffffffu;
-  return uint32_t(seconds);
-}
-
-uint32_t
 ShownFrame(const WeGlide::LayerTick &tick, int64_t stored,
            uint32_t now) noexcept
 {
@@ -78,7 +66,7 @@ WeGlideControlsModel::FormatPrimaryLabel(StaticString<64> &text) const noexcept
   const int64_t stored = page != nullptr
     ? page->weglide_time : PageLayout::WEGLIDE_TIME_AUTO;
   const bool automatic = stored == PageLayout::WEGLIDE_TIME_AUTO;
-  const uint32_t now = NowSeconds();
+  const uint32_t now = UnixNow();
   const uint32_t requested = ShownFrame(*tick, stored, now);
   const uint32_t drawn = WeGlide::DrawnFrameTime();
   const uint32_t frame = drawn != 0 ? drawn : requested;
@@ -131,7 +119,7 @@ WeGlideControlsModel::StepPrimary(int delta) noexcept
   if (tick == nullptr || page == nullptr || delta == 0)
     return false;
 
-  const uint32_t now = NowSeconds();
+  const uint32_t now = UnixNow();
   const uint32_t current = ShownFrame(*tick, page->weglide_time, now);
   const uint32_t next = WeGlide::StepTickTime(*tick, current, delta, now);
   const uint32_t live = WeGlide::CurrentTickTime(*tick, now);
@@ -206,7 +194,7 @@ WeGlideControlsModel::SetPrimaryAutoAdvance(bool auto_advance) noexcept
   if (tick == nullptr)
     return;
 
-  page->weglide_time = WeGlide::CurrentTickTime(*tick, NowSeconds());
+  page->weglide_time = WeGlide::CurrentTickTime(*tick, UnixNow());
   WeGlide::SetFrameTime(page->weglide_time);
 }
 
@@ -236,7 +224,7 @@ WeGlideControlsModel::OnGPSUpdate(const MoreData &) noexcept
     return;
 
   const uint32_t minute =
-    WeGlide::CurrentTickTime(*tick, NowSeconds()) / 60;
+    WeGlide::CurrentTickTime(*tick, UnixNow()) / 60;
   if (minute == shown_minute)
     return;
 

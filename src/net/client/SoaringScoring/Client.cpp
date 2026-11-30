@@ -79,7 +79,7 @@ PostForm(CurlGlobal &curl, std::string url, std::string body)
 {
   CurlEasy easy{url.c_str()};
   Curl::Setup(easy);
-  easy.SetTimeout(30);
+  easy.SetTimeout(Net::Client::Auth::kHttpTimeoutSeconds);
   easy.SetPost();
   easy.SetRequestBody(body);
 

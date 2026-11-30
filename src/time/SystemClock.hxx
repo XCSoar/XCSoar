@@ -4,6 +4,7 @@
 #pragma once
 
 #include <chrono>
+#include <cstdint>
 
 /**
  * Calculate a std::chrono::system_clock::time_point from a duration
@@ -33,4 +34,21 @@ DurationSinceUnixEpoch(const std::chrono::system_clock::time_point tp) noexcept
 	const auto unix_epoch = std::chrono::system_clock::from_time_t(0);
 
 	return tp - unix_epoch;
+}
+
+/**
+ * Unix seconds since 1970, clamped to the uint32 range.
+ * Zero when the clock is not set.
+ */
+[[gnu::pure]]
+inline uint32_t
+UnixNow() noexcept
+{
+	const auto seconds = std::chrono::duration_cast<std::chrono::seconds>(
+		DurationSinceUnixEpoch(std::chrono::system_clock::now())).count();
+	if (seconds <= 0)
+		return 0;
+	if (static_cast<uint64_t>(seconds) > 0xffffffffu)
+		return 0xffffffffu;
+	return static_cast<uint32_t>(seconds);
 }
