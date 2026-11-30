@@ -53,7 +53,7 @@ static constexpr double BOUNDS_SCALE_FACTOR = 1.5;
 /* Ground covered by one pen pixel.  pixel_size is one matrix
    cell: one pen pixel on OpenGL, two framebuffer pixels on the
    memory canvas, where the cell is not updated. */
-[[gnu::const]]
+[[gnu::pure]]
 static double
 PenPixelMeters(double pixel_size,
                unsigned quantisation_pixels) noexcept
@@ -65,7 +65,7 @@ PenPixelMeters(double pixel_size,
 
 /* Past 180 m per pen pixel, keep that pixel's slope scale.
    The factor stays in matrix-cell metres. */
-[[gnu::const]]
+[[gnu::pure]]
 static unsigned
 SlopeHeightFactor(double pixel_size, unsigned quantisation_pixels,
                   unsigned q) noexcept
