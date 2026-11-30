@@ -12911,20 +12911,20 @@ msgid "Sim"
 msgstr ""
 
 msgid "Voice Volume"
-msgstr ""
+msgstr "Hlasitosť hlasu"
 
 msgid "Volume of spoken alerts."
-msgstr ""
+msgstr "Hlasitosť hlasových varovaní."
 
 
 msgid "Warning Volume"
-msgstr ""
+msgstr "Hlasitosť varovaní"
 
 msgid "Volume of short beeps."
-msgstr ""
+msgstr "Hlasitosť krátkych tónov."
 
 msgid "Test warning"
-msgstr ""
+msgstr "Vyskúšať varovanie"
 
 msgid "Test vario"
-msgstr ""
+msgstr "Vyskúšať vário"

@@ -13056,20 +13056,20 @@ msgid "Sim"
 msgstr ""
 
 msgid "Voice Volume"
-msgstr ""
+msgstr "Ένταση φωνής"
 
 msgid "Volume of spoken alerts."
-msgstr ""
+msgstr "Ένταση των προφορικών προειδοποιήσεων."
 
 
 msgid "Warning Volume"
-msgstr ""
+msgstr "Ένταση προειδοποιήσεων"
 
 msgid "Volume of short beeps."
-msgstr ""
+msgstr "Ένταση των σύντομων ήχων."
 
 msgid "Test warning"
-msgstr ""
+msgstr "Δοκιμή προειδοποίησης"
 
 msgid "Test vario"
-msgstr ""
+msgstr "Δοκιμή βαριομέτρου"

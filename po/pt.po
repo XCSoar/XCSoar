@@ -12989,20 +12989,20 @@ msgid "Sim"
 msgstr ""
 
 msgid "Voice Volume"
-msgstr ""
+msgstr "Volume da voz"
 
 msgid "Volume of spoken alerts."
-msgstr ""
+msgstr "Volume dos avisos falados."
 
 
 msgid "Warning Volume"
-msgstr ""
+msgstr "Volume dos avisos"
 
 msgid "Volume of short beeps."
-msgstr ""
+msgstr "Volume dos toques curtos."
 
 msgid "Test warning"
-msgstr ""
+msgstr "Testar aviso"
 
 msgid "Test vario"
-msgstr ""
+msgstr "Testar o vario"

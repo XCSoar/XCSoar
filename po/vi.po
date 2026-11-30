@@ -12847,20 +12847,20 @@ msgid "Sim"
 msgstr ""
 
 msgid "Voice Volume"
-msgstr ""
+msgstr "Âm lượng giọng nói"
 
 msgid "Volume of spoken alerts."
-msgstr ""
+msgstr "Âm lượng cảnh báo đọc thành tiếng."
 
 
 msgid "Warning Volume"
-msgstr ""
+msgstr "Âm lượng cảnh báo"
 
 msgid "Volume of short beeps."
-msgstr ""
+msgstr "Âm lượng tiếng bíp ngắn."
 
 msgid "Test warning"
-msgstr ""
+msgstr "Thử cảnh báo"
 
 msgid "Test vario"
-msgstr ""
+msgstr "Thử vario"

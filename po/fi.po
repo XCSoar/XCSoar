@@ -12892,20 +12892,20 @@ msgid "Sim"
 msgstr ""
 
 msgid "Voice Volume"
-msgstr ""
+msgstr "Puheen äänenvoimakkuus"
 
 msgid "Volume of spoken alerts."
-msgstr ""
+msgstr "Puhuttujen varoitusten äänenvoimakkuus."
 
 
 msgid "Warning Volume"
-msgstr ""
+msgstr "Varoitusten äänenvoimakkuus"
 
 msgid "Volume of short beeps."
-msgstr ""
+msgstr "Lyhyiden äänimerkkien äänenvoimakkuus."
 
 msgid "Test warning"
-msgstr ""
+msgstr "Kokeile varoitusta"
 
 msgid "Test vario"
-msgstr ""
+msgstr "Kokeile variota"

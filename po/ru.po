@@ -12993,20 +12993,20 @@ msgid "Sim"
 msgstr ""
 
 msgid "Voice Volume"
-msgstr ""
+msgstr "Громкость голоса"
 
 msgid "Volume of spoken alerts."
-msgstr ""
+msgstr "Громкость голосовых предупреждений."
 
 
 msgid "Warning Volume"
-msgstr ""
+msgstr "Громкость предупреждений"
 
 msgid "Volume of short beeps."
-msgstr ""
+msgstr "Громкость коротких сигналов."
 
 msgid "Test warning"
-msgstr ""
+msgstr "Проверить предупреждение"
 
 msgid "Test vario"
-msgstr ""
+msgstr "Проверить вариометр"

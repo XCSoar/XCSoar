@@ -12860,20 +12860,20 @@ msgid "Sim"
 msgstr ""
 
 msgid "Voice Volume"
-msgstr ""
+msgstr "Hlasitost hlasu"
 
 msgid "Volume of spoken alerts."
-msgstr ""
+msgstr "Hlasitost hlasových varování."
 
 
 msgid "Warning Volume"
-msgstr ""
+msgstr "Hlasitost varování"
 
 msgid "Volume of short beeps."
-msgstr ""
+msgstr "Hlasitost krátkých tónů."
 
 msgid "Test warning"
-msgstr ""
+msgstr "Vyzkoušet varování"
 
 msgid "Test vario"
-msgstr ""
+msgstr "Vyzkoušet vário"

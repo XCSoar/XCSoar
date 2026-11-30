@@ -12984,20 +12984,20 @@ msgid "Sim"
 msgstr ""
 
 msgid "Voice Volume"
-msgstr ""
+msgstr "Volume da voz"
 
 msgid "Volume of spoken alerts."
-msgstr ""
+msgstr "Volume dos alertas falados."
 
 
 msgid "Warning Volume"
-msgstr ""
+msgstr "Volume dos alertas"
 
 msgid "Volume of short beeps."
-msgstr ""
+msgstr "Volume dos toques curtos."
 
 msgid "Test warning"
-msgstr ""
+msgstr "Testar alerta"
 
 msgid "Test vario"
-msgstr ""
+msgstr "Testar o vario"

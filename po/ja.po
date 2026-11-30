@@ -12798,20 +12798,20 @@ msgid "Sim"
 msgstr ""
 
 msgid "Voice Volume"
-msgstr ""
+msgstr "音声の音量"
 
 msgid "Volume of spoken alerts."
-msgstr ""
+msgstr "音声警報の音量です。"
 
 
 msgid "Warning Volume"
-msgstr ""
+msgstr "警報の音量"
 
 msgid "Volume of short beeps."
-msgstr ""
+msgstr "短いビープ音の音量です。"
 
 msgid "Test warning"
-msgstr ""
+msgstr "警報を試す"
 
 msgid "Test vario"
-msgstr ""
+msgstr "バリオを試す"

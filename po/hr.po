@@ -12902,20 +12902,20 @@ msgid "Sim"
 msgstr ""
 
 msgid "Voice Volume"
-msgstr ""
+msgstr "Glasnoća govora"
 
 msgid "Volume of spoken alerts."
-msgstr ""
+msgstr "Glasnoća govornih uzbuna."
 
 
 msgid "Warning Volume"
-msgstr ""
+msgstr "Glasnoća uzbuna"
 
 msgid "Volume of short beeps."
-msgstr ""
+msgstr "Glasnoća kratkih tonova."
 
 msgid "Test warning"
-msgstr ""
+msgstr "Isprobaj uzbunu"
 
 msgid "Test vario"
-msgstr ""
+msgstr "Isprobaj vario"

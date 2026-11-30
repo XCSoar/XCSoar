@@ -12740,20 +12740,20 @@ msgid "Sim"
 msgstr ""
 
 msgid "Voice Volume"
-msgstr ""
+msgstr "మాట్లాడే వాల్యూమ్"
 
 msgid "Volume of spoken alerts."
-msgstr ""
+msgstr "మాట్లాడే హెచ్చరికల వాల్యూమ్."
 
 
 msgid "Warning Volume"
-msgstr ""
+msgstr "హెచ్చరిక వాల్యూమ్"
 
 msgid "Volume of short beeps."
-msgstr ""
+msgstr "చిన్న బీపుల వాల్యూమ్."
 
 msgid "Test warning"
-msgstr ""
+msgstr "హెచ్చరికను పరీక్షించు"
 
 msgid "Test vario"
-msgstr ""
+msgstr "వారియోను పరీక్షించు"

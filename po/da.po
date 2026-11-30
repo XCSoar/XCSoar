@@ -12919,20 +12919,20 @@ msgid "Sim"
 msgstr ""
 
 msgid "Voice Volume"
-msgstr ""
+msgstr "Stemme-lydstyrke"
 
 msgid "Volume of spoken alerts."
-msgstr ""
+msgstr "Lydstyrke for oplæste advarsler."
 
 
 msgid "Warning Volume"
-msgstr ""
+msgstr "Advarsels-lydstyrke"
 
 msgid "Volume of short beeps."
-msgstr ""
+msgstr "Lydstyrke for korte bip."
 
 msgid "Test warning"
-msgstr ""
+msgstr "Prøv advarsel"
 
 msgid "Test vario"
-msgstr ""
+msgstr "Prøv vario"

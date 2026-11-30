@@ -13037,20 +13037,20 @@ msgid "Sim"
 msgstr ""
 
 msgid "Voice Volume"
-msgstr ""
+msgstr "Sprachlautstärke"
 
 msgid "Volume of spoken alerts."
-msgstr ""
+msgstr "Lautstärke der gesprochenen Warnungen."
 
 
 msgid "Warning Volume"
-msgstr ""
+msgstr "Warnton-Lautstärke"
 
 msgid "Volume of short beeps."
-msgstr ""
+msgstr "Lautstärke der kurzen Töne."
 
 msgid "Test warning"
-msgstr ""
+msgstr "Warnton testen"
 
 msgid "Test vario"
-msgstr ""
+msgstr "Vario testen"

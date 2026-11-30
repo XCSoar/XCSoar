@@ -13005,20 +13005,20 @@ msgid "Sim"
 msgstr ""
 
 msgid "Voice Volume"
-msgstr ""
+msgstr "Volum de la veu"
 
 msgid "Volume of spoken alerts."
-msgstr ""
+msgstr "Volum dels avisos parlats."
 
 
 msgid "Warning Volume"
-msgstr ""
+msgstr "Volum dels avisos"
 
 msgid "Volume of short beeps."
-msgstr ""
+msgstr "Volum dels tons curts."
 
 msgid "Test warning"
-msgstr ""
+msgstr "Prova l'avís"
 
 msgid "Test vario"
-msgstr ""
+msgstr "Prova el vario"

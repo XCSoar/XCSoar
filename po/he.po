@@ -12800,20 +12800,20 @@ msgid "Sim"
 msgstr ""
 
 msgid "Voice Volume"
-msgstr ""
+msgstr "עוצמת הדיבור"
 
 msgid "Volume of spoken alerts."
-msgstr ""
+msgstr "עוצמת האזהרות המושמעות."
 
 
 msgid "Warning Volume"
-msgstr ""
+msgstr "עוצמת האזהרות"
 
 msgid "Volume of short beeps."
-msgstr ""
+msgstr "עוצמת הצפצופים הקצרים."
 
 msgid "Test warning"
-msgstr ""
+msgstr "בדוק אזהרה"
 
 msgid "Test vario"
-msgstr ""
+msgstr "בדוק ואריו"

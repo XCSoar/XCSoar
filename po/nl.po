@@ -13023,20 +13023,20 @@ msgid "Sim"
 msgstr ""
 
 msgid "Voice Volume"
-msgstr ""
+msgstr "Stemvolume"
 
 msgid "Volume of spoken alerts."
-msgstr ""
+msgstr "Volume van de gesproken waarschuwingen."
 
 
 msgid "Warning Volume"
-msgstr ""
+msgstr "Waarschuwingsvolume"
 
 msgid "Volume of short beeps."
-msgstr ""
+msgstr "Volume van de korte piepjes."
 
 msgid "Test warning"
-msgstr ""
+msgstr "Waarschuwing testen"
 
 msgid "Test vario"
-msgstr ""
+msgstr "Vario testen"

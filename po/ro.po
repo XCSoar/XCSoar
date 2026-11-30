@@ -12966,20 +12966,20 @@ msgid "Sim"
 msgstr ""
 
 msgid "Voice Volume"
-msgstr ""
+msgstr "Volumul vocii"
 
 msgid "Volume of spoken alerts."
-msgstr ""
+msgstr "Volumul avertismentelor rostite."
 
 
 msgid "Warning Volume"
-msgstr ""
+msgstr "Volumul avertismentelor"
 
 msgid "Volume of short beeps."
-msgstr ""
+msgstr "Volumul semnalelor scurte."
 
 msgid "Test warning"
-msgstr ""
+msgstr "Încearcă avertismentul"
 
 msgid "Test vario"
-msgstr ""
+msgstr "Încearcă variometrul"

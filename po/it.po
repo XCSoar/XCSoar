@@ -13077,20 +13077,20 @@ msgid "Sim"
 msgstr ""
 
 msgid "Voice Volume"
-msgstr ""
+msgstr "Volume della voce"
 
 msgid "Volume of spoken alerts."
-msgstr ""
+msgstr "Volume degli avvisi parlati."
 
 
 msgid "Warning Volume"
-msgstr ""
+msgstr "Volume degli avvisi"
 
 msgid "Volume of short beeps."
-msgstr ""
+msgstr "Volume dei toni brevi."
 
 msgid "Test warning"
-msgstr ""
+msgstr "Prova avviso"
 
 msgid "Test vario"
-msgstr ""
+msgstr "Prova il vario"

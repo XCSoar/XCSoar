@@ -12881,20 +12881,20 @@ msgid "Sim"
 msgstr ""
 
 msgid "Voice Volume"
-msgstr ""
+msgstr "Glasnost govora"
 
 msgid "Volume of spoken alerts."
-msgstr ""
+msgstr "Glasnost govorjenih opozoril."
 
 
 msgid "Warning Volume"
-msgstr ""
+msgstr "Glasnost opozoril"
 
 msgid "Volume of short beeps."
-msgstr ""
+msgstr "Glasnost kratkih piskov."
 
 msgid "Test warning"
-msgstr ""
+msgstr "Preizkusi opozorilo"
 
 msgid "Test vario"
-msgstr ""
+msgstr "Preizkusi vario"

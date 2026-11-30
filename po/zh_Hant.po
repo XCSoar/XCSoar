@@ -12419,20 +12419,20 @@ msgid "Sim"
 msgstr ""
 
 msgid "Voice Volume"
-msgstr ""
+msgstr "語音音量"
 
 msgid "Volume of spoken alerts."
-msgstr ""
+msgstr "語音警告的音量。"
 
 
 msgid "Warning Volume"
-msgstr ""
+msgstr "告警音量"
 
 msgid "Volume of short beeps."
-msgstr ""
+msgstr "短提示音的音量。"
 
 msgid "Test warning"
-msgstr ""
+msgstr "試聽告警"
 
 msgid "Test vario"
-msgstr ""
+msgstr "試聽高度表"

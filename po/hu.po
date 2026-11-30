@@ -12965,20 +12965,20 @@ msgid "Sim"
 msgstr ""
 
 msgid "Voice Volume"
-msgstr ""
+msgstr "Beszédhangerő"
 
 msgid "Volume of spoken alerts."
-msgstr ""
+msgstr "A felolvasott figyelmeztetések hangereje."
 
 
 msgid "Warning Volume"
-msgstr ""
+msgstr "Figyelmeztetés hangereje"
 
 msgid "Volume of short beeps."
-msgstr ""
+msgstr "A rövid hangjelzések hangereje."
 
 msgid "Test warning"
-msgstr ""
+msgstr "Figyelmeztetés próbája"
 
 msgid "Test vario"
-msgstr ""
+msgstr "Vario próbája"

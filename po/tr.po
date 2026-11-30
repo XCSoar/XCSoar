@@ -12907,20 +12907,20 @@ msgid "Sim"
 msgstr ""
 
 msgid "Voice Volume"
-msgstr ""
+msgstr "Konuşma ses düzeyi"
 
 msgid "Volume of spoken alerts."
-msgstr ""
+msgstr "Sesli uyarıların ses düzeyi."
 
 
 msgid "Warning Volume"
-msgstr ""
+msgstr "Uyarı ses düzeyi"
 
 msgid "Volume of short beeps."
-msgstr ""
+msgstr "Kısa bip seslerinin düzeyi."
 
 msgid "Test warning"
-msgstr ""
+msgstr "Uyarıyı dene"
 
 msgid "Test vario"
-msgstr ""
+msgstr "Varyoyu dene"

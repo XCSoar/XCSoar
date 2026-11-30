@@ -12931,20 +12931,20 @@ msgid "Sim"
 msgstr ""
 
 msgid "Voice Volume"
-msgstr ""
+msgstr "Balso garsumas"
 
 msgid "Volume of spoken alerts."
-msgstr ""
+msgstr "Įgarsintų įspėjimų garsumas."
 
 
 msgid "Warning Volume"
-msgstr ""
+msgstr "Įspėjimų garsumas"
 
 msgid "Volume of short beeps."
-msgstr ""
+msgstr "Trumpų pyptelėjimų garsumas."
 
 msgid "Test warning"
-msgstr ""
+msgstr "Išbandyti įspėjimą"
 
 msgid "Test vario"
-msgstr ""
+msgstr "Išbandyti variometrą"

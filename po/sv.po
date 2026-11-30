@@ -12857,20 +12857,20 @@ msgid "Sim"
 msgstr ""
 
 msgid "Voice Volume"
-msgstr ""
+msgstr "Röstvolym"
 
 msgid "Volume of spoken alerts."
-msgstr ""
+msgstr "Volym för upplästa varningar."
 
 
 msgid "Warning Volume"
-msgstr ""
+msgstr "Varningsvolym"
 
 msgid "Volume of short beeps."
-msgstr ""
+msgstr "Volym för korta pip."
 
 msgid "Test warning"
-msgstr ""
+msgstr "Prova varning"
 
 msgid "Test vario"
-msgstr ""
+msgstr "Prova vario"
