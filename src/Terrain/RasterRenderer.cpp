@@ -45,10 +45,28 @@
  */
 static constexpr double PIXEL_SIZE_NORMAL_THRESHOLD = 3000.0;
 static constexpr double PIXEL_SIZE_LOW_ZOOM_THRESHOLD = 20000.0;
+/* One cell past this is a cliff and the ramp goes grey. */
+static constexpr double SLOPE_REFERENCE_METERS = 180.0;
 static constexpr double ZOOM_FACTOR_DIVISOR = 4250.0;
 static constexpr unsigned MAX_QUANTISATION_NEAR = 25;
 static constexpr unsigned MAX_QUANTISATION_LOW_ZOOM = 40;
 static constexpr double BOUNDS_SCALE_FACTOR = 1.5;
+
+/* Past 180 m per terrain sample, keep that sample's slope scale.
+   A sample is one pen pixel: one framebuffer pixel at 80 dpi,
+   several on a high-resolution Wayland display. */
+[[gnu::const]]
+static unsigned
+SlopeHeightFactor(double pixel_size, unsigned q) noexcept
+{
+  const unsigned hsf = std::max(1u, static_cast<unsigned>(pixel_size));
+  if (pixel_size > SLOPE_REFERENCE_METERS)
+    return std::min(hsf, std::max(1u, static_cast<unsigned>(
+      SLOPE_REFERENCE_METERS)));
+
+  const unsigned qq = std::max(1u, q);
+  return std::min(hsf, std::max(1u, 8192u / (qq * qq)));
+}
 
 /** Keep slope neighbour sampling inside the height matrix. */
 static void
@@ -424,6 +442,15 @@ RasterRenderer::ScanMap(const RasterMap &map,
     quantisation_effective = 0;
   }
 
+  /* Shade across a few samples, not the one-cell cliff. */
+  if (quantisation_effective > 0 &&
+      pixel_size > SLOPE_REFERENCE_METERS) {
+    const unsigned facet = std::clamp(
+      static_cast<unsigned>(pixel_size / 40.0), 2u, 8u);
+    if (facet > quantisation_effective)
+      quantisation_effective = facet;
+  }
+
 #ifdef ENABLE_OPENGL
   height_scrolled = false;
   dirty_row_h = 0;
@@ -597,10 +624,8 @@ RasterRenderer::GenerateImage(bool do_shading,
   shading_for_draw = do_shading;
   {
     const unsigned q = std::max(1u, quantisation_effective);
-    const unsigned q_sq = q * q;
-    const unsigned max_hsf = std::max(1u, 8192u / q_sq);
     height_slope_factor_for_draw =
-      std::clamp(static_cast<unsigned>(pixel_size), 1u, max_hsf);
+      SlopeHeightFactor(pixel_size, q);
   }
 
   /* Opaque terrain, shaded or the far-zoom ramp, is drawn in
@@ -779,15 +804,8 @@ RasterRenderer::GenerateSlopeImage(unsigned height_scale,
     contour_pending[x] = {};
   }
 
-  const unsigned q_sq = quantisation_effective * quantisation_effective;
-  const unsigned max_height_slope_factor =
-    std::max(1u, 8192u / q_sq);
   const unsigned height_slope_factor =
-    std::clamp(static_cast<unsigned>(pixel_size), 1u,
-               /* upper limit avoids integer overflows in the "mag"
-                  formula; it effectively limits "dd2" so calculating
-                  its square will not overflow */
-               max_height_slope_factor);
+    SlopeHeightFactor(pixel_size, quantisation_effective);
 
   const RawColor *oColorBuf = color_table + 64 * 256;
 

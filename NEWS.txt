@@ -78,6 +78,11 @@ Version 7.47 - not yet released
     far out. The display shades the terrain, one sample per pen
     pixel. Zoomed out to a continent, the colours stay and the
     slope shading turns off #3449
+  - keep the terrain colours once a terrain sample covers 180 m,
+    about 105 km across a phone. On a high-resolution display
+    that sample is several pixels. Slope shading then uses a
+    coarser sample at the same contrast, so a view from 153 km
+    out to 400 km keeps its shape and does not turn grey
   - keep shaded terrain while panning and fill only the new edge.
     A north or south pan zoomed out keeps the picture until the
     view leaves it. A pinch keeps it until the fingers lift
