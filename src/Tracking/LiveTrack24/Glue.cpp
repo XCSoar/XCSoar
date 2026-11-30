@@ -205,10 +205,16 @@ Glue::Tick(Settings settings)
 
   if (session.IsDefined() &&
       current_timestamp + std::chrono::minutes(1) < last_timestamp) {
-    /* time warp: end this session first.  It remains when trackEnd
-       fails, so the next tick tries again. */
+    /* Close this session, then log in on the next tick.  On failure
+       drop it too: resuming it can stall the rest of the flight,
+       because a later fix error does not clear packet id > 1. */
     session.privacy = unsigned(settings.privacy);
-    co_await client.EndTracking(session, packet_id);
+    try {
+      co_await client.EndTracking(session, packet_id);
+    } catch (...) {
+      session = {};
+      throw;
+    }
     session = {};
 
     /* that was this interval's request; log in with the next one */
