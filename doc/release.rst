@@ -94,12 +94,13 @@ AppImages (``.github/workflows/obs.yml``):
   tag, unless it already holds a newer release.  ``home:xcsoar/xcsoar``
   syncs that branch, and the workflow asks OBS to sync and build it.
 - Every Monday, with the Play open-testing promotion,
-  ``home:xcsoar:testing/xcsoar`` syncs and builds ``master``.
+  ``home:xcsoar/xcsoar-testing`` syncs and builds ``master``.
 
 OBS builds neither package on a plain push.  Each has a runservice
 token, stored as ``OBS_RELEASE_TOKEN`` and ``OBS_TESTING_TOKEN``::
 
   osc token --create --operation runservice home:xcsoar xcsoar
+  osc token --create --operation runservice home:xcsoar xcsoar-testing
 
 OBS publishes only the latest build.  After a release, copy the signed
 AppImages from the ``AppImage`` repository to the XCSoar download
