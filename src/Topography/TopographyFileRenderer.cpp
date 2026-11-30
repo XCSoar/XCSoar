@@ -193,6 +193,7 @@ TopographyGpuStatsEndDraw(const WindowProjection &projection) noexcept
               return a.vertices > b.vertices;
             });
 
+#ifdef DEBUG_PROCESS_LOAD
   if (!topo_stats.log_clock.IsDefined())
     topo_stats.log_clock.Update();
   else if (topo_stats.log_clock.Check(TOPO_STATS_PERIOD)) {
@@ -208,6 +209,7 @@ TopographyGpuStatsEndDraw(const WindowProjection &projection) noexcept
     }
     topo_stats.Flush();
   }
+#endif
 
   topo_last_vertices = topo_frame_vertices;
   topo_last_polygons = topo_frame_polygons;
@@ -820,7 +822,8 @@ TopographyFileRenderer::Paint(Canvas &canvas,
   unsigned line_draws = 0, fill_draws = 0;
   const unsigned vtx0 = topo_frame_vertices;
 #endif
-  const bool vis_rebuild = UpdateVisibleShapes(projection);
+  [[maybe_unused]] const bool vis_rebuild =
+    UpdateVisibleShapes(projection);
   PaintPoints(canvas, projection);
 
   if (visible_shapes.empty()) {

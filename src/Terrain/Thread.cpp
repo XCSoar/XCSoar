@@ -20,14 +20,18 @@ TerrainThread::Trigger(const WindowProjection &projection)
 
   GeoPoint center = projection.GetGeoScreenCenter();
   auto radius = projection.GetScreenWidthMeters() / 2;
+  const double scale = projection.GetScale();
+  const double pixel_size = scale > 0 ? 1. / scale : 0;
+  /* A closer zoom keeps the centre and shrinks the radius, so the
+     radius check alone would skip the finer tiles. */
   if (last_center.IsValid() && last_radius >= radius &&
-      last_center.DistanceS(center) < 1000)
+      last_center.DistanceS(center) < 1000 &&
+      pixel_size >= last_pixel_size)
     return;
 
   next_center = center;
   next_radius = radius;
-  const double scale = projection.GetScale();
-  next_pixel_size = scale > 0 ? 1. / scale : 0;
+  next_pixel_size = pixel_size;
   StandbyThread::Trigger();
 }
 
@@ -49,6 +53,7 @@ TerrainThread::Tick() noexcept
 
     last_center = center;
     last_radius = radius;
+    last_pixel_size = pixel_size;
   }
 
   /* notify the client */

@@ -4,6 +4,7 @@
 #include "GeoBitmapRenderer.hpp"
 #include "ui/canvas/RawBitmap.hpp"
 #include "Geo/GeoBounds.hpp"
+#include "Geo/GeoPoint.hpp"
 #include "Projection/Projection.hpp"
 
 #ifdef ENABLE_OPENGL
@@ -43,7 +44,18 @@ GeoQuadStrips(const Projection &projection,
   const PixelPoint ne = projection.GeoToScreen(bounds.GetNorthEast());
   const PixelPoint sw = projection.GeoToScreen(bounds.GetSouthWest());
   const PixelPoint se = projection.GeoToScreen(bounds.GetSouthEast());
-  const int skew = std::abs(ScreenSpan(nw, ne) - ScreenSpan(sw, se));
+  int widest = std::max(ScreenSpan(nw, ne), ScreenSpan(sw, se));
+  int narrow = std::min(ScreenSpan(nw, ne), ScreenSpan(sw, se));
+  /* A quad across the equator is widest there, not on either edge. */
+  if (bounds.GetSouth() < Angle::Zero() &&
+      bounds.GetNorth() > Angle::Zero()) {
+    const int equator = ScreenSpan(
+      projection.GeoToScreen(GeoPoint(bounds.GetWest(), Angle::Zero())),
+      projection.GeoToScreen(GeoPoint(bounds.GetEast(), Angle::Zero())));
+    widest = std::max(widest, equator);
+    narrow = std::min(narrow, equator);
+  }
+  const int skew = widest - narrow;
   if (skew <= 1)
     return 1;
 

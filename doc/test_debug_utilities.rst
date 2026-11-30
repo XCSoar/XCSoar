@@ -341,7 +341,7 @@ the map-paint counterpart to ``RunTrailRendererStress``.
    ./output/UNIX/bin/RunMapRendererStress --no-cache --draws=40 --width=1600 --height=960 map.xcm
    ./output/UNIX/bin/RunMapRendererStress \
      --width=800 --height=600 --pan-m=80 --draws=60 \
-     --airspace=~/.xcsoar/repositorty/fr_openaip_asp_v2.txt \
+     --airspace=~/.xcsoar/repository/fr_openaip_asp_v2.txt \
      /tmp/FRA_FULL.xcm
    ./output/UNIX/bin/RunMapRendererStress --width=1024 --height=768 \
      --airspace=~/.xcsoar/airspace/CH-ASP-National-SegelflugCH.txt \

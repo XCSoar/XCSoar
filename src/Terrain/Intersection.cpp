@@ -48,7 +48,7 @@ RasterTileCache::FirstIntersection(const SignedRasterLocation origin,
   // calculate number of fine steps to produce a step on the overview field
   const int step_fine = std::max(1, max_steps >> INTERSECT_BITS);
   // number of steps for update to the overview map
-  const int step_coarse = std::max(1 << RasterTraits::OVERVIEW_BITS,
+  const int step_coarse = std::max(1 << RasterTraits::STEP_BITS,
                                    step_fine);
 
   // number of steps to be cleared after climbing over obstruction
@@ -251,7 +251,7 @@ RasterTileCache::GroundIntersection(const SignedRasterLocation origin,
   // number of steps for update to the fine map
   const int step_fine = std::max(1, refine_step);
   // number of steps for update to the overview map
-  const int step_coarse = std::max(1 << RasterTraits::OVERVIEW_BITS, step_fine);
+  const int step_coarse = std::max(1 << RasterTraits::STEP_BITS, step_fine);
 
   // counter for steps to reach next position to be checked on the field.
   unsigned step_counter = 0;

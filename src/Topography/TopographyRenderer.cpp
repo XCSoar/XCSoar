@@ -38,6 +38,7 @@ TopographyRenderer::Draw(Canvas &canvas,
   TopographyGpuStatsEndDraw(projection);
 #endif
 
+#ifdef DEBUG_PROCESS_LOAD
   const double map_scale = projection.GetMapScale();
   if (last_logged_map_scale > 0 &&
       std::fabs(map_scale - last_logged_map_scale) /
@@ -73,6 +74,7 @@ TopographyRenderer::Draw(Canvas &canvas,
   LogFmt("Topography: scale={:.0f} m  layers={}  fills={}  points={}  "
          "labels={}  cached={}",
          map_scale, n_layers, n_fills, n_points, n_labels, n_cached);
+#endif
 }
 
 void

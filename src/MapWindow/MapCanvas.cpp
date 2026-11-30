@@ -66,7 +66,7 @@ TriangulateGeoRing(const GeoPoint *src, unsigned &n,
 {
   if (n >= 2 && src[0] == src[n - 1])
     n--;
-  if (n < 3)
+  if (n < 3 || n > 65535)
     return 0;
 
   AllocatedArray<FloatPoint2D> flat;
@@ -75,7 +75,8 @@ TriangulateGeoRing(const GeoPoint *src, unsigned &n,
   const double cos_lat = origin.latitude.cos();
   for (unsigned i = 0; i < n; ++i) {
     const double x =
-      (src[i].longitude - origin.longitude).Native() * cos_lat;
+      (src[i].longitude - origin.longitude).AsDelta().Native()
+      * cos_lat;
     const double y = (src[i].latitude - origin.latitude).Native();
     flat[i] = FloatPoint2D(float(x), float(y));
   }
@@ -250,7 +251,12 @@ MapCanvas::DrawPrepared() noexcept
   }
 #endif
 
+  /* Fill only.  The clipped ring includes view-box edges, and the
+     caller draws the real outline afterwards. */
+  const Pen saved = canvas.GetPen();
+  canvas.SelectNullPen();
   canvas.DrawPolygon(raster_points.data(), num_raster_points);
+  canvas.Select(saved);
 }
 
 static void

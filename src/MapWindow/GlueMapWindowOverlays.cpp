@@ -1096,7 +1096,7 @@ GlueMapWindow::DrawProcessLoad(Canvas &canvas, const MapHudLayout &layout,
   canvas.SetTextColor(COLOR_WHITE);
   canvas.SetBackgroundTransparent();
 
-  const auto line1 = fmt::format("CPU {}%  GPU {}ms", cpu, frame_ms);
+  const auto line1 = fmt::format("CPU {}%  paint {}ms", cpu, frame_ms);
   const auto line2 = fmt::format("poly {}  vtx {}", polys, verts);
   canvas.DrawText({box.left + Layout::Scale(2), gpu_rc.bottom},
                   line1);

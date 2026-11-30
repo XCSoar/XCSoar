@@ -16,26 +16,23 @@ extern "C" {
 #include <string.h>
 #include <algorithm>
 
-static void
-CopyOverviewRow(TerrainHeight *gcc_restrict dest, const jas_seqent_t *gcc_restrict src,
-                unsigned width, unsigned skip) noexcept
-{
-  /* note: this loop rounds up */
-  for (unsigned x = 0; x < width; ++x, src += skip)
-    *dest++ = TerrainHeight(*src);
-}
-
 /**
- * How many samples fit in @p n source pixels, starting at @p phase
- * and stepping by @p skip.
+ * One sample per step cell the tile covers.  The preferred pixel is
+ * the middle of the cell; a short last cell uses its last pixel.
  */
-static constexpr unsigned
-SubsampleCount(unsigned n, unsigned phase, unsigned skip) noexcept
+static void
+CopySubsampledRow(TerrainHeight *gcc_restrict dest,
+                  const jas_seqent_t *gcc_restrict src,
+                  unsigned numcols, unsigned shift, unsigned prefer,
+                  unsigned cells) noexcept
 {
-  if (n <= phase || skip == 0)
-    return 0;
-
-  return 1u + (n - 1u - phase) / skip;
+  const unsigned skip = 1u << shift;
+  for (unsigned c = 0; c < cells; ++c) {
+    unsigned x = c * skip + prefer;
+    if (x >= numcols || (x >> shift) != c)
+      x = std::min(((c + 1u) << shift) - 1u, numcols - 1u);
+    dest[c] = TerrainHeight(src[x]);
+  }
 }
 
 /**
@@ -61,19 +58,22 @@ PutSubsampledTile(RasterBuffer &dest, unsigned shift,
   if (start.x >= dest.GetSize().x || start.y >= dest.GetSize().y)
     return;
 
-  unsigned width = SubsampleCount(numcols, phase_x, skip);
+  unsigned width = numcols == 0 ? 0u : ((numcols - 1u) >> shift) + 1u;
   if (start.x + width > dest.GetSize().x)
     width = dest.GetSize().x - start.x;
-  unsigned height = SubsampleCount(numrows, phase_y, skip);
+  unsigned height = numrows == 0 ? 0u : ((numrows - 1u) >> shift) + 1u;
   if (start.y + height > dest.GetSize().y)
     height = dest.GetSize().y - start.y;
 
   auto *gcc_restrict out = dest.GetData()
     + start.y * dest_pitch + start.x;
 
-  for (unsigned i = 0, y = phase_y; i < height;
-       ++i, y += skip, out += dest_pitch)
-    CopyOverviewRow(out, m.rows_[y] + phase_x, width, skip);
+  for (unsigned c = 0; c < height; ++c, out += dest_pitch) {
+    unsigned y = c * skip + phase_y;
+    if (y >= numrows || (y >> shift) != c)
+      y = std::min(((c + 1u) << shift) - 1u, numrows - 1u);
+    CopySubsampledRow(out, m.rows_[y], numcols, shift, phase_x, width);
+  }
 }
 
 void

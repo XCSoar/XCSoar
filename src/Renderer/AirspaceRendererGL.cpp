@@ -411,7 +411,7 @@ FillGeoRing(const SearchPointVector &src,
   for (unsigned i = 0; i < n; ++i) {
     const GeoPoint p = src[i].GetLocation();
     cache.ring[i] = FloatPoint2D(
-      float((p.longitude - cache.origin.longitude).Native()),
+      float((p.longitude - cache.origin.longitude).AsDelta().Native()),
       float((p.latitude - cache.origin.latitude).Native()));
   }
   cache.n = n;
@@ -670,7 +670,13 @@ private:
         DrawEvenOddNative(canvas, cache.ring.data(), cache.n, pad,
                           fill_airspace ? FILL_STENCIL : POLYGON_STENCIL,
                           fill_airspace ? 0 : FILL_STENCIL,
-                          FILL_STENCIL | OUTLINE_STENCIL);
+                          FILL_STENCIL | OUTLINE_STENCIL |
+                          CLEARANCE_STENCIL);
+        if (WantsClearedBoundaryPadding(airspace, fill_airspace)) {
+          DrawEvenOddNative(canvas, cache.ring.data(), cache.n, pad,
+                            POLYGON_STENCIL, CLEARED_RING_STENCIL,
+                            CLEARED_RING_PADDING_MASK);
+        }
       }
 
       if (!fill_airspace) {
@@ -1065,7 +1071,8 @@ private:
       const GLModelviewIdentity restore_mv;
       SetGeoModelview(wproj, cache.origin);
       DrawEvenOddNative(canvas, cache.ring.data(), cache.n, pad,
-                        FILL_STENCIL, 0, OUTLINE_STENCIL);
+                        FILL_STENCIL, 0,
+                        OUTLINE_STENCIL | CLEARANCE_STENCIL);
     }
 
     DrawOutline(airspace);

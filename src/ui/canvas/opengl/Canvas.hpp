@@ -138,6 +138,10 @@ public:
     pen = _pen;
   }
 
+  const Pen &GetPen() const noexcept {
+    return pen;
+  }
+
   void Select(const Brush &_brush) noexcept {
     brush = _brush;
   }
