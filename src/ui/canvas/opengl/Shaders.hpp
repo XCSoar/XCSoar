@@ -96,7 +96,20 @@ extern GLint hillshade_projection, hillshade_translate,
   hillshade_height_origin, hillshade_height_span,
   hillshade_screen_origin, hillshade_screen_rot,
   hillshade_inv_draw_scale, hillshade_geo_center,
-  hillshade_geo_bounds;
+  hillshade_geo_bounds, hillshade_bake_uv;
+
+/**
+ * One-sample draw of a shade texture already baked by
+ * #hillshade_shader.  Same projection as the baker, none of the
+ * neighbour taps.
+ */
+extern GLProgram *hillshade_blit_shader;
+extern GLint hillshade_blit_projection, hillshade_blit_translate,
+  hillshade_blit_baked_tex,
+  hillshade_blit_height_origin, hillshade_blit_height_span,
+  hillshade_blit_screen_origin, hillshade_blit_screen_rot,
+  hillshade_blit_inv_draw_scale, hillshade_blit_geo_center,
+  hillshade_blit_geo_bounds;
 
 /**
  * Throws on error.
