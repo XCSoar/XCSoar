@@ -299,6 +299,17 @@ TestWaypointDetailsPickerFindsLegacyAirspaceTxt()
 }
 
 static void
+TestDataPathForProfile()
+{
+  ok1(DataPathForProfile(Path("/tmp/data/profiles/default.prf")) ==
+      Path("/tmp/data"));
+  ok1(DataPathForProfile(Path("/tmp/data/default.prf")) ==
+      Path("/tmp/data"));
+  ok1(DataPathForProfile(Path("/profiles/default.prf")) ==
+      Path("/profiles"));
+}
+
+static void
 TestRepositoryDownloadRelativePath()
 {
   const auto relative = RepositoryDownloadRelativePath("repository");
@@ -309,7 +320,7 @@ TestRepositoryDownloadRelativePath()
 int
 main()
 {
-  plan_tests(80);
+  plan_tests(83);
   TestLayoutSubdirForFilename();
   TestResolveTypedDataFilePath();
   TestResolveRepositoryDataPath();
@@ -319,6 +330,7 @@ main()
   TestTypedDataSavePathCreatesNestedDirs();
   TestTextLayoutSniffing();
   TestWaypointDetailsPickerFindsLegacyAirspaceTxt();
+  TestDataPathForProfile();
   TestRepositoryDownloadRelativePath();
   return exit_status();
 }
