@@ -62,12 +62,13 @@ class WeGlideTasksPanel final
   /** Refresh token @c account was loaded with. */
   std::string refresh_at_start;
   uint32_t user_id_at_start = 0;
-  WeGlide::RefreshOutcome account_outcome =
-    WeGlide::RefreshOutcome::UNCHANGED;
+  WeGlide::RefreshResult account_refresh;
 
   const WeGlideTaskSelection selection;
 
 public:
+  ~WeGlideTasksPanel() noexcept override;
+
   WeGlideTasksPanel(TaskManagerDialog &_dialog,
                     WeGlideTaskSelection _selection,
                     std::unique_ptr<OrderedTask> &_active_task, bool *_task_modified,
@@ -179,26 +180,22 @@ WeGlideTasksPanel::OnPaintItem(Canvas &canvas, const PixelRect rc,
 
 static void
 SaveRefreshedAccount(const WeGlide::AccountToken &account,
-                     WeGlide::RefreshOutcome outcome,
+                     WeGlide::RefreshResult &refresh,
                      std::string_view refresh_at_start,
                      uint32_t user_id_at_start) noexcept
 {
   const bool learned = account.user_id != 0 && user_id_at_start == 0;
-  const auto profile = WeGlide::LoadAccountToken().refresh_token;
-  if (!WeGlide::ShouldSaveRefreshedAccount(outcome, profile,
-                                           refresh_at_start, learned))
-    return;
-  WeGlide::SaveAccountToken(account);
+  WeGlide::CommitRefresh(account, refresh, refresh_at_start, learned);
 }
 
 static Co::Task<std::vector<WeGlide::TaskInfo>>
 LoadUserTasks(const WeGlideSettings &settings,
               WeGlide::AccountToken &account,
-              WeGlide::RefreshOutcome &outcome,
+              WeGlide::RefreshResult &refresh,
               ProgressListener &progress)
 {
-  auto refresh = WeGlide::RefreshAccount(*Net::curl, account);
-  outcome = co_await refresh;
+  auto request = WeGlide::RefreshAccount(*Net::curl, account);
+  refresh = co_await request;
   if (WeGlide::RequestUserId(settings.pilot_id, account.user_id) == 0)
     co_await WeGlide::EnsureUserId(*Net::curl, account);
   const auto user_id =
@@ -218,10 +215,10 @@ DownloadAuthorised(const WeGlideSettings &settings,
                    const Waypoints *waypoints,
                    ProgressListener &progress,
                    WeGlide::AccountToken &account,
-                   WeGlide::RefreshOutcome &outcome)
+                   WeGlide::RefreshResult &refresh)
 {
-  auto refresh = WeGlide::RefreshAccount(*Net::curl, account);
-  outcome = co_await refresh;
+  auto request = WeGlide::RefreshAccount(*Net::curl, account);
+  refresh = co_await request;
   auto task = WeGlide::DownloadTask(*Net::curl, settings, task_id,
                                     task_behaviour, waypoints, progress,
                                     account.access_token);
@@ -254,6 +251,13 @@ LoadTaskList(WeGlideTaskSelection selection,
   gcc_unreachable();
 }
 
+WeGlideTasksPanel::~WeGlideTasksPanel() noexcept
+{
+  inject_reload.Cancel();
+  SaveRefreshedAccount(account, account_refresh, refresh_at_start,
+                       user_id_at_start);
+}
+
 inline void
 WeGlideTasksPanel::ReloadList() noexcept
 {
@@ -268,11 +272,11 @@ WeGlideTasksPanel::ReloadList() noexcept
   }
 
   inject_reload.Cancel();
-  SaveRefreshedAccount(account, account_outcome, refresh_at_start,
+  SaveRefreshedAccount(account, account_refresh, refresh_at_start,
                        user_id_at_start);
-  account_outcome = WeGlide::RefreshOutcome::UNCHANGED;
+  account_refresh = {};
   auto on_success = [this](List &&_list){
-    SaveRefreshedAccount(account, account_outcome, refresh_at_start,
+    SaveRefreshedAccount(account, account_refresh, refresh_at_start,
                          user_id_at_start);
     list = std::move(_list);
     GetList().SetLength(list.empty() ? 1 : list.size());
@@ -280,7 +284,7 @@ WeGlideTasksPanel::ReloadList() noexcept
     RefreshView();
   };
   auto on_error = [this](std::exception_ptr error){
-    SaveRefreshedAccount(account, account_outcome, refresh_at_start,
+    SaveRefreshedAccount(account, account_refresh, refresh_at_start,
                          user_id_at_start);
     ShowError(error, "Error");
     RefreshView();
@@ -290,7 +294,7 @@ WeGlideTasksPanel::ReloadList() noexcept
     refresh_at_start = account.refresh_token;
     user_id_at_start = account.user_id;
     inject_reload.Start(LoadUserTasks(settings.weglide, account,
-                                      account_outcome,
+                                      account_refresh,
                                       null_progress_listener),
                         std::move(on_success), std::move(on_error));
   } else {
@@ -349,11 +353,11 @@ try {
   account = WeGlide::LoadAccountToken();
   refresh_at_start = account.refresh_token;
   user_id_at_start = account.user_id;
-  account_outcome = WeGlide::RefreshOutcome::UNCHANGED;
+  account_refresh = {};
   struct SaveOnExit {
     WeGlideTasksPanel &panel;
     ~SaveOnExit() noexcept {
-      SaveRefreshedAccount(panel.account, panel.account_outcome,
+      SaveRefreshedAccount(panel.account, panel.account_refresh,
                            panel.refresh_at_start,
                            panel.user_id_at_start);
     }
@@ -366,7 +370,7 @@ try {
                                                       settings.task,
                                                       data_components->waypoints.get(),
                                                       env, account,
-                                                      account_outcome),
+                                                      account_refresh),
                                    &env);
   if (!task)
     return;
@@ -413,9 +417,9 @@ void
 WeGlideTasksPanel::Hide() noexcept
 {
   inject_reload.Cancel();
-  SaveRefreshedAccount(account, account_outcome, refresh_at_start,
+  SaveRefreshedAccount(account, account_refresh, refresh_at_start,
                        user_id_at_start);
-  account_outcome = WeGlide::RefreshOutcome::UNCHANGED;
+  account_refresh = {};
   ListWidget::Hide();
 }
 

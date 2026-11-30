@@ -728,6 +728,11 @@ TileFile(std::string_view layer, uint32_t time,
 
 } // namespace
 
+static void
+FinishRefresh(const WeGlide::AccountToken &account,
+              WeGlide::RefreshResult &result,
+              std::string_view refresh_at_start) noexcept;
+
 WeGlideDownloadGlue *
 GetWeGlideDownloadGlue() noexcept
 {
@@ -746,6 +751,8 @@ WeGlideDownloadGlue::BeginShutdown() noexcept
   timer.Cancel();
   task.BeginShutdown();
   complete_notify.ClearNotification();
+  if (refresh_result.posted)
+    FinishRefresh(account, refresh_result, refresh_at_start);
   path = nullptr;
   error = nullptr;
   if (glue_pointer == this)
@@ -758,8 +765,11 @@ WeGlideDownloadGlue::Cancel() noexcept
   timer.Cancel();
   task.Cancel();
   /* A completion queued before the cancel must not run against the
-     next request. */
+     next request. The rotated token is saved here when that
+     completion will not run. */
   complete_notify.ClearNotification();
+  if (refresh_result.posted)
+    FinishRefresh(account, refresh_result, refresh_at_start);
 }
 
 void
@@ -775,6 +785,8 @@ WeGlideDownloadGlue::StartRefresh(WeGlide::AccountToken _account) noexcept
 {
   if (IsRunning())
     return;
+  if (refresh_result.posted)
+    FinishRefresh(account, refresh_result, refresh_at_start);
   complete_notify.ClearNotification();
   try {
     kind = Kind::REFRESH;
@@ -788,7 +800,7 @@ WeGlideDownloadGlue::StartRefresh(WeGlide::AccountToken _account) noexcept
     body.clear();
     error = nullptr;
     wrote_file = false;
-    refresh_outcome = WeGlide::RefreshOutcome::UNCHANGED;
+    refresh_result = {};
     LogState(nullptr);
     LogDebug("WeGlide: refresh access_len={}",
              account.access_token.size());
@@ -836,7 +848,7 @@ WeGlideDownloadGlue::Run()
   try {
     if (kind == Kind::REFRESH) {
       auto refresh = WeGlide::RefreshAccount(curl, account);
-      refresh_outcome = co_await refresh;
+      refresh_result = co_await refresh;
       co_return;
     }
 
@@ -937,16 +949,13 @@ DenySubscription() noexcept
 
 static void
 FinishRefresh(const WeGlide::AccountToken &account,
-              WeGlide::RefreshOutcome outcome,
+              WeGlide::RefreshResult &result,
               std::string_view refresh_at_start) noexcept
 {
-  LogDebug("WeGlide: refresh {}", RefreshName(outcome));
+  LogDebug("WeGlide: refresh {}", RefreshName(result.outcome));
   /* Disconnect or a newer sign-in replaced this session. */
-  const auto profile = WeGlide::LoadAccountToken().refresh_token;
-  if (!WeGlide::ShouldSaveRefreshedAccount(outcome, profile,
-                                           refresh_at_start))
-    return;
-  WeGlide::SaveAccountToken(account);
+  const auto outcome = result.outcome;
+  WeGlide::CommitRefresh(account, result, refresh_at_start);
   if (outcome == WeGlide::RefreshOutcome::FAILED &&
       !account.HasAccessToken())
     Note(Notice::SIGNED_OUT, _("Not connected"));
@@ -1025,11 +1034,11 @@ try {
            KindName(kind), status, bytes, wrote_file, SafeError(error));
 
   if (kind == Kind::REFRESH) {
-    FinishRefresh(account, refresh_outcome, refresh_at_start);
+    FinishRefresh(account, refresh_result, refresh_at_start);
     /* A thrown refresh leaves the outcome unchanged. Wait anyway,
        or the next Poll() starts another POST at once. */
     if (error ||
-        refresh_outcome == WeGlide::RefreshOutcome::FAILED) {
+        refresh_result.outcome == WeGlide::RefreshOutcome::FAILED) {
       HoldOff();
       Schedule(std::chrono::seconds{kSoonSeconds});
       return;

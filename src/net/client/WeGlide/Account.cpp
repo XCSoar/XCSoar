@@ -84,11 +84,26 @@ AccessTokenUsable(const AccountToken &account) noexcept
   return AccessTokenUsableAt(account, UnixNow());
 }
 
-Co::Task<RefreshOutcome>
+void
+CommitRefresh(const AccountToken &account, RefreshResult &result,
+              std::string_view refresh_at_start,
+              bool learned_user_id) noexcept
+{
+  const bool posted = result.posted;
+  result.posted = false;
+  const auto profile = LoadAccountToken().refresh_token;
+  if (ShouldSaveRefreshedAccount(result.outcome, profile,
+                                 refresh_at_start, learned_user_id))
+    SaveAccountToken(account);
+  if (posted)
+    refresh_busy.store(false, std::memory_order_relaxed);
+}
+
+Co::Task<RefreshResult>
 RefreshAccount(CurlGlobal &curl, AccountToken &account)
 {
   if (IsSignInOpen())
-    co_return RefreshOutcome::UNCHANGED;
+    co_return RefreshResult{};
 
   const uint32_t now = UnixNow();
   Net::Client::Auth::DeviceFlow flow;
@@ -100,17 +115,24 @@ RefreshAccount(CurlGlobal &curl, AccountToken &account)
   if (flow.Next(now, kAccessRefreshMargin) != DeviceFlowAction::REFRESH) {
     if (AccessExpired(account, now))
       account.access_token.clear();
-    co_return account.HasAccessToken()
-      ? RefreshOutcome::UNCHANGED
-      : RefreshOutcome::FAILED;
+    co_return RefreshResult{account.HasAccessToken()
+                              ? RefreshOutcome::UNCHANGED
+                              : RefreshOutcome::FAILED,
+                            false};
   }
 
   if (refresh_busy.exchange(true, std::memory_order_relaxed))
-    co_return RefreshOutcome::UNCHANGED;
+    co_return RefreshResult{};
 
+  /* Released here only when the POST throws. A finished POST stays
+     held until CommitRefresh() has written the profile. Every caller
+     must reach CommitRefresh() on its result, or the flag stays held
+     and background refresh is disabled for good. */
   struct ClearBusy {
+    bool release = true;
     ~ClearBusy() noexcept {
-      refresh_busy.store(false, std::memory_order_relaxed);
+      if (release)
+        refresh_busy.store(false, std::memory_order_relaxed);
     }
   } clear_busy;
 
@@ -136,9 +158,11 @@ RefreshAccount(CurlGlobal &curl, AccountToken &account)
   if (action != DeviceFlowAction::READY &&
       AccessExpired(account, UnixNow()))
     account.access_token.clear();
-  co_return action == DeviceFlowAction::READY
-    ? RefreshOutcome::UPDATED
-    : RefreshOutcome::FAILED;
+  clear_busy.release = false;
+  co_return RefreshResult{action == DeviceFlowAction::READY
+                            ? RefreshOutcome::UPDATED
+                            : RefreshOutcome::FAILED,
+                          true};
 }
 
 Co::Task<bool>

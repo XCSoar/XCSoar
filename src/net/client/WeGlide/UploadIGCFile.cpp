@@ -112,12 +112,12 @@ UploadSuccessDialog(const FlightData &flight_data) noexcept
 
 static Co::Task<boost::json::value>
 UploadAuthorised(CurlGlobal &curl, const WeGlideSettings &settings,
-                 AccountToken &account, RefreshOutcome &outcome,
+                 AccountToken &account, RefreshResult &refresh,
                  uint32_t glider_id, Path igc_path,
                  ProgressListener &progress)
 {
   try {
-    outcome = co_await RefreshAccount(curl, account);
+    refresh = co_await RefreshAccount(curl, account);
   } catch (...) {
     /* A timed-out refresh must not abort an upload whose access
        token is still inside its lifetime. */
@@ -146,23 +146,20 @@ UploadFile(Path igc_path)
   PluggableOperationEnvironment env;
   AccountToken account = LoadAccountToken();
   const std::string refresh_at_start = account.refresh_token;
-  RefreshOutcome outcome = RefreshOutcome::UNCHANGED;
+  RefreshResult refresh;
   struct SaveAccount {
     AccountToken &account;
     const std::string &refresh_at_start;
-    RefreshOutcome &outcome;
+    RefreshResult &refresh;
     ~SaveAccount() noexcept {
-      const auto profile = LoadAccountToken().refresh_token;
-      if (!ShouldSaveRefreshedAccount(outcome, profile, refresh_at_start))
-        return;
-      SaveAccountToken(account);
+      CommitRefresh(account, refresh, refresh_at_start);
     }
-  } save_account{account, refresh_at_start, outcome};
+  } save_account{account, refresh_at_start, refresh};
 
   auto value = ShowCoFunctionDialog(UIGlobals::GetMainWindow(), UIGlobals::GetDialogLook(),
                                     _("Upload Flight"),
                                     UploadAuthorised(*Net::curl, settings,
-                                                     account, outcome,
+                                                     account, refresh,
                                                      glider_id, igc_path, env),
                                     &env);
   if (!value)

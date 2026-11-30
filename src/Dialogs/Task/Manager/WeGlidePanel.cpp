@@ -65,11 +65,11 @@ public:
 static Co::Task<std::unique_ptr<OrderedTask>>
 DownloadDeclaredAuthorised(const ComputerSettings &settings,
                            WeGlide::AccountToken &account,
-                           WeGlide::RefreshOutcome &outcome,
+                           WeGlide::RefreshResult &refresh,
                            const Waypoints *waypoints,
                            ProgressListener &progress)
 {
-  outcome = co_await WeGlide::RefreshAccount(*Net::curl, account);
+  refresh = co_await WeGlide::RefreshAccount(*Net::curl, account);
   if (WeGlide::RequestUserId(settings.weglide.pilot_id,
                              account.user_id) == 0)
     co_await WeGlide::EnsureUserId(*Net::curl, account);
@@ -100,22 +100,19 @@ try {
 
   const std::string refresh_at_start = account.refresh_token;
   const uint32_t user_id_at_start = account.user_id;
-  WeGlide::RefreshOutcome outcome = WeGlide::RefreshOutcome::UNCHANGED;
+  WeGlide::RefreshResult refresh;
   struct SaveOnExit {
     WeGlide::AccountToken &account;
-    WeGlide::RefreshOutcome &outcome;
+    WeGlide::RefreshResult &refresh;
     const std::string &refresh_at_start;
     uint32_t user_id_at_start;
 
     ~SaveOnExit() noexcept {
       const bool learned = account.user_id != 0 && user_id_at_start == 0;
-      const auto profile = WeGlide::LoadAccountToken().refresh_token;
-      if (!WeGlide::ShouldSaveRefreshedAccount(outcome, profile,
-                                              refresh_at_start, learned))
-        return;
-      WeGlide::SaveAccountToken(account);
+      WeGlide::CommitRefresh(account, refresh, refresh_at_start,
+                             learned);
     }
-  } save_on_exit{account, outcome, refresh_at_start, user_id_at_start};
+  } save_on_exit{account, refresh, refresh_at_start, user_id_at_start};
 
   PluggableOperationEnvironment env;
   const auto *waypoints = data_components->waypoints.get();
@@ -124,7 +121,7 @@ try {
                                    _("Download"),
                                    DownloadDeclaredAuthorised(settings,
                                                               account,
-                                                              outcome,
+                                                              refresh,
                                                               waypoints,
                                                               env),
                                    &env);

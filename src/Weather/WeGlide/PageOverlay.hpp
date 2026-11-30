@@ -45,8 +45,7 @@ private:
   WeGlide::AccountToken account;
   /** Refresh token the in-flight refresh started with. */
   std::string refresh_at_start;
-  WeGlide::RefreshOutcome refresh_outcome =
-    WeGlide::RefreshOutcome::UNCHANGED;
+  WeGlide::RefreshResult refresh_result;
   unsigned status = 0;
   std::string body;
   std::exception_ptr error;

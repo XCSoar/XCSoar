@@ -48,7 +48,7 @@ BearerHeader(std::string_view access_token)
 enum class RefreshOutcome : uint8_t {
   /** Still valid, or the sign-in dialog already owns the token endpoint. */
   UNCHANGED,
-  /** A new access token was stored in @p account. The caller saves it. */
+  /** A new access token was stored in @p account. */
   UPDATED,
   /**
    * No usable access token. The refresh token is cleared only when
@@ -56,6 +56,18 @@ enum class RefreshOutcome : uint8_t {
    * An expired access token is cleared either way.
    */
   FAILED,
+};
+
+/**
+ * Result of one RefreshAccount() call.
+ *
+ * @c posted means this call reached the token endpoint and still
+ * holds the single-refresh flag. CommitRefresh() writes the profile
+ * and then lets the next refresh POST.
+ */
+struct RefreshResult {
+  RefreshOutcome outcome = RefreshOutcome::UNCHANGED;
+  bool posted = false;
 };
 
 /** The sign-in dialog is polling the token endpoint. */
@@ -121,15 +133,25 @@ AccessTokenUsable(const AccountToken &account) noexcept;
 
 /**
  * One refresh POST when the access token is inside the margin.
- * A second caller while that POST is running returns
- * UNCHANGED and does not POST.
+ * A second caller while that POST is running, or while its result
+ * has not been saved, returns UNCHANGED and does not POST.
  *
- * Runs on the network thread. The caller saves @p account on the UI
- * thread after this returns. Does nothing while the sign-in dialog
- * is open.
+ * Runs on the network thread. The caller passes the result to
+ * CommitRefresh() on the UI thread. Does nothing while the sign-in
+ * dialog is open.
  */
-[[nodiscard]] Co::Task<RefreshOutcome>
+[[nodiscard]] Co::Task<RefreshResult>
 RefreshAccount(CurlGlobal &curl, AccountToken &account);
+
+/**
+ * Write a refresh result, then allow the next refresh POST.
+ * A result that did not POST can still be saved. Releasing the
+ * flag is unconditional when @p result.posted is set.
+ */
+void
+CommitRefresh(const AccountToken &account, RefreshResult &result,
+              std::string_view refresh_at_start,
+              bool learned_user_id = false) noexcept;
 
 /**
  * Set @c account.user_id from `GET /v1/user/me` when it is still 0
