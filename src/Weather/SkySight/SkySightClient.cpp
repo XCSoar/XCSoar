@@ -161,7 +161,7 @@ AppendUniqueLiveTile(std::vector<DisplayLiveTile> &items,
 {
   if (std::none_of(items.begin(), items.end(),
                    [&candidate](const auto &item) {
-                     return SkySight::IsSameTile(item.tile, candidate.tile) &&
+                     return item.tile == candidate.tile &&
                        item.path == candidate.path;
                    }))
     items.push_back(candidate);
@@ -224,7 +224,7 @@ IsSameTileSequence(const std::vector<GeoBitmap::TileData> &a,
                    const std::vector<GeoBitmap::TileData> &b) noexcept
 {
   return a.size() == b.size() &&
-    std::equal(a.begin(), a.end(), b.begin(), SkySight::IsSameTile);
+    std::equal(a.begin(), a.end(), b.begin());
 }
 
 [[nodiscard]] constexpr bool

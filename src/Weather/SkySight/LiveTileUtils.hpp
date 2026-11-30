@@ -20,13 +20,6 @@ IsRecentLiveTileTimestamp(time_t candidate, time_t reference) noexcept
       time_t(RECENT_LIVE_TILE_FALLBACK_STEPS) * LIVE_TILE_INTERVAL_SECONDS;
 }
 
-[[nodiscard]] constexpr bool
-IsSameTile(const GeoBitmap::TileData &a,
-           const GeoBitmap::TileData &b) noexcept
-{
-  return a.zoom == b.zoom && a.x == b.x && a.y == b.y;
-}
-
 [[nodiscard]] constexpr GeoBitmap::TileData
 GetTileAncestor(const GeoBitmap::TileData &tile,
                 unsigned ancestor_zoom) noexcept

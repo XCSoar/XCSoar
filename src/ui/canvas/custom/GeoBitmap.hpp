@@ -21,6 +21,8 @@ struct TileData {
   constexpr bool IsValid() const noexcept {
     return zoom > 0;
   }
+
+  constexpr bool operator==(const TileData &) const noexcept = default;
 };
 
 TileData
