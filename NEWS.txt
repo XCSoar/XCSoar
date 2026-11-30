@@ -261,6 +261,10 @@ Version 7.47 - not yet released
   - describe the Imhof Atlas lite terrain colour ramp
   - describe logger replay seek to a flight minute, the next circling
     or cruise phase, and the ten-minute skip
+  - describe the QuickMenu Traffic button beside FLARM Radar.
+    It opens the traffic list
+  - describe that a profile chosen from another location uses
+    the data directory above its profiles folder
 * data
   - add an option on Site files to download newer copies of files
     already on the device when XCSoar starts. The progress bar
