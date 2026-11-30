@@ -21,6 +21,7 @@ enum ControlIndex {
   WeGlideEnabled,
   WeGlideAutomaticUpload,
 #ifdef HAVE_HTTP
+  WeGlideDownloadDeclared,
   WeGlideConnect,
 #endif
 };
@@ -30,6 +31,9 @@ class WeGlideConfigPanel final
   : public RowFormWidget, DataFieldListener {
   /** Help text; %s is the untranslated service name. */
   StaticString<512> automatic_upload_help;
+#ifdef HAVE_HTTP
+  StaticString<512> download_declared_help;
+#endif
 
 public:
   WeGlideConfigPanel() noexcept
@@ -58,6 +62,7 @@ WeGlideConfigPanel::SetEnabled(bool enabled) noexcept
 {
   SetRowEnabled(WeGlideAutomaticUpload, enabled);
 #ifdef HAVE_HTTP
+  SetRowEnabled(WeGlideDownloadDeclared, enabled);
   UpdateAccountButton();
 #endif
 }
@@ -108,6 +113,13 @@ WeGlideConfigPanel::Prepare(ContainerWindow &parent,
              weglide.automatic_upload, this);
 
 #ifdef HAVE_HTTP
+  download_declared_help.Format(
+      _("Downloads the task declared on %s when XCSoar starts and flies it. "
+        "The saved task file is left unchanged."),
+      "WeGlide");
+  AddBoolean(_("Download Declaration"), download_declared_help.c_str(),
+             weglide.download_declared, this);
+
   account_button = AddButton(C_("Button", "Connect"), [this]() {
     if (WeGlideAccountConnected())
       ForgetWeGlideAccount();
@@ -139,6 +151,12 @@ WeGlideConfigPanel::Save(bool &_changed) noexcept
   changed |= SaveValue(WeGlideAutomaticUpload,
                        ProfileKeys::WeGlideAutomaticUpload,
                        weglide.automatic_upload);
+
+#ifdef HAVE_HTTP
+  changed |= SaveValue(WeGlideDownloadDeclared,
+                       ProfileKeys::WeGlideDownloadDeclared,
+                       weglide.download_declared);
+#endif
 
   changed |= SaveValue(WeGlideEnabled, ProfileKeys::WeGlideEnabled,
                        weglide.enabled);

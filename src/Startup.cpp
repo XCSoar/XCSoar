@@ -239,6 +239,14 @@ AfterStartup()
   // Return value intentionally unused; task will resume if available.
   (void)resumed;
 
+#ifdef HAVE_HTTP
+  if (net_components != nullptr &&
+      backend_components != nullptr &&
+      backend_components->protected_task_manager != nullptr)
+    net_components->StartWeGlideDeclaredTask(
+        backend_components->protected_task_manager->GetCommitSerial());
+#endif
+
 
   InfoBoxManager::SetDirty();
 

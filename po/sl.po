@@ -12918,3 +12918,6 @@ msgid "Ask for the end-of-flight status"
 msgstr ""
 msgid "After landing, ask how the flight ended and report the answer to LiveTrack24 (as the LiveTracker24 trackers do with their buttons).  When disabled, \"Everything OK\" is reported without asking."
 msgstr ""
+#, c-format
+msgid "Downloads the task declared on %s when XCSoar starts and flies it. The saved task file is left unchanged."
+msgstr ""

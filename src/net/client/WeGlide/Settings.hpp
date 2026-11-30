@@ -27,6 +27,12 @@ struct WeGlideSettings {
   bool automatic_upload;
 
   /**
+   * Download the declared task after startup and fly it for this
+   * session. The saved task file is left unchanged.
+   */
+  bool download_declared;
+
+  /**
    * The WeGlide API root. Every request URL is this plus a path.
    * https://api.weglide.org/docs
    */
@@ -60,5 +66,6 @@ struct WeGlideSettings {
 
     enabled = false;
     automatic_upload = true; // after enabling WeGlide!
+    download_declared = false;
   }
 };

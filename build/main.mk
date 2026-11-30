@@ -785,6 +785,7 @@ endif
 ifeq ($(HAVE_HTTP),y)
 XCSOAR_SOURCES += \
 	$(SRC)/net/client/WeGlide/Account.cpp \
+	$(SRC)/net/client/WeGlide/DeclaredStartup.cpp \
 	$(SRC)/Dialogs/DownloadFileModal.cpp \
 	$(SRC)/Dialogs/DownloadFilePicker.cpp \
 	$(SRC)/Dialogs/DownloadFilter.cpp \
