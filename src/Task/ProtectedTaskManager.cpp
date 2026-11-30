@@ -167,6 +167,7 @@ ProtectedTaskManager::TaskClone() const noexcept
 bool
 ProtectedTaskManager::TaskCommit(const OrderedTask &that) noexcept
 {
+  ++commit_serial;
   ExclusiveLease lease(*this);
   return lease->Commit(that);
 }

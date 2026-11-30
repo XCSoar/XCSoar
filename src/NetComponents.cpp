@@ -26,6 +26,7 @@
 #endif
 #include "DataGlobals.hpp"
 #include "Weather/SkySight/SkySightClient.hpp"
+#include "net/client/WeGlide/DeclaredStartup.hpp"
 #endif
 
 NetComponents::NetComponents(EventLoop &event_loop, CurlGlobal &curl,
@@ -66,6 +67,9 @@ NetComponents::NetComponents(EventLoop &event_loop, CurlGlobal &curl,
   (void)tracking_settings;
   (void)event_loop;
 #endif
+#ifdef HAVE_HTTP
+  weglide_declared = std::make_unique<WeGlide::DeclaredStartup>(curl);
+#endif
 #ifndef HAVE_HTTP
   (void)notam_settings;
 #endif
@@ -90,6 +94,9 @@ NetComponents::BeginShutdown() noexcept
 #endif
 
 #ifdef HAVE_HTTP
+  if (weglide_declared != nullptr)
+    weglide_declared->BeginShutdown();
+
   if (tim != nullptr)
     tim->BeginShutdown();
 
@@ -125,3 +132,12 @@ NetComponents::BeginShutdown() noexcept
     skysight->BeginShutdown();
 #endif
 }
+
+#ifdef HAVE_HTTP
+void
+NetComponents::StartWeGlideDeclaredTask(unsigned commit_serial) noexcept
+{
+  if (weglide_declared != nullptr)
+    weglide_declared->Start(commit_serial);
+}
+#endif

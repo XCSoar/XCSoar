@@ -42,6 +42,9 @@ protected:
   const TaskBehaviour &task_behaviour;
   ReachIntersectionTest intersection_test;
 
+  /** TaskCommit() calls. UI thread only. */
+  unsigned commit_serial = 0;
+
 public:
   ProtectedTaskManager(TaskManager &_task_manager, const TaskBehaviour &tb) noexcept;
 
@@ -90,6 +93,11 @@ public:
    * @return True if this task changed
    */
   bool TaskCommit(const OrderedTask &that) noexcept;
+
+  /** @see #commit_serial. UI thread only. */
+  [[nodiscard]] unsigned GetCommitSerial() const noexcept {
+    return commit_serial;
+  }
 
   /**
    * Throws std::runtime_error on error.

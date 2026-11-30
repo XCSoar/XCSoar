@@ -89,7 +89,9 @@ Version 7.47 - not yet released
     steps back from the live frame by 15 minutes and switches the
     layer.  The same sign-in uploads an IGC file, including after a
     logger flight download, and loads the pilot's tasks and the
-    declared task.  The Pilot and date-of-birth settings are gone #1403
+    declared task.  Download Declaration also fetches that task when
+    XCSoar starts and flies it, leaving the saved task file
+    unchanged.  The Pilot and date-of-birth settings are gone #1403
   - add a filter on the map Waypoints settings page to choose
     which waypoint types are drawn. Task waypoints and watched
     waypoints stay visible
