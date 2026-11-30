@@ -84,14 +84,11 @@ Version 7.47 - not yet released
     view leaves it. A pinch keeps it until the fingers lift
 * map
   - show WeGlide Copilot thermals or vario on the map after signing
-    in, with the colour legend.  Info → Weather has a WeGlide page
-    to sign in, disconnect, and apply the overlay.  The cursor bar
+    in, with the colour legend. Info → Weather has a WeGlide page
+    to sign in, disconnect, and apply the overlay. The cursor bar
     steps back from the live frame by 15 minutes and switches the
-    layer.  The same sign-in uploads an IGC file, including after a
-    logger flight download, and loads the pilot's tasks and the
-    declared task.  Download Declaration also fetches that task when
-    XCSoar starts and flies it, leaving the saved task file
-    unchanged.  The Pilot and date-of-birth settings are gone #1403
+    layer. The same sign-in uploads an IGC file, including after a
+    logger flight download, and loads the pilot's tasks #1403
   - add a filter on the map Waypoints settings page to choose
     which waypoint types are drawn. Task waypoints and watched
     waypoints stay visible
@@ -160,6 +157,14 @@ Version 7.47 - not yet released
     an API key #3347
   - show the WeGlide task manager page only while WeGlide is enabled,
     and use one Upload Flight action for WeGlide and SoaringScoring
+  - let Download Declaration fetch the task declared on WeGlide when
+    XCSoar starts and set it as the active task. The saved task
+    file is kept
+  - declare the active task to each logger when XCSoar starts, once
+    that logger is connected and has a GPS fix, and wait until a
+    Download Declaration has finished
+  - remove the Pilot and date-of-birth settings. The WeGlide sign-in
+    under Services identifies the pilot instead
 * devices
   - add an ACD Manage dialog for software version, available radio,
     transponder and altitude functions, and supported radio and audio

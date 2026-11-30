@@ -9,6 +9,8 @@
 #include "Language/Language.hpp"
 #include "Device/Config.hpp"
 #include "Device/Descriptor.hpp"
+#include "NMEA/GPSState.hpp"
+#include "NMEA/Info.hpp"
 #include "Device/Driver/FLARM/Device.hpp"
 #include "Device/MultipleDevices.hpp"
 #include "Device/RecordedFlight.hpp"
@@ -30,6 +32,7 @@
 #include "Formatter/IGCFilenameFormatter.hpp"
 #include "time/BrokenDate.hpp"
 #include "Interface.hpp"
+#include "Message.hpp"
 #include "FLARM/Hardware.hpp"
 #include "LogFile.hpp"
 #include "net/client/WeGlide/UploadIGCFile.hpp"
@@ -80,13 +83,14 @@ DoDeviceDeclare(DeviceDescriptor &device, const Declaration &declaration,
 
 static bool
 DeviceDeclare(DeviceDescriptor &dev, const Declaration &declaration,
-              const Waypoint *home)
+              const Waypoint *home, bool confirm)
 try {
   if (dev.IsOccupied())
     return false;
 
-  if (ShowMessageBox(_("Declare task?"), dev.GetDisplayName(),
-                  MB_YESNO | MB_ICONQUESTION) != IDYES)
+  if (confirm &&
+      ShowMessageBox(_("Declare task?"), dev.GetDisplayName(),
+                     MB_YESNO | MB_ICONQUESTION) != IDYES)
     return false;
 
   if (!dev.Borrow())
@@ -103,8 +107,11 @@ try {
 
   switch (result) {
   case TriStateJobResult::SUCCESS:
-    ShowMessageBox(_("Task declared!"),
-                   caption, MB_OK | MB_ICONINFORMATION);
+    if (confirm)
+      ShowMessageBox(_("Task declared!"),
+                     caption, MB_OK | MB_ICONINFORMATION);
+    else
+      Message::AddMessage(_("Task declared!"));
     return true;
 
   case TriStateJobResult::ERROR:
@@ -126,23 +133,67 @@ try {
   return false;
 }
 
-void
-ExternalLogger::Declare(const Declaration &decl, const Waypoint *home)
+/**
+ * The logger's own fix, not a fix merged from another GPS.
+ * A location with no quality sentence still counts.
+ */
+[[gnu::pure]] bool
+ExternalLogger::LoggerHasFix(const NMEAInfo &info) noexcept
+{
+  if (!info.location_available)
+    return false;
+  return !info.gps.fix_quality_available ||
+         info.gps.fix_quality != FixQuality::NO_FIX;
+}
+
+bool
+ExternalLogger::Declare(const Declaration &decl, const Waypoint *home,
+                        bool confirm, unsigned *attempted)
 {
   bool found_logger = false;
+  bool any = false;
 
-  for (DeviceDescriptor *i : *backend_components->devices) {
-    DeviceDescriptor &device = *i;
+  if (backend_components != nullptr &&
+      backend_components->devices != nullptr) {
+    for (DeviceDescriptor *i : *backend_components->devices) {
+      if (i == nullptr)
+        continue;
 
-    if (device.CanDeclare() && device.GetState() == PortState::READY) {
+      DeviceDescriptor &device = *i;
+      if (!device.CanDeclare() ||
+          device.GetState() != PortState::READY ||
+          device.IsOccupied())
+        continue;
+
+      const unsigned index = device.GetIndex();
+      const bool tracked = attempted != nullptr && index < 8;
+      if (tracked && (*attempted & (1u << index)) != 0)
+        continue;
+      /* Auto declare waits until this logger has a fix, and until
+         a FLARM cabled behind it has been heard. */
+      if (!confirm &&
+          (!LoggerHasFix(device.GetData()) ||
+           !device.SecondFlarmHeard()))
+        continue;
+
       found_logger = true;
-      DeviceDeclare(device, decl, home);
+      if (DeviceDeclare(device, decl, home, confirm))
+        any = true;
+      /* Asked, including a refusal. A later logger is a new bit. */
+      if (tracked)
+        *attempted |= 1u << index;
     }
   }
 
-  if (!found_logger)
-    ShowMessageBox(_("No logger connected"),
-                _("Declare task"), MB_OK | MB_ICONINFORMATION);
+  if (!found_logger) {
+    if (confirm)
+      ShowMessageBox(_("No logger connected"),
+                     _("Declare task"),
+                     MB_OK | MB_ICONINFORMATION);
+    return false;
+  }
+
+  return any;
 }
 
 /**

@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "Blackboard/BlackboardListener.hpp"
 #include "Engine/Task/TaskBehaviour.hpp"
 #include "Operation/Operation.hpp"
 #include "co/InvokeTask.hxx"
@@ -17,20 +18,22 @@
 
 class CurlGlobal;
 class OrderedTask;
-class Waypoints;
 
 namespace WeGlide {
 
 /**
- * One startup download of the declared task. Owned by NetComponents
+ * One startup download of the declared task, and an optional wait
+ * until a logger can take the active task. Owned by NetComponents
  * and cancelled from BeginShutdown(). The coroutine stays on the
- * network thread. TaskCommit() runs on the UI thread.
+ * network thread. TaskCommit() and the declaration run on the UI
+ * thread.
  */
-class DeclaredStartup final
-{
+class DeclaredStartup final : public NullBlackboardListener {
   CurlGlobal &curl;
 
   UI::Notify notify{[this] { OnNotify(); }};
+  /** Runs TryDeclare() outside the blackboard listener loop. */
+  UI::Notify declare_notify{[this] { TryDeclare(); }};
   Net::AsyncTask task;
 
   WeGlideSettings settings;
@@ -41,8 +44,13 @@ class DeclaredStartup final
   RefreshResult refresh;
   std::unique_ptr<OrderedTask> downloaded;
   std::exception_ptr error;
-  const Waypoints *waypoints = nullptr;
   unsigned commit_serial     = 0;
+  unsigned armed_serial      = 0;
+  bool listening             = false;
+  bool declare_pending       = false;
+  bool declare_busy          = false;
+  /** Device indices already asked. A logger without a fix stays clear. */
+  unsigned declare_attempted = 0;
   NullOperationEnvironment progress;
 
 public:
@@ -54,7 +62,10 @@ public:
 
   void BeginShutdown() noexcept;
 
-  /** UI thread. Does nothing unless the option is on and signed in. */
+  /**
+   * UI thread. Downloads when that option is on and the pilot is
+   * signed in. Arms auto declare even when the download is off.
+   */
   void Start(unsigned commit_serial_at_start) noexcept;
 
 private:
@@ -62,6 +73,14 @@ private:
   void OnCompletion(std::exception_ptr error) noexcept;
   void OnNotify() noexcept;
   void SaveRefresh() noexcept;
+
+  void OnGPSUpdate(const MoreData &basic) override;
+  void Listen(bool on) noexcept;
+  void Disarm() noexcept;
+  void ArmDeclare() noexcept;
+  /** Arm only while the startup task is still the active one. */
+  void MaybeArm() noexcept;
+  void TryDeclare() noexcept;
 };
 
 } // namespace WeGlide

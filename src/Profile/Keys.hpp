@@ -94,6 +94,7 @@ constexpr std::string_view WeGlideAircraftType = "WeGlideAircraftType";
 constexpr std::string_view WeGlideAutomaticUpload = "WeGlideAutomaticUpload";
 constexpr std::string_view WeGlideDownloadDeclared =
   "WeGlideDownloadDeclared";
+constexpr std::string_view WeGlideDeclareLogger = "WeGlideDeclareLogger";
 constexpr std::string_view SoaringScoringAccessToken =
   "SoaringScoringAccessToken";
 constexpr std::string_view SoaringScoringAccessExpiry =

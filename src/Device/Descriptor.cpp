@@ -713,6 +713,19 @@ DeviceDescriptor::CanDeclare() const noexcept
 }
 
 bool
+DeviceDescriptor::SecondFlarmHeard() const noexcept
+{
+  /* FLARM behind an LXNAV is the second driver on this port.
+     DeviceDescriptor::Declare() sends the task to it in the same
+     call, so auto declare must not run before the FLARM has spoken. */
+  if (!config.use_second_device ||
+      !StringIsEqual(config.driver2_name, "FLARM"))
+    return true;
+
+  return GetData().flarm.IsDetected();
+}
+
+bool
 DeviceDescriptor::IsLogger() const noexcept
 {
   return driver != nullptr && driver->IsLogger();

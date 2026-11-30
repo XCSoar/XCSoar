@@ -26,7 +26,7 @@
 #endif
 #include "DataGlobals.hpp"
 #include "Weather/SkySight/SkySightClient.hpp"
-#include "net/client/WeGlide/DeclaredStartup.hpp"
+#include "Weather/WeGlide/DeclaredStartup.hpp"
 #endif
 
 NetComponents::NetComponents(EventLoop &event_loop, CurlGlobal &curl,

@@ -379,8 +379,11 @@ Download Declaration use that sign-in.
 \begin{itemize}
 \item [\bmenuw{Download Declaration}] Downloads the task declared on
   WeGlide and loads it into the task manager.  The same switch under
-  Services, WeGlide downloads that task when XCSoar starts and flies
-  it.  The saved task file is left unchanged.
+  Services, WeGlide downloads that task when XCSoar starts and sets
+  it as the active task.  The task file stored on this device is kept.
+  \bmenuw{Auto declare} sends the active task to each logger once that
+  logger is connected and has a GPS fix.  It waits until a Download
+  Declaration has finished.
 \item [\bmenuw{My Tasks}] Lists the tasks of the configured pilot.
 \item [\bmenuw{Declared Tasks}] Lists tasks declared on WeGlide.
 \item [\bmenuw{Competitions Today}] Lists today's competition tasks.
