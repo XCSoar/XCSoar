@@ -2,6 +2,7 @@
 // Copyright The XCSoar Project
 
 #include "ListTasks.hpp"
+#include "Account.hpp"
 #include "Error.hpp"
 #include "Settings.hpp"
 #include "json/ParserOutputStream.hxx"
@@ -201,17 +202,11 @@ ListTasksByUser(CurlGlobal &curl, const WeGlideSettings &settings,
                 ProgressListener &progress,
                 std::string_view access_token)
 {
-  std::string authorization;
-  if (!access_token.empty()) {
-    authorization = "Authorization: Bearer ";
-    authorization.append(access_token);
-  }
-
   return FetchTaskList(curl,
                        CurlEasy{FmtBuffer<256>("{}/task?user_id_in={}",
                                                settings.default_url,
                                                user_id)},
-                       std::move(authorization),
+                       BearerHeader(access_token),
                        progress);
 }
 

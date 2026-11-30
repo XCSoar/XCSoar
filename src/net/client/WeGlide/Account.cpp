@@ -10,24 +10,12 @@
 #include "lib/curl/Easy.hxx"
 #include "lib/curl/Setup.hxx"
 #include "lib/curl/Slist.hxx"
+#include "time/SystemClock.hxx"
 
 #include <atomic>
-#include <chrono>
 
 namespace WeGlide {
 namespace {
-
-uint32_t
-UnixNow() noexcept
-{
-  const auto seconds = std::chrono::duration_cast<std::chrono::seconds>(
-    std::chrono::system_clock::now().time_since_epoch()).count();
-  if (seconds <= 0)
-    return 0;
-  if (static_cast<uint64_t>(seconds) > 0xffffffffu)
-    return 0xffffffffu;
-  return static_cast<uint32_t>(seconds);
-}
 
 std::atomic<bool> sign_in_open{false};
 std::atomic<bool> refresh_busy{false};
@@ -35,7 +23,7 @@ std::atomic<bool> refresh_busy{false};
 bool
 AccessExpired(const AccountToken &account, uint32_t now) noexcept
 {
-  return !account.access_token.empty() &&
+  return account.HasAccessToken() &&
          account.access_expires_at != 0 &&
          now >= account.access_expires_at;
 }
@@ -112,9 +100,9 @@ RefreshAccount(CurlGlobal &curl, AccountToken &account)
   if (flow.Next(now, kAccessRefreshMargin) != DeviceFlowAction::REFRESH) {
     if (AccessExpired(account, now))
       account.access_token.clear();
-    co_return account.access_token.empty()
-      ? RefreshOutcome::FAILED
-      : RefreshOutcome::UNCHANGED;
+    co_return account.HasAccessToken()
+      ? RefreshOutcome::UNCHANGED
+      : RefreshOutcome::FAILED;
   }
 
   if (refresh_busy.exchange(true, std::memory_order_relaxed))
@@ -131,7 +119,7 @@ RefreshAccount(CurlGlobal &curl, AccountToken &account)
   const std::string url = WeGlideSettings::Url("/auth/token");
   CurlEasy easy{url.c_str()};
   Curl::Setup(easy);
-  easy.SetTimeout(30);
+  easy.SetTimeout(Net::Client::Auth::kHttpTimeoutSeconds);
   easy.SetPost();
   easy.SetRequestBody(form);
 
@@ -156,16 +144,15 @@ RefreshAccount(CurlGlobal &curl, AccountToken &account)
 Co::Task<bool>
 EnsureUserId(CurlGlobal &curl, AccountToken &account)
 {
-  if (account.user_id != 0 || account.access_token.empty())
+  if (account.user_id != 0 || !account.HasAccessToken())
     co_return account.user_id != 0;
 
   const std::string url = WeGlideSettings::Url("/user/me");
   CurlEasy easy{url.c_str()};
   Curl::Setup(easy);
-  easy.SetTimeout(30);
+  easy.SetTimeout(Net::Client::Auth::kHttpTimeoutSeconds);
 
-  const std::string authorization =
-    std::string{"Authorization: Bearer "} + account.access_token;
+  const auto authorization = BearerHeader(account.access_token);
   CurlSlist headers;
   headers.Append(authorization.c_str());
   easy.SetRequestHeaders(headers.Get());

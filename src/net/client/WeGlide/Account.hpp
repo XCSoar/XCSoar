@@ -14,6 +14,13 @@ namespace Co { template<typename T> class Task; }
 
 namespace WeGlide {
 
+/** True when @p access_token can be sent as a bearer. */
+[[nodiscard]] inline bool
+HasAccessToken(std::string_view access_token) noexcept
+{
+  return !access_token.empty();
+}
+
 /** Bearer token stored in the profile. Not copied into settings. */
 struct AccountToken {
   std::string access_token;
@@ -21,7 +28,22 @@ struct AccountToken {
   uint32_t access_expires_at = 0;
   /** From `GET /v1/user/me`. Not written into the Pilot setting. */
   uint32_t user_id = 0;
+
+  [[nodiscard]] bool HasAccessToken() const noexcept {
+    return WeGlide::HasAccessToken(access_token);
+  }
 };
+
+/** `Authorization: Bearer …`, or empty when there is no token. */
+[[nodiscard]] inline std::string
+BearerHeader(std::string_view access_token)
+{
+  if (!HasAccessToken(access_token))
+    return {};
+  std::string header{"Authorization: Bearer "};
+  header.append(access_token);
+  return header;
+}
 
 enum class RefreshOutcome : uint8_t {
   /** Still valid, or the sign-in dialog already owns the token endpoint. */
@@ -90,7 +112,7 @@ ParseUserId(std::string_view json) noexcept;
 [[nodiscard]] inline bool
 AccessTokenUsableAt(const AccountToken &account, uint32_t now) noexcept
 {
-  return !account.access_token.empty() &&
+  return account.HasAccessToken() &&
          (account.access_expires_at == 0 || now < account.access_expires_at);
 }
 
