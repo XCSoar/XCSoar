@@ -529,6 +529,15 @@ static constexpr char hillshade_fragment_shader[] =
           float n0 = p22 / span;
           float n1 = p32 / span;
           float n2 = height_slope_factor;
+          /* FP16 squares overflow past 255. The lighting ratio
+             is unchanged when all three are scaled together. */
+          float peak = max(abs(n0), max(abs(n1), abs(n2)));
+          if (peak > 128.0) {
+            float inv = 128.0 / peak;
+            n0 *= inv;
+            n1 *= inv;
+            n2 *= inv;
+          }
           float mag = sqrt(n0 * n0 + n1 * n1 + n2 * n2);
           float num = n2 * sun.z + n0 * sun.x + n1 * sun.y;
           float sval = mag > 0.0 ? float(int(num / mag)) : 0.0;
