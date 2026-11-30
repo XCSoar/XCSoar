@@ -369,6 +369,7 @@ $(eval $(call link-program,TestDeviceFlow,TEST_DEVICE_FLOW))
 TEST_NAMES += TestSoaringScoring
 
 TEST_SOARING_SCORING_SOURCES = \
+	$(SRC)/net/client/auth/DeviceFlow.cpp \
 	$(SRC)/net/client/SoaringScoring/Parse.cpp \
 	$(TEST_SRC_DIR)/tap.c \
 	$(TEST_SRC_DIR)/TestSoaringScoring.cpp
