@@ -158,7 +158,7 @@ static Mutex text_cache_mutex;
 #endif
 
 static StaticCache<TextCacheKey, PixelSize, 1024u, 701u, TextCacheKey::Hash> size_cache;
-static StaticCache<TextCacheKey, RenderedText, 256u, 211u, TextCacheKey::Hash> text_cache;
+static StaticCache<TextCacheKey, RenderedText, 1000u, 997u, TextCacheKey::Hash> text_cache;
 
 PixelSize
 TextCache::GetSize(const Font &font, std::string_view text) noexcept
