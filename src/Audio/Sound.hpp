@@ -5,6 +5,13 @@
 
 #include <span>
 
+/**
+ * Spoken-alert and short-beep gains, each 0-100. Read on the next
+ * clip. The platform volume still scales both, and on Android the
+ * media stream does.
+ */
+void SetVolumes(unsigned voice_percent, unsigned warning_percent) noexcept;
+
 bool PlayResource(const char *resource_name);
 
 /**

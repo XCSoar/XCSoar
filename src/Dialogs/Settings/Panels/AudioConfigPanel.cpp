@@ -6,8 +6,11 @@
 
 #ifdef HAVE_PCM_PLAYER
 
+#include "Audio/Sound.hpp"
 #include "Audio/VarioGlue.hpp"
 #include "Audio/VarioSettings.hpp"
+#include "Monitor/TrafficMonitor.hpp"
+#include "ui/event/Timer.hpp"
 #include "Form/DataField/Boolean.hpp"
 #include "Form/DataField/Enum.hpp"
 #include "Form/DataField/Float.hpp"
@@ -31,7 +34,12 @@ enum ControlIndex {
 #endif
   ENABLED,
   SPOKEN_CLIMB_RATE,
+  VOICE_VOLUME,
+  VOICE_TEST,
+  WARNING_VOLUME,
+  WARNING_TEST,
   VOLUME,
+  VARIO_TEST,
   SWITCHING_MODE,
   DEAD_BAND_ENABLED,
   SPACER,
@@ -51,6 +59,16 @@ static constexpr StaticEnumChoice switching_modes[] = {
 
 class AudioConfigPanel final
   : public RowFormWidget, DataFieldListener {
+  bool vario_previewing = false;
+
+  void EndVarioPreview() noexcept;
+  UI::Timer vario_preview_timer{[this]() { EndVarioPreview(); }};
+
+  void WithSliderVolumes() noexcept;
+  void TestVoice() noexcept;
+  void TestWarning() noexcept;
+  void TestVario() noexcept;
+
 public:
   AudioConfigPanel()
     :RowFormWidget(UIGlobals::GetDialogLook()) {}
@@ -59,6 +77,7 @@ public:
   void ShowDeadBandThresholds(bool show) noexcept;
 
   void Prepare(ContainerWindow &parent, const PixelRect &rc) noexcept override;
+  void Hide() noexcept override;
   bool Save(bool &changed) noexcept override;
 
 private:
@@ -66,9 +85,64 @@ private:
 };
 
 void
+AudioConfigPanel::EndVarioPreview() noexcept
+{
+  vario_preview_timer.Cancel();
+  if (!vario_previewing)
+    return;
+
+  vario_previewing = false;
+  AudioVarioGlue::EndPreview();
+  AudioVarioGlue::Configure(CommonInterface::GetUISettings().sound.vario);
+}
+
+void
+AudioConfigPanel::WithSliderVolumes() noexcept
+{
+  SetVolumes(static_cast<unsigned>(GetValueInteger(VOICE_VOLUME)),
+             static_cast<unsigned>(GetValueInteger(WARNING_VOLUME)));
+}
+
+void
+AudioConfigPanel::TestVoice() noexcept
+{
+  const auto saved = CommonInterface::GetUISettings().sound;
+  WithSliderVolumes();
+  PlaySpokenAlertExample();
+  SetVolumes(saved.voice_volume, saved.warning_volume);
+}
+
+void
+AudioConfigPanel::TestWarning() noexcept
+{
+  const auto saved = CommonInterface::GetUISettings().sound;
+  WithSliderVolumes();
+  PlayResource("IDR_WAV_BEEPBWEEP");
+  SetVolumes(saved.voice_volume, saved.warning_volume);
+}
+
+void
+AudioConfigPanel::TestVario() noexcept
+{
+  EndVarioPreview();
+  AudioVarioGlue::BeginPreview(
+      static_cast<unsigned>(GetValueInteger(VOLUME)));
+  vario_previewing = true;
+  vario_preview_timer.Schedule(std::chrono::seconds{2});
+}
+
+void
+AudioConfigPanel::Hide() noexcept
+{
+  EndVarioPreview();
+  RowFormWidget::Hide();
+}
+
+void
 AudioConfigPanel::ShowAudioVarioControls(bool show) noexcept
 {
   SetRowAvailable(VOLUME, show);
+  SetRowAvailable(VARIO_TEST, show);
   SetRowAvailable(SWITCHING_MODE, show);
   SetRowAvailable(DEAD_BAND_ENABLED, show);
   SetRowAvailable(SPACER, show);
@@ -108,9 +182,9 @@ AudioConfigPanel::Prepare(ContainerWindow &parent,
 {
   RowFormWidget::Prepare(parent, rc);
 
-#ifdef HAVE_VOLUME_CONTROLLER
   const auto &sound = CommonInterface::GetUISettings().sound;
 
+#ifdef HAVE_VOLUME_CONTROLLER
   AddInteger(_("Master Volume"),
              _("The overall audio output volume."),
              "%d %%", "%d",
@@ -133,7 +207,18 @@ AudioConfigPanel::Prepare(ContainerWindow &parent,
   AddBoolean(_("Spoken climb rate"),
              _("While circling, speak the average climb of the last 30 "
                "seconds every 30 seconds: \"one point five\"."),
-             CommonInterface::GetUISettings().sound.spoken_climb_rate);
+             sound.spoken_climb_rate);
+
+  AddInteger(_("Voice Volume"),
+             _("Volume of spoken alerts."),
+             "%u %%", "%u",
+             0, 100, 1, sound.voice_volume);
+  AddButton(_("Test voice"), [this]() { TestVoice(); });
+  AddInteger(_("Warning Volume"),
+             _("Volume of short beeps."),
+             "%u %%", "%u",
+             0, 100, 1, sound.warning_volume);
+  AddButton(_("Test warning"), [this]() { TestWarning(); });
 
   if (!have_audio_vario)
     return;
@@ -141,6 +226,7 @@ AudioConfigPanel::Prepare(ContainerWindow &parent,
   AddInteger(_("Vario Volume"),
              _("The audio vario sound volume."), "%u %%", "%u",
              0, 100, 1, settings.volume);
+  AddButton(_("Test vario"), [this]() { TestVario(); });
 
   AddEnum(C_("Setting", "Mode switching"),
       _("Choose whether the audio vario stays in manual mode or switches automatically between Vario in circling and STF in cruise. Manual mode starts in Vario after each restart and can be changed by external input events. In the built-in simulator, STF audio needs valid airspeed and total-energy vario input; without those, manual STF is silent and auto cruise falls back to vario."),
@@ -202,17 +288,21 @@ AudioConfigPanel::Prepare(ContainerWindow &parent,
 bool
 AudioConfigPanel::Save(bool &changed) noexcept
 {
-#ifdef HAVE_VOLUME_CONTROLLER
   auto &sound = CommonInterface::SetUISettings().sound;
 
+#ifdef HAVE_VOLUME_CONTROLLER
   changed |= SaveValueInteger(MASTER_VOLUME, ProfileKeys::MasterAudioVolume,
                               sound.master_volume);
 #endif
 
-  auto &spoken_climb_rate =
-    CommonInterface::SetUISettings().sound.spoken_climb_rate;
   changed |= SaveValue(SPOKEN_CLIMB_RATE, ProfileKeys::SpokenClimbRate,
-                       spoken_climb_rate);
+                       sound.spoken_climb_rate);
+
+  changed |= SaveValueInteger(VOICE_VOLUME, ProfileKeys::SoundVoiceVolume,
+                              sound.voice_volume);
+  changed |= SaveValueInteger(WARNING_VOLUME,
+                              ProfileKeys::SoundWarningVolume,
+                              sound.warning_volume);
 
   if (!AudioVarioGlue::HaveAudioVario())
     return true;

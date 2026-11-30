@@ -51,6 +51,7 @@
 #include "Topography/TopographyGlue.hpp"
 #include "Audio/Features.hpp"
 #include "Audio/GlobalVolumeController.hpp"
+#include "Audio/Sound.hpp"
 #include "Audio/VarioGlue.hpp"
 #include "Audio/VolumeController.hpp"
 #include "CommandLine.hpp"
@@ -870,6 +871,8 @@ Startup(UI::Display &display)
 
   AudioVarioGlue::Initialise();
   AudioVarioGlue::Configure(ui_settings.sound.vario);
+  SetVolumes(ui_settings.sound.voice_volume,
+             ui_settings.sound.warning_volume);
 
   // Start the device thread(s)
   if (backend_components->devices != nullptr) {

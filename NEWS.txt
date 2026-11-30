@@ -23,6 +23,11 @@ Version 7.47 - not yet released
     while circling ("one point five"), in the vertical speed unit;
     never over a FLARM or airspace warning. English only, off by
     default (Config → Setup → Audio, "Spoken climb rate")
+  - set Voice Volume, Warning Volume and Vario Volume separately
+    on Setup / Audio, with a button to try each one. On Android,
+    spoken alerts and short beeps use the media stream, so they
+    still sound when the phone is on vibrate; the media slider
+    scales all three #2744 #3306
 * ui
   - leave targets farther than 4 km off the small FLARM radar. The
     radar still opens when something is inside 4 km
@@ -230,6 +235,9 @@ Version 7.47 - not yet released
   - fix the selected row in Map elements at this location using
     black text in light mode
 * documentation
+  - describe Voice Volume, Warning Volume, Vario Volume and their
+    Test buttons, and that on Android spoken alerts and short beeps
+    follow the media volume
   - describe the simulator map label as Sim and the replay label as
     Replay with the speed, such as Replay 2x, on the map scale row
     when they fit

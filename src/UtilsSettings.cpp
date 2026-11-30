@@ -36,6 +36,7 @@
 #include "InfoBoxes/InfoBoxManager.hpp"
 #include "Audio/Features.hpp"
 #include "Audio/GlobalVolumeController.hpp"
+#include "Audio/Sound.hpp"
 #include "Audio/VarioGlue.hpp"
 #include "Audio/VolumeController.hpp"
 #include "PageActions.hpp"
@@ -270,6 +271,8 @@ SettingsLeave(const UISettings &old_ui_settings)
 #endif
 
   AudioVarioGlue::Configure(CommonInterface::GetUISettings().sound.vario);
+  SetVolumes(ui_settings.sound.voice_volume,
+             ui_settings.sound.warning_volume);
 
   operation.Hide();
   InfoBoxManager::SetDirty();

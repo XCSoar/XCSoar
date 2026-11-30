@@ -11,6 +11,8 @@ SoundSettings::SetDefaults()
   sound_deadband = 5;
 
   master_volume = 50;
+  voice_volume = 100;
+  warning_volume = 100;
 
   spoken_climb_rate = false;
 

@@ -28,6 +28,8 @@ static std::atomic<VarioSoundSwitchingMode> switching_mode{
 static std::atomic<VarioSoundManualMode> manual_mode{
   VarioSoundManualMode::VARIO
 };
+static std::atomic<bool> preview{false};
+static bool playing = false;
 
 bool
 AudioVarioGlue::HaveAudioVario()
@@ -85,9 +87,39 @@ AudioVarioGlue::Configure(const VarioSoundSettings &settings)
                                 settings.max_frequency);
     synthesiser->SetPeriods(settings.min_period_ms, settings.max_period_ms);
     synthesiser->SetDeadBandRange(settings.min_dead, settings.max_dead);
-    player->Start(*synthesiser);
-  } else
+    playing = player->Start(*synthesiser);
+  } else {
     player->Stop();
+    playing = false;
+  }
+}
+
+void
+AudioVarioGlue::BeginPreview(unsigned volume_percent) noexcept
+{
+#ifdef ANDROID
+  if (!have_sles)
+    return;
+#endif
+
+  assert(player != nullptr);
+  assert(synthesiser != nullptr);
+
+  /* hold off SetValue() before the tone changes, so a live update
+     cannot silence the sample */
+  preview.store(true);
+  synthesiser->SetVolume(volume_percent);
+  synthesiser->SetVario(2);
+  if (!playing)
+    playing = player->Start(*synthesiser);
+  if (!playing)
+    preview.store(false);
+}
+
+void
+AudioVarioGlue::EndPreview() noexcept
+{
+  preview.store(false);
 }
 
 void
@@ -100,6 +132,9 @@ AudioVarioGlue::SetValue(const VarioAudioInput &input)
 
   assert(player != nullptr);
   assert(synthesiser != nullptr);
+
+  if (preview.load())
+    return;
 
   const auto value = ComputeAudioValue(input, switching_mode.load(),
                                        manual_mode.load());
