@@ -12,6 +12,7 @@
 #include "Dialogs/InternalLink.hpp"
 #include "Dialogs/Message.hpp"
 #include "Dialogs/Settings/Panels/WeGlideConfigPanel.hpp"
+#include "Dialogs/Settings/WeGlideDeviceSignIn.hpp"
 #include "Widget/RowFormWidget.hpp"
 #include "net/http/Init.hpp"
 #include "net/client/WeGlide/Account.hpp"
@@ -31,15 +32,13 @@ WeGlideReady()
 {
   const auto &settings = CommonInterface::GetComputerSettings().weglide;
   if (settings.enabled &&
-      (settings.IsConfigured() ||
-       !WeGlide::LoadAccountToken().access_token.empty()))
+      (settings.IsConfigured() || WeGlideAccountConnected()))
     return true;
 
   ShowConfigPanel("WeGlide", CreateWeGlideConfigPanel);
   const auto &again = CommonInterface::GetComputerSettings().weglide;
   return again.enabled &&
-    (again.IsConfigured() ||
-     !WeGlide::LoadAccountToken().access_token.empty());
+    (again.IsConfigured() || WeGlideAccountConnected());
 }
 
 class WeGlideActionsPanel final : public RowFormWidget {
@@ -94,7 +93,7 @@ try {
   WeGlide::AccountToken account = WeGlide::LoadAccountToken();
   if (WeGlide::RequestUserId(settings.weglide.pilot_id,
                              account.user_id) == 0 &&
-      account.access_token.empty()) {
+      !account.HasAccessToken()) {
     ShowConfigPanel("WeGlide", CreateWeGlideConfigPanel);
     return;
   }

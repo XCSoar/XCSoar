@@ -36,6 +36,7 @@
 #include "ui/dim/Size.hpp"
 #include "Screen/Layout.hpp"
 #include "Language/Language.hpp"
+#include "time/SystemClock.hxx"
 
 #include <array>
 #include <cstdio>
@@ -57,6 +58,37 @@ constexpr unsigned TILE_SLOTS = 24;
 
 /** A frame older than this is taken down. Same bound as the radar. */
 constexpr uint32_t kMaxShownAgeSeconds = 20 * 60;
+
+/** A tile that was not a PNG is skipped for this long. */
+constexpr uint32_t kMissRetrySeconds = 30;
+
+/** After the one quick retry, wait this long before another request. */
+constexpr uint32_t kHoldOffSeconds = 60;
+
+/** Delay before looking again while a request can still succeed. */
+constexpr unsigned kSoonSeconds = 5;
+
+/** Delay while the account has no access token. */
+constexpr unsigned kSignedOutSeconds = 15;
+
+/** How often to look for tiles when the layer has no interval. */
+constexpr unsigned kShowSeconds = 20;
+
+/** Longest slice of a backoff the poll timer waits in one go. */
+constexpr uint32_t kWaitSliceSeconds = 30;
+
+/**
+ * `1 << zoom` is a signed int. Zoom 31 does not fit.
+ */
+constexpr unsigned kZoomShiftLimit = 31;
+/** Legend bar, in layout pixels before scaling. */
+constexpr int kLegendGap = 4;
+constexpr int kLegendBarWidth = 12;
+constexpr int kLegendBarLength = 140;
+constexpr int kLegendMinHeight = 24;
+/** Keep the top fifth of the map clear of the bar. */
+constexpr int kLegendTopFraction = 5;
+
 constexpr unsigned LEGEND_SLOT = 24;
 constexpr float TILE_ALPHA = 0.55f;
 
@@ -89,21 +121,14 @@ struct Shown {
 std::array<Shown, TILE_SLOTS> shown{};
 
 /** Squares the current view wants. An old frame stays until replaced. */
-struct Square {
-  uint16_t zoom = 0;
-  uint32_t x = 0;
-  uint32_t y = 0;
-};
-
-std::array<Square, TILE_SLOTS> view{};
+std::array<GeoBitmap::TileData, TILE_SLOTS> view{};
 unsigned view_count = 0;
 
 bool
 InView(const GeoBitmap::TileData &tile) noexcept
 {
   for (unsigned i = 0; i < view_count; ++i)
-    if (view[i].zoom == tile.zoom && view[i].x == tile.x &&
-        view[i].y == tile.y)
+    if (view[i] == tile)
       return true;
   return false;
 }
@@ -134,8 +159,7 @@ TileCooling(const GeoBitmap::TileData &tile, uint32_t time,
   for (unsigned i = 0; i < skipped_count; ++i) {
     const auto &skip = skipped[i];
     if (skip.layer == selected && skip.time == time &&
-        skip.tile.zoom == tile.zoom && skip.tile.x == tile.x &&
-        skip.tile.y == tile.y && now < skip.retry_at)
+        skip.tile == tile && now < skip.retry_at)
       return true;
   }
   return false;
@@ -147,9 +171,8 @@ CoolTile(const Requested &item, uint32_t now) noexcept
   for (unsigned i = 0; i < skipped_count; ++i) {
     auto &skip = skipped[i];
     if (skip.layer == item.layer && skip.time == item.time &&
-        skip.tile.zoom == item.tile.zoom && skip.tile.x == item.tile.x &&
-        skip.tile.y == item.tile.y) {
-      skip.retry_at = now + 30;
+        skip.tile == item.tile) {
+      skip.retry_at = now + kMissRetrySeconds;
       return;
     }
   }
@@ -163,7 +186,8 @@ CoolTile(const Requested &item, uint32_t now) noexcept
   } else {
     ++skipped_count;
   }
-  skipped[slot] = {item.layer, item.time, item.tile, now + 30};
+  skipped[slot] = {item.layer, item.time, item.tile,
+                   now + kMissRetrySeconds};
 }
 
 enum class Notice : uint8_t {
@@ -174,18 +198,6 @@ enum class Notice : uint8_t {
 };
 
 Notice notice = Notice::NONE;
-
-uint32_t
-UnixNow() noexcept
-{
-  const auto seconds = std::chrono::duration_cast<std::chrono::seconds>(
-    std::chrono::system_clock::now().time_since_epoch()).count();
-  if (seconds <= 0)
-    return 0;
-  if (static_cast<uint64_t>(seconds) > 0xffffffffu)
-    return 0xffffffffu;
-  return static_cast<uint32_t>(seconds);
-}
 
 void
 Note(Notice next, const char *text) noexcept
@@ -216,7 +228,7 @@ IsPng(std::string_view body) noexcept
 std::string
 Bearer(const WeGlide::AccountToken &account)
 {
-  return std::string{"Authorization: Bearer "} + account.access_token;
+  return WeGlide::BearerHeader(account.access_token);
 }
 
 const char *
@@ -413,18 +425,18 @@ public:
 
     /* Above the scale, below the thermal band, inside the HUD. */
     const auto layout = map->GetHudLayout();
-    const int gap = Layout::Scale(4);
-    const int width = Layout::Scale(12);
+    const int gap = Layout::Scale(kLegendGap);
+    const int width = Layout::Scale(kLegendBarWidth);
     const int left = layout.bottom.left;
     const int bottom = layout.bottom.bottom -
       int(layout.scale_title_clearance) - gap;
     const int top_limit = layout.content.top +
-      layout.content.GetHeight() / 5 + gap;
-    int top = bottom - Layout::Scale(140);
+      layout.content.GetHeight() / kLegendTopFraction + gap;
+    int top = bottom - Layout::Scale(kLegendBarLength);
     if (top < top_limit)
       top = top_limit;
     const int height = bottom - top;
-    if (height < Layout::Scale(24))
+    if (height < Layout::Scale(kLegendMinHeight))
       return;
 
     canvas.DrawFilledRectangle({left - 1, top - 1, left + width + 1,
@@ -498,8 +510,7 @@ IsShown(const GeoBitmap::TileData &tile, uint32_t time) noexcept
 {
   for (const auto &slot : shown)
     if (slot.used && slot.layer == selected && slot.time == time &&
-        slot.tile.zoom == tile.zoom && slot.tile.x == tile.x &&
-        slot.tile.y == tile.y)
+        slot.tile == tile)
       return true;
   return false;
 }
@@ -515,8 +526,7 @@ SlotFor(const Requested &item) noexcept
   for (unsigned i = 0; i < TILE_SLOTS; ++i) {
     const auto &slot = shown[i];
     if (slot.used && slot.layer == item.layer &&
-        slot.tile.zoom == item.tile.zoom &&
-        slot.tile.x == item.tile.x && slot.tile.y == item.tile.y)
+        slot.tile == item.tile)
       return int(i);
   }
 
@@ -601,7 +611,7 @@ TilesInView(unsigned zoom, GeoPoint aircraft) noexcept
 {
   std::vector<Candidate> tiles;
   auto *map = UIGlobals::GetMapIfActive();
-  if (map == nullptr || zoom == 0 || zoom >= 31)
+  if (map == nullptr || zoom == 0 || zoom >= kZoomShiftLimit)
     return tiles;
 
   const auto &projection = map->VisibleProjection();
@@ -832,7 +842,7 @@ WeGlideDownloadGlue::Run()
 
     CurlEasy easy{url.c_str()};
     Curl::Setup(easy);
-    easy.SetTimeout(30);
+    easy.SetTimeout(Net::Client::Auth::kHttpTimeoutSeconds);
 
     CurlSlist headers;
     if (!authorization.empty()) {
@@ -902,7 +912,7 @@ WaitMinute() noexcept
 {
   if (TakeRetry())
     return;
-  wait_until = UnixNow() + 60;
+  wait_until = UnixNow() + kHoldOffSeconds;
 }
 
 /** One more try after a few seconds, then wait a minute. */
@@ -912,7 +922,7 @@ HoldOff() noexcept
   if (TakeRetry())
     return;
   failures = 0;
-  wait_until = UnixNow() + 60;
+  wait_until = UnixNow() + kHoldOffSeconds;
 }
 
 static void
@@ -938,7 +948,7 @@ FinishRefresh(const WeGlide::AccountToken &account,
     return;
   WeGlide::SaveAccountToken(account);
   if (outcome == WeGlide::RefreshOutcome::FAILED &&
-      account.access_token.empty())
+      !account.HasAccessToken())
     Note(Notice::SIGNED_OUT, _("Not connected"));
 }
 
@@ -1021,7 +1031,7 @@ try {
     if (error ||
         refresh_outcome == WeGlide::RefreshOutcome::FAILED) {
       HoldOff();
-      Schedule(std::chrono::seconds{5});
+      Schedule(std::chrono::seconds{kSoonSeconds});
       return;
     }
   } else if (error) {
@@ -1036,13 +1046,13 @@ try {
   } else if (kind == Kind::CATALOG) {
     if (!FinishCatalog(body)) {
       HoldOff();
-      Schedule(std::chrono::seconds{5});
+      Schedule(std::chrono::seconds{kSoonSeconds});
       return;
     }
   } else if (kind == Kind::LATEST) {
     if (!FinishLatest(body)) {
       HoldOff();
-      Schedule(std::chrono::seconds{5});
+      Schedule(std::chrono::seconds{kSoonSeconds});
       return;
     }
   } else if (kind == Kind::TILE && wrote_file) {
@@ -1059,7 +1069,7 @@ try {
     }
   } else if (kind == Kind::TILE) {
     CoolTile(requested, UnixNow());
-    Schedule(std::chrono::seconds{5});
+    Schedule(std::chrono::seconds{kSoonSeconds});
     return;
   }
 
@@ -1082,17 +1092,17 @@ WeGlideDownloadGlue::RefreshOrSignIn(const WeGlide::AccountToken &account,
       DeviceFlowAction::REFRESH) {
     if (WeGlide::IsSignInOpen()) {
       LogState("sign-in open");
-      Schedule(std::chrono::seconds{5});
+      Schedule(std::chrono::seconds{kSoonSeconds});
       return true;
     }
     StartRefresh(account);
     return true;
   }
 
-  if (account.access_token.empty()) {
+  if (!account.HasAccessToken()) {
     Note(Notice::SIGNED_OUT, _("Not connected"));
     LogState("not connected");
-    Schedule(std::chrono::seconds{15});
+    Schedule(std::chrono::seconds{kSignedOutSeconds});
     return true;
   }
 
@@ -1109,8 +1119,10 @@ ZoomFor(const WeGlide::LayerTick &tick) noexcept
   if (map == nullptr || !map->VisibleProjection().IsValid())
     return zoom;
 
-  const auto limit = uint16_t(std::min(tick.max_zoom, 20u));
-  const auto picked = GeoBitmap::GetTile(map->VisibleProjection(), 1, limit);
+  const auto limit = uint16_t(std::min(tick.max_zoom,
+                                      GeoBitmap::MAX_TILE_ZOOM));
+  const auto picked = GeoBitmap::GetTile(map->VisibleProjection(), 1,
+                                         limit);
   return picked.IsValid() ? picked.zoom : zoom;
 }
 
@@ -1118,7 +1130,8 @@ void
 WeGlideDownloadGlue::ShowTiles(uint32_t now) noexcept
 try {
   const unsigned interval = WeGlide::SmallestInterval(latest);
-  const auto delay = std::chrono::seconds{interval == 0 ? 20 : interval};
+  const auto delay =
+    std::chrono::seconds{interval == 0 ? kShowSeconds : interval};
   const auto *tick = TickFor(selected);
   if (tick == nullptr) {
     LogState("no tick");
@@ -1144,7 +1157,7 @@ try {
     if (view_count == TILE_SLOTS)
       break;
     const auto &tile = candidate.tile;
-    view[view_count++] = {tile.zoom, tile.x, tile.y};
+    view[view_count++] = tile;
   }
   if (candidates.empty())
     LogState("no tiles in view");
@@ -1223,14 +1236,15 @@ WeGlideDownloadGlue::Poll() noexcept
   if (!CommonInterface::GetComputerSettings().weglide.enabled) {
     Note(Notice::DISABLED, _("Disabled"));
     LogState("disabled");
-    Schedule(std::chrono::seconds{5});
+    Schedule(std::chrono::seconds{kSoonSeconds});
     return;
   }
 
   const uint32_t now = UnixNow();
   if (wait_until != 0 && now < wait_until) {
     LogDebug("WeGlide: waiting {}s", wait_until - now);
-    Schedule(std::chrono::seconds{std::min<uint32_t>(wait_until - now, 30)});
+    Schedule(std::chrono::seconds{
+      std::min<uint32_t>(wait_until - now, kWaitSliceSeconds)});
     return;
   }
   wait_until = 0;

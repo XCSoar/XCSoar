@@ -22,7 +22,7 @@
 bool
 WeGlideAccountConnected() noexcept
 {
-  return !WeGlide::LoadAccountToken().access_token.empty();
+  return WeGlide::LoadAccountToken().HasAccessToken();
 }
 
 void
@@ -70,16 +70,14 @@ RunWeGlideDeviceSignIn() noexcept
   account.access_expires_at = granted->access_expires_at;
   WeGlide::SaveAccountToken(account, false);
 
-  if (account.user_id == 0 && !account.access_token.empty()) {
-    try {
-      PluggableOperationEnvironment env;
-      const auto id_known = ShowCoFunctionDialog(
-        UIGlobals::GetMainWindow(), UIGlobals::GetDialogLook(),
-        "WeGlide", WeGlide::EnsureUserId(*Net::curl, account), &env);
-      if (id_known && *id_known)
-        WeGlide::SaveAccountToken(account);
-    } catch (...) {
-    }
+  try {
+    PluggableOperationEnvironment env;
+    const auto id_known = ShowCoFunctionDialog(
+      UIGlobals::GetMainWindow(), UIGlobals::GetDialogLook(),
+      "WeGlide", WeGlide::EnsureUserId(*Net::curl, account), &env);
+    if (id_known && *id_known)
+      WeGlide::SaveAccountToken(account);
+  } catch (...) {
   }
 
   ShowMessageBox(_("Connected"), "WeGlide", MB_OK);

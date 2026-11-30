@@ -2,6 +2,7 @@
 // Copyright The XCSoar Project
 
 #include "UploadFlight.hpp"
+#include "Account.hpp"
 #include "Error.hpp"
 #include "Settings.hpp"
 #include "net/http/Progress.hpp"
@@ -33,7 +34,7 @@ MakeUploadFlightMime(CURL *easy, const WeGlideSettings &settings,
 
   /* A bearer token identifies the pilot. The id and birthdate stay
      for accounts that have not done the device flow. */
-  if (access_token.empty()) {
+  if (!HasAccessToken(access_token)) {
     char buffer[32];
     mime.Add("user_id").Data(fmt::format_int{settings.pilot_id}.c_str());
     FormatISO8601(buffer, settings.pilot_birthdate);
@@ -58,11 +59,9 @@ UploadFlight(CurlGlobal &curl, const WeGlideSettings &settings,
   Curl::Setup(easy);
   const Net::ProgressAdapter progress_adapter{easy, progress};
 
-  std::string authorization;
+  const auto authorization = BearerHeader(access_token);
   CurlSlist headers;
-  if (!access_token.empty()) {
-    authorization = std::string{"Authorization: Bearer "};
-    authorization.append(access_token);
+  if (!authorization.empty()) {
     headers.Append(authorization.c_str());
     easy.SetRequestHeaders(headers.Get());
   }

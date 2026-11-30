@@ -2,6 +2,7 @@
 // Copyright The XCSoar Project
 
 #include "DownloadTask.hpp"
+#include "Account.hpp"
 #include "Error.hpp"
 #include "Settings.hpp"
 #include "Task/Ordered/OrderedTask.hpp"
@@ -85,12 +86,7 @@ DownloadTask(CurlGlobal &curl, const WeGlideSettings &settings,
 {
   const auto url = FmtBuffer<256>("{}/task/{}?cup=false&tsk=true",
                                   settings.default_url, task_id);
-  std::string authorization;
-  if (!access_token.empty()) {
-    authorization = "Authorization: Bearer ";
-    authorization.append(access_token);
-  }
-  return DownloadTask(curl, CurlEasy{url}, std::move(authorization),
+  return DownloadTask(curl, CurlEasy{url}, BearerHeader(access_token),
                       task_behaviour, waypoints,
                       progress);
 }
@@ -109,12 +105,7 @@ DownloadDeclaredTask(CurlGlobal &curl, const WeGlideSettings &settings,
 
   const auto url = FmtBuffer<256>("{}/task/declaration/{}?cup=false&tsk=true",
                                   settings.default_url, id);
-  std::string authorization;
-  if (!access_token.empty()) {
-    authorization = "Authorization: Bearer ";
-    authorization.append(access_token);
-  }
-  return DownloadTask(curl, CurlEasy{url}, std::move(authorization),
+  return DownloadTask(curl, CurlEasy{url}, BearerHeader(access_token),
                       task_behaviour, waypoints,
                       progress);
 }
