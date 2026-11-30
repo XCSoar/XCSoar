@@ -80,6 +80,11 @@ Version 7.47 - not yet released
     far out. The display shades the terrain, one sample per pen
     pixel. Zoomed out to a continent, the colours stay and the
     slope shading turns off #3449
+  - keep the terrain colours once a terrain sample covers 180 m,
+    about 105 km across a phone. On a high-resolution display
+    that sample is several pixels. Slope shading then uses a
+    coarser sample at the same contrast, so a view from 153 km
+    out to 400 km keeps its shape and does not turn grey
   - fix the thermal band meter spilling down the map when earlier
     climbs started below the break-off height, its profile
     reaching above the height actually climbed, and its top line
