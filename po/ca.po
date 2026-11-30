@@ -13003,3 +13003,26 @@ msgstr ""
 
 msgid "Sim"
 msgstr ""
+
+#, no-c-format
+msgid "Public"
+msgstr "Públic"
+#, no-c-format
+msgid "Everybody can see the track."
+msgstr "Tothom pot veure el trajecte."
+#, no-c-format
+msgid "Friends only"
+msgstr "Només amics"
+#, no-c-format
+msgid "Only your LiveTrack24 friends can see the track."
+msgstr "Només els teus amics de LiveTrack24 poden veure el trajecte."
+#, no-c-format
+msgid "Private"
+msgstr "Privat"
+#, no-c-format
+msgid "Only you can see the track."
+msgstr "Només tu pots veure el trajecte."
+msgid "Your LiveTrack24 account.  Without an account, no position is sent."
+msgstr "El teu compte de LiveTrack24. Sense compte no s'envia cap posició."
+msgid "Who can see your track on LiveTrack24."
+msgstr "Qui pot veure el teu trajecte a LiveTrack24."

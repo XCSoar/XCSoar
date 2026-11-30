@@ -13021,3 +13021,26 @@ msgstr ""
 
 msgid "Sim"
 msgstr ""
+
+#, no-c-format
+msgid "Public"
+msgstr "Openbaar"
+#, no-c-format
+msgid "Everybody can see the track."
+msgstr "Iedereen kan het spoor zien."
+#, no-c-format
+msgid "Friends only"
+msgstr "Alleen vrienden"
+#, no-c-format
+msgid "Only your LiveTrack24 friends can see the track."
+msgstr "Alleen je LiveTrack24-vrienden kunnen het spoor zien."
+#, no-c-format
+msgid "Private"
+msgstr "Privé"
+#, no-c-format
+msgid "Only you can see the track."
+msgstr "Alleen jij kunt het spoor zien."
+msgid "Your LiveTrack24 account.  Without an account, no position is sent."
+msgstr "Je LiveTrack24-account. Zonder account wordt geen positie verzonden."
+msgid "Who can see your track on LiveTrack24."
+msgstr "Wie je spoor op LiveTrack24 kan zien."
