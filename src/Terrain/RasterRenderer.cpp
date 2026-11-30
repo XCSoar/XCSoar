@@ -1110,6 +1110,9 @@ RasterRenderer::SetSunFromAzimuth(Angle sunazimuth, int brightness,
 void
 RasterRenderer::SetContourSpacing(unsigned contour_spacing) noexcept
 {
+  /* Same cutoff as GenerateImage(): far zoom is colour only. */
+  if (quantisation_effective == 0)
+    contour_spacing = 0;
   const ContourSpan contour =
     MakeContourSpan(contour_spacing, quantisation_pixels);
   contour_thickness = contour.thickness;
