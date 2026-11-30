@@ -91,18 +91,6 @@ HasLogin(const AccountToken &account) noexcept
 }
 
 void
-ApplyAuthorization(CurlEasy &easy, CurlSlist &headers,
-                   std::string_view authorization)
-{
-  if (authorization.empty())
-    return;
-  /* curl_slist_append copies the text. string_view is not terminated. */
-  const std::string text{authorization};
-  headers.Append(text.c_str());
-  easy.SetRequestHeaders(headers.Get());
-}
-
-void
 CommitRefresh(const AccountToken &account, RefreshResult &result,
               std::string_view refresh_at_start,
               bool learned_user_id) noexcept
