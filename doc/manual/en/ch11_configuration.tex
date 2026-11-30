@@ -1064,8 +1064,10 @@ track then.
 
 \section{Setup / Audio}\label{sec:audiovario-gauge}
 
-Master volume, the audio variometer and the spoken climb
-rate. \label{conf:audiovariogauge}
+Master volume, the audio variometer, spoken alerts and the spoken
+climb rate. Voice Volume, Warning Volume and Vario Volume each have
+a Test button, which plays a sample at the level shown on the page.
+\label{conf:audiovariogauge}
 
 \begin{description}
 \item[Master Volume]  The overall audio output volume.
@@ -1080,6 +1082,13 @@ rate. \label{conf:audiovariogauge}
   only.  Nothing is spoken on the ground, without a vertical speed
   (vario or GPS altitude), or while a FLARM collision alarm or an
   airspace warning is active.  Off by default.
+\item[Voice Volume]  Volume of spoken alerts (traffic, airspace, the
+  spoken climb rate, stall, and the other spoken warnings).  On
+  Android, spoken alerts and short beeps use the media stream, so
+  they still sound when the phone is on vibrate.  The phone's media
+  volume scales voice, warnings, and the variometer together; these
+  settings balance the three.
+\item[Warning Volume]  Volume of short beeps.
 \item[Vario Volume]  Set the volume of the variometer sounds.
 \item[Mode switching]  Stay in manual audio mode, or switch automatically
   between Vario in circling and speed-to-fly in cruise.

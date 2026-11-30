@@ -12929,3 +12929,22 @@ msgstr ""
 
 msgid "Sim"
 msgstr ""
+
+msgid "Voice Volume"
+msgstr "Balso garsumas"
+
+msgid "Volume of spoken alerts."
+msgstr "Įgarsintų įspėjimų garsumas."
+
+
+msgid "Warning Volume"
+msgstr "Įspėjimų garsumas"
+
+msgid "Volume of short beeps."
+msgstr "Trumpų pyptelėjimų garsumas."
+
+msgid "Test warning"
+msgstr "Išbandyti įspėjimą"
+
+msgid "Test vario"
+msgstr "Išbandyti variometrą"

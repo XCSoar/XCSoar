@@ -21,18 +21,24 @@ public:
   using PCMData = std::span<const int16_t>;
 
 private:
+  struct Chunk {
+    PCMData data;
+    unsigned volume_percent;
+  };
+
   Mutex lock;
 
-  std::list<PCMData> queued_data;
+  std::list<Chunk> queued_data;
   unsigned offset;
 
 public:
   /**
    * Add a #PCMData buffer to the queue.
    *
-   * @return Count of queued #PCMData buffers (including the added one).
+   * @param volume_percent 0 is silent, 100 leaves the samples unchanged
+   * @return Count of queued buffers (including the added one).
    */
-  unsigned Add(PCMData &&data);
+  unsigned Add(PCMData &&data, unsigned volume_percent);
 
   /**
    * Clear the queue.

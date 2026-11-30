@@ -12,6 +12,13 @@ namespace SoundUtil {
 void Initialise(JNIEnv *env);
 void Deinitialise(JNIEnv *env);
 
+/**
+ * Spoken-alert and short-beep gains, each 0-100. The media stream
+ * volume still scales both.
+ */
+void SetVolumes(unsigned voice_percent,
+                unsigned warning_percent) noexcept;
+
 bool Play(JNIEnv *env, jobject context, const char *name);
 bool PlayExternal(JNIEnv *env, jobject context, const char *path);
 

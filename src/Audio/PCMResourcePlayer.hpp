@@ -28,11 +28,12 @@ public:
   PCMResourcePlayer(PCMResourcePlayer &) = delete;
   PCMResourcePlayer &operator=(PCMResourcePlayer &) = delete;
 
-  bool PlayResource(const char *resource_name);
+  bool PlayResource(const char *resource_name, unsigned volume_percent);
 
   /**
    * Play the resources one after another, instead of what is still
-   * queued or playing.
+   * queued or playing. Every clip uses @p volume_percent.
    */
-  bool PlayResources(std::span<const char *const> resource_names);
+  bool PlayResources(std::span<const char *const> resource_names,
+                     unsigned volume_percent);
 };

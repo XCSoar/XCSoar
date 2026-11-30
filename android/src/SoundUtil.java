@@ -26,11 +26,23 @@ import android.util.Log;
 
 /**
  * JNI entry points for short UI sounds: bundled {@code res/raw} samples via
- * {@link SoundPool}, with {@link MediaPlayer} for early playback or external
- * paths.
+ * {@link SoundPool}, with {@link MediaPlayer} for early playback, spoken
+ * sequences, or external paths. All of them use the media stream.
  */
 public final class SoundUtil {
   private static final String TAG = "SoundUtil";
+
+  /**
+   * Spoken-alert and short-beep gains. Android applies the media
+   * volume on top.
+   */
+  private static volatile float voiceGain = 1f;
+  private static volatile float warningGain = 1f;
+
+  private static final AudioAttributes MEDIA = new AudioAttributes.Builder()
+      .setUsage(AudioAttributes.USAGE_MEDIA)
+      .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+      .build();
 
   private SoundUtil() {
   }
@@ -40,15 +52,14 @@ public final class SoundUtil {
   }
 
   /**
-   * @param name native token, e.g. {@code IDR_FAIL} — see static map in
-   *     {@link BundledSoundBank}
+   * @param name native token, e.g. {@code IDR_FAIL}
    */
   public static boolean play(Context context, String name) {
-    return UiSounds.playBundled(context.getApplicationContext(), name);
+    return playBundled(context.getApplicationContext(), name);
   }
 
   public static boolean playExternal(Context context, String path) {
-    return UiSounds.playExternalFile(context.getApplicationContext(), path);
+    return playExternalFile(context.getApplicationContext(), path);
   }
 
   /**
@@ -60,80 +71,70 @@ public final class SoundUtil {
         names.split(" "));
   }
 
-  // --- volume (explicit scaling; sonification routing is OEM-dependent) ---
+  /**
+   * Software gains for spoken clips and short beeps, each 0-100.
+   */
+  public static void setVolumes(int voicePercent, int warningPercent) {
+    voiceGain = unit(voicePercent);
+    warningGain = unit(warningPercent);
+  }
 
-  private static final class VolumePolicy {
-    private VolumePolicy() {
-    }
+  private static float unit(int percent) {
+    if (percent <= 0)
+      return 0f;
+    if (percent >= 100)
+      return 1f;
+    return percent / 100f;
+  }
 
-    static float normalized(AudioManager am, int streamType) {
-      int max = am.getStreamMaxVolume(streamType);
-      if (max <= 0)
-        return 0f;
-      return (float)am.getStreamVolume(streamType) / (float)max;
-    }
+  private static float gainFor(String token) {
+    return BundledSoundBank.isSpoken(token) ? voiceGain : warningGain;
+  }
 
-    /** Louder of music vs notification stream — user-perceived “audible” mix. */
-    static float userAudibleMix(AudioManager am) {
-      float music = normalized(am, AudioManager.STREAM_MUSIC);
-      float notification =
-          normalized(am, AudioManager.STREAM_NOTIFICATION);
-      return Math.max(music, notification);
+  private static AudioManager audioManager(Context app) {
+    return (AudioManager)app.getSystemService(Context.AUDIO_SERVICE);
+  }
+
+  private static void attachRaw(MediaPlayer player, Context app, int resId)
+      throws IOException {
+    try (AssetFileDescriptor afd =
+             app.getResources().openRawResourceFd(resId)) {
+      player.setDataSource(afd.getFileDescriptor(),
+          afd.getStartOffset(), afd.getLength());
     }
   }
 
-  // --- sonification AudioAttributes + transient focus ---
+  /**
+   * @return runnable that abandons the focus acquired here
+   */
+  @SuppressWarnings("deprecation")
+  private static Runnable acquireTransientFocus(AudioManager am) {
+    final AudioManager.OnAudioFocusChangeListener listener = focusChange -> {
+    };
 
-  private static final class SonificationRouting {
-    private SonificationRouting() {
-    }
-
-    static AudioAttributes attributes() {
-      return new AudioAttributes.Builder()
-          .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-          .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+    final AudioFocusRequest[] holder = new AudioFocusRequest[1];
+    int result = AudioManager.AUDIOFOCUS_REQUEST_FAILED;
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      holder[0] = new AudioFocusRequest.Builder(
+          AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+          .setAudioAttributes(MEDIA)
+          .setOnAudioFocusChangeListener(listener)
           .build();
+      result = am.requestAudioFocus(holder[0]);
+    } else {
+      result = am.requestAudioFocus(listener, AudioManager.STREAM_MUSIC,
+          AudioManager.AUDIOFOCUS_GAIN_TRANSIENT);
     }
 
-    static void applyTo(MediaPlayer player) {
-      player.setAudioAttributes(attributes());
-    }
+    if (result != AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
+      Log.w(TAG, "Transient audio focus not granted (result=" + result + ")");
 
-    /**
-     * @return runnable that abandons the focus acquired here
-     */
-    @SuppressWarnings("deprecation")
-    static Runnable acquireTransientFocus(AudioManager am) {
-      final AudioManager.OnAudioFocusChangeListener listener =
-          focusChange -> {
-          };
-
-      final AudioFocusRequest[] holder = new AudioFocusRequest[1];
-      int result = AudioManager.AUDIOFOCUS_REQUEST_FAILED;
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        holder[0] = new AudioFocusRequest.Builder(
-            AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
-            .setAudioAttributes(attributes())
-            .setOnAudioFocusChangeListener(listener)
-            .build();
-        result = am.requestAudioFocus(holder[0]);
-      } else {
-        result = am.requestAudioFocus(listener, AudioManager.STREAM_MUSIC,
-            AudioManager.AUDIOFOCUS_GAIN_TRANSIENT);
-      }
-
-      if (result != AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
-        Log.w(TAG, "Transient audio focus not granted (result=" + result
-            + ")");
-
-      return () -> {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-            && holder[0] != null)
-          am.abandonAudioFocusRequest(holder[0]);
-        else
-          am.abandonAudioFocus(listener);
-      };
-    }
+    return () -> {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && holder[0] != null)
+        am.abandonAudioFocusRequest(holder[0]);
+      else
+        am.abandonAudioFocus(listener);
+    };
   }
 
   // --- bundled res/raw registry + SoundPool lifecycle ---
@@ -250,7 +251,7 @@ public final class SoundUtil {
 
       final SoundPool sp = new SoundPool.Builder()
           .setMaxStreams(8)
-          .setAudioAttributes(SonificationRouting.attributes())
+          .setAudioAttributes(MEDIA)
           .build();
 
       final int expectedLoads = RAW_RES_ID_BY_TOKEN.size();
@@ -277,6 +278,10 @@ public final class SoundUtil {
       return id != null ? id : SPOKEN_RAW_RES_ID_BY_TOKEN.get(token);
     }
 
+    static boolean isSpoken(String token) {
+      return SPOKEN_RAW_RES_ID_BY_TOKEN.containsKey(token);
+    }
+
     static boolean isPoolReady() {
       return poolReady && pool != null;
     }
@@ -290,8 +295,8 @@ public final class SoundUtil {
       pending.run();
     }
 
-    static boolean tryPlayPooled(Context app, String token) {
-      if (!isPoolReady())
+    static boolean tryPlayPooled(Context app, String token, float gain) {
+      if (!isPoolReady() || gain <= 0f)
         return false;
       Integer sampleId = POOL_SAMPLE_ID_BY_TOKEN.get(token);
       if (sampleId == null)
@@ -299,16 +304,9 @@ public final class SoundUtil {
 
       flushPendingFocusRelease();
 
-      AudioManager am =
-          (AudioManager)app.getSystemService(Context.AUDIO_SERVICE);
-      float gain = VolumePolicy.userAudibleMix(am);
-      if (gain <= 0f)
-        return false;
+      Runnable releaseFocus = acquireTransientFocus(audioManager(app));
 
-      Runnable releaseFocus = SonificationRouting.acquireTransientFocus(am);
-
-      int streamId =
-          pool.play(sampleId.intValue(), gain, gain, 1, 0, 1f);
+      int streamId = pool.play(sampleId.intValue(), gain, gain, 1, 0, 1f);
 
       if (streamId == 0) {
         Log.w(TAG, "SoundPool.play returned 0 (token=\"" + token + "\")");
@@ -327,78 +325,128 @@ public final class SoundUtil {
 
   // --- one-shot MediaPlayer (fallback + external files) ---
 
+  private static MediaPlayer createPrepared(MediaSourceBinder source)
+      throws IOException {
+    MediaPlayer player = new MediaPlayer();
+    try {
+      player.setAudioAttributes(MEDIA);
+      source.attachTo(player);
+      player.prepare();
+      return player;
+    } catch (IOException e) {
+      player.release();
+      throw e;
+    } catch (RuntimeException e) {
+      /* IllegalStateException, IllegalArgumentException, SecurityException,
+       * Resources.NotFoundException, etc. — always release before propagate */
+      player.release();
+      throw e;
+    }
+  }
+
+  /**
+   * Starts playback; {@code player} must already be prepared.
+   */
+  private static boolean start(Context app, MediaPlayer player, float gain) {
+    if (gain <= 0f) {
+      player.release();
+      return false;
+    }
+    player.setVolume(gain, gain);
+
+    Runnable releaseFocus = acquireTransientFocus(audioManager(app));
+
+    player.setOnErrorListener((p, what, extra) -> {
+      Log.e(TAG, "MediaPlayer error what=" + what + " extra=" + extra);
+      releaseFocus.run();
+      p.release();
+      return true;
+    });
+
+    player.setOnCompletionListener(p -> {
+      releaseFocus.run();
+      p.release();
+    });
+
+    try {
+      player.start();
+    } catch (IllegalStateException e) {
+      Log.e(TAG, "MediaPlayer.start failed", e);
+      releaseFocus.run();
+      player.release();
+      return false;
+    }
+    return true;
+  }
+
   @FunctionalInterface
   private interface MediaSourceBinder {
     void attachTo(MediaPlayer player) throws IOException;
   }
 
-  private static final class OneShotMediaPlayer {
-    private OneShotMediaPlayer() {
-    }
+  private static boolean playBundled(Context app, String token) {
+    Integer rawId = BundledSoundBank.rawResourceId(token);
+    if (rawId == null)
+      return false;
 
-    static MediaPlayer createPrepared(MediaSourceBinder source)
-        throws IOException {
-      MediaPlayer player = new MediaPlayer();
-      try {
-        SonificationRouting.applyTo(player);
-        source.attachTo(player);
-        player.prepare();
-        return player;
-      } catch (IOException e) {
-        player.release();
-        throw e;
-      } catch (RuntimeException e) {
-        /* IllegalStateException, IllegalArgumentException, SecurityException,
-         * Resources.NotFoundException, etc. — always release before propagate */
-        player.release();
-        throw e;
-      }
-    }
+    final float gain = gainFor(token);
+    if (gain <= 0f)
+      return false;
 
-    /**
-     * Starts playback; {@code player} must already be {@link MediaPlayer#prepare}d.
-     */
-    static boolean start(Context app, MediaPlayer player) {
-      AudioManager am =
-          (AudioManager)app.getSystemService(Context.AUDIO_SERVICE);
-      float gain = VolumePolicy.userAudibleMix(am);
-      if (gain <= 0f) {
-        player.release();
-        return false;
-      }
-      player.setVolume(gain, gain);
-
-      Runnable releaseFocus = SonificationRouting.acquireTransientFocus(am);
-
-      player.setOnErrorListener((p, what, extra) -> {
-        Log.e(TAG, "MediaPlayer error what=" + what + " extra=" + extra);
-        releaseFocus.run();
-        p.release();
-        return true;
-      });
-
-      player.setOnCompletionListener(p -> {
-        releaseFocus.run();
-        p.release();
-      });
-
-      try {
-        player.start();
-      } catch (IllegalStateException e) {
-        Log.e(TAG, "MediaPlayer.start failed", e);
-        releaseFocus.run();
-        player.release();
-        return false;
-      }
+    if (BundledSoundBank.tryPlayPooled(app, token, gain))
       return true;
+
+    try {
+      BundledSoundBank.flushPendingFocusRelease();
+      final int resId = rawId.intValue();
+      MediaPlayer prepared = createPrepared(
+          player -> attachRaw(player, app, resId));
+      return start(app, prepared, gain);
+    } catch (Resources.NotFoundException e) {
+      Log.e(TAG, "Missing res/raw sound token=\"" + token + "\" (id=0x"
+          + Integer.toHexString(rawId) + ")", e);
+      return false;
+    } catch (IOException e) {
+      Log.e(TAG, "Failed to open/play bundled token=\"" + token + "\"", e);
+      return false;
+    } catch (RuntimeException e) {
+      Log.e(TAG, "Bundled sound failed token=\"" + token + "\"", e);
+      return false;
     }
   }
 
-  // --- spoken alerts: several clips back to back ---
+  private static boolean playExternalFile(Context app, String path) {
+    if (path == null || path.isEmpty()) {
+      Log.w(TAG, "playExternalFile: null or empty path");
+      return false;
+    }
+
+    File file = new File(path);
+    if (!file.exists())
+      return false;
+
+    final float gain = warningGain;
+    if (gain <= 0f)
+      return false;
+
+    String absolutePath = file.getAbsolutePath();
+    try {
+      BundledSoundBank.flushPendingFocusRelease();
+      MediaPlayer prepared = createPrepared(
+          player -> player.setDataSource(absolutePath));
+      return start(app, prepared, gain);
+    } catch (IOException e) {
+      Log.e(TAG, "Failed to play external \"" + path + "\"", e);
+      return false;
+    } catch (RuntimeException e) {
+      Log.e(TAG, "MediaPlayer failed for external \"" + path + "\"", e);
+      return false;
+    }
+  }
 
   /**
    * Plays clips one after another without a gap, chained with
-   * {@link MediaPlayer#setNextMediaPlayer}.  A new sequence stops the
+   * {@link MediaPlayer#setNextMediaPlayer}. A new sequence stops the
    * one still playing, so a stale alert is never finished.
    */
   private static final class SpokenSequence {
@@ -411,9 +459,7 @@ public final class SoundUtil {
     static synchronized boolean play(Context app, String[] tokens) {
       stop();
 
-      AudioManager am =
-          (AudioManager)app.getSystemService(Context.AUDIO_SERVICE);
-      float gain = VolumePolicy.userAudibleMix(am);
+      float gain = voiceGain;
       if (gain <= 0f)
         return false;
 
@@ -427,13 +473,7 @@ public final class SoundUtil {
           }
 
           final int resId = rawId.intValue();
-          MediaPlayer player = OneShotMediaPlayer.createPrepared(p -> {
-            try (AssetFileDescriptor afd =
-                     app.getResources().openRawResourceFd(resId)) {
-              p.setDataSource(afd.getFileDescriptor(),
-                  afd.getStartOffset(), afd.getLength());
-            }
-          });
+          MediaPlayer player = createPrepared(p -> attachRaw(p, app, resId));
           player.setVolume(gain, gain);
           prepared.add(player);
         }
@@ -462,7 +502,7 @@ public final class SoundUtil {
           .setOnCompletionListener(mp -> finish(prepared));
 
       BundledSoundBank.flushPendingFocusRelease();
-      releaseFocus = SonificationRouting.acquireTransientFocus(am);
+      releaseFocus = acquireTransientFocus(audioManager(app));
       players = prepared;
 
       try {
@@ -495,71 +535,6 @@ public final class SoundUtil {
       if (releaseFocus != null) {
         releaseFocus.run();
         releaseFocus = null;
-      }
-    }
-  }
-
-  // --- orchestration ---
-
-  private static final class UiSounds {
-    private UiSounds() {
-    }
-
-    static boolean playBundled(Context app, String token) {
-      Integer rawId = BundledSoundBank.rawResourceId(token);
-      if (rawId == null)
-        return false;
-
-      if (BundledSoundBank.tryPlayPooled(app, token))
-        return true;
-
-      try {
-        BundledSoundBank.flushPendingFocusRelease();
-        final int resId = rawId.intValue();
-        MediaPlayer prepared = OneShotMediaPlayer.createPrepared(player -> {
-          try (AssetFileDescriptor afd =
-                   app.getResources().openRawResourceFd(resId)) {
-            player.setDataSource(afd.getFileDescriptor(),
-                afd.getStartOffset(), afd.getLength());
-          }
-        });
-        return OneShotMediaPlayer.start(app, prepared);
-      } catch (Resources.NotFoundException e) {
-        Log.e(TAG, "Missing res/raw sound token=\"" + token + "\" (id=0x"
-            + Integer.toHexString(rawId) + ")", e);
-        return false;
-      } catch (IOException e) {
-        Log.e(TAG, "Failed to open/play bundled token=\"" + token + "\"", e);
-        return false;
-      } catch (RuntimeException e) {
-        Log.e(TAG, "Bundled sound failed token=\"" + token + "\"", e);
-        return false;
-      }
-    }
-
-    static boolean playExternalFile(Context app, String path) {
-      if (path == null || path.isEmpty()) {
-        Log.w(TAG, "playExternalFile: null or empty path");
-        return false;
-      }
-
-      File file = new File(path);
-      if (!file.exists())
-        return false;
-
-      String absolutePath = file.getAbsolutePath();
-      try {
-        BundledSoundBank.flushPendingFocusRelease();
-        MediaPlayer prepared =
-            OneShotMediaPlayer.createPrepared(
-                player -> player.setDataSource(absolutePath));
-        return OneShotMediaPlayer.start(app, prepared);
-      } catch (IOException e) {
-        Log.e(TAG, "Failed to play external \"" + path + "\"", e);
-        return false;
-      } catch (RuntimeException e) {
-        Log.e(TAG, "MediaPlayer failed for external \"" + path + "\"", e);
-        return false;
       }
     }
   }

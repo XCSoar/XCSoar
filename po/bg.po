@@ -13016,3 +13016,22 @@ msgstr ""
 
 msgid "Sim"
 msgstr ""
+
+msgid "Voice Volume"
+msgstr "Сила на говора"
+
+msgid "Volume of spoken alerts."
+msgstr "Сила на звука на говоримите предупреждения."
+
+
+msgid "Warning Volume"
+msgstr "Сила на предупрежденията"
+
+msgid "Volume of short beeps."
+msgstr "Сила на звука на кратките сигнали."
+
+msgid "Test warning"
+msgstr "Изпробвай предупреждение"
+
+msgid "Test vario"
+msgstr "Изпробвай вариото"

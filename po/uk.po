@@ -12987,3 +12987,22 @@ msgstr ""
 
 msgid "Sim"
 msgstr ""
+
+msgid "Voice Volume"
+msgstr "Гучність голосу"
+
+msgid "Volume of spoken alerts."
+msgstr "Гучність голосових застережень."
+
+
+msgid "Warning Volume"
+msgstr "Гучність застережень"
+
+msgid "Volume of short beeps."
+msgstr "Гучність коротких сигналів."
+
+msgid "Test warning"
+msgstr "Перевірити застереження"
+
+msgid "Test vario"
+msgstr "Перевірити варіометр"

@@ -17,8 +17,12 @@ PCMResourcePlayer::PCMResourcePlayer() :
 }
 
 bool
-PCMResourcePlayer::PlayResource(const char *resource_name)
+PCMResourcePlayer::PlayResource(const char *resource_name,
+                                unsigned volume_percent)
 {
+  if (volume_percent == 0)
+    return false;
+
   PCMBufferDataSource::PCMData pcm_data =
     FromBytesStrict<const PCMBufferDataSource::PCMData::value_type>(
           ResourceLoader::Load(resource_name, "WAVE"));
@@ -29,7 +33,8 @@ PCMResourcePlayer::PlayResource(const char *resource_name)
 
   const std::lock_guard protect{lock};
 
-  const unsigned queue_size = buffer_data_source.Add(std::move(pcm_data));
+  const unsigned queue_size =
+    buffer_data_source.Add(std::move(pcm_data), volume_percent);
   if (1 == queue_size) {
     if (!player->Start(buffer_data_source)) {
       buffer_data_source.Clear();
@@ -47,11 +52,16 @@ PCMResourcePlayer::PlayResource(const char *resource_name)
 }
 
 bool
-PCMResourcePlayer::PlayResources(std::span<const char *const> resource_names)
+PCMResourcePlayer::PlayResources(std::span<const char *const> resource_names,
+                                 unsigned volume_percent)
 {
   const std::lock_guard protect{lock};
 
+  /* Volume 0 still replaces the sequence, so a muted alert does not
+     leave the previous clips playing. */
   buffer_data_source.Clear();
+  if (volume_percent == 0)
+    return false;
 
   unsigned queue_size = 0;
   for (const char *resource_name : resource_names) {
@@ -63,7 +73,7 @@ PCMResourcePlayer::PlayResources(std::span<const char *const> resource_names)
       continue;
     }
 
-    queue_size = buffer_data_source.Add(std::move(pcm_data));
+    queue_size = buffer_data_source.Add(std::move(pcm_data), volume_percent);
   }
 
   if (queue_size == 0)

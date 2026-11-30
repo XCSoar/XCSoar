@@ -12607,3 +12607,22 @@ msgstr ""
 
 msgid "Sim"
 msgstr ""
+
+msgid "Voice Volume"
+msgstr "음성 음량"
+
+msgid "Volume of spoken alerts."
+msgstr "음성 경고의 음량입니다."
+
+
+msgid "Warning Volume"
+msgstr "경고 음량"
+
+msgid "Volume of short beeps."
+msgstr "짧은 경고음의 음량입니다."
+
+msgid "Test warning"
+msgstr "경고 시험"
+
+msgid "Test vario"
+msgstr "바리오 시험"

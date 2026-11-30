@@ -12855,3 +12855,22 @@ msgstr ""
 
 msgid "Sim"
 msgstr ""
+
+msgid "Voice Volume"
+msgstr "Röstvolym"
+
+msgid "Volume of spoken alerts."
+msgstr "Volym för upplästa varningar."
+
+
+msgid "Warning Volume"
+msgstr "Varningsvolym"
+
+msgid "Volume of short beeps."
+msgstr "Volym för korta pip."
+
+msgid "Test warning"
+msgstr "Prova varning"
+
+msgid "Test vario"
+msgstr "Prova vario"

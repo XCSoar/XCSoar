@@ -12845,3 +12845,22 @@ msgstr ""
 
 msgid "Sim"
 msgstr ""
+
+msgid "Voice Volume"
+msgstr "Âm lượng giọng nói"
+
+msgid "Volume of spoken alerts."
+msgstr "Âm lượng cảnh báo đọc thành tiếng."
+
+
+msgid "Warning Volume"
+msgstr "Âm lượng cảnh báo"
+
+msgid "Volume of short beeps."
+msgstr "Âm lượng tiếng bíp ngắn."
+
+msgid "Test warning"
+msgstr "Thử cảnh báo"
+
+msgid "Test vario"
+msgstr "Thử vario"

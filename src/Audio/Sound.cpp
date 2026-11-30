@@ -3,6 +3,10 @@
 
 #include "Audio/Features.hpp"
 #include "Audio/Sound.hpp"
+#include "util/StringCompare.hxx"
+
+#include <atomic>
+#include <cstring>
 
 #ifdef ANDROID
 #include "Android/Main.hpp"
@@ -26,6 +30,46 @@
 #include <mmsystem.h>
 #endif
 
+static std::atomic<unsigned> voice_volume{100};
+static std::atomic<unsigned> warning_volume{100};
+
+/** Short UI beeps. Spoken clips, including a sequence, use the voice gain. */
+static bool
+IsWarningSound(const char *name) noexcept
+{
+  if (strstr(name, ".wav") != nullptr)
+    return true;
+
+  static constexpr const char *beeps[] = {
+    "IDR_FAIL",
+    "IDR_INSERT",
+    "IDR_REMOVE",
+    "IDR_WAV_BEEPBWEEP",
+    "IDR_WAV_CLEAR",
+    "IDR_WAV_DRIP",
+  };
+  for (const char *beep : beeps)
+    if (StringIsEqual(name, beep))
+      return true;
+  return false;
+}
+
+static unsigned
+VolumeFor(const char *name) noexcept
+{
+  return IsWarningSound(name) ? warning_volume.load() : voice_volume.load();
+}
+
+void
+SetVolumes(unsigned voice_percent, unsigned warning_percent) noexcept
+{
+  voice_volume = voice_percent;
+  warning_volume = warning_percent;
+#ifdef ANDROID
+  SoundUtil::SetVolumes(voice_percent, warning_percent);
+#endif
+}
+
 bool
 PlayResource(const char *resource_name)
 {
@@ -37,14 +81,15 @@ PlayResource(const char *resource_name)
 
 #elif defined(__APPLE__) && TARGET_OS_IPHONE
 
-  return SoundUtil::Play(resource_name);
+  return SoundUtil::Play(resource_name, VolumeFor(resource_name));
 
 #elif defined(HAVE_PCM_PLAYER)
 
   if (nullptr == pcm_resource_player)
     return false;
 
-  return pcm_resource_player->PlayResource(resource_name);
+  return pcm_resource_player->PlayResource(resource_name,
+                                           VolumeFor(resource_name));
 
 #elif defined(_WIN32)
 
@@ -70,14 +115,15 @@ PlayResources(std::span<const char *const> resource_names)
 
 #elif defined(__APPLE__) && TARGET_OS_IPHONE
 
-  return SoundUtil::PlaySequence(resource_names);
+  return SoundUtil::PlaySequence(resource_names, voice_volume.load());
 
 #elif defined(HAVE_PCM_PLAYER)
 
   if (nullptr == pcm_resource_player)
     return false;
 
-  return pcm_resource_player->PlayResources(resource_names);
+  return pcm_resource_player->PlayResources(resource_names,
+                                            voice_volume.load());
 
 #else
   (void)resource_names;

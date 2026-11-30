@@ -12991,3 +12991,22 @@ msgstr ""
 
 msgid "Sim"
 msgstr ""
+
+msgid "Voice Volume"
+msgstr "Громкость голоса"
+
+msgid "Volume of spoken alerts."
+msgstr "Громкость голосовых предупреждений."
+
+
+msgid "Warning Volume"
+msgstr "Громкость предупреждений"
+
+msgid "Volume of short beeps."
+msgstr "Громкость коротких сигналов."
+
+msgid "Test warning"
+msgstr "Проверить предупреждение"
+
+msgid "Test vario"
+msgstr "Проверить вариометр"

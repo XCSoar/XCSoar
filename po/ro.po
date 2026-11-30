@@ -12964,3 +12964,22 @@ msgstr ""
 
 msgid "Sim"
 msgstr ""
+
+msgid "Voice Volume"
+msgstr "Volumul vocii"
+
+msgid "Volume of spoken alerts."
+msgstr "Volumul avertismentelor rostite."
+
+
+msgid "Warning Volume"
+msgstr "Volumul avertismentelor"
+
+msgid "Volume of short beeps."
+msgstr "Volumul semnalelor scurte."
+
+msgid "Test warning"
+msgstr "Încearcă avertismentul"
+
+msgid "Test vario"
+msgstr "Încearcă variometrul"

@@ -47,6 +47,7 @@ static bool PlayNextQueued();
 @end
 
 static AVAudioPlayer *player = nil;
+static unsigned playback_volume_percent = 100;
 static XCSoarAudioPlayerDelegate *player_delegate = nil;
 
 /** The clips of a sequence still to play after the current one */
@@ -163,6 +164,8 @@ StartFile(NSString *filename)
     player_delegate = [[XCSoarAudioPlayerDelegate alloc] init];
   }
   player.delegate = player_delegate;
+  player.volume = playback_volume_percent > 100
+    ? 1.f : playback_volume_percent / 100.f;
 
   if (![player prepareToPlay] || ![player play]) {
     LogFmt("Failed to start playback for {}", [filename UTF8String]);
@@ -193,25 +196,38 @@ PlayNextQueued()
 #endif
 
 bool
-SoundUtil::Play(const char *resource_name)
+SoundUtil::Play(const char *resource_name, unsigned volume_percent)
 {
 #if TARGET_OS_IPHONE
+  if (volume_percent == 0)
+    return false;
+
   const char *filename = GetFileName(resource_name);
   if (filename == nullptr)
     return false;
+
+  /* An unknown name must not change the volume of a sequence that
+     is still playing. StartFile reads this when the next clip starts. */
+  playback_volume_percent = volume_percent;
 
   [queued_files removeAllObjects];
   return StartFile([NSString stringWithUTF8String:filename]);
 #else
   (void)resource_name;
+  (void)volume_percent;
   return false;
 #endif
 }
 
 bool
-SoundUtil::PlaySequence(std::span<const char *const> resource_names)
+SoundUtil::PlaySequence(std::span<const char *const> resource_names,
+                        unsigned volume_percent)
 {
 #if TARGET_OS_IPHONE
+  if (volume_percent == 0)
+    return false;
+  playback_volume_percent = volume_percent;
+
   if (!queued_files)
     queued_files = [[NSMutableArray alloc] init];
 
@@ -225,6 +241,7 @@ SoundUtil::PlaySequence(std::span<const char *const> resource_names)
   return PlayNextQueued();
 #else
   (void)resource_names;
+  (void)volume_percent;
   return false;
 #endif
 }

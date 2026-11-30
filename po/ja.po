@@ -12796,3 +12796,22 @@ msgstr ""
 
 msgid "Sim"
 msgstr ""
+
+msgid "Voice Volume"
+msgstr "音声の音量"
+
+msgid "Volume of spoken alerts."
+msgstr "音声警報の音量です。"
+
+
+msgid "Warning Volume"
+msgstr "警報の音量"
+
+msgid "Volume of short beeps."
+msgstr "短いビープ音の音量です。"
+
+msgid "Test warning"
+msgstr "警報を試す"
+
+msgid "Test vario"
+msgstr "バリオを試す"

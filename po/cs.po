@@ -12858,3 +12858,22 @@ msgstr ""
 
 msgid "Sim"
 msgstr ""
+
+msgid "Voice Volume"
+msgstr "Hlasitost hlasu"
+
+msgid "Volume of spoken alerts."
+msgstr "Hlasitost hlasových varování."
+
+
+msgid "Warning Volume"
+msgstr "Hlasitost varování"
+
+msgid "Volume of short beeps."
+msgstr "Hlasitost krátkých tónů."
+
+msgid "Test warning"
+msgstr "Vyzkoušet varování"
+
+msgid "Test vario"
+msgstr "Vyzkoušet vário"

@@ -12963,3 +12963,22 @@ msgstr ""
 
 msgid "Sim"
 msgstr ""
+
+msgid "Voice Volume"
+msgstr "Beszédhangerő"
+
+msgid "Volume of spoken alerts."
+msgstr "A felolvasott figyelmeztetések hangereje."
+
+
+msgid "Warning Volume"
+msgstr "Figyelmeztetés hangereje"
+
+msgid "Volume of short beeps."
+msgstr "A rövid hangjelzések hangereje."
+
+msgid "Test warning"
+msgstr "Figyelmeztetés próbája"
+
+msgid "Test vario"
+msgstr "Vario próbája"

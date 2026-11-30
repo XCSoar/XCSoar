@@ -12846,3 +12846,22 @@ msgstr ""
 
 msgid "Sim"
 msgstr ""
+
+msgid "Voice Volume"
+msgstr "Stemmelydstyrke"
+
+msgid "Volume of spoken alerts."
+msgstr "Lydstyrke for oppleste varsler."
+
+
+msgid "Warning Volume"
+msgstr "Varsellydstyrke"
+
+msgid "Volume of short beeps."
+msgstr "Lydstyrke for korte pip."
+
+msgid "Test warning"
+msgstr "Prøv varsel"
+
+msgid "Test vario"
+msgstr "Prøv vario"
