@@ -21,12 +21,6 @@ inline constexpr std::string_view kOAuthClientId{"xcsoar"};
 inline constexpr std::string_view kOAuthScope{
   "upload declare copilot:layers"};
 
-inline constexpr std::string_view kDeviceAuthorizeUrl{
-  "https://api.weglide.org/v1/auth/device/authorize"};
-
-inline constexpr std::string_view kTokenUrl{
-  "https://api.weglide.org/v1/auth/token"};
-
 /** Refresh when less than this remains before the access token expires. */
 inline constexpr uint32_t kAccessRefreshMargin = 24u * 60u * 60u;
 

@@ -11,6 +11,7 @@
 #include "UIGlobals.hpp"
 #include "net/client/WeGlide/Account.hpp"
 #include "net/client/WeGlide/Auth.hpp"
+#include "net/client/WeGlide/Settings.hpp"
 #include "net/http/Init.hpp"
 
 #ifdef HAVE_ZXING
@@ -49,9 +50,10 @@ RunWeGlideDeviceSignIn() noexcept
   }
 #endif
 
+  const std::string token_url = WeGlideSettings::Url("/auth/token");
   const auto granted = RunDeviceSignIn(
-    "WeGlide", WeGlide::kTokenUrl.data(), WeGlide::kOAuthClientId,
-    std::string{WeGlide::kDeviceAuthorizeUrl},
+    "WeGlide", token_url.c_str(), WeGlide::kOAuthClientId,
+    WeGlideSettings::Url("/auth/device/authorize"),
     WeGlide::AuthorizeForm(),
 #ifdef HAVE_ZXING
     mark.IsDefined() ? &mark : nullptr

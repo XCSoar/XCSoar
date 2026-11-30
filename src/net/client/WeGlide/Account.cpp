@@ -128,7 +128,7 @@ RefreshAccount(CurlGlobal &curl, AccountToken &account)
 
   const auto form = Net::Client::Auth::RefreshForm(kOAuthClientId,
                                                    account.refresh_token);
-  const std::string url{kTokenUrl};
+  const std::string url = WeGlideSettings::Url("/auth/token");
   CurlEasy easy{url.c_str()};
   Curl::Setup(easy);
   easy.SetTimeout(30);
@@ -159,8 +159,7 @@ EnsureUserId(CurlGlobal &curl, AccountToken &account)
   if (account.user_id != 0 || account.access_token.empty())
     co_return account.user_id != 0;
 
-  const std::string url = std::string{WeGlideSettings::default_url} +
-                          "/user/me";
+  const std::string url = WeGlideSettings::Url("/user/me");
   CurlEasy easy{url.c_str()};
   Curl::Setup(easy);
   easy.SetTimeout(30);
