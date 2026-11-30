@@ -12879,3 +12879,26 @@ msgstr ""
 
 msgid "Sim"
 msgstr ""
+
+#, no-c-format
+msgid "Public"
+msgstr "Javno"
+#, no-c-format
+msgid "Everybody can see the track."
+msgstr "Sled vidijo vsi."
+#, no-c-format
+msgid "Friends only"
+msgstr "Samo prijatelji"
+#, no-c-format
+msgid "Only your LiveTrack24 friends can see the track."
+msgstr "Sled vidijo samo vaši prijatelji na LiveTrack24."
+#, no-c-format
+msgid "Private"
+msgstr "Zasebno"
+#, no-c-format
+msgid "Only you can see the track."
+msgstr "Sled vidite samo vi."
+msgid "Your LiveTrack24 account.  Without an account, no position is sent."
+msgstr "Vaš račun LiveTrack24. Brez računa se položaj ne pošlje."
+msgid "Who can see your track on LiveTrack24."
+msgstr "Kdo lahko vidi vašo sled na LiveTrack24."

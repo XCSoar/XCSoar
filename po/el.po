@@ -13054,3 +13054,26 @@ msgstr ""
 
 msgid "Sim"
 msgstr ""
+
+#, no-c-format
+msgid "Public"
+msgstr "Δημόσιο"
+#, no-c-format
+msgid "Everybody can see the track."
+msgstr "Όλοι μπορούν να δουν το ίχνος."
+#, no-c-format
+msgid "Friends only"
+msgstr "Μόνο φίλοι"
+#, no-c-format
+msgid "Only your LiveTrack24 friends can see the track."
+msgstr "Μόνο οι φίλοι σας στο LiveTrack24 μπορούν να δουν το ίχνος."
+#, no-c-format
+msgid "Private"
+msgstr "Ιδιωτικό"
+#, no-c-format
+msgid "Only you can see the track."
+msgstr "Μόνο εσείς μπορείτε να δείτε το ίχνος."
+msgid "Your LiveTrack24 account.  Without an account, no position is sent."
+msgstr "Ο λογαριασμός σας στο LiveTrack24. Χωρίς λογαριασμό δεν αποστέλλεται θέση."
+msgid "Who can see your track on LiveTrack24."
+msgstr "Ποιος μπορεί να δει το ίχνος σας στο LiveTrack24."
