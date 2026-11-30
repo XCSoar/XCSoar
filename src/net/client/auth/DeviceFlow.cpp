@@ -12,7 +12,6 @@ namespace Net::Client::Auth {
 static constexpr std::string_view kDeviceGrant =
   "urn:ietf:params:oauth:grant-type:device_code";
 
-static constexpr unsigned kDefaultInterval = 5;
 static constexpr unsigned kSlowDownSeconds = 5;
 
 static uint32_t
@@ -141,9 +140,10 @@ ReadDeviceCode(std::string_view json)
   if (auto complete = ReadString(object, "verification_uri_complete"))
     code.verification_uri_complete = std::move(*complete);
   code.expires_in_seconds = ReadUnsigned(object, "expires_in", 0);
-  code.interval_seconds = ReadUnsigned(object, "interval", kDefaultInterval);
+  code.interval_seconds = ReadUnsigned(object, "interval",
+                                      kDefaultPollIntervalSeconds);
   if (code.interval_seconds == 0)
-    code.interval_seconds = kDefaultInterval;
+    code.interval_seconds = kDefaultPollIntervalSeconds;
   return code;
 }
 

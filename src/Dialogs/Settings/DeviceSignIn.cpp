@@ -22,6 +22,7 @@
 #include "net/http/Init.hpp"
 #include "system/OpenLink.hpp"
 #include "ui/event/Notify.hpp"
+#include "time/SystemClock.hxx"
 #include "ui/event/PeriodicTimer.hpp"
 #include "util/SpanCast.hxx"
 
@@ -35,7 +36,6 @@
 #endif
 
 #include <chrono>
-#include <ctime>
 #include <exception>
 #include <memory>
 #include <optional>
@@ -44,13 +44,17 @@
 
 #ifdef HAVE_ZXING
 
+/** QR pane, in control heights. TwoWidgets needs a non-zero minimum. */
+static constexpr unsigned kCodePaneControls = 4;
+
 /** QR pane. A non-zero minimum lets TwoWidgets give it the spare space. */
 class SignInCodeWidget final : public DrawWidget {
 public:
   using DrawWidget::DrawWidget;
 
   PixelSize GetMinimumSize() const noexcept override {
-    const unsigned side = Layout::GetMinimumControlHeight() * 4;
+    const unsigned side =
+      Layout::GetMinimumControlHeight() * kCodePaneControls;
     return {side, side};
   }
 };
@@ -68,13 +72,6 @@ MakeCodeWidget(const QRSymbol &symbol, const MaskedIcon *mark)
 
 #endif
 
-static uint32_t
-Now() noexcept
-{
-  const auto now = std::time(nullptr);
-  return now > 0 ? static_cast<uint32_t>(now) : 0;
-}
-
 /**
  * POST a form. The body and the Content-Type list stay in this
  * frame until the transfer finishes: curl does not copy them.
@@ -84,7 +81,7 @@ PostForm(CurlGlobal &curl, std::string url, std::string body)
 {
   CurlEasy easy{url.c_str()};
   Curl::Setup(easy);
-  easy.SetTimeout(30);
+  easy.SetTimeout(Net::Client::Auth::kHttpTimeoutSeconds);
   easy.SetPost();
   easy.SetRequestBody(body);
 
@@ -173,7 +170,7 @@ struct SignInPoll final : CurlResponseHandler
     if (closed || request != nullptr || flow.pending.device_code.empty())
       return;
 
-    if (flow.Next(Now(), 0) ==
+    if (flow.Next(UnixNow(), 0) ==
         Net::Client::Auth::DeviceFlowAction::RESTART) {
       Expire();
       return;
@@ -185,7 +182,7 @@ struct SignInPoll final : CurlResponseHandler
 
       CurlEasy easy{token_url};
       Curl::Setup(easy);
-      easy.SetTimeout(30);
+      easy.SetTimeout(Net::Client::Auth::kHttpTimeoutSeconds);
       easy.SetPost();
       easy.SetRequestBody(form);
 
@@ -216,7 +213,7 @@ struct SignInPoll final : CurlResponseHandler
     if (seconds == 0)
       seconds = flow.poll_interval_seconds;
     if (seconds == 0)
-      seconds = 5;
+      seconds = Net::Client::Auth::kDefaultPollIntervalSeconds;
 
     timer->Schedule(std::chrono::seconds{seconds});
   }
@@ -234,7 +231,7 @@ struct SignInPoll final : CurlResponseHandler
     }
 
     using Net::Client::Auth::DeviceFlowAction;
-    switch (flow.OnPoll(status, body, Now())) {
+    switch (flow.OnPoll(status, body, UnixNow())) {
     case DeviceFlowAction::READY:
       signed_in = true;
       /* mrOK would ask the page to save and stay open if it refused. */
@@ -302,7 +299,7 @@ RunDeviceSignIn(const char *service, const char *token_url,
   poll.token_url = token_url;
   poll.client_id = client_id;
   if (started->first != 200 ||
-      !poll.flow.OnAuthorize(started->second, Now())) {
+      !poll.flow.OnAuthorize(started->second, UnixNow())) {
     const auto message = Net::Client::Auth::ErrorText(started->second);
     ShowMessageBox(message.empty() ? _("Error") : message.c_str(),
                    service, MB_OK);

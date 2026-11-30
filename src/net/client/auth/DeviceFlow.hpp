@@ -95,6 +95,12 @@ struct DeviceFlow {
   void Clear() noexcept;
 };
 
+/** Poll spacing when the authorize response omits `interval`. */
+inline constexpr unsigned kDefaultPollIntervalSeconds = 5;
+
+/** Timeout for one authorize or token request. */
+inline constexpr long kHttpTimeoutSeconds = 30;
+
 /** One form field, `name=value`, with the value percent-encoded. */
 [[nodiscard]] std::string
 FormField(std::string_view name, std::string_view value);
