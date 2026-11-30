@@ -52,17 +52,35 @@ static constexpr unsigned MAX_QUANTISATION_NEAR = 25;
 static constexpr unsigned MAX_QUANTISATION_LOW_ZOOM = 40;
 static constexpr double BOUNDS_SCALE_FACTOR = 1.5;
 
-/* Past 180 m per terrain sample, keep that sample's slope scale.
-   A sample is one pen pixel: one framebuffer pixel at 80 dpi,
-   several on a high-resolution Wayland display. */
+/* Ground covered by one pen pixel.  pixel_size is one matrix
+   cell: one pen pixel on OpenGL, two framebuffer pixels on the
+   memory canvas, where the cell is not updated. */
+[[gnu::const]]
+static double
+PenPixelMeters(double pixel_size,
+               unsigned quantisation_pixels) noexcept
+{
+  const unsigned pen = std::max(1u, Layout::ScalePenWidth(1));
+  const unsigned cell = std::max(1u, quantisation_pixels);
+  return pixel_size * double(pen) / double(cell);
+}
+
+/* Past 180 m per pen pixel, keep that pixel's slope scale.
+   The factor stays in matrix-cell metres. */
 [[gnu::const]]
 static unsigned
-SlopeHeightFactor(double pixel_size, unsigned q) noexcept
+SlopeHeightFactor(double pixel_size, unsigned quantisation_pixels,
+                  unsigned q) noexcept
 {
   const unsigned hsf = std::max(1u, static_cast<unsigned>(pixel_size));
-  if (pixel_size > SLOPE_REFERENCE_METERS)
-    return std::min(hsf, std::max(1u, static_cast<unsigned>(
-      SLOPE_REFERENCE_METERS)));
+  if (PenPixelMeters(pixel_size, quantisation_pixels) >
+      SLOPE_REFERENCE_METERS) {
+    const unsigned pen = std::max(1u, Layout::ScalePenWidth(1));
+    const unsigned cell = std::max(1u, quantisation_pixels);
+    const unsigned cap = std::max(1u, static_cast<unsigned>(
+      SLOPE_REFERENCE_METERS * double(cell) / double(pen)));
+    return std::min(hsf, cap);
+  }
 
   const unsigned qq = std::max(1u, q);
   return std::min(hsf, std::max(1u, 8192u / (qq * qq)));
@@ -442,13 +460,19 @@ RasterRenderer::ScanMap(const RasterMap &map,
     quantisation_effective = 0;
   }
 
-  /* Shade across a few samples, not the one-cell cliff. */
-  if (quantisation_effective > 0 &&
-      pixel_size > SLOPE_REFERENCE_METERS) {
-    const unsigned facet = std::clamp(
-      static_cast<unsigned>(pixel_size / 40.0), 2u, 8u);
-    if (facet > quantisation_effective)
-      quantisation_effective = facet;
+  /* Shade across a few pen pixels, not the one-cell cliff. */
+  if (quantisation_effective > 0 && quantisation_pixels > 0) {
+    const double pen_meters =
+      PenPixelMeters(pixel_size, quantisation_pixels);
+    if (pen_meters > SLOPE_REFERENCE_METERS) {
+      const unsigned pen = std::max(1u, Layout::ScalePenWidth(1));
+      const unsigned cell = std::max(1u, quantisation_pixels);
+      const unsigned pen_steps = std::clamp(
+        static_cast<unsigned>(pen_meters / 40.0), 2u, 8u);
+      const unsigned facet = std::max(1u, pen_steps * pen / cell);
+      if (facet > quantisation_effective)
+        quantisation_effective = facet;
+    }
   }
 
 #ifdef ENABLE_OPENGL
@@ -625,7 +649,7 @@ RasterRenderer::GenerateImage(bool do_shading,
   {
     const unsigned q = std::max(1u, quantisation_effective);
     height_slope_factor_for_draw =
-      SlopeHeightFactor(pixel_size, q);
+      SlopeHeightFactor(pixel_size, quantisation_pixels, q);
   }
 
   /* Opaque terrain, shaded or the far-zoom ramp, is drawn in
@@ -805,7 +829,8 @@ RasterRenderer::GenerateSlopeImage(unsigned height_scale,
   }
 
   const unsigned height_slope_factor =
-    SlopeHeightFactor(pixel_size, quantisation_effective);
+    SlopeHeightFactor(pixel_size, quantisation_pixels,
+                      quantisation_effective);
 
   const RawColor *oColorBuf = color_table + 64 * 256;
 
