@@ -1577,6 +1577,14 @@ location=28
 mode=RemoteStick
 type=key
 data=0
+event=FlarmDetails
+event=Mode default
+label=Traffic
+location=47
+
+mode=RemoteStick
+type=key
+data=0
 event=Mode default
 event=StatusMessage Dropped marker
 event=Logger note Mark
