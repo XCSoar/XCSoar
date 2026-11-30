@@ -213,7 +213,7 @@ AudioConfigPanel::Prepare(ContainerWindow &parent,
              _("Volume of spoken alerts."),
              "%u %%", "%u",
              0, 100, 1, sound.voice_volume);
-  AddButton(_("Test voice"), [this]() { TestVoice(); });
+  AddButton(_("Test spoken alert"), [this]() { TestVoice(); });
   AddInteger(_("Warning Volume"),
              _("Volume of short beeps."),
              "%u %%", "%u",

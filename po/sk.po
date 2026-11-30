@@ -12916,8 +12916,6 @@ msgstr ""
 msgid "Volume of spoken alerts."
 msgstr ""
 
-msgid "Test voice"
-msgstr ""
 
 msgid "Warning Volume"
 msgstr ""
