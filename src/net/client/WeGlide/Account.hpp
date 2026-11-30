@@ -8,7 +8,9 @@
 #include <string>
 #include <string_view>
 
+class CurlEasy;
 class CurlGlobal;
+class CurlSlist;
 
 namespace Co { template<typename T> class Task; }
 
@@ -130,6 +132,28 @@ AccessTokenUsableAt(const AccountToken &account, uint32_t now) noexcept
 
 [[nodiscard]] bool
 AccessTokenUsable(const AccountToken &account) noexcept;
+
+/**
+ * The pilot can sign a request: the access token is still usable,
+ * or a refresh token can replace it.
+ */
+[[nodiscard]] inline bool
+HasLoginAt(const AccountToken &account, uint32_t now) noexcept
+{
+  return AccessTokenUsableAt(account, now) ||
+         !account.refresh_token.empty();
+}
+
+[[nodiscard]] bool
+HasLogin(const AccountToken &account) noexcept;
+
+/**
+ * Attach @p authorization when it is not empty. Curl copies the
+ * text, so the string may end with this call.
+ */
+void
+ApplyAuthorization(CurlEasy &easy, CurlSlist &headers,
+                   std::string_view authorization);
 
 /**
  * One refresh POST when the access token is inside the margin.

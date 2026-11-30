@@ -179,10 +179,7 @@ FetchTaskList(CurlGlobal &curl, CurlEasy easy,
 {
   Curl::Setup(easy);
   CurlSlist headers;
-  if (!authorization.empty()) {
-    headers.Append(authorization.c_str());
-    easy.SetRequestHeaders(headers.Get());
-  }
+  ApplyAuthorization(easy, headers, authorization);
   const Net::ProgressAdapter progress_adapter{easy, progress};
 
   Json::ParserOutputStream parser;

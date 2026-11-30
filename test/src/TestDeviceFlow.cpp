@@ -178,12 +178,22 @@ TestAccountSavePolicy()
   account.access_expires_at = 100;
   ok1(!AccessTokenUsableAt(account, 100));
   ok1(AccessTokenUsableAt(account, 99));
+
+  using WeGlide::HasLoginAt;
+  account = {};
+  ok1(!HasLoginAt(account, 100));
+  account.access_token = "access";
+  ok1(HasLoginAt(account, 100));
+  account.access_expires_at = 100;
+  ok1(!HasLoginAt(account, 100));
+  account.refresh_token = "refresh";
+  ok1(HasLoginAt(account, 100));
 }
 
 int
 main()
 {
-  plan_tests(25 + 9 + 19 + 3 + 14);
+  plan_tests(25 + 9 + 19 + 3 + 18);
   TestAuthorizeAndPoll();
   TestDeniedAndExpired();
   TestRefresh();
