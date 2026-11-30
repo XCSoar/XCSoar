@@ -49,11 +49,15 @@ class Glue final {
   unsigned course;
   bool flying = false;
 
+  /** What the flight computer said, before #landed forces an end. */
+  bool airborne = false;
+
   /**
    * Was the aircraft on the ground since Tick() last handled a
    * landing?  OnTimer() sets it also while requests are paused, so a
    * landing during a pause still ends the session before the next
-   * flight is sent.  Cleared by Tick() in the I/O thread.
+   * flight is sent.  Cleared by Tick() after trackEnd succeeds, or
+   * when that end fails after the next flight has started.
    */
   std::atomic<bool> landed{false};
 

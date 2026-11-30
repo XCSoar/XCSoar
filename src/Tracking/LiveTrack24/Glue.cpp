@@ -160,7 +160,8 @@ Glue::OnTimer(const MoreData &basic, const DerivedInfo &calculated)
     : 0u;
 
   /* a landing that has not been handled yet ends the session first */
-  flying = calculated.flight.flying && !landed.load();
+  airborne = calculated.flight.flying;
+  flying = airborne && !landed.load();
 
   task.Start(Tick(settings), BIND_THIS_METHOD(OnCompletion));
 }
@@ -176,17 +177,26 @@ Glue::Tick(Settings settings)
     co_return;
 
   if (!flying) {
-    landed.store(false);
-
     if (session.IsDefined()) {
-      /* landing: end tracking session; this does not depend on the
-         previous fix, so a Tick() that ended early cannot lose it */
-      Session old_session = std::exchange(session, Session{});
-      old_session.privacy = unsigned(settings.privacy);
+      /* Keep the session until trackEnd succeeds, so a failure is
+         retried.  Drop the fix time so that retry is not skipped.
+         landed stays set, so a takeoff cannot resume this session. */
+      session.privacy = unsigned(settings.privacy);
       last_timestamp = {};
-      co_await client.EndTracking(old_session, packet_id);
+      try {
+        co_await client.EndTracking(session, packet_id);
+      } catch (...) {
+        if (airborne) {
+          /* the next flight has started and this end failed */
+          session = {};
+          landed.store(false);
+        }
+        throw;
+      }
+      session = {};
     }
 
+    landed.store(false);
     /* don't track if not flying */
     co_return;
   }
@@ -195,10 +205,11 @@ Glue::Tick(Settings settings)
 
   if (session.IsDefined() &&
       current_timestamp + std::chrono::minutes(1) < last_timestamp) {
-    /* time warp: create a new session */
-    Session old_session = std::exchange(session, Session{});
-    old_session.privacy = unsigned(settings.privacy);
-    co_await client.EndTracking(old_session, packet_id);
+    /* time warp: end this session first.  It remains when trackEnd
+       fails, so the next tick tries again. */
+    session.privacy = unsigned(settings.privacy);
+    co_await client.EndTracking(session, packet_id);
+    session = {};
 
     /* that was this interval's request; log in with the next one */
     co_return;
