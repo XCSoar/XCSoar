@@ -35,9 +35,9 @@
 #endif
 
 #include <string>
+#include <string_view>
 #include <algorithm>
 #include <numeric>
-#include <set>
 #include <vector>
 #include <cmath>
 #include <cstdint>
@@ -1265,7 +1265,7 @@ LabelSizeForScale(double map_scale, double label_threshold,
                   MS_SHAPE_TYPE type) noexcept
 {
   /* Lines (roads, rivers) stay SMALL.  Each font size is a separate
-     TextCache key; 256 GPU textures.  Upsizing every street name at
+     TextCache key; 1000 GPU textures.  Upsizing every street name at
      circuit scale misses the cache and uploads glyphs on Mali-400. */
   if (type != MS_SHAPE_POINT)
     return TopographyLook::LabelSize::SMALL;
@@ -1304,7 +1304,10 @@ TopographyFileRenderer::PaintLabels(Canvas &canvas,
   canvas.SetTextColor(important ? COLOR_BLACK : COLOR_VERY_DARK_GRAY);
   canvas.SetBackgroundTransparent();
 
-  std::set<std::string> drawn_labels;
+  /* Names already attempted.  string_view points at the shape
+     label; the file mutex is held.  A rejected name is not tried
+     again on the next OSM segment. */
+  std::unordered_set<std::string_view> seen_labels;
 
   const unsigned fill_level = file.GetFillThinningLevel(map_scale);
   const Angle fill_span =
@@ -1323,6 +1326,9 @@ TopographyFileRenderer::PaintLabels(Canvas &canvas,
     if (label[0] == '\0')
       continue;
 
+    if (seen_labels.contains(label))
+      continue;
+
     /* Geographic centre, not the leftmost vertex: on compact shapes
        that vertex flips while panning/rotating, so the text jumps
        and loses the LabelBlock contest. */
@@ -1334,8 +1340,7 @@ TopographyFileRenderer::PaintLabels(Canvas &canvas,
     if (!pt)
       continue;
 
-    if (drawn_labels.contains(label))
-      continue;
+    seen_labels.emplace(label);
 
     const PixelSize tsize = canvas.CalcTextSize(label);
     PixelRect brect;
@@ -1354,7 +1359,6 @@ TopographyFileRenderer::PaintLabels(Canvas &canvas,
     if (!label_block.check(brect))
       continue;
 
-    drawn_labels.emplace(label);
     canvas.DrawText(brect.GetTopLeft(), label);
   }
 }
