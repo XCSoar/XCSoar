@@ -253,6 +253,12 @@ The default profile file is generated automatically when configuration
 settings are changed or when the program exits; this has the
 file name \verb|default.prf|.
 
+Profile files are kept in the \verb|profiles| folder of the data
+directory.  Choosing a profile that is stored somewhere else uses
+the data directory above that \verb|profiles| folder, so the maps
+and waypoints there are found.  A profile file that sits directly
+in a data directory belongs to that directory.
+
 The easiest way to create a new profile is to copy a previous one,
 such as the default profile.  Copy the file, give it a logical name,
 and then when XCSoar starts next time the new profile can be selected
