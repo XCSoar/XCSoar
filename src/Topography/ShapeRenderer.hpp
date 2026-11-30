@@ -37,9 +37,15 @@ constexpr int SHAPE_MIN_BBOX_PX = 3;
  */
 constexpr int SHAPE_FILL_SPACING_PX[] = {2, 4, 8, 16};
 constexpr int SHAPE_FILL_MIN_BBOX_PX[] = {3, 6, 12, 24};
-/** City / building / forest blobs: skip sooner than water. */
+/** City / building blobs: skip sooner than water. */
 constexpr int SHAPE_LANDCOVER_SPACING_PX[] = {4, 8, 16, 24};
 constexpr int SHAPE_LANDCOVER_MIN_BBOX_PX[] = {8, 16, 32, 64};
+/**
+ * Forest is many OSM copses.  At band 2 (about 30 km across) the
+ * 1–4 km patches were most of the fill indices, so skip those.
+ * Indexed by fill thinning level, same as the landcover box.
+ */
+constexpr int SHAPE_FOREST_MIN_BBOX_PX[] = {8, 24, 96, 128};
 /**
  * Polyline vertex spacing (roads, rail, rivers).  Indexed by fill
  * thinning level.  Whole sticks shorter than #SHAPE_LINE_MIN_BBOX_PX
@@ -67,6 +73,8 @@ static_assert(sizeof(SHAPE_LANDCOVER_SPACING_PX) /
               sizeof(SHAPE_LANDCOVER_SPACING_PX[0]) == 4);
 static_assert(sizeof(SHAPE_LANDCOVER_MIN_BBOX_PX) /
               sizeof(SHAPE_LANDCOVER_MIN_BBOX_PX[0]) == 4);
+static_assert(sizeof(SHAPE_FOREST_MIN_BBOX_PX) /
+              sizeof(SHAPE_FOREST_MIN_BBOX_PX[0]) == 4);
 static_assert(sizeof(SHAPE_LINE_SPACING_PX) /
               sizeof(SHAPE_LINE_SPACING_PX[0]) == 4);
 static_assert(sizeof(SHAPE_LINE_MIN_BBOX_PX) /
@@ -81,6 +89,13 @@ IsDenseLandcoverLayer(std::string_view name) noexcept
   return name.starts_with("city_area") ||
     name.starts_with("building_area") ||
     name.starts_with("forest_area");
+}
+
+[[gnu::pure]]
+inline bool
+IsForestLayer(std::string_view name) noexcept
+{
+  return name.starts_with("forest_area");
 }
 
 [[gnu::pure]]
@@ -104,6 +119,8 @@ FillMinBBoxPx(unsigned fill_level, const char *layer) noexcept
   if (MapBenchTopoHas("nofill"))
     return SHAPE_MIN_BBOX_PX;
   fill_level = std::min(fill_level, 3u);
+  if (IsForestLayer(layer))
+    return SHAPE_FOREST_MIN_BBOX_PX[fill_level];
   return IsDenseLandcoverLayer(layer)
     ? SHAPE_LANDCOVER_MIN_BBOX_PX[fill_level]
     : SHAPE_FILL_MIN_BBOX_PX[fill_level];
