@@ -118,6 +118,13 @@ public:
   bool Generate(const WindowProjection &map_projection,
                 const Angle sunazimuth);
 
+#ifdef ENABLE_OPENGL
+  /** Bake a changed shade before the screen framebuffer is used. */
+  void PrepareShade() const noexcept {
+    raster_renderer.PrepareShade();
+  }
+#endif
+
   void Draw(Canvas &canvas, const WindowProjection &projection) const {
     raster_renderer.Draw(canvas, projection);
   }
