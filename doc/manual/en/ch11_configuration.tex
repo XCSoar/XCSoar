@@ -1379,9 +1379,13 @@ are on Info, Weather, WeGlide (Section~\ref{sec:weglide-copilot}).
 \item[Automatic Upload]  After an IGC file is downloaded from an
   external logger, XCSoar asks whether to upload that flight.
 \item[Download Declaration]  When XCSoar starts, downloads the task
-  declared on WeGlide and flies it.  The task saved on the device is
-  left unchanged.  The saved task stays active when WeGlide has no
-  declared task or the download fails.
+  declared on WeGlide and sets it as the active task.  The task file
+  stored on this device is kept.  The saved task stays active when
+  WeGlide has no declared task or the download fails.
+\item[Auto declare]  When XCSoar starts, declares the active task to
+  each logger once that logger is connected and has a GPS fix.  It waits
+  until a Download Declaration has finished.  The question that the
+  task-manager Declare button asks is not shown.
 \item[Connect]  Signs in.  Disconnect forgets the sign-in.  Connect
   stays off until Enable is on.
 \end{description}

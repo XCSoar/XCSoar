@@ -75,6 +75,7 @@ Profile::Load(const ProfileMap &map, WeGlideSettings &settings)
   map.Get(ProfileKeys::WeGlideAutomaticUpload, settings.automatic_upload);
   map.Get(ProfileKeys::WeGlideDownloadDeclared,
           settings.download_declared);
+  map.Get(ProfileKeys::WeGlideDeclareLogger, settings.declare_logger);
 
   /* Drop the typed pilot id and birthdate. Sign-in stores the user
      id with the token. */

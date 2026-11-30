@@ -5,6 +5,8 @@
 
 #include "co/InjectTask.hxx"
 
+#include <atomic>
+
 class EventLoop;
 
 namespace Net {
@@ -19,7 +21,11 @@ namespace Net {
  */
 class AsyncTask final {
   Co::InjectTask task;
-  bool shutting_down = false;
+  /**
+   * Written by BeginShutdown() on the UI thread, read by the
+   * coroutine on the network event loop.
+   */
+  std::atomic<bool> shutting_down{false};
 
 public:
   explicit AsyncTask(EventLoop &event_loop) noexcept

@@ -27,10 +27,16 @@ struct WeGlideSettings {
   bool automatic_upload;
 
   /**
-   * Download the declared task after startup and fly it for this
-   * session. The saved task file is left unchanged.
+   * Download the declared task after startup and use it as the
+   * active task. The task file stored on this device is kept.
    */
   bool download_declared;
+
+  /**
+   * When XCSoar starts, declare the active task to each logger once
+   * that logger is connected and has a GPS fix.
+   */
+  bool declare_logger;
 
   /**
    * The WeGlide API root. Every request URL is this plus a path.
@@ -67,5 +73,6 @@ struct WeGlideSettings {
     enabled = false;
     automatic_upload = true; // after enabling WeGlide!
     download_declared = false;
+    declare_logger = false;
   }
 };
