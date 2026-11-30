@@ -107,7 +107,7 @@ TestEumetviewSatellite()
   /* the aircraft's own tile is fetched first.  This is the whole
      point of the ordering: on a link that may die at any moment, the
      ground under the glider has to be the part that arrives. */
-  ok1(EUMETView::IsSameTile(tiles.front(), base));
+  ok1(tiles.front() == base);
 
   /* and the rest follow outwards, never getting closer again, so the
      picture grows as rings around the aircraft */
@@ -124,7 +124,7 @@ TestEumetviewSatellite()
     previous = distance;
 
     for (std::size_t j = 0; j < i; ++j)
-      if (EUMETView::IsSameTile(tiles[i], tiles[j]))
+      if (tiles[i] == tiles[j])
         all_distinct = false;
   }
 
@@ -196,14 +196,14 @@ TestEumetviewSatellite()
   const auto almost = EUMETView::GetAircraftTile({Angle::Degrees(179.99),
                                                   Angle::Degrees(0)},
                                                  EUMETView::MAX_TILE_ZOOM);
-  ok1(EUMETView::IsSameTile(almost, east));
+  ok1(almost == east);
 
   /* past the world, though, the projection wraps */
   const auto beyond = EUMETView::GetAircraftTile({Angle::Degrees(180.5),
                                                   Angle::Degrees(0)},
                                                  EUMETView::MAX_TILE_ZOOM);
   ok1(beyond.x < per_axis);
-  ok1(!EUMETView::IsSameTile(beyond, east));
+  ok1(beyond != east);
 
   /* longitude wraps, so a flight over the date line keeps a whole
      block instead of losing the half that fell off the edge */

@@ -318,7 +318,7 @@ int main()
 
   /* nearest first: the aircraft's own tile leads, and the four tiles
      sharing an edge with it come before the four diagonal ones */
-  ok1(OPERA::IsSameTile(block.front(), base));
+  ok1(block.front() == base);
 
   const auto ring = [&base](const GeoBitmap::TileData &t) {
     const int dx = int(t.x) - int(base.x), dy = int(t.y) - int(base.y);
@@ -341,8 +341,7 @@ int main()
             [](const auto &a, const auto &b){
               return a.x != b.x ? a.x < b.x : a.y < b.y;
             });
-  ok1(std::adjacent_find(sorted.begin(), sorted.end(),
-                         OPERA::IsSameTile) == sorted.end());
+  ok1(std::adjacent_find(sorted.begin(), sorted.end()) == sorted.end());
 
   /* an invalid centre yields no block at all */
   ok1(OPERA::CollectTiles({}).empty());
