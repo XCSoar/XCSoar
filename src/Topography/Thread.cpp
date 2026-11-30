@@ -105,6 +105,7 @@ TopographyThread::Tick() noexcept
       if (lod > 0)
         extra += ScanLodLookahead(store, projection, lod - 1,
                                   layout_scale);
+      extra += store.PrepareLineBands(projection);
     }
 
     if (extra > 0 && callback) {

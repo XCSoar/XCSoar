@@ -88,6 +88,7 @@ TEST_NAMES = \
 	TestMathTables \
 	TestAngle TestARange \
 	TestGrahamScan \
+	TestLineSimplify \
 	TestUnits TestHorizonReadout TestEarth TestSunEphemeris \
 	TestValidity TestUTM TestSwitchState \
 	TestWaypointReachability TestWaypointElevation TestBackupPaths \
@@ -966,6 +967,13 @@ TEST_GRAHAM_SCAN_SOURCES = \
 	$(TEST_SRC_DIR)/TestGrahamScan.cpp
 TEST_GRAHAM_SCAN_DEPENDS = GEO MATH
 $(eval $(call link-program,TestGrahamScan,TEST_GRAHAM_SCAN))
+
+TEST_LINE_SIMPLIFY_SOURCES = \
+	$(SRC)/Topography/LineSimplify.cpp \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestLineSimplify.cpp
+TEST_LINE_SIMPLIFY_DEPENDS = MATH
+$(eval $(call link-program,TestLineSimplify,TEST_LINE_SIMPLIFY))
 
 TEST_CSV_LINE_SOURCES = \
 	$(SRC)/io/CSVLine.cpp \

@@ -12,6 +12,7 @@
 
 #ifdef ENABLE_OPENGL
 #include "Topography/ShapeRenderer.hpp"
+#include "Topography/LineSimplify.hpp"
 #include "Geo/FAISphere.hpp"
 #include "util/MapBenchToggles.hpp"
 #endif
@@ -448,6 +449,93 @@ TopographyFile::GetMinimumPointDistance(unsigned level) const noexcept
       return (unsigned)(9 * scale_threshold / 30);
   }
   return 1;
+}
+
+static bool
+EpsMatches(ShapeScalar built, ShapeScalar eps) noexcept
+{
+  return built > 0 &&
+    eps <= built * ShapeScalar(1.25) &&
+    eps >= built / ShapeScalar(1.25);
+}
+
+bool
+TopographyFile::PrepareLineBand(const WindowProjection &projection) noexcept
+{
+  const double map_scale = projection.GetMapScale();
+  if (!IsVisible(map_scale) || MapBenchTopoHead() ||
+      MapBenchTopoHas("noline"))
+    return false;
+
+  const unsigned lod = MapLod(map_scale);
+  const unsigned level = std::min(lod, 3u);
+  const double spacing = MapLodSpacingFactor(map_scale, lod);
+  const ShapeScalar eps = ShapeScalar(
+    projection.PixelsToAngle(SHAPE_LINE_SPACING_PX[level]).Native() *
+    spacing);
+  const Angle line_span = Angle::Native(
+    projection.PixelsToAngle(LineMinBBoxPx(level)).Native() * spacing);
+
+  struct Part {
+    const ShapePoint *points;
+    unsigned n;
+  };
+  std::vector<Part> parts;
+  Serial seen;
+
+  {
+    const std::lock_guard lock{mutex};
+    if (line_mesh[level].ready &&
+        line_mesh[level].serial == serial &&
+        EpsMatches(line_mesh[level].eps, eps))
+      return false;
+
+    seen = serial;
+    for (const XShape &shape : *this) {
+      if (shape.get_type() != MS_SHAPE_LINE)
+        continue;
+      const GeoBounds &b = shape.get_bounds();
+      if (line_span.Native() > 0 &&
+          b.GetWidth() < line_span && b.GetHeight() < line_span)
+        continue;
+
+      const ShapePoint *p = shape.GetPoints();
+      for (const unsigned n : shape.GetLines()) {
+        parts.push_back({p, n});
+        p += n;
+      }
+    }
+  }
+
+  std::vector<ShapePoint> points;
+  std::vector<unsigned> counts;
+  for (const auto &part : parts)
+    AppendSimplifiedLine(part.points, part.n, eps, points, counts);
+
+  const std::lock_guard lock{mutex};
+  /* Update() runs on this same thread, before this call.
+     shortcut: parallel carriageways are both kept; the paint-time
+     collapse does not apply to this mesh. */
+  if (serial != seen)
+    return false;
+
+  line_mesh[level].points = std::move(points);
+  line_mesh[level].counts = std::move(counts);
+  line_mesh[level].eps = eps;
+  line_mesh[level].serial = seen;
+  line_mesh[level].ready = true;
+  return true;
+}
+
+const TopographyFile::LineMesh *
+TopographyFile::GetLineMesh(unsigned level) const noexcept
+{
+  if (level > 3)
+    level = 3;
+  const LineMesh &mesh = line_mesh[level];
+  if (!mesh.ready || mesh.serial != serial)
+    return nullptr;
+  return &mesh;
 }
 
 #endif
