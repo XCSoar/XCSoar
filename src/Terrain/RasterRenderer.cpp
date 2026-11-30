@@ -604,7 +604,8 @@ RasterRenderer::GenerateImage(bool do_shading,
   /* Opaque terrain, shaded or the far-zoom ramp, is drawn in
      the shader.  A translucent weather ramp and a missing
      shader stay on the CPU bitmap. */
-  if ((do_shading || far_zoom) &&
+  if (!use_cpu_hillshade &&
+      (do_shading || far_zoom) &&
       OpenGL::hillshade_shader != nullptr &&
       !has_alpha &&
       height_matrix.GetSize().x > 0 && height_matrix.GetSize().y > 0) {

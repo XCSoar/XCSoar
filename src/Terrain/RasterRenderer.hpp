@@ -85,6 +85,8 @@ class RasterRenderer {
   std::unique_ptr<GLTexture> ramp_texture;
   std::unique_ptr<uint8_t[]> ramp_rgba;
   bool shader_hillshade = false;
+  /** --cpu-shade on RunTerrainRenderer: skip the hillshade shader. */
+  bool use_cpu_hillshade = false;
   bool ramp_texture_dirty = true;
   int sun_sx = 0, sun_sy = 0, sun_sz = 255;
   int contrast_for_draw = 65;
@@ -176,6 +178,15 @@ public:
 
   const GeoBounds &GetBounds() const noexcept {
     return bounds;
+  }
+
+  /**
+   * Use the CPU GenerateSlopeImage() path even on OpenGL (A/B tests).
+   */
+  void SetUseCpuHillshade(bool cpu) noexcept {
+    use_cpu_hillshade = cpu;
+    if (cpu)
+      shader_hillshade = false;
   }
 
   [[gnu::pure]]
