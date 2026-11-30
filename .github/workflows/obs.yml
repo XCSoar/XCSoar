@@ -60,7 +60,7 @@ jobs:
           OBS_TOKEN: ${{ secrets.OBS_RELEASE_TOKEN }}
 
   testing:
-    # home:xcsoar:testing/xcsoar syncs master, only when asked to.
+    # home:xcsoar/xcsoar-testing syncs master, only when asked to.
     if: inputs.channel == 'testing'
     runs-on: ubuntu-latest
     steps:
@@ -71,6 +71,6 @@ jobs:
             exit 0
           fi
           curl -fsS -X POST -H "Authorization: Token $OBS_TOKEN" \
-            "https://api.opensuse.org/trigger/runservice?project=home:xcsoar:testing&package=xcsoar"
+            "https://api.opensuse.org/trigger/runservice?project=home:xcsoar&package=xcsoar-testing"
         env:
           OBS_TOKEN: ${{ secrets.OBS_TESTING_TOKEN }}
