@@ -59,12 +59,8 @@ UploadFlight(CurlGlobal &curl, const WeGlideSettings &settings,
   Curl::Setup(easy);
   const Net::ProgressAdapter progress_adapter{easy, progress};
 
-  const auto authorization = BearerHeader(access_token);
   CurlSlist headers;
-  if (!authorization.empty()) {
-    headers.Append(authorization.c_str());
-    easy.SetRequestHeaders(headers.Get());
-  }
+  ApplyAuthorization(easy, headers, BearerHeader(access_token));
 
   const auto mime = MakeUploadFlightMime(easy.Get(), settings,
                                          glider_type, igc_path,

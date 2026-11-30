@@ -591,8 +591,7 @@ ExternalLogger::DownloadFlightFrom(DeviceDescriptor &device)
 #ifdef HAVE_HTTP
     if (!weglide_known) {
       const auto account = WeGlide::LoadAccountToken();
-      weglide_known = WeGlide::AccessTokenUsable(account) ||
-                      !account.refresh_token.empty();
+      weglide_known = WeGlide::HasLogin(account);
     }
 #endif
     if (weglide_settings.enabled && weglide_settings.automatic_upload &&

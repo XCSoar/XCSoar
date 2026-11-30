@@ -84,6 +84,24 @@ AccessTokenUsable(const AccountToken &account) noexcept
   return AccessTokenUsableAt(account, UnixNow());
 }
 
+bool
+HasLogin(const AccountToken &account) noexcept
+{
+  return HasLoginAt(account, UnixNow());
+}
+
+void
+ApplyAuthorization(CurlEasy &easy, CurlSlist &headers,
+                   std::string_view authorization)
+{
+  if (authorization.empty())
+    return;
+  /* curl_slist_append copies the text. string_view is not terminated. */
+  const std::string text{authorization};
+  headers.Append(text.c_str());
+  easy.SetRequestHeaders(headers.Get());
+}
+
 void
 CommitRefresh(const AccountToken &account, RefreshResult &result,
               std::string_view refresh_at_start,
@@ -176,10 +194,8 @@ EnsureUserId(CurlGlobal &curl, AccountToken &account)
   Curl::Setup(easy);
   easy.SetTimeout(Net::Client::Auth::kHttpTimeoutSeconds);
 
-  const auto authorization = BearerHeader(account.access_token);
   CurlSlist headers;
-  headers.Append(authorization.c_str());
-  easy.SetRequestHeaders(headers.Get());
+  ApplyAuthorization(easy, headers, BearerHeader(account.access_token));
 
   const auto response = co_await Curl::CoRequest(curl, std::move(easy));
   if (response.status != 200)

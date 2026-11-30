@@ -857,10 +857,7 @@ WeGlideDownloadGlue::Run()
     easy.SetTimeout(Net::Client::Auth::kHttpTimeoutSeconds);
 
     CurlSlist headers;
-    if (!authorization.empty()) {
-      headers.Append(authorization.c_str());
-      easy.SetRequestHeaders(headers.Get());
-    }
+    WeGlide::ApplyAuthorization(easy, headers, authorization);
 
     /* A temporary CoRequest is destroyed when this coroutine
        suspends, so the transfer never completes. */
