@@ -3,6 +3,7 @@
 
 #include "Parse.hpp"
 #include "Auth.hpp"
+#include "net/client/auth/DeviceFlow.hpp"
 
 #include <boost/json.hpp>
 
@@ -141,24 +142,7 @@ AbsoluteUrl(std::string_view url)
 std::string
 ErrorMessage(std::string_view json) noexcept
 {
-  try {
-    const auto value = boost::json::parse(json);
-    if (!value.is_object())
-      return {};
-    const auto *error = value.as_object().if_contains("error");
-    if (error == nullptr)
-      return {};
-    if (error->is_string())
-      return std::string{error->as_string()};
-    if (!error->is_object())
-      return {};
-    auto message = String(error->as_object(), "message");
-    if (!message.empty())
-      return message;
-    return String(error->as_object(), "code");
-  } catch (...) {
-    return {};
-  }
+  return Net::Client::Auth::ErrorText(json);
 }
 
 Pilot

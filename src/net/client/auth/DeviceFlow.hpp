@@ -112,4 +112,11 @@ DevicePollForm(std::string_view client_id, std::string_view device_code);
 [[nodiscard]] std::string
 RefreshForm(std::string_view client_id, std::string_view refresh_token);
 
+/**
+ * Text from an error body: a string `error`, or `error.message`,
+ * or `error.code`. Empty when the body is not that shape.
+ */
+[[nodiscard]] std::string
+ErrorText(std::string_view json) noexcept;
+
 } // namespace Net::Client::Auth

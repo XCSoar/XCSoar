@@ -200,6 +200,7 @@ endif
 
 ifeq ($(HAVE_HTTP),y)
 DIALOG_SOURCES += \
+	$(SRC)/Dialogs/Settings/DeviceSignIn.cpp \
 	$(SRC)/Dialogs/Settings/SoaringScoringDeviceSignIn.cpp \
 	$(SRC)/net/client/SoaringScoring/Account.cpp \
 	$(SRC)/Dialogs/Settings/WeGlideDeviceSignIn.cpp \

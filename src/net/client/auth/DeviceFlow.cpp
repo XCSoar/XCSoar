@@ -322,4 +322,29 @@ RefreshForm(std::string_view client_id, std::string_view refresh_token)
   return body;
 }
 
+std::string
+ErrorText(std::string_view json) noexcept
+{
+  try {
+    const auto value = boost::json::parse(json);
+    if (!value.is_object())
+      return {};
+    const auto *error = value.as_object().if_contains("error");
+    if (error == nullptr)
+      return {};
+    if (error->is_string())
+      return std::string{error->as_string()};
+    if (!error->is_object())
+      return {};
+    if (auto message = ReadString(error->as_object(), "message");
+        message && !message->empty())
+      return std::move(*message);
+    if (auto code = ReadString(error->as_object(), "code"))
+      return std::move(*code);
+    return {};
+  } catch (...) {
+    return {};
+  }
+}
+
 } // namespace Net::Client::Auth
