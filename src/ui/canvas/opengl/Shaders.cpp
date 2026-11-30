@@ -59,7 +59,15 @@ GLint hillshade_projection, hillshade_translate,
   hillshade_height_origin, hillshade_height_span,
   hillshade_screen_origin, hillshade_screen_rot,
   hillshade_inv_draw_scale, hillshade_geo_center,
-  hillshade_geo_bounds;
+  hillshade_geo_bounds, hillshade_bake_uv;
+
+GLProgram *hillshade_blit_shader;
+GLint hillshade_blit_projection, hillshade_blit_translate,
+  hillshade_blit_baked_tex,
+  hillshade_blit_height_origin, hillshade_blit_height_span,
+  hillshade_blit_screen_origin, hillshade_blit_screen_rot,
+  hillshade_blit_inv_draw_scale, hillshade_blit_geo_center,
+  hillshade_blit_geo_bounds;
 
 } // namespace OpenGL
 
@@ -386,6 +394,9 @@ static constexpr char hillshade_fragment_shader[] =
     uniform vec2 height_origin;
     uniform vec2 height_span;
     #endif
+    /* Bake pass: the fragment's texcoord is already the height
+       texel, so the screen projection is not used. */
+    uniform float bake_uv;
     varying vec2 texcoordvar;
     #if defined(GL_FRAGMENT_PRECISION_HIGH)
     varying highp vec2 screenpos;
@@ -421,6 +432,8 @@ static constexpr char hillshade_fragment_shader[] =
        pixel at the edge of a continental view, upgrade if that
        residual shows.  Without fragment highp, keep the texcoord. */
     vec2 terrain_uv() {
+      if (bake_uv > 0.5)
+        return texcoordvar;
 #if defined(GL_FRAGMENT_PRECISION_HIGH)
       highp vec2 d = screenpos - screen_origin;
       highp float rx = d.x * screen_rot.x - d.y * screen_rot.y;
@@ -565,6 +578,74 @@ static constexpr char hillshade_fragment_shader[] =
       }
 
       gl_FragColor = ramp_lookup(h_idx, sindex);
+    }
+)glsl";
+
+/* Same screen-to-texel projection as the baker.  One tap. */
+static constexpr char hillshade_blit_fragment_shader[] =
+  GLSL_VERSION
+  R"glsl(
+    precision mediump float;
+    uniform sampler2D baked_tex;
+    #if defined(GL_FRAGMENT_PRECISION_HIGH)
+    uniform highp vec2 height_origin;
+    uniform highp vec2 height_span;
+    #else
+    uniform vec2 height_origin;
+    uniform vec2 height_span;
+    #endif
+    varying vec2 texcoordvar;
+    #if defined(GL_FRAGMENT_PRECISION_HIGH)
+    varying highp vec2 screenpos;
+    #else
+    varying vec2 screenpos;
+    #endif
+    #if defined(GL_FRAGMENT_PRECISION_HIGH)
+    uniform highp vec2 screen_origin;
+    uniform highp vec2 screen_rot;
+    uniform highp float inv_draw_scale;
+    uniform highp vec2 geo_center;
+    uniform highp vec4 geo_bounds;
+    #endif
+
+    vec2 ring_offset(vec2 p) {
+      if (height_origin.x != 0.0) {
+        if (p.x >= height_span.x) p.x -= height_span.x;
+        else if (p.x < 0.0) p.x += height_span.x;
+      }
+      if (height_origin.y != 0.0) {
+        if (p.y >= height_span.y) p.y -= height_span.y;
+        else if (p.y < 0.0) p.y += height_span.y;
+      }
+      return p;
+    }
+
+    vec2 terrain_uv() {
+#if defined(GL_FRAGMENT_PRECISION_HIGH)
+      highp vec2 d = screenpos - screen_origin;
+      highp float rx = d.x * screen_rot.x - d.y * screen_rot.y;
+      highp float ry = d.y * screen_rot.x + d.x * screen_rot.y;
+      highp float lat = geo_center.x - ry * inv_draw_scale;
+      highp float lat_c = clamp(lat, -1.3962634, 1.3962634);
+      highp float lon = geo_center.y +
+        rx * inv_draw_scale / max(cos(lat_c), 0.02);
+      highp float dl = lon - geo_bounds.x;
+      if (dl > 3.14159265)
+        dl -= 6.2831853;
+      else if (dl < -3.14159265)
+        dl += 6.2831853;
+      highp float fx = clamp(dl * geo_bounds.y + 0.5, 0.0, 1.0);
+      highp float fy = clamp((geo_bounds.z - lat) * geo_bounds.w,
+                             0.0, 1.0);
+      return ring_offset(vec2(height_origin.x + fx * height_span.x,
+                              height_origin.y + fy * height_span.y));
+#else
+      return texcoordvar;
+#endif
+    }
+
+    void main() {
+      gl_FragColor = texture2D(baked_tex, terrain_uv());
     }
 )glsl";
 
@@ -764,13 +845,49 @@ OpenGL::InitShaders()
       hillshade_shader->GetUniformLocation("geo_center");
     hillshade_geo_bounds =
       hillshade_shader->GetUniformLocation("geo_bounds");
+    hillshade_bake_uv = hillshade_shader->GetUniformLocation("bake_uv");
 
     hillshade_shader->Use();
     glUniform1i(hillshade_height_tex, 0);
     glUniform1i(hillshade_ramp_tex, 1);
     glUniform2f(hillshade_height_origin, 0.f, 0.f);
     glUniform2f(hillshade_height_span, 1.f, 1.f);
+    glUniform1f(hillshade_bake_uv, 0.f);
+
+    hillshade_blit_shader = CompileProgram(hillshade_vertex_shader,
+                                           hillshade_blit_fragment_shader);
+    hillshade_blit_shader->BindAttribLocation(Attribute::POSITION, "position");
+    hillshade_blit_shader->BindAttribLocation(Attribute::TEXCOORD, "texcoord");
+    LinkProgram(*hillshade_blit_shader);
+
+    hillshade_blit_projection =
+      hillshade_blit_shader->GetUniformLocation("projection");
+    hillshade_blit_translate =
+      hillshade_blit_shader->GetUniformLocation("translate");
+    hillshade_blit_baked_tex =
+      hillshade_blit_shader->GetUniformLocation("baked_tex");
+    hillshade_blit_height_origin =
+      hillshade_blit_shader->GetUniformLocation("height_origin");
+    hillshade_blit_height_span =
+      hillshade_blit_shader->GetUniformLocation("height_span");
+    hillshade_blit_screen_origin =
+      hillshade_blit_shader->GetUniformLocation("screen_origin");
+    hillshade_blit_screen_rot =
+      hillshade_blit_shader->GetUniformLocation("screen_rot");
+    hillshade_blit_inv_draw_scale =
+      hillshade_blit_shader->GetUniformLocation("inv_draw_scale");
+    hillshade_blit_geo_center =
+      hillshade_blit_shader->GetUniformLocation("geo_center");
+    hillshade_blit_geo_bounds =
+      hillshade_blit_shader->GetUniformLocation("geo_bounds");
+
+    hillshade_blit_shader->Use();
+    glUniform1i(hillshade_blit_baked_tex, 0);
+    glUniform2f(hillshade_blit_height_origin, 0.f, 0.f);
+    glUniform2f(hillshade_blit_height_span, 1.f, 1.f);
   } catch (...) {
+    delete hillshade_blit_shader;
+    hillshade_blit_shader = nullptr;
     delete hillshade_shader;
     hillshade_shader = nullptr;
     LogFmt("OpenGL: hillshade shader failed ({}); using CPU",
@@ -783,6 +900,8 @@ OpenGL::DeinitShaders() noexcept
 {
   delete round_line_shader;
   round_line_shader = nullptr;
+  delete hillshade_blit_shader;
+  hillshade_blit_shader = nullptr;
   delete hillshade_shader;
   hillshade_shader = nullptr;
   delete filled_circle_shader;
@@ -848,6 +967,12 @@ OpenGL::UpdateShaderProjectionMatrix() noexcept
     glUniformMatrix4fv(hillshade_projection, 1, GL_FALSE,
                        glm::value_ptr(projection_matrix));
   }
+
+  if (hillshade_blit_shader != nullptr) {
+    hillshade_blit_shader->Use();
+    glUniformMatrix4fv(hillshade_blit_projection, 1, GL_FALSE,
+                       glm::value_ptr(projection_matrix));
+  }
 }
 
 void
@@ -885,5 +1010,10 @@ OpenGL::UpdateShaderTranslate() noexcept
   if (hillshade_shader != nullptr) {
     hillshade_shader->Use();
     glUniform2f(hillshade_translate, t.x, t.y);
+  }
+
+  if (hillshade_blit_shader != nullptr) {
+    hillshade_blit_shader->Use();
+    glUniform2f(hillshade_blit_translate, t.x, t.y);
   }
 }
