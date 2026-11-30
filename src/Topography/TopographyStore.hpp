@@ -62,6 +62,14 @@ public:
                           unsigned layout_scale=1) noexcept;
 
   /**
+   * Douglas–Peucker the loaded lines of each visible file for the
+   * current LOD band.  No-op when that band's mesh is already built.
+   *
+   * @return how many files published a new mesh
+   */
+  unsigned PrepareLineBands(const WindowProjection &projection) noexcept;
+
+  /**
    * Load all shapes of all files into memory.  For debugging
    * purposes.
    */

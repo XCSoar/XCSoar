@@ -26,6 +26,7 @@ class LabelBlock;
 class XShape;
 struct GeoPoint;
 struct TopographyLook;
+struct ScopeVertexPointer;
 
 /**
  * Class used to manage and render vector topography layers
@@ -79,6 +80,25 @@ private:
   std::vector<CachedWindow> draw_windows;
   unsigned draw_cache_thinning = ~0u;
   bool draw_cache_valid = false;
+  /** True when #draw_windows was built with lines taken from the band mesh. */
+  bool draw_cache_line_mesh = false;
+
+  struct LineMeshWindow {
+    unsigned base = 0;
+    std::vector<uint16_t> indices;
+  };
+
+  std::unique_ptr<GLArrayBuffer> line_mesh_buffer;
+  std::vector<LineMeshWindow> line_mesh_windows;
+  Serial line_mesh_serial;
+  unsigned line_mesh_level = ~0u;
+
+  /**
+   * Upload the band mesh if needed and draw it.
+   * @return false when this band has no mesh yet
+   */
+  bool DrawPreparedLines(ScopeVertexPointer &vp, unsigned level,
+                         unsigned &line_draws) noexcept;
 #endif
 
 public:

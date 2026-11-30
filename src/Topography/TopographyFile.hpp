@@ -19,6 +19,10 @@
 
 #include <cassert>
 #include <memory>
+#ifdef ENABLE_OPENGL
+#include <array>
+#include <vector>
+#endif
 
 class WindowProjection;
 class XShape;
@@ -123,6 +127,28 @@ class TopographyFile {
   bool cache_overscan = false;
 
 public:
+#ifdef ENABLE_OPENGL
+  /**
+   * Douglas–Peucker line mesh for one #MapLodFillLevel.  Built on
+   * the topography thread; Paint only draws it.  #serial matches
+   * #TopographyFile::serial so a cache reload throws it away.
+   */
+  struct LineMesh {
+    Serial serial;
+    std::vector<ShapePoint> points;
+    std::vector<unsigned> counts;
+    ShapeScalar eps = 0;
+    bool ready = false;
+  };
+#endif
+
+private:
+#ifdef ENABLE_OPENGL
+  std::array<LineMesh, 4> line_mesh;
+#endif
+
+public:
+
   /**
    * Viewport overscan for #cache_bounds, the topography thread
    * trigger, and the paint-time visible list.  Pan inside this factor
@@ -323,6 +349,20 @@ public:
    */
   [[gnu::pure]]
   unsigned GetMinimumPointDistance(unsigned level) const noexcept;
+
+  /**
+   * Build the line mesh for the current LOD band if it is missing.
+   * Same job as the shape cache: runs on the topography thread.
+   *
+   * @return true when a new mesh was published
+   */
+  bool PrepareLineBand(const WindowProjection &projection) noexcept;
+
+  /**
+   * Mesh for #level (0..3), or nullptr when that band is not built
+   * for the current shape #serial.  Caller must hold #mutex.
+   */
+  const LineMesh *GetLineMesh(unsigned level) const noexcept;
 #endif
 
   /**

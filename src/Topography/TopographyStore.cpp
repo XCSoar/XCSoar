@@ -59,6 +59,26 @@ TopographyStore::ScanVisibility(const WindowProjection &m_projection,
   return num_updated;
 }
 
+unsigned
+TopographyStore::PrepareLineBands(const WindowProjection &projection) noexcept
+{
+#ifdef ENABLE_OPENGL
+  unsigned n = 0;
+  for (auto &file : files) {
+    try {
+      if (file.PrepareLineBand(projection))
+        ++n;
+    } catch (...) {
+      LogError(std::current_exception());
+    }
+  }
+  return n;
+#else
+  (void)projection;
+  return 0;
+#endif
+}
+
 void
 TopographyStore::LoadAll() noexcept
 {

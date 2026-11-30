@@ -4,6 +4,7 @@
 #include "Topography/TopographyFileRenderer.hpp"
 #include "Topography/TopographyFile.hpp"
 #include "Topography/XShape.hpp"
+#include "Topography/XShapePoint.hpp"
 #include "Topography/ShapeRenderer.hpp"
 #include "Look/TopographyLook.hpp"
 #include "Renderer/LabelBlock.hpp"
@@ -820,6 +821,93 @@ TopographyFileRenderer::PaintPoints(Canvas &canvas,
   }
 }
 
+#ifdef ENABLE_OPENGL
+
+bool
+TopographyFileRenderer::DrawPreparedLines(ScopeVertexPointer &vp,
+                                          unsigned level,
+                                          unsigned &line_draws) noexcept
+{
+  const TopographyFile::LineMesh *mesh = file.GetLineMesh(level);
+  if (mesh == nullptr)
+    return false;
+
+  if (line_mesh_serial != mesh->serial || line_mesh_level != level) {
+    if (line_mesh_buffer == nullptr)
+      line_mesh_buffer = std::make_unique<GLArrayBuffer>();
+
+    line_mesh_windows.clear();
+    if (!mesh->points.empty()) {
+      line_mesh_buffer->Load(GLsizeiptr(mesh->points.size() *
+                                        sizeof(ShapePoint)),
+                             mesh->points.data());
+
+      LineMeshWindow window;
+      unsigned cursor = 0;
+      auto flush = [&]() {
+        if (window.indices.empty())
+          return;
+        line_mesh_windows.push_back(std::move(window));
+        window = {};
+      };
+
+      for (const unsigned count : mesh->counts) {
+        if (count < 2) {
+          cursor += count;
+          continue;
+        }
+
+        unsigned begin = cursor;
+        unsigned remain = count;
+        while (remain >= 2) {
+          if (window.indices.empty())
+            window.base = begin;
+          const unsigned used = begin - window.base;
+          unsigned room = used < GLUSHORT_WINDOW
+            ? GLUSHORT_WINDOW - used : 0;
+          if (room < 2) {
+            flush();
+            window.base = begin;
+            room = GLUSHORT_WINDOW;
+          }
+          const unsigned take = std::min(remain, room);
+          for (unsigned i = 0; i + 1 < take; ++i) {
+            window.indices.push_back(GLushort(begin - window.base + i));
+            window.indices.push_back(GLushort(begin - window.base + i + 1));
+          }
+          if (take < remain) {
+            begin += take - 1;
+            remain -= take - 1;
+            flush();
+          } else {
+            remain = 0;
+          }
+        }
+        cursor += count;
+      }
+      flush();
+    }
+
+    line_mesh_serial = mesh->serial;
+    line_mesh_level = level;
+  }
+
+  /* Same offset trick as DrawCachedWindow: a null base plus the
+     window start is the byte offset into the bound buffer. */
+  const ShapePoint *const buffer = nullptr;
+  for (const auto &w : line_mesh_windows) {
+    line_mesh_buffer->Bind();
+    vp.Update(GL_FLOAT, buffer + w.base);
+    glDrawElements(GL_LINES, GLsizei(w.indices.size()),
+                   GL_UNSIGNED_SHORT, w.indices.data());
+    ++line_draws;
+    topo_frame_vertices += unsigned(w.indices.size());
+  }
+  return true;
+}
+
+#endif
+
 void
 TopographyFileRenderer::Paint(Canvas &canvas,
                               const WindowProjection &projection) noexcept
@@ -914,9 +1002,12 @@ TopographyFileRenderer::Paint(Canvas &canvas,
 #ifdef ENABLE_OPENGL
   ScopeVertexPointer vp;
 
+  const bool prepared_lines = file.GetLineMesh(fill_level) != nullptr;
+
   const bool cache_ok = draw_cache_valid &&
     !vis_rebuild && !vbo_rebuild &&
-    draw_cache_thinning == cache_thinning;
+    draw_cache_thinning == cache_thinning &&
+    draw_cache_line_mesh == prepared_lines;
 
   if (cache_ok) {
     for (const auto &w : draw_windows)
@@ -953,6 +1044,9 @@ TopographyFileRenderer::Paint(Canvas &canvas,
     case MS_SHAPE_LINE:
       {
 #ifdef ENABLE_OPENGL
+        if (prepared_lines)
+          break;
+
         const unsigned offset = shape.GetOffset();
         const unsigned n_verts = CountLineVertices(lines);
         XShape::Indices indices{};
@@ -1131,7 +1225,11 @@ TopographyFileRenderer::Paint(Canvas &canvas,
       DrawCachedWindow(vp, buffer, w, line_draws, fill_draws);
     draw_cache_valid = index_cache_complete;
     draw_cache_thinning = cache_thinning;
+    draw_cache_line_mesh = prepared_lines;
   }
+
+  if (prepared_lines)
+    DrawPreparedLines(vp, fill_level, line_draws);
 
   glUniformMatrix4fv(OpenGL::solid_modelview, 1, GL_FALSE,
                      glm::value_ptr(glm::mat4(1)));

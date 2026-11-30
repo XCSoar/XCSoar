@@ -11,8 +11,8 @@
 
 #ifdef ENABLE_OPENGL
 #include "Projection/Projection.hpp"
+#include "Topography/LineSimplify.hpp"
 #include "ui/canvas/opengl/Triangulate.hpp"
-#include "Math/Line2D.hpp"
 #endif
 
 #include "Geo/GeoClip.hpp"
@@ -276,65 +276,6 @@ XShape::XShape(const shapeObj &shape, const GeoPoint &file_center,
 XShape::~XShape() noexcept = default;
 
 #ifdef ENABLE_OPENGL
-
-/**
- * Squared distance from #p to the segment #a–#b.
- */
-[[gnu::pure]]
-static ShapeScalar
-PointSegmentDistance2(ShapePoint p, ShapePoint a, ShapePoint b) noexcept
-{
-  const Line2D<ShapePoint> line(a, b);
-  if (line.GetSquaredDistance() == 0)
-    return (p - a).MagnitudeSquared();
-
-  double t = line.ProjectedRatio(p);
-  if (t < 0)
-    t = 0;
-  else if (t > 1)
-    t = 1;
-  return (p - line.Interpolate(t)).MagnitudeSquared();
-}
-
-/**
- * Douglas–Peucker keep-flags for src[0..n).  First and last are kept.
- */
-static void
-SimplifyRingRDP(const ShapePoint *src, unsigned n, ShapeScalar eps2,
-                std::vector<char> &keep) noexcept
-{
-  keep.assign(n, 0);
-  if (n < 2)
-    return;
-
-  keep.front() = 1;
-  keep.back() = 1;
-
-  std::vector<std::pair<unsigned, unsigned>> stack;
-  stack.emplace_back(0, n - 1);
-
-  while (!stack.empty()) {
-    const auto [first, last] = stack.back();
-    stack.pop_back();
-
-    unsigned best = 0;
-    ShapeScalar best_d2 = eps2;
-    for (unsigned i = first + 1; i < last; ++i) {
-      const ShapeScalar d2 =
-        PointSegmentDistance2(src[i], src[first], src[last]);
-      if (d2 > best_d2) {
-        best_d2 = d2;
-        best = i;
-      }
-    }
-
-    if (best != 0) {
-      keep[best] = 1;
-      stack.emplace_back(first, best);
-      stack.emplace_back(best, last);
-    }
-  }
-}
 
 /**
  * Ear-clip a ring.  Rings larger than #target are simplified with
