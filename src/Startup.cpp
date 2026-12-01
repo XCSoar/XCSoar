@@ -772,8 +772,10 @@ Startup(UI::Display &display)
   CommandLine::StartReplay();
 #endif
 
-  // Show unified Quick Guide dialog (warranty + guide pages)
-  if (!dlgQuickGuideShowModal()) {
+  // Show unified Quick Guide dialog (warranty + guide pages).
+  // Skip when an IGC was opened — welcome UI is for first-run pilots.
+  if (CommandLine::replay_path == nullptr &&
+      !dlgQuickGuideShowModal()) {
     startup_cancelled_by_user = true;
     return false;
   }
