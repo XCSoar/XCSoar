@@ -41,8 +41,9 @@ BackgroundRenderer::Draw(Canvas& canvas,
                          const WindowProjection& proj,
                          const TerrainRendererSettings &terrain_settings) noexcept
 {
-  const bool draw_terrain = terrain_settings.enable && terrain != nullptr;
-  if (draw_terrain) {
+  canvas.ClearWhite();
+
+  if (terrain_settings.enable && terrain != nullptr) {
     if (!renderer) {
       // defer creation until first draw because
       // the buffer size, smoothing etc is set by the
@@ -59,19 +60,9 @@ BackgroundRenderer::Draw(Canvas& canvas,
 #ifdef ENABLE_OPENGL
     renderer->SetScaleInFlux(scale_in_flux);
 #endif
-    if (renderer->Generate(proj, shading_angle)) {
-#ifdef ENABLE_OPENGL
-      /* Shade updates go to their own framebuffer.  Doing that
-         after the screen clear makes a pan flash on Adreno. */
-      renderer->PrepareShade();
-#endif
-      canvas.ClearWhite();
+    if (renderer->Generate(proj, shading_angle))
       renderer->Draw(canvas, proj);
-      return;
-    }
   }
-
-  canvas.ClearWhite();
 }
 
 void
