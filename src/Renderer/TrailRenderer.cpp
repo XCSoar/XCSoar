@@ -15,7 +15,12 @@
 #include "Screen/Layout.hpp"
 
 #ifdef ENABLE_OPENGL
+#include "ui/canvas/opengl/Program.hpp"
 #include "ui/canvas/opengl/Scope.hpp"
+#include "ui/canvas/opengl/Shaders.hpp"
+#include "ui/canvas/opengl/Triangulate.hpp"
+#include "ui/canvas/opengl/VertexPointer.hpp"
+#include "util/AllocatedArray.hxx"
 #endif
 
 #include <algorithm>
@@ -256,12 +261,14 @@ UseRibbonTrail(TrailSettings::Type type, bool scaled_trail) noexcept
   return scaled_trail && IsVarioLineMode(type);
 }
 
+#ifndef ENABLE_OPENGL
 [[gnu::const]]
 static PixelPoint
 RoundRibbonPoint(double x, double y) noexcept
 {
   return {int(std::lround(x)), int(std::lround(y))};
 }
+#endif
 
 [[gnu::pure]]
 static bool
@@ -1190,6 +1197,8 @@ TrailRenderer::Draw(Canvas &canvas, const TraceComputer &trace_computer,
                     const NMEAInfo &basic, const DerivedInfo &calculated,
                     const TrailSettings &settings) noexcept
 {
+  last_draw_stats.Reset();
+
   if (settings.length == TrailSettings::Length::OFF)
     return;
 
@@ -1413,6 +1422,33 @@ TrailRenderer::DrawRibbonPolyline(Canvas &canvas, unsigned color_index,
     return;
 
   const double half_width = GetRibbonHalfWidth(look, color_index);
+
+#ifdef ENABLE_OPENGL
+  /* One triangle strip per colour run (#3128).  Caps replace the
+     per-vertex DrawCircle join discs on the OpenGL path.  OpenGL
+     faded ribbon runs are drawn via RoundLines above; fade is kept
+     for the memory-canvas path and for callers that pass it. */
+  const unsigned line_width =
+    unsigned(std::max(1., std::ceil(half_width * 2.)));
+
+  static AllocatedArray<BulkPixelPoint> strip_buffer;
+  const unsigned strip_len =
+    LineToTriangles(pts, n, strip_buffer, line_width, false, true);
+  if (strip_len == 0)
+    return;
+
+  canvas.SelectNullPen();
+  OpenGL::solid_shader->Use();
+  if (fade > 0) {
+    const Brush brush(Faded(look.trail_pens[color_index].GetColor(),
+                            fade));
+    brush.Bind();
+  } else
+    look.trail_brushes[color_index].Bind();
+  const ScopeVertexPointer vp{strip_buffer.data()};
+  glDrawArrays(GL_TRIANGLE_STRIP, 0, GLsizei(strip_len));
+  ++last_draw_stats.ribbon_strip_draws;
+#else
   const unsigned join_radius = unsigned(std::ceil(half_width));
 
   canvas.SelectNullPen();
@@ -1449,6 +1485,7 @@ TrailRenderer::DrawRibbonPolyline(Canvas &canvas, unsigned color_index,
     };
 
     canvas.DrawPolygon(polygon, 4);
+    ++last_draw_stats.ribbon_quad_draws;
   }
 
   if (join_radius > 1) {
@@ -1458,6 +1495,7 @@ TrailRenderer::DrawRibbonPolyline(Canvas &canvas, unsigned color_index,
     for (unsigned i = 0; i < n; ++i)
       canvas.DrawCircle({pts[i].x, pts[i].y}, join_radius);
   }
+#endif
 }
 
 void
