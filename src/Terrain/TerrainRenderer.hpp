@@ -94,6 +94,15 @@ public:
   void SetQuantisationPixels(unsigned q) noexcept {
     raster_renderer.SetQuantisationPixels(q);
   }
+
+  void SetUseCpuHillshade(bool cpu) noexcept {
+    raster_renderer.SetUseCpuHillshade(cpu);
+  }
+
+  [[gnu::pure]]
+  bool IsShaderHillshade() const noexcept {
+    return raster_renderer.IsShaderHillshade();
+  }
 #endif
 
   /**
@@ -102,6 +111,13 @@ public:
    */
   bool Generate(const WindowProjection &map_projection,
                 const Angle sunazimuth);
+
+#ifdef ENABLE_OPENGL
+  /** Bake a changed shade before the screen framebuffer is used. */
+  void PrepareShade() const noexcept {
+    raster_renderer.PrepareShade();
+  }
+#endif
 
   void Draw(Canvas &canvas, const WindowProjection &projection) const {
     raster_renderer.Draw(canvas, projection);

@@ -27,6 +27,7 @@ struct ColorRampAlpha;
 
 #ifdef ENABLE_OPENGL
 class GLTexture;
+class GLFrameBuffer;
 #endif
 
 class RasterRenderer {
@@ -85,6 +86,8 @@ class RasterRenderer {
   std::unique_ptr<GLTexture> ramp_texture;
   std::unique_ptr<uint8_t[]> ramp_rgba;
   bool shader_hillshade = false;
+  /** --cpu-shade on RunTerrainRenderer: skip the hillshade shader. */
+  bool use_cpu_hillshade = false;
   bool ramp_texture_dirty = true;
   int sun_sx = 0, sun_sy = 0, sun_sz = 255;
   int contrast_for_draw = 65;
@@ -92,6 +95,39 @@ class RasterRenderer {
   double height_slope_factor_for_draw = 1;
   bool shading_for_draw = true;
   unsigned contour_div_for_draw = 0;
+
+  /* Baked shade.  The colour depends on the height texels and the
+     light, not on the screen, so a frame samples this texture.
+     A scroll rebakes only the new strip plus the neighbour margin. */
+  struct ShadeKey {
+    int sx = 0, sy = 0, sz = 0, contrast = 0;
+    unsigned height_scale = 0;
+    unsigned q = 0;
+    unsigned contour_div = 0;
+    unsigned contour_thickness = 0;
+    unsigned ramp_epoch = 0;
+    float slope = 0;
+    bool shading = false;
+
+    [[nodiscard]]
+    bool operator==(const ShadeKey &) const noexcept = default;
+  };
+
+  struct ShadeRect {
+    unsigned x, y, w, h;
+  };
+
+  static constexpr unsigned MAX_SHADE_RECTS = 8;
+
+  mutable std::unique_ptr<GLTexture> shade_texture;
+  mutable std::unique_ptr<GLFrameBuffer> shade_fbo;
+  mutable ShadeKey baked_key{};
+  mutable ShadeRect shade_rects[MAX_SHADE_RECTS]{};
+  mutable unsigned n_shade_rects = 0;
+  unsigned ramp_epoch = 0;
+  mutable bool shade_full = true;
+  mutable bool baked_valid = false;
+  mutable bool bake_unsupported = false;
 #endif
 
   HeightMatrix height_matrix;
@@ -178,6 +214,15 @@ public:
     return bounds;
   }
 
+  /**
+   * Use the CPU GenerateSlopeImage() path even on OpenGL (A/B tests).
+   */
+  void SetUseCpuHillshade(bool cpu) noexcept {
+    use_cpu_hillshade = cpu;
+    if (cpu)
+      shader_hillshade = false;
+  }
+
   [[gnu::pure]]
   bool IsShaderHillshade() const noexcept {
     return shader_hillshade;
@@ -196,9 +241,18 @@ public:
 
   /**
    * Contour interval as a height divisor (power of two), or 0 to
-   * disable.  Applied in the hillshade shader without a CPU rebuild.
+   * disable.  Refreshes the baked shade; the height grid stays.
    */
   void SetContourSpacing(unsigned contour_spacing) noexcept;
+
+  /**
+   * Write any pending shade into its texture.  Call this before
+   * drawing to the screen: binding the shade framebuffer mid-frame
+   * discards the on-screen picture on tile-based GPUs.
+   */
+  void PrepareShade() const noexcept {
+    BakeShade();
+  }
 #endif
 
   /**
@@ -309,6 +363,10 @@ private:
   void UploadRampTexture() noexcept;
   bool ScrollMap(const RasterMap &map, const GeoBounds &desired,
                  UnsignedPoint2D matrix_size) noexcept;
+  void MarkShadeFull() noexcept;
+  void MarkShadeRect(unsigned x, unsigned y,
+                     unsigned w, unsigned h) noexcept;
+  void BakeShade() const noexcept;
   void DrawHillshade(const WindowProjection &projection,
                      float alpha) const noexcept;
 #endif

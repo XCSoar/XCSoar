@@ -25,7 +25,9 @@
 #include "ui/canvas/opengl/Program.hpp"
 #include "ui/canvas/opengl/Attribute.hpp"
 #include "ui/canvas/opengl/VertexPointer.hpp"
+#include "ui/canvas/opengl/FrameBuffer.hpp"
 #include "ui/dim/BulkPoint.hpp"
+#include <glm/gtc/matrix_transform.hpp>
 #endif
 
 #include <algorithm> // for std::clamp()
@@ -43,10 +45,46 @@
  */
 static constexpr double PIXEL_SIZE_NORMAL_THRESHOLD = 3000.0;
 static constexpr double PIXEL_SIZE_LOW_ZOOM_THRESHOLD = 20000.0;
+/* One cell past this is a cliff and the ramp goes grey. */
+static constexpr double SLOPE_REFERENCE_METERS = 180.0;
 static constexpr double ZOOM_FACTOR_DIVISOR = 4250.0;
 static constexpr unsigned MAX_QUANTISATION_NEAR = 25;
 static constexpr unsigned MAX_QUANTISATION_LOW_ZOOM = 40;
 static constexpr double BOUNDS_SCALE_FACTOR = 1.5;
+
+/* Ground covered by one pen pixel.  pixel_size is one matrix
+   cell: one pen pixel on OpenGL, two framebuffer pixels on the
+   memory canvas, where the cell is not updated. */
+[[gnu::pure]]
+static double
+PenPixelMeters(double pixel_size,
+               unsigned quantisation_pixels) noexcept
+{
+  const unsigned pen = std::max(1u, Layout::ScalePenWidth(1));
+  const unsigned cell = std::max(1u, quantisation_pixels);
+  return pixel_size * double(pen) / double(cell);
+}
+
+/* Past 180 m per pen pixel, keep that pixel's slope scale.
+   The factor stays in matrix-cell metres. */
+[[gnu::pure]]
+static unsigned
+SlopeHeightFactor(double pixel_size, unsigned quantisation_pixels,
+                  unsigned q) noexcept
+{
+  const unsigned hsf = std::max(1u, static_cast<unsigned>(pixel_size));
+  if (PenPixelMeters(pixel_size, quantisation_pixels) >
+      SLOPE_REFERENCE_METERS) {
+    const unsigned pen = std::max(1u, Layout::ScalePenWidth(1));
+    const unsigned cell = std::max(1u, quantisation_pixels);
+    const unsigned cap = std::max(1u, static_cast<unsigned>(
+      SLOPE_REFERENCE_METERS * double(cell) / double(pen)));
+    return std::min(hsf, cap);
+  }
+
+  const unsigned qq = std::max(1u, q);
+  return std::min(hsf, std::max(1u, 8192u / (qq * qq)));
+}
 
 /** Keep slope neighbour sampling inside the height matrix. */
 static void
@@ -422,6 +460,21 @@ RasterRenderer::ScanMap(const RasterMap &map,
     quantisation_effective = 0;
   }
 
+  /* Shade across a few pen pixels, not the one-cell cliff. */
+  if (quantisation_effective > 0 && quantisation_pixels > 0) {
+    const double pen_meters =
+      PenPixelMeters(pixel_size, quantisation_pixels);
+    if (pen_meters > SLOPE_REFERENCE_METERS) {
+      const unsigned pen = std::max(1u, Layout::ScalePenWidth(1));
+      const unsigned cell = std::max(1u, quantisation_pixels);
+      const unsigned pen_steps = std::clamp(
+        static_cast<unsigned>(pen_meters / 40.0), 2u, 8u);
+      const unsigned facet = std::max(1u, pen_steps * pen / cell);
+      if (facet > quantisation_effective)
+        quantisation_effective = facet;
+    }
+  }
+
 #ifdef ENABLE_OPENGL
   height_scrolled = false;
   dirty_row_h = 0;
@@ -595,16 +648,15 @@ RasterRenderer::GenerateImage(bool do_shading,
   shading_for_draw = do_shading;
   {
     const unsigned q = std::max(1u, quantisation_effective);
-    const unsigned q_sq = q * q;
-    const unsigned max_hsf = std::max(1u, 8192u / q_sq);
     height_slope_factor_for_draw =
-      std::clamp(static_cast<unsigned>(pixel_size), 1u, max_hsf);
+      SlopeHeightFactor(pixel_size, quantisation_pixels, q);
   }
 
   /* Opaque terrain, shaded or the far-zoom ramp, is drawn in
      the shader.  A translucent weather ramp and a missing
      shader stay on the CPU bitmap. */
-  if ((do_shading || far_zoom) &&
+  if (!use_cpu_hillshade &&
+      (do_shading || far_zoom) &&
       OpenGL::hillshade_shader != nullptr &&
       !has_alpha &&
       height_matrix.GetSize().x > 0 && height_matrix.GetSize().y > 0) {
@@ -776,15 +828,9 @@ RasterRenderer::GenerateSlopeImage(unsigned height_scale,
     contour_pending[x] = {};
   }
 
-  const unsigned q_sq = quantisation_effective * quantisation_effective;
-  const unsigned max_height_slope_factor =
-    std::max(1u, 8192u / q_sq);
   const unsigned height_slope_factor =
-    std::clamp(static_cast<unsigned>(pixel_size), 1u,
-               /* upper limit avoids integer overflows in the "mag"
-                  formula; it effectively limits "dd2" so calculating
-                  its square will not overflow */
-               max_height_slope_factor);
+    SlopeHeightFactor(pixel_size, quantisation_pixels,
+                      quantisation_effective);
 
   const RawColor *oColorBuf = color_table + 64 * 256;
 
@@ -1074,6 +1120,32 @@ SetHillshadeProjection(const WindowProjection &projection,
 }
 
 static void
+SetHillshadeBlitProjection(const WindowProjection &projection,
+                           const GeoBounds &bounds) noexcept
+{
+  const Angle rot = projection.GetScreenAngle();
+  const PixelPoint origin = projection.GetScreenOrigin();
+  const GeoPoint center = projection.GetGeoLocation();
+  const double width = bounds.GetWidth().Radians();
+  const double height = bounds.GetHeight().Radians();
+
+  glUniform2f(OpenGL::hillshade_blit_screen_origin,
+              GLfloat(origin.x), GLfloat(origin.y));
+  glUniform2f(OpenGL::hillshade_blit_screen_rot,
+              GLfloat(rot.fastcosine()), GLfloat(rot.fastsine()));
+  glUniform1f(OpenGL::hillshade_blit_inv_draw_scale,
+              GLfloat(projection.PixelsToAngle(1).Radians()));
+  glUniform2f(OpenGL::hillshade_blit_geo_center,
+              GLfloat(center.latitude.Radians()),
+              GLfloat(center.longitude.Radians()));
+  glUniform4f(OpenGL::hillshade_blit_geo_bounds,
+              GLfloat(bounds.GetWest().Radians() + width * 0.5),
+              GLfloat(width > 0 ? 1.0 / width : 0),
+              GLfloat(bounds.GetNorth().Radians()),
+              GLfloat(height > 0 ? 1.0 / height : 0));
+}
+
+static void
 FillRampRgba(uint8_t *dest, const RawColor *table) noexcept
 {
   for (unsigned i = 0; i < 256 * 128; ++i) {
@@ -1109,6 +1181,9 @@ RasterRenderer::SetSunFromAzimuth(Angle sunazimuth, int brightness,
 void
 RasterRenderer::SetContourSpacing(unsigned contour_spacing) noexcept
 {
+  /* Same cutoff as GenerateImage(): far zoom is colour only. */
+  if (quantisation_effective == 0)
+    contour_spacing = 0;
   const ContourSpan contour =
     MakeContourSpan(contour_spacing, quantisation_pixels);
   contour_thickness = contour.thickness;
@@ -1186,6 +1261,7 @@ RasterRenderer::UploadHeightRect(unsigned x, unsigned y,
     glTexSubImage2D(GL_TEXTURE_2D, 0, GLint(dx), GLint(dy),
                     GLsizei(pw), GLsizei(ph),
                     GL_RGBA, GL_UNSIGNED_BYTE, height_upload.data());
+    MarkShadeRect(dx, dy, pw, ph);
   };
 
   piece(x, y, w0, h0, gx, gy);
@@ -1221,6 +1297,7 @@ RasterRenderer::UploadHeightTexture() noexcept
                                                  height_upload.data());
     height_origin_x = 0;
     height_origin_y = 0;
+    MarkShadeFull();
   } else if (edge) {
     const unsigned row_y = dirty_row_y;
     const unsigned row_h = dirty_row_h;
@@ -1241,6 +1318,7 @@ RasterRenderer::UploadHeightTexture() noexcept
     height_texture->Bind();
     glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, ps.width, ps.height,
                     GL_RGBA, GL_UNSIGNED_BYTE, height_upload.data());
+    MarkShadeFull();
   }
 
   height_texture->Bind();
@@ -1281,22 +1359,119 @@ RasterRenderer::UploadRampTexture() noexcept
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
   ramp_texture_dirty = false;
+  ++ramp_epoch;
 }
 
 void
-RasterRenderer::DrawHillshade(const WindowProjection &projection,
-                              float alpha) const noexcept
+RasterRenderer::MarkShadeFull() noexcept
 {
-  assert(bounds.IsValid());
-  assert(height_texture != nullptr);
-  assert(ramp_texture != nullptr);
+  shade_full = true;
+  n_shade_rects = 0;
+}
 
-  const BulkPixelPoint vertices[] = {
-    projection.GeoToScreen(bounds.GetNorthWest()),
-    projection.GeoToScreen(bounds.GetNorthEast()),
-    projection.GeoToScreen(bounds.GetSouthWest()),
-    projection.GeoToScreen(bounds.GetSouthEast()),
+void
+RasterRenderer::MarkShadeRect(unsigned x, unsigned y,
+                             unsigned w, unsigned h) noexcept
+{
+  if (w == 0 || h == 0 || shade_full)
+    return;
+
+  if (n_shade_rects == MAX_SHADE_RECTS) {
+    MarkShadeFull();
+    return;
+  }
+
+  shade_rects[n_shade_rects++] = {x, y, w, h};
+}
+
+void
+RasterRenderer::BakeShade() const noexcept
+{
+  if (bake_unsupported || height_texture == nullptr ||
+      ramp_texture == nullptr || OpenGL::hillshade_shader == nullptr ||
+      OpenGL::hillshade_blit_shader == nullptr)
+    return;
+
+  const auto matrix_size = height_matrix.GetSize();
+  if (matrix_size.x == 0 || matrix_size.y == 0)
+    return;
+
+  const ShadeKey key{
+    sun_sx, sun_sy, sun_sz, contrast_for_draw,
+    height_scale_for_draw,
+    std::max(1u, quantisation_effective),
+    contour_div_for_draw, contour_thickness, ramp_epoch,
+    float(height_slope_factor_for_draw),
+    shading_for_draw,
   };
+  const bool key_changed = !baked_valid || !(key == baked_key);
+  if (!key_changed && !shade_full && n_shade_rects == 0)
+    return;
+
+  const PixelSize ps{int(matrix_size.x), int(matrix_size.y)};
+  if (shade_texture == nullptr || shade_texture->GetSize() != ps) {
+    shade_texture = std::make_unique<GLTexture>(GL_RGBA, ps,
+                                                GL_RGBA, GL_UNSIGNED_BYTE);
+    shade_texture->Bind();
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    shade_full = true;
+    baked_valid = false;
+  }
+  if (shade_fbo == nullptr)
+    shade_fbo = std::make_unique<GLFrameBuffer>();
+
+  const PixelSize allocated = shade_texture->GetAllocatedSize();
+
+  GLint saved_viewport[4];
+  glGetIntegerv(GL_VIEWPORT, saved_viewport);
+  const glm::mat4 saved_projection = OpenGL::projection_matrix;
+  const PixelPoint saved_translate = OpenGL::translate;
+  const UnsignedPoint2D saved_viewport_size = OpenGL::viewport_size;
+  const GLboolean saved_scissor = glIsEnabled(GL_SCISSOR_TEST);
+  const GLboolean saved_blend = glIsEnabled(GL_BLEND);
+  if (saved_scissor)
+    glDisable(GL_SCISSOR_TEST);
+  if (saved_blend)
+    glDisable(GL_BLEND);
+
+  const auto restore = [&]() noexcept {
+    GLFrameBuffer::Unbind();
+    glViewport(saved_viewport[0], saved_viewport[1],
+               saved_viewport[2], saved_viewport[3]);
+    OpenGL::projection_matrix = saved_projection;
+    OpenGL::translate = saved_translate;
+    OpenGL::viewport_size = saved_viewport_size;
+    OpenGL::UpdateShaderProjectionMatrix();
+    OpenGL::UpdateShaderTranslate();
+    if (saved_scissor)
+      glEnable(GL_SCISSOR_TEST);
+    if (saved_blend)
+      glEnable(GL_BLEND);
+    OpenGL::hillshade_shader->Use();
+    glUniform1f(OpenGL::hillshade_bake_uv, 0.f);
+  };
+
+  /* The shade texture may still be bound from the previous blit.
+     A texture cannot be sampled and attached at the same time. */
+  glActiveTexture(GL_TEXTURE0);
+  glBindTexture(GL_TEXTURE_2D, 0);
+  shade_fbo->Bind();
+  shade_texture->AttachFramebuffer(FBO::COLOR_ATTACHMENT0);
+  if (glCheckFramebufferStatus(FBO::FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+    bake_unsupported = true;
+    baked_valid = false;
+    restore();
+    return;
+  }
+
+  glViewport(0, 0, GLsizei(allocated.width), GLsizei(allocated.height));
+  OpenGL::viewport_size = {allocated.width, allocated.height};
+  OpenGL::translate = {0, 0};
+  OpenGL::projection_matrix = glm::ortho<float>(
+    0.f, float(allocated.width), 0.f, float(allocated.height), -1.f, 1.f);
+  OpenGL::UpdateShaderProjectionMatrix();
+  OpenGL::UpdateShaderTranslate();
 
   glActiveTexture(GL_TEXTURE0);
   height_texture->Bind();
@@ -1305,11 +1480,8 @@ RasterRenderer::DrawHillshade(const WindowProjection &projection,
   glActiveTexture(GL_TEXTURE0);
 
   OpenGL::hillshade_shader->Use();
+  glUniform1f(OpenGL::hillshade_bake_uv, 1.f);
 
-  const PixelSize allocated = height_texture->GetAllocatedSize();
-  const auto matrix_size = height_matrix.GetSize();
-  const GLfloat x1 = GLfloat(matrix_size.x) / allocated.width;
-  const GLfloat y1 = GLfloat(matrix_size.y) / allocated.height;
   const unsigned q = std::max(1u, quantisation_effective);
   glUniform2f(OpenGL::hillshade_texel_step,
               GLfloat(q) / allocated.width,
@@ -1329,17 +1501,177 @@ RasterRenderer::DrawHillshade(const WindowProjection &projection,
   glUniform2f(OpenGL::hillshade_height_origin,
               GLfloat(height_origin_x) / GLfloat(allocated.width),
               GLfloat(height_origin_y) / GLfloat(allocated.height));
-  glUniform2f(OpenGL::hillshade_height_span, x1, y1);
+  glUniform2f(OpenGL::hillshade_height_span,
+              GLfloat(matrix_size.x) / allocated.width,
+              GLfloat(matrix_size.y) / allocated.height);
   glUniform1f(OpenGL::hillshade_contour_div,
               GLfloat(contour_div_for_draw));
   glUniform1f(OpenGL::hillshade_contour_thickness,
               GLfloat(std::min(contour_thickness, 7u)));
 
-  /* The fragment shader maps each pixel with the same projection
-     as airspace.  This quad only has to cover the bounds.  The
-     texcoord split is the fallback for a GPU without fragment
-     highp, so a scrolled height ring still meets. */
-  SetHillshadeProjection(projection, bounds);
+  const float inv_w = 1.f / float(allocated.width);
+  const float inv_h = 1.f / float(allocated.height);
+  const auto bake_rect = [&](unsigned x, unsigned y,
+                             unsigned w, unsigned h) noexcept {
+    if (w == 0 || h == 0)
+      return;
+
+    const FloatPoint2D pos[4] = {
+      {float(x), float(y)},
+      {float(x + w), float(y)},
+      {float(x), float(y + h)},
+      {float(x + w), float(y + h)},
+    };
+    const GLfloat uv[8] = {
+      x * inv_w, y * inv_h,
+      (x + w) * inv_w, y * inv_h,
+      x * inv_w, (y + h) * inv_h,
+      (x + w) * inv_w, (y + h) * inv_h,
+    };
+    const ScopeVertexPointer vp(pos);
+    glEnableVertexAttribArray(OpenGL::Attribute::TEXCOORD);
+    glVertexAttribPointer(OpenGL::Attribute::TEXCOORD, 2, GL_FLOAT,
+                          GL_FALSE, 0, uv);
+    glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+    glDisableVertexAttribArray(OpenGL::Attribute::TEXCOORD);
+  };
+
+  const unsigned mw = matrix_size.x;
+  const unsigned mh = matrix_size.y;
+  unsigned pad = 1;
+  if (quantisation_effective > 0)
+    pad = std::max(pad, quantisation_effective);
+  if (contour_div_for_draw > 0)
+    pad = std::max(pad, std::max(1u, contour_thickness));
+
+  const bool full = key_changed || shade_full || n_shade_rects == 0;
+#ifdef STOP_WATCH
+  LogFmt("Terrain bake {} {}x{} pad={}",
+         full ? "full" : "strip", mw, mh, full ? 0 : pad);
+#endif
+  if (full) {
+    bake_rect(0, 0, mw, mh);
+  } else {
+    for (unsigned i = 0; i < n_shade_rects; ++i) {
+      const ShadeRect r = shade_rects[i];
+      int x0 = int(r.x) - int(pad);
+      int y0 = int(r.y) - int(pad);
+      int x1 = int(r.x) + int(r.w) + int(pad);
+      int y1 = int(r.y) + int(r.h) + int(pad);
+      if (x1 - x0 >= int(mw)) {
+        x0 = 0;
+        x1 = int(mw);
+      }
+      if (y1 - y0 >= int(mh)) {
+        y0 = 0;
+        y1 = int(mh);
+      }
+
+      const auto along = [](int a, int b, int n, auto &&emit) {
+        if (b <= a)
+          return;
+        if (a < 0) {
+          emit(0, b);
+          emit(n + a, n);
+        } else if (b > n) {
+          emit(a, n);
+          emit(0, b - n);
+        } else {
+          emit(a, b);
+        }
+      };
+      along(x0, x1, int(mw), [&](int xa, int xb) {
+        along(y0, y1, int(mh), [&](int ya, int yb) {
+          bake_rect(unsigned(xa), unsigned(ya),
+                    unsigned(xb - xa), unsigned(yb - ya));
+        });
+      });
+    }
+  }
+
+  baked_key = key;
+  baked_valid = true;
+  shade_full = false;
+  n_shade_rects = 0;
+  restore();
+}
+
+void
+RasterRenderer::DrawHillshade(const WindowProjection &projection,
+                              float alpha) const noexcept
+{
+  assert(bounds.IsValid());
+  assert(height_texture != nullptr);
+  assert(ramp_texture != nullptr);
+
+  BakeShade();
+
+  const BulkPixelPoint vertices[] = {
+    projection.GeoToScreen(bounds.GetNorthWest()),
+    projection.GeoToScreen(bounds.GetNorthEast()),
+    projection.GeoToScreen(bounds.GetSouthWest()),
+    projection.GeoToScreen(bounds.GetSouthEast()),
+  };
+
+  const PixelSize allocated = height_texture->GetAllocatedSize();
+  const auto matrix_size = height_matrix.GetSize();
+  const GLfloat x1 = GLfloat(matrix_size.x) / allocated.width;
+  const GLfloat y1 = GLfloat(matrix_size.y) / allocated.height;
+  const bool blit = baked_valid && shade_texture != nullptr &&
+    OpenGL::hillshade_blit_shader != nullptr;
+
+  glActiveTexture(GL_TEXTURE0);
+  if (blit)
+    shade_texture->Bind();
+  else
+    height_texture->Bind();
+
+  if (blit) {
+    OpenGL::hillshade_blit_shader->Use();
+    glUniform2f(OpenGL::hillshade_blit_height_origin,
+                GLfloat(height_origin_x) / GLfloat(allocated.width),
+                GLfloat(height_origin_y) / GLfloat(allocated.height));
+    glUniform2f(OpenGL::hillshade_blit_height_span, x1, y1);
+    SetHillshadeBlitProjection(projection, bounds);
+  } else {
+    glActiveTexture(GL_TEXTURE1);
+    ramp_texture->Bind();
+    glActiveTexture(GL_TEXTURE0);
+
+    OpenGL::hillshade_shader->Use();
+
+    const unsigned q = std::max(1u, quantisation_effective);
+    glUniform2f(OpenGL::hillshade_texel_step,
+                GLfloat(q) / allocated.width,
+                GLfloat(q) / allocated.height);
+    glUniform3f(OpenGL::hillshade_sun,
+                GLfloat(sun_sx), GLfloat(sun_sy), GLfloat(sun_sz));
+    glUniform1f(OpenGL::hillshade_contrast, GLfloat(contrast_for_draw));
+    glUniform1f(OpenGL::hillshade_height_slope_factor,
+                GLfloat(height_slope_factor_for_draw));
+    glUniform1f(OpenGL::hillshade_height_div,
+                GLfloat(1u << height_scale_for_draw));
+    glUniform1f(OpenGL::hillshade_q, GLfloat(q));
+    glUniform1f(OpenGL::hillshade_do_shading, shading_for_draw ? 1.f : 0.f);
+    glUniform2f(OpenGL::hillshade_height_texel,
+                1.f / GLfloat(allocated.width),
+                1.f / GLfloat(allocated.height));
+    glUniform2f(OpenGL::hillshade_height_origin,
+                GLfloat(height_origin_x) / GLfloat(allocated.width),
+                GLfloat(height_origin_y) / GLfloat(allocated.height));
+    glUniform2f(OpenGL::hillshade_height_span, x1, y1);
+    glUniform1f(OpenGL::hillshade_contour_div,
+                GLfloat(contour_div_for_draw));
+    glUniform1f(OpenGL::hillshade_contour_thickness,
+                GLfloat(std::min(contour_thickness, 7u)));
+    glUniform1f(OpenGL::hillshade_bake_uv, 0.f);
+
+    /* The fragment shader maps each pixel with the same projection
+       as airspace.  This quad only has to cover the bounds.  The
+       texcoord split is the fallback for a GPU without fragment
+       highp, so a scrolled height ring still meets. */
+    SetHillshadeProjection(projection, bounds);
+  }
 
   const auto draw_pieces = [&]() {
     if (height_origin_x == 0 && height_origin_y == 0) {
