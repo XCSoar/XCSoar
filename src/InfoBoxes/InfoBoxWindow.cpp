@@ -20,6 +20,10 @@
 #include "Asset.hpp"
 #include "Hardware/CPU.hpp"
 
+#ifdef ENABLE_OPENGL
+#include "ui/canvas/custom/Cache.hpp"
+#endif
+
 #include <algorithm>
 
 /** timeout of infobox focus */
@@ -53,6 +57,37 @@ InfoBoxWindow::SetTitle(const char *_title)
   Invalidate(title_rect);
 }
 
+#ifdef ENABLE_OPENGL
+void
+InfoBoxWindow::DrawOwnedText(Canvas &canvas, PixelPoint p,
+                             PixelSize clip, const Font &font,
+                             std::string_view text,
+                             OwnedText &owned) noexcept
+{
+  if (text.empty()) {
+    owned.Clear();
+    return;
+  }
+
+  const unsigned generation = TextCache::GetGeneration();
+  if (owned.texture == nullptr ||
+      owned.font != &font ||
+      owned.text != text ||
+      owned.generation != generation) {
+    owned.Clear();
+    owned.texture = TextCache::CreateTexture(font, text);
+    if (owned.texture == nullptr)
+      return;
+
+    owned.font = &font;
+    owned.text = text;
+    owned.generation = generation;
+  }
+
+  canvas.DrawAlphaTexture(p, clip, *owned.texture);
+}
+#endif
+
 void
 InfoBoxWindow::PaintTitle(Canvas &canvas)
 {
@@ -77,7 +112,13 @@ InfoBoxWindow::PaintTitle(Canvas &canvas)
   int x = std::max(1, title_rect.left + halftextwidth);
   int y = title_rect.top;
 
+#ifdef ENABLE_OPENGL
+  DrawOwnedText(canvas, {x, y},
+                {canvas.GetWidth() - x, canvas.GetHeight() - y},
+                font, data.title, title_text);
+#else
   canvas.TextAutoClipped({x, y}, data.title);
+#endif
 
   if (settings.border_style == InfoBoxSettings::BorderStyle::TAB &&
       halftextwidth > Layout::Scale(3)) {
@@ -116,13 +157,15 @@ InfoBoxWindow::PaintValue(Canvas &canvas, [[maybe_unused]] Color background_colo
 
   canvas.SetTextColor(look.GetValueColor(data.value_color));
 
-  canvas.Select(look.value_font);
-  int ascent_height = look.value_font.GetAscentHeight();
+  const Font *value_font = &look.value_font;
+  canvas.Select(*value_font);
+  int ascent_height = value_font->GetAscentHeight();
 
   PixelSize value_size = canvas.CalcTextSize(data.value);
   if (unsigned(value_size.width + unit_width) > value_rect.GetWidth()) {
-    canvas.Select(look.small_value_font);
-    ascent_height = look.small_value_font.GetAscentHeight();
+    value_font = &look.small_value_font;
+    canvas.Select(*value_font);
+    ascent_height = value_font->GetAscentHeight();
     value_size = canvas.CalcTextSize(data.value);
   }
 
@@ -132,7 +175,14 @@ InfoBoxWindow::PaintValue(Canvas &canvas, [[maybe_unused]] Color background_colo
   if (value_p.x < 0)
     value_p.x = 0;
 
+#ifdef ENABLE_OPENGL
+  DrawOwnedText(canvas, value_p,
+                {canvas.GetWidth() - value_p.x,
+                 canvas.GetHeight() - value_p.y},
+                *value_font, data.value, value_text);
+#else
   canvas.TextAutoClipped(value_p, data.value);
+#endif
 
   if (unit_width != 0) {
     const int unit_height =
@@ -164,7 +214,13 @@ InfoBoxWindow::PaintComment(Canvas &canvas)
                    (comment_rect.left + comment_rect.right - (int)tsize.width) / 2);
   int y = comment_rect.top;
 
+#ifdef ENABLE_OPENGL
+  DrawOwnedText(canvas, {x, y},
+                {canvas.GetWidth() - x, canvas.GetHeight() - y},
+                font, data.comment, comment_text);
+#else
   canvas.TextAutoClipped({x, y}, data.comment);
+#endif
 }
 
 void
@@ -354,6 +410,11 @@ InfoBoxWindow::OnDestroy() noexcept
 {
   focus_timer.Cancel();
   long_press_timer.Cancel();
+#ifdef ENABLE_OPENGL
+  title_text.Clear();
+  value_text.Clear();
+  comment_text.Clear();
+#endif
   PaintWindow::OnDestroy();
 }
 

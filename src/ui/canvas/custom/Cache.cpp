@@ -117,17 +117,8 @@ struct RenderedText {
   RenderedText(const RenderedText &other) = delete;
 
 #ifdef ENABLE_OPENGL
-#if defined(USE_FREETYPE) || defined(USE_APPKIT) || defined(USE_UIKIT)
-  RenderedText(PixelSize size, const uint8_t *buffer) noexcept
-    :texture(new GLTexture(GL_ALPHA, size,
-                           GL_ALPHA, GL_UNSIGNED_BYTE,
-                           buffer))
-  {
-  }
-#elif defined(ANDROID)
   RenderedText(std::unique_ptr<GLTexture> &&_texture) noexcept
     :texture(std::move(_texture)) {}
-#endif
 #else
   RenderedText(PixelSize _size, std::unique_ptr<uint8_t[]> &&_data) noexcept
     :data(std::move(_data)), size(_size) {}
@@ -166,6 +157,56 @@ static Mutex text_cache_mutex;
 
 static StaticCache<TextCacheKey, PixelSize, 1024u, 701u, TextCacheKey::Hash> size_cache;
 static StaticCache<TextCacheKey, RenderedText, 1000u, 997u, TextCacheKey::Hash> text_cache;
+
+#ifdef ENABLE_OPENGL
+static unsigned texture_generation;
+
+[[nodiscard]]
+static std::unique_ptr<GLTexture>
+RenderTexture(const Font &font, std::string_view text) noexcept
+{
+#if defined(USE_FREETYPE) || defined(USE_APPKIT) || defined(USE_UIKIT)
+  const PixelSize size = font.TextSize(text);
+  const std::size_t buffer_size = Font::BufferSize(size);
+  if (buffer_size == 0)
+    return {};
+
+  std::unique_ptr<uint8_t[]> buffer{new uint8_t[buffer_size]};
+  font.Render(text, size, buffer.get());
+  glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+  return std::make_unique<GLTexture>(GL_ALPHA, size,
+                                     GL_ALPHA, GL_UNSIGNED_BYTE,
+                                     buffer.get());
+#elif defined(ANDROID)
+  return font.TextTextureGL(text);
+#else
+#error No font renderer
+#endif
+}
+
+unsigned
+TextCache::GetGeneration() noexcept
+{
+  return texture_generation;
+}
+
+std::unique_ptr<GLTexture>
+TextCache::CreateTexture(const Font &font,
+                         std::string_view text) noexcept
+{
+#ifdef _WIN32
+  assert(GetCurrentThreadId() == OpenGL::thread);
+#else
+  assert(pthread_equal(pthread_self(), OpenGL::thread));
+#endif
+  assert(font.IsDefined());
+
+  if (text.empty())
+    return {};
+
+  return RenderTexture(font, text);
+}
+#endif
 
 #ifndef NDEBUG
 static constexpr auto TEXT_CACHE_STATS_PERIOD = std::chrono::seconds{2};
@@ -342,29 +383,22 @@ TextCache::Get(const Font &font, std::string_view text) noexcept
 
   /* render the text into a OpenGL texture */
 
-#if defined(USE_FREETYPE) || defined(USE_APPKIT) || defined(USE_UIKIT)
-  std::string_view text2 = text;
-  PixelSize size = font.TextSize(text2);
-  size_t buffer_size = font.BufferSize(size);
-  if (buffer_size == 0)
-    return nullptr;
-
-  std::unique_ptr<uint8_t[]> buffer{new uint8_t[buffer_size]};
-
-  font.Render(text2, size, buffer.get());
 #ifdef ENABLE_OPENGL
-  glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-  RenderedText rt(size, buffer.get());
-#else
-  RenderedText rt(size, std::move(buffer));
-#endif
-
-#elif defined(ANDROID)
-  auto texture = font.TextTextureGL(text);
+  auto texture = RenderTexture(font, text);
   if (!texture)
     return nullptr;
 
   RenderedText rt{std::move(texture)};
+#elif defined(USE_FREETYPE) || defined(USE_APPKIT) || defined(USE_UIKIT)
+  std::string_view text2 = text;
+  PixelSize size = font.TextSize(text2);
+  size_t buffer_size = Font::BufferSize(size);
+  if (buffer_size == 0)
+    return nullptr;
+
+  std::unique_ptr<uint8_t[]> buffer{new uint8_t[buffer_size]};
+  font.Render(text2, size, buffer.get());
+  RenderedText rt(size, std::move(buffer));
 #else
 #error No font renderer
 #endif
@@ -403,6 +437,10 @@ TextCache::Flush() noexcept
 
 #ifndef ENABLE_OPENGL
   const std::lock_guard lock{text_cache_mutex};
+#endif
+
+#ifdef ENABLE_OPENGL
+  ++texture_generation;
 #endif
 
 #ifndef NDEBUG

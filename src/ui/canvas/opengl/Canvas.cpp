@@ -649,17 +649,39 @@ Canvas::DrawClippedText(PixelPoint p, PixelSize size,
   if (texture == nullptr)
     return;
 
-  if (texture->GetHeight() < size.height)
-    size.height = texture->GetHeight();
-  if (texture->GetWidth() < size.width)
-    size.width = texture->GetWidth();
+  DrawAlphaTexture(p, size, *texture);
+}
+
+void
+Canvas::DrawAlphaTexture(PixelPoint p, GLTexture &texture) noexcept
+{
+  assert(offset == OpenGL::translate);
 
   PrepareColoredAlphaTexture(text_color);
 
   const ScopeAlphaBlend alpha_blend;
 
-  texture->Bind();
-  texture->Draw({p, size}, PixelRect{size});
+  texture.Bind();
+  texture.Draw(p);
+}
+
+void
+Canvas::DrawAlphaTexture(PixelPoint p, PixelSize size,
+                         GLTexture &texture) noexcept
+{
+  assert(offset == OpenGL::translate);
+
+  if (texture.GetHeight() < size.height)
+    size.height = texture.GetHeight();
+  if (texture.GetWidth() < size.width)
+    size.width = texture.GetWidth();
+
+  PrepareColoredAlphaTexture(text_color);
+
+  const ScopeAlphaBlend alpha_blend;
+
+  texture.Bind();
+  texture.Draw({p, size}, PixelRect{size});
 }
 
 void
