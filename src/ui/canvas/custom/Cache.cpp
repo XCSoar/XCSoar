@@ -6,6 +6,7 @@
 #include "util/StaticCache.hxx"
 #include "util/StringCompare.hxx"
 #include "util/StringAPI.hxx"
+#include "util/UTF8.hpp"
 
 #ifdef ENABLE_OPENGL
 #include "ui/canvas/opengl/Texture.hpp"
@@ -14,6 +15,12 @@
 #include "thread/Mutex.hxx"
 #endif
 
+#ifndef NDEBUG
+#include "LogFile.hpp"
+#include "time/PeriodClock.hpp"
+#endif
+
+#include <cstring>
 #include <string_view>
 #include <cassert>
 #include <memory>
@@ -160,6 +167,86 @@ static Mutex text_cache_mutex;
 static StaticCache<TextCacheKey, PixelSize, 1024u, 701u, TextCacheKey::Hash> size_cache;
 static StaticCache<TextCacheKey, RenderedText, 1000u, 997u, TextCacheKey::Hash> text_cache;
 
+#ifndef NDEBUG
+static constexpr auto TEXT_CACHE_STATS_PERIOD = std::chrono::seconds{2};
+static constexpr unsigned MISS_SAMPLE_N = 8;
+static constexpr unsigned MISS_SAMPLE_CHARS = 40;
+
+struct TextCacheStatsState {
+  PeriodClock log_clock;
+  unsigned get_hits = 0;
+  unsigned get_misses = 0;
+  unsigned puts = 0;
+  unsigned evicts = 0;
+  unsigned size_hits = 0;
+  unsigned size_misses = 0;
+  unsigned size_puts = 0;
+  unsigned size_evicts = 0;
+  unsigned flush_count = 0;
+  char miss_samples[MISS_SAMPLE_N][MISS_SAMPLE_CHARS]{};
+  unsigned miss_sample_i = 0;
+  unsigned miss_sample_n = 0;
+
+  void NoteMiss(std::string_view text) noexcept {
+    char *slot = miss_samples[miss_sample_i];
+    const std::size_t n =
+      TruncateStringUTF8(text, MISS_SAMPLE_CHARS - 1);
+    std::memcpy(slot, text.data(), n);
+    slot[n] = '\0';
+    miss_sample_i = (miss_sample_i + 1) % MISS_SAMPLE_N;
+    if (miss_sample_n < MISS_SAMPLE_N)
+      ++miss_sample_n;
+  }
+
+  void ResetPeriod() noexcept {
+    get_hits = get_misses = puts = evicts = 0;
+    size_hits = size_misses = size_puts = size_evicts = 0;
+    miss_sample_i = 0;
+    miss_sample_n = 0;
+  }
+
+  void MaybeLog(bool text_full, bool size_full) noexcept {
+    if (!log_clock.CheckUpdate(TEXT_CACHE_STATS_PERIOD))
+      return;
+
+    const unsigned gets = get_hits + get_misses;
+    const unsigned sizes = size_hits + size_misses;
+    const double hit_pct =
+      gets > 0 ? 100.0 * get_hits / gets : 0;
+    const double size_hit_pct =
+      sizes > 0 ? 100.0 * size_hits / sizes : 0;
+
+    LogFmt("TextCache: {:.1f}s get hit/miss={}/{} ({:.0f}%) "
+           "put={} evict={} full={}  size hit/miss={}/{} ({:.0f}%) "
+           "put={} evict={} full={}  flush={}",
+           std::chrono::duration<double>(TEXT_CACHE_STATS_PERIOD).count(),
+           get_hits, get_misses, hit_pct,
+           puts, evicts, text_full ? 1 : 0,
+           size_hits, size_misses, size_hit_pct,
+           size_puts, size_evicts, size_full ? 1 : 0,
+           flush_count);
+
+    if (miss_sample_n > 0) {
+      /* oldest first within the current window */
+      const unsigned start =
+        miss_sample_n < MISS_SAMPLE_N
+          ? 0
+          : miss_sample_i;
+      for (unsigned i = 0; i < miss_sample_n; ++i) {
+        const unsigned idx = (start + i) % MISS_SAMPLE_N;
+        LogFmt("TextCache: miss sample: \"{}\"",
+               miss_samples[idx]);
+      }
+    }
+
+    flush_count = 0;
+    ResetPeriod();
+  }
+};
+
+static TextCacheStatsState text_cache_stats;
+#endif
+
 PixelSize
 TextCache::GetSize(const Font &font, std::string_view text) noexcept
 {
@@ -168,13 +255,33 @@ TextCache::GetSize(const Font &font, std::string_view text) noexcept
 #endif
 
   TextCacheKey key(font, text);
-  if (const PixelSize *cached = size_cache.Get(key))
+  if (const PixelSize *cached = size_cache.Get(key)) {
+#ifndef NDEBUG
+    ++text_cache_stats.size_hits;
+    text_cache_stats.MaybeLog(text_cache.IsFull(),
+                              size_cache.IsFull());
+#endif
     return *cached;
+  }
+
+#ifndef NDEBUG
+  ++text_cache_stats.size_misses;
+#endif
 
   PixelSize size = font.TextSize(text);
 
-  if (key.Allocate())
+  if (key.Allocate()) {
+#ifndef NDEBUG
+    if (size_cache.IsFull())
+      ++text_cache_stats.size_evicts;
+    ++text_cache_stats.size_puts;
+#endif
     size_cache.Put(std::move(key), size);
+  }
+#ifndef NDEBUG
+  text_cache_stats.MaybeLog(text_cache.IsFull(),
+                            size_cache.IsFull());
+#endif
   return size;
 }
 
@@ -219,8 +326,19 @@ TextCache::Get(const Font &font, std::string_view text) noexcept
   const std::lock_guard lock{text_cache_mutex};
 #endif
 
-  if (const RenderedText *cached = text_cache.Get(key))
+  if (const RenderedText *cached = text_cache.Get(key)) {
+#ifndef NDEBUG
+    ++text_cache_stats.get_hits;
+    text_cache_stats.MaybeLog(text_cache.IsFull(),
+                              size_cache.IsFull());
+#endif
     return *cached;
+  }
+
+#ifndef NDEBUG
+  ++text_cache_stats.get_misses;
+  text_cache_stats.NoteMiss(text);
+#endif
 
   /* render the text into a OpenGL texture */
 
@@ -253,8 +371,19 @@ TextCache::Get(const Font &font, std::string_view text) noexcept
 
   Result result = rt;
 
-  if (key.Allocate())
+  if (key.Allocate()) {
+#ifndef NDEBUG
+    if (text_cache.IsFull())
+      ++text_cache_stats.evicts;
+    ++text_cache_stats.puts;
+#endif
     text_cache.Put(std::move(key), std::move(rt));
+  }
+
+#ifndef NDEBUG
+  text_cache_stats.MaybeLog(text_cache.IsFull(),
+                            size_cache.IsFull());
+#endif
 
   /* done */
 
@@ -274,6 +403,10 @@ TextCache::Flush() noexcept
 
 #ifndef ENABLE_OPENGL
   const std::lock_guard lock{text_cache_mutex};
+#endif
+
+#ifndef NDEBUG
+  ++text_cache_stats.flush_count;
 #endif
 
   size_cache.Clear();
