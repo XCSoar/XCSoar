@@ -1,4 +1,8 @@
 Version 7.47 - not yet released
+* Linux
+  - add signed AppImages for x86_64, aarch64 and 32-bit ARM, and
+    Fedora and openSUSE packages. Download them from the Open Build
+    Service #3522
 * glide computer
   - remember water ballast, crew weight, and bugs when XCSoar is
     restarted during a flight. Startup asks before restoring and
@@ -174,6 +178,10 @@ Version 7.47 - not yet released
   - XCSoar Cloud server: ignore a fix that arrives after a newer one
     from the same pilot, and send the fix time with Cloud traffic
     #3518
+  - send live tracks to LiveTrack24 again over its current interface.
+    Positions are only sent with a LiveTrack24 account, at most every
+    5 seconds; the pilot chooses who can see the track, and the server
+    choice is gone #3467
 * FLARM
   - send your position to the Open Glider Network through the XCSoar
     Cloud, so it joins the OGN track of your FLARM where no receiver

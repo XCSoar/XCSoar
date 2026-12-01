@@ -12991,3 +12991,26 @@ msgstr ""
 
 msgid "Sim"
 msgstr ""
+
+#, no-c-format
+msgid "Public"
+msgstr "Публичный"
+#, no-c-format
+msgid "Everybody can see the track."
+msgstr "Трек виден всем."
+#, no-c-format
+msgid "Friends only"
+msgstr "Только друзья"
+#, no-c-format
+msgid "Only your LiveTrack24 friends can see the track."
+msgstr "Трек виден только вашим друзьям в LiveTrack24."
+#, no-c-format
+msgid "Private"
+msgstr "Личный"
+#, no-c-format
+msgid "Only you can see the track."
+msgstr "Трек виден только вам."
+msgid "Your LiveTrack24 account.  Without an account, no position is sent."
+msgstr "Ваша учётная запись LiveTrack24. Без неё положение не отправляется."
+msgid "Who can see your track on LiveTrack24."
+msgstr "Кто может видеть ваш трек на LiveTrack24."

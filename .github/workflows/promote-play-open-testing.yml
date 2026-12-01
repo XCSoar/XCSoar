@@ -31,7 +31,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '4.0.9'
+          ruby-version: '4.0.10'
 
       - name: Install Fastlane
         run: gem install fastlane -v "$(tr -d '[:space:]' < .fastlane-version)" --no-document
@@ -49,3 +49,11 @@ jobs:
       - name: Remove key
         if: always()
         run: rm -f play-key.json
+
+  obs-testing:
+    # The weekly Linux testing build on OBS, from master.
+    if: github.repository == 'XCSoar/XCSoar' && github.ref == 'refs/heads/master'
+    uses: ./.github/workflows/obs.yml
+    with:
+      channel: testing
+    secrets: inherit
