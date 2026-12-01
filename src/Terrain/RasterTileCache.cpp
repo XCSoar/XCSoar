@@ -11,6 +11,7 @@ extern "C" {
 #include "jasper/jas_seq.h"
 }
 
+#include <cstddef>
 #include <stdexcept>
 
 #include <string.h>
@@ -208,13 +209,54 @@ RasterTileCache::GetInterpolatedHeight(RasterLocation l) const noexcept
                                RasterTraits::ToStep(l.y)});
 }
 
-void
+
+/**
+ * True when overview+step fit @p max_bytes without wrapping on
+ * 32-bit size_t.  A malformed header of 1M×1M would otherwise make
+ * the product overflow to zero and pass a naive budget check.
+ */
+static bool
+CoarseGridBytesOK(UnsignedPoint2D size, std::size_t max_bytes) noexcept
+{
+  const std::size_t ow = RasterTraits::ToOverviewCeil(size.x);
+  const std::size_t oh = RasterTraits::ToOverviewCeil(size.y);
+  const std::size_t sw = RasterTraits::ToStepCeil(size.x);
+  const std::size_t sh = RasterTraits::ToStepCeil(size.y);
+
+  if (ow == 0 || oh == 0 || sw == 0 || sh == 0)
+    return false;
+  if (ow > SIZE_MAX / oh || sw > SIZE_MAX / sh)
+    return false;
+
+  const std::size_t overview_n = ow * oh;
+  const std::size_t step_n = sw * sh;
+  if (overview_n > SIZE_MAX - step_n)
+    return false;
+
+  const std::size_t cells = overview_n + step_n;
+  if (cells > SIZE_MAX / sizeof(TerrainHeight))
+    return false;
+
+  return cells * sizeof(TerrainHeight) <= max_bytes;
+}
+
+bool
 RasterTileCache::SetSize(UnsignedPoint2D _size,
                          Point2D<uint_least16_t> _tile_size,
                          UnsignedPoint2D _n_tiles) noexcept
 {
   size = _size;
   tile_size = _tile_size;
+
+  if (!CoarseGridBytesOK(size, MAX_COARSE_GRID_BYTES)) {
+    /* Leave empty rather than allocating an oversized grid. */
+    size = {0, 0};
+    overview.Reset();
+    step.Reset();
+    overview_size_fine = {0, 0};
+    tiles.GrowDiscard(0, 0);
+    return false;
+  }
 
   /* round the overview size up, because PutOverviewTile() does the
      same */
@@ -225,6 +267,7 @@ RasterTileCache::SetSize(UnsignedPoint2D _size,
   overview_size_fine = size << RasterTraits::SUBPIXEL_BITS;
 
   tiles.GrowDiscard(_n_tiles.x, _n_tiles.y);
+  return true;
 }
 
 void
@@ -346,7 +389,8 @@ RasterTileCache::LoadCache(BufferedReader &r)
       header.bounds.IsEmpty())
     throw std::runtime_error("Malformed terrain cache header");
 
-  SetSize(header.size, header.tile_size, header.n_tiles);
+  if (!SetSize(header.size, header.tile_size, header.n_tiles))
+    throw std::runtime_error("Terrain cache grids exceed size budget");
   bounds = header.bounds;
   if (!bounds.IsValid())
     throw std::runtime_error("Malformed terrain cache bounds");

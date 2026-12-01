@@ -36,6 +36,14 @@ class RasterTileCache {
 #endif
 
   /**
+   * Shared resident size for the overview and step grids.  Cubieboard
+   * 2 / Pi 3 share about 1 GB with the system; keep the coarse DEM
+   * caches well under a quarter of that so a malformed cache header
+   * cannot allocate a multi-gigabyte step grid.
+   */
+  static constexpr std::size_t MAX_COARSE_GRID_BYTES = 256u << 20;
+
+  /**
    * Target number of steps in intersection searches; total distance
    * is shifted by this number of bits
    */
@@ -257,7 +265,12 @@ public:
       segments.back().tile = index;
   }
 
-  void SetSize(UnsignedPoint2D size,
+  /**
+   * Prepare overview/step grids and the tile table.  Returns false
+   * when the coarse grids would exceed the size budget; the cache
+   * is left empty and the caller must stop decoding.
+   */
+  bool SetSize(UnsignedPoint2D size,
                Point2D<uint_least16_t> tile_size,
                UnsignedPoint2D n_tiles) noexcept;
 
