@@ -21,6 +21,8 @@ class TerrainThread final : private StandbyThread {
 
   GeoPoint last_center = GeoPoint::Invalid();
   double last_radius;
+  /** Metres per pixel of the last tile load. 0 before the first. */
+  double last_pixel_size = 0;
 
   GeoPoint next_center;
   double next_radius;
