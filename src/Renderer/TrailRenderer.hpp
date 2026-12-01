@@ -139,7 +139,51 @@ class TrailRenderer {
   std::pair<double, double> vario_range{-2.0, 0.75};
 
 public:
+  /** Per-Draw work counters for harness / StopWatch breakdown. */
+  struct DrawStats {
+    unsigned points = 0;
+    unsigned legs = 0;
+    unsigned sync_refilter = 0;
+    unsigned cache_full_rebuild = 0;
+    unsigned cache_append_legs = 0;
+    unsigned projected_pts = 0;
+    unsigned dots = 0;
+    /** OpenGL ribbon path: one triangle-strip draw per colour run. */
+    unsigned ribbon_strip_draws = 0;
+    /** Legacy ribbon path: one filled quad per segment. */
+    unsigned ribbon_quad_draws = 0;
+
+    void Reset() noexcept {
+      *this = {};
+    }
+
+    void Add(const DrawStats &o) noexcept {
+      points += o.points;
+      legs += o.legs;
+      sync_refilter += o.sync_refilter;
+      cache_full_rebuild += o.cache_full_rebuild;
+      cache_append_legs += o.cache_append_legs;
+      projected_pts += o.projected_pts;
+      dots += o.dots;
+      ribbon_strip_draws += o.ribbon_strip_draws;
+      ribbon_quad_draws += o.ribbon_quad_draws;
+    }
+  };
+
+private:
+  DrawStats last_draw_stats{};
+
+public:
   TrailRenderer(const TrailLook &_look) noexcept:look(_look) {}
+
+  [[nodiscard]]
+  const DrawStats &GetLastDrawStats() const noexcept {
+    return last_draw_stats;
+  }
+
+  void ResetDrawStats() noexcept {
+    last_draw_stats.Reset();
+  }
 
   /**
    * Load the full trace into this object.
