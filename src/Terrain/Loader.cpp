@@ -22,7 +22,7 @@ extern "C" {
 long
 TerrainLoader::SkipMarkerSegment(long file_offset) const
 {
-  if (env.IsCancelled())
+  if (env.IsCancelled() || size_rejected)
     return -1;
 
   if (scan_overview)
@@ -150,6 +150,9 @@ TerrainLoader::ProcessComment(const char *data, unsigned size)
 void
 TerrainLoader::StartTile(unsigned index)
 {
+  if (size_rejected)
+    return;
+
   if (scan_overview)
     raster_tile_cache.StartTile(index);
 }
@@ -159,9 +162,13 @@ TerrainLoader::SetSize(unsigned _width, unsigned _height,
                        uint_least16_t _tile_width, uint_least16_t _tile_height,
                        unsigned tile_columns, unsigned tile_rows)
 {
-  if (scan_overview)
-    raster_tile_cache.SetSize({_width, _height}, {_tile_width, _tile_height},
-                              {tile_columns, tile_rows});
+  if (!scan_overview)
+    return;
+
+  if (!raster_tile_cache.SetSize({_width, _height},
+                                {_tile_width, _tile_height},
+                                {tile_columns, tile_rows}))
+    size_rejected = true;
 }
 
 void
@@ -169,6 +176,9 @@ TerrainLoader::PutTileData(unsigned index,
                            RasterLocation start, RasterLocation end,
                            const struct jas_matrix &m)
 {
+  if (size_rejected)
+    return;
+
   if (scan_overview)
     raster_tile_cache.PutOverviewTile(index, start, end, m);
 
@@ -245,9 +255,13 @@ LoadJPG2000(jas_stream_t *in, void *loader)
 
   dec->loader = loader;
 
-  if (jpc_dec_decode(dec) != 0 &&
-      !static_cast<const TerrainLoader *>(loader)->HasAllTiles())
-    throw std::runtime_error("jpc_dec_decode() failed");
+  if (jpc_dec_decode(dec) != 0) {
+    const auto *tl = static_cast<const TerrainLoader *>(loader);
+    /* Early abort after a rejected SetSize is expected; LoadOverview
+       reports the size-budget error. */
+    if (!tl->HasAllTiles() && !tl->IsSizeRejected())
+      throw std::runtime_error("jpc_dec_decode() failed");
+  }
 }
 
 inline void
@@ -284,6 +298,9 @@ TerrainLoader::LoadOverview(struct zzip_dir *dir,
 
   try {
     LoadJPG2000(dir, path);
+
+    if (size_rejected)
+      throw std::runtime_error("Terrain grids exceed size budget");
 
     /* if we loaded the JPG2000 file successfully, but no bounds were
        obtained from there, try to load the world file "terrain.j2w" */
