@@ -8,6 +8,11 @@
 #include "ui/event/PeriodicTimer.hpp"
 #include "ui/event/Timer.hpp"
 #include "Data.hpp"
+#include "util/StaticString.hxx"
+
+#ifdef ENABLE_OPENGL
+#include "ui/canvas/opengl/Texture.hpp"
+#endif
 
 #include <chrono>
 #include <memory>
@@ -16,6 +21,7 @@ struct InfoBoxSettings;
 struct InfoBoxLook;
 class Color;
 class Canvas;
+class Font;
 
 class InfoBoxWindow : public LazyPaintWindow
 {
@@ -88,6 +94,33 @@ class InfoBoxWindow : public LazyPaintWindow
   PixelRect value_and_comment_rect;
 
   unsigned unit_width = 0;
+
+#ifdef ENABLE_OPENGL
+  /**
+   * Text texture owned by this box so high-churn values do not thrash
+   * the shared TextCache LRU used by map labels.
+   */
+  struct OwnedText {
+    std::unique_ptr<GLTexture> texture;
+    StaticString<32> text;
+    const Font *font = nullptr;
+    unsigned generation = 0;
+
+    void Clear() noexcept {
+      texture.reset();
+      text.clear();
+      font = nullptr;
+      generation = 0;
+    }
+  };
+
+  OwnedText title_text, value_text, comment_text;
+
+  void DrawOwnedText(Canvas &canvas, PixelPoint p,
+                     PixelSize clip, const Font &font,
+                     std::string_view text,
+                     OwnedText &owned) noexcept;
+#endif
 
   /**
    * Paints the InfoBox title to the given canvas

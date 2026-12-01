@@ -342,6 +342,14 @@ public:
   }
 
   /**
+   * Draw a pre-rendered alpha text texture with the current text
+   * colour (same shader path as DrawText).
+   */
+  void DrawAlphaTexture(PixelPoint p, GLTexture &texture) noexcept;
+  void DrawAlphaTexture(PixelPoint p, PixelSize size,
+                        GLTexture &texture) noexcept;
+
+  /**
    * Render multi-line text.
    *
    * @return the resulting text height
