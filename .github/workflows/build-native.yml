@@ -26,6 +26,7 @@ on:
       - '.github/workflows/build-unix.yml'
       - '.github/workflows/build-translation.yml'
       - '.github/workflows/complexity.yml'
+      - '.github/workflows/obs.yml'
       - '.readthedocs.yaml'
       - '.pre-commit-config.yaml'
       - 'renovate.json'
@@ -60,6 +61,7 @@ on:
       - '.github/workflows/build-unix.yml'
       - '.github/workflows/build-translation.yml'
       - '.github/workflows/complexity.yml'
+      - '.github/workflows/obs.yml'
       - '.readthedocs.yaml'
       - '.pre-commit-config.yaml'
       - 'renovate.json'
@@ -220,19 +222,23 @@ jobs:
             ~/opt/android-sdk-linux
             ~/opt/android-ndk-r26d
             ~/opt/bundletool
-          key: android-tools-r26d-${{ hashFiles('ide/provisioning/install-android-tools.sh', 'build/android.mk', 'build/targets.mk') }}
-          restore-keys: |
-            android-tools-r26d-
+          # Version pins live in the install script. android.mk and
+          # targets.mk change for other reasons and would miss this cache.
+          key: android-tools-r26d-${{ hashFiles('ide/provisioning/install-android-tools.sh') }}
 
+      # A pull_request save lands on refs/pull/<n>/merge. Nothing else
+      # can restore it, and each copy is ~850 MB, which evicts the
+      # branch cache the next PR needs. Branch pushes populate that
+      # shared cache. A PR miss installs in the Android build instead.
       - name: Install Android SDK/NDK
-        if: steps.restore.outputs.cache-hit != 'true'
+        if: steps.restore.outputs.cache-hit != 'true' && github.event_name != 'pull_request'
         run: |
           ./ide/provisioning/install-android-tools.sh NDK
           ./ide/provisioning/install-android-tools.sh SDK
           ./ide/provisioning/install-android-tools.sh BUNDLETOOL
 
       - name: Save Android SDK/NDK cache
-        if: steps.restore.outputs.cache-hit != 'true'
+        if: steps.restore.outputs.cache-hit != 'true' && github.event_name != 'pull_request'
         uses: actions/cache/save@v6
         with:
           path: |
@@ -250,6 +256,22 @@ jobs:
     uses: ./.github/workflows/build-docs.yml
     with:
       release_version: ${{ needs.release.outputs.version }}
+    secrets: inherit
+
+  obs:
+    name: "Build Linux packages on OBS"
+    needs: release
+    # Release candidates (v7.48-rc1) stay out of the OBS release channel;
+    # the weekly testing build picks them up from master.
+    if: >-
+      github.repository == 'XCSoar/XCSoar' &&
+      startsWith(github.ref, 'refs/tags/v') &&
+      !contains(github.ref_name, '-')
+    permissions:
+      contents: write
+    uses: ./.github/workflows/obs.yml
+    with:
+      channel: release
     secrets: inherit
 
   build:
@@ -1029,7 +1051,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '4.0.9'
+          ruby-version: '4.0.10'
 
       - name: Install Fastlane
         run: gem install fastlane -v "$(tr -d '[:space:]' < .fastlane-version)" --no-document
