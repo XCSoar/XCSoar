@@ -46,7 +46,28 @@ Waypoints
 ---------
 
 A map database file can contain waypoints. They reside in the
-``waypoints.cup`` file, which has regular ``.CUP`` format.
+``waypoints.cup`` file, in the SeeYou CUP format:
+
+https://github.com/naviter/seeyou_file_formats/blob/main/CUP_file_format.md
+
+The CUP format has no thermal-hotspot style. When a description
+starts with ``Hotspot``, including the capital H, XCSoar reads that
+waypoint as a thermal hotspot. OpenAIP writes the prefix because the
+format has no such type. XCSoar writes the style field empty, so the
+next load keeps the type only while the description still starts
+with ``Hotspot``.
+
+A waypoint file outside the map may be ``.cupx`` instead:
+``pics.zip`` followed by ``points.zip``, which contains
+``POINTS.CUP``. The ``pics`` column names the files without a
+directory. These waypoints follow the same CUP rules, including the
+hotspot prefix.
+
+https://github.com/naviter/seeyou_file_formats/blob/main/CUPX_file_format.md
+
+Some CUPX files begin with 256 bytes whose first four are ``CUPX``.
+XCSoar skips that header and then reads the two ZIP archives.
+Naviter's description does not mention the header.
 
 Topography data
 ---------------
