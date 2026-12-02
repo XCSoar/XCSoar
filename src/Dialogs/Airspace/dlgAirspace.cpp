@@ -27,6 +27,7 @@
 
 #include <algorithm>
 #include <cassert>
+#include <string>
 
 static_assert(OTHER == 0,
               "Airspace settings list skips OTHER as the first enum value");
@@ -563,15 +564,19 @@ dlgAirspaceShowModal(bool color_mode)
                       _("Airspace"));
   dialog.AddButton(_("Close"), mrOK);
   dialog.AddButton(_("Help"), [](){
-    HelpDialog(_("Airspace"),
-               _("Per-class filter settings. For airspaces where both\n"
-                 "type (CTR, FIR, ...) and class are given, the type\n"
-                 "takes precedence over class in XCSoar.\n"
-                 "Columns:\n"
-                 "  Show  - draw airspaces of this class on the map\n"
-                 "  Warn  - enable warnings when approaching / inside\n"
-                 "  Clrnc - allow granting a clearance to suppress\n"
-                 "           warnings from other overlapping airspaces"));
+    std::string text =
+      _("Per-class filter settings. For airspaces where both\n"
+        "type (CTR, FIR, ...) and class are given, the type\n"
+        "takes precedence over class in XCSoar.\n"
+        "Columns:\n"
+        "  Show  - draw airspaces of this class on the map\n"
+        "  Warn  - enable warnings when approaching / inside\n"
+        "  Clrnc - allow granting a clearance to suppress\n"
+        "           warnings from other overlapping airspaces");
+    text += "\n\n";
+    text += _("Clrnc only takes effect while Clearance is switched on "
+              "in the airspace settings.");
+    HelpDialog(_("Airspace"), text.c_str());
   });
   dialog.FinishPreliminary(std::move(pair));
   dialog.ShowModal();
