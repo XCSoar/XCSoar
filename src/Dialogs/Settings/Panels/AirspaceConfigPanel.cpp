@@ -145,6 +145,10 @@ AirspaceConfigPanel::OnModified(DataField &df) noexcept
   } else if (IsDataField(AirspaceWarnings, df)) {
     const DataFieldBoolean &dfb = (const DataFieldBoolean &)df;
     ShowWarningControls(dfb.GetValue());
+  } else if (IsDataField(ClearanceEnabled, df)) {
+    const DataFieldBoolean &dfb = (const DataFieldBoolean &)df;
+    if (dfb.GetValue() && !ConfirmEnableAirspaceClearance())
+      LoadValue(ClearanceEnabled, false);
   }
 }
 
@@ -219,7 +223,7 @@ AirspaceConfigPanel::Prepare(ContainerWindow &parent,
         "inside a cleared airspace, all warnings of other "
         "airspaces in the same area are silenced."),
       new DataFieldBoolean(computer.warnings.clearance_enabled,
-                           _("Enabled"), _("Disabled")));
+                           _("Enabled"), _("Disabled"), this));
 
   AddSpacer();
   SetExpertRow(SPACER_APPEARANCE);

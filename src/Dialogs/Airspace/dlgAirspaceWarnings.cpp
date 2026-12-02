@@ -27,6 +27,8 @@
 #include "Asset.hpp"
 #include "Look/Colors.hpp"
 #include "Widget/ListWidget.hpp"
+#include "Widget/RichTextWidget.hpp"
+#include "Widget/VScrollWidget.hpp"
 #include "UIGlobals.hpp"
 #include "LogFile.hpp"
 #include "util/StringFormat.hpp"
@@ -52,6 +54,36 @@ IsAirspaceClearanceAllowed(AirspaceClass type) noexcept
   return IsAirspaceClearanceEnabled() &&
     CommonInterface::GetComputerSettings().airspace.warnings
     .IsClassClearanceAllowed(type);
+}
+
+bool
+ConfirmEnableAirspaceClearance() noexcept
+{
+  const char *const text =
+    _("Warning: This enables the clearance button for airspaces. "
+      "A clearance suppresses airspace warnings not only from the "
+      "airspace that you apply it to, but also to all other "
+      "airspaces as long as these are inside the cleared one. "
+      "It is therefore stronger than the normal acknowledge button "
+      "that only affects a single airspace. Clearing a large area airspace "
+      "can accidentally hide warnings for active airspaces within it.\n\n"
+      "Only grant clearance when this is what you want, and when you are "
+      "sure that the entire area is cleared to you. To silence an airspace "
+      "you think is inactive, use Ack Day instead.\n\n"
+      "Clearance can not be set for restricted, danger and prohibited "
+      "areas, NOTAMs, TMZ and RMZ airspaces unless you allow their "
+      "class in the airspace Filter list.");
+
+  const auto &look = UIGlobals::GetDialogLook();
+  WidgetDialog dialog(WidgetDialog::Full{}, UIGlobals::GetMainWindow(),
+                      look, _("Airspace clearance"),
+                      new VScrollWidget(
+                        std::make_unique<RichTextWidget>(look, text,
+                                                         false),
+                        look, true));
+  dialog.AddButton(_("Enable"), mrOK);
+  dialog.AddButton(_("Cancel"), mrCancel);
+  return dialog.ShowModal() == mrOK;
 }
 
 bool

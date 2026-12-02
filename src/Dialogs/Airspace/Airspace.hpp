@@ -25,6 +25,16 @@ bool
 IsAirspaceClearanceAllowed(AirspaceClass type) noexcept;
 
 /**
+ * Explain airspace clearance and its risk before the pilot switches
+ * it on.
+ *
+ * @return true if the pilot chose to enable it
+ */
+[[nodiscard]]
+bool
+ConfirmEnableAirspaceClearance() noexcept;
+
+/**
  * Grant or revoke clearance.  On failure, log the error and show
  * "Failed to update airspace clearance".  Returns false when the
  * update did not apply.
