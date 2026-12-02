@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright The XCSoar Project
 
+#include "TestEumetview.hpp"
 #include "Weather/EUMETView/Satellite.hpp"
 #include "Geo/GeoBounds.hpp"
 #include "Geo/GeoPoint.hpp"
@@ -17,10 +18,9 @@ Contains(const std::string &haystack, const char *needle) noexcept
   return haystack.find(needle) != std::string::npos;
 }
 
-int main()
+void
+TestEumetviewSatellite()
 {
-  plan_tests(55);
-
   const auto layers = EUMETView::GetLayers();
   ok1(!layers.empty());
 
@@ -308,6 +308,4 @@ int main()
   ok1(EUMETView::ExtractServiceException(EXCEPTION) ==
       "No nearest match found on mtg_fd:vis06_hrfi");
   ok1(EUMETView::ExtractServiceException("not xml at all").empty());
-
-  return exit_status();
 }

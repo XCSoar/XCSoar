@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright The XCSoar Project
 
+#include "TestEumetview.hpp"
 #include "Weather/EUMETView/Enhance.hpp"
 #include "ui/canvas/custom/UncompressedImage.hpp"
 #include "TestUtil.hpp"
@@ -25,10 +26,9 @@ MakeRamp(unsigned width, unsigned height)
           std::move(data)};
 }
 
-int main()
+void
+TestEumetviewEnhance()
 {
-  plan_tests(16);
-
   /* an empty histogram cannot name a window */
   EUMETView::ToneHistogram empty;
   ok1(empty.IsEmpty());
@@ -74,6 +74,4 @@ int main()
   ok1(EUMETView::BlendToneWindow({0, 0}, fresh, minutes{10}) == fresh);
 
   ok1(EUMETView::ToneWindowDistance({10, 200}, {12, 205}) == 5);
-
-  return exit_status();
 }
