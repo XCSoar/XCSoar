@@ -40,9 +40,17 @@
 #include <stdio.h>
 
 bool
-IsAirspaceClearanceAllowed(AirspaceClass type) noexcept
+IsAirspaceClearanceEnabled() noexcept
 {
   return CommonInterface::GetComputerSettings().airspace.warnings
+    .clearance_enabled;
+}
+
+bool
+IsAirspaceClearanceAllowed(AirspaceClass type) noexcept
+{
+  return IsAirspaceClearanceEnabled() &&
+    CommonInterface::GetComputerSettings().airspace.warnings
     .IsClassClearanceAllowed(type);
 }
 
@@ -88,8 +96,9 @@ class AirspaceWarningListWidget final
   Button *ack_button;
   Button *ack_day_button;
   Button *enable_button;
-  Button *clearance_button;
-  Button *revoke_clearance_button;
+  /** nullptr while airspace clearance is switched off */
+  Button *clearance_button = nullptr;
+  Button *revoke_clearance_button = nullptr;
   Button *radio_button;
   Button *details_button;
 
@@ -112,10 +121,13 @@ public:
     ack_button = dialog.AddButton(_("ACK"), [this](){ Ack(); });
     ack_day_button = dialog.AddButton(_("Ack Day"), [this](){ AckDay(); });
     enable_button = dialog.AddButton(_("Enable"), [this](){ Enable(); });
-    clearance_button = dialog.AddButton(_("Clearance"),
-                                         [this](){ ChangeClearance(true); });
-    revoke_clearance_button = dialog.AddButton(_("Revoke Clearance"),
-                                         [this](){ ChangeClearance(false); });
+    if (IsAirspaceClearanceEnabled()) {
+      clearance_button = dialog.AddButton(_("Clearance"),
+                                          [this](){ ChangeClearance(true); });
+      revoke_clearance_button =
+        dialog.AddButton(_("Revoke Clearance"),
+                         [this](){ ChangeClearance(false); });
+    }
     radio_button = dialog.AddButton(_("Radio"), [this](){ Radio(); });
     details_button = dialog.AddButton(_("Details"), [this](){ Details(); });
   }
@@ -123,6 +135,13 @@ public:
   void CopyList();
   void UpdateList();
   void UpdateButtons();
+
+  void EnableClearanceButtons(bool set, bool revoke) noexcept {
+    if (clearance_button != nullptr)
+      clearance_button->SetEnabled(set);
+    if (revoke_clearance_button != nullptr)
+      revoke_clearance_button->SetEnabled(revoke);
+  }
 
   [[gnu::pure]]
   const AbstractAirspace *GetSelectedAirspace() const;
@@ -177,8 +196,7 @@ AirspaceWarningListWidget::UpdateButtons()
     ack_button->SetEnabled(false);
     ack_day_button->SetEnabled(false);
     enable_button->SetEnabled(false);
-    clearance_button->SetEnabled(false);
-    revoke_clearance_button->SetEnabled(false);
+    EnableClearanceButtons(false, false);
     radio_button->SetEnabled(false);
     details_button->SetEnabled(false);
     if (self_dialog != nullptr)
@@ -192,8 +210,7 @@ AirspaceWarningListWidget::UpdateButtons()
     ack_button->SetEnabled(false);
     ack_day_button->SetEnabled(false);
     enable_button->SetEnabled(false);
-    clearance_button->SetEnabled(false);
-    revoke_clearance_button->SetEnabled(false);
+    EnableClearanceButtons(false, false);
     radio_button->SetEnabled(airspace->GetRadioFrequency().IsDefined());
     details_button->SetEnabled(true);
     if (self_dialog != nullptr)
@@ -206,10 +223,9 @@ AirspaceWarningListWidget::UpdateButtons()
   ack_button->SetEnabled(warning->IsAckExpired());
   ack_day_button->SetEnabled(!warning->GetAckDay());
   enable_button->SetEnabled(!warning->IsAckExpired());
-  clearance_button->SetEnabled(
-    !cleared &&
-    IsAirspaceClearanceAllowed(airspace->GetTypeOrClass()));
-  revoke_clearance_button->SetEnabled(cleared);
+  EnableClearanceButtons(
+    !cleared && IsAirspaceClearanceAllowed(airspace->GetTypeOrClass()),
+    cleared);
   radio_button->SetEnabled(airspace->GetRadioFrequency().IsDefined());
   details_button->SetEnabled(true);
 

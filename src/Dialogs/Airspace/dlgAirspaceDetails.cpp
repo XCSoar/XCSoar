@@ -282,13 +282,15 @@ dlgAirspaceDetailsModal(ConstAirspacePtr airspace,
 
     const bool cleared = warnings->GetCleared(*airspace);
 
-    Button *clearance_button =
-      dialog.AddButton(cleared ? _("Revoke Clearance") : _("Set Clearance"),
-                       [widget](){ widget->ToggleClearance(); });
+    if (cleared || IsAirspaceClearanceEnabled()) {
+      Button *clearance_button =
+        dialog.AddButton(cleared ? _("Revoke Clearance") : _("Set Clearance"),
+                         [widget](){ widget->ToggleClearance(); });
 
-    if (!cleared &&
-        !IsAirspaceClearanceAllowed(airspace->GetTypeOrClass()))
-      clearance_button->SetEnabled(false);
+      if (!cleared &&
+          !IsAirspaceClearanceAllowed(airspace->GetTypeOrClass()))
+        clearance_button->SetEnabled(false);
+    }
 
     const char *label = warnings->GetAckDay(*airspace)
       ? _("Enable") : _("Ack Day");
