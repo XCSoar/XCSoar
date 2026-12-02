@@ -153,9 +153,7 @@ TEST_NAMES = \
 	TestNMEAChecksum \
 	TestDewPoint \
 	TestCuSonde \
-	TestMosmixStation \
-	TestMosmixForecast \
-	TestMosmixAutoUpdate \
+	TestMosmix \
 	TestGDL90 \
 	TestGDL90Driver \
 	TestLXNToIGC \
@@ -253,26 +251,17 @@ TEST_SPOKEN_VERTICAL_SPEED_SOURCES = \
 	$(TEST_SRC_DIR)/TestSpokenVerticalSpeed.cpp
 $(eval $(call link-program,TestSpokenVerticalSpeed,TEST_SPOKEN_VERTICAL_SPEED))
 
-TEST_MOSMIX_STATION_SOURCES = \
+TEST_MOSMIX_SOURCES = \
 	$(SRC)/Weather/MOSMIX/Station.cpp \
 	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestMosmixStation.cpp
-TEST_MOSMIX_STATION_DEPENDS = GEO MATH IO OS UTIL
-$(eval $(call link-program,TestMosmixStation,TEST_MOSMIX_STATION))
-
-TEST_MOSMIX_AUTO_UPDATE_SOURCES = \
-	$(SRC)/Weather/MOSMIX/AutoUpdate.cpp \
-	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestMosmixAutoUpdate.cpp
-TEST_MOSMIX_AUTO_UPDATE_DEPENDS = PROFILE TIME MATH IO OS UTIL
-$(eval $(call link-program,TestMosmixAutoUpdate,TEST_MOSMIX_AUTO_UPDATE))
-
-TEST_MOSMIX_FORECAST_SOURCES = \
 	$(SRC)/Weather/MOSMIX/Forecast.cpp \
-	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestMosmixForecast.cpp
-TEST_MOSMIX_FORECAST_DEPENDS = TIME IO OS UTIL FMT ZLIB
-$(eval $(call link-program,TestMosmixForecast,TEST_MOSMIX_FORECAST))
+	$(SRC)/Weather/MOSMIX/AutoUpdate.cpp \
+	$(TEST_SRC_DIR)/TestMosmixStation.cpp \
+	$(TEST_SRC_DIR)/TestMosmixForecast.cpp \
+	$(TEST_SRC_DIR)/TestMosmixAutoUpdate.cpp \
+	$(TEST_SRC_DIR)/TestMosmix.cpp
+TEST_MOSMIX_DEPENDS = GEO MATH IO OS UTIL TIME FMT ZLIB PROFILE
+$(eval $(call link-program,TestMosmix,TEST_MOSMIX))
 
 TEST_NMEA_CHECKSUM_SOURCES = \
 	$(SRC)/NMEA/Checksum.cpp \
