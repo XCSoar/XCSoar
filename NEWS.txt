@@ -14,6 +14,13 @@ Version 7.48 - not yet released
     full turn, so strong wind no longer zooms the climb out as far
   - fix the glider symbol briefly using its old offset when map shift
     resumes
+* airspace
+  - add a Clearance switch to the airspace settings, off by default;
+    switching it on shows an explanation that has to be confirmed 
+  - airspace types available by default for use with the clearance 
+    feature now default to (glider) sectors, sport areas, class 
+    A-D, CTR, TMA, CTA, ATZ and similar shorter list, all others can 
+    be enabled by users as needed
 * dialogs
   - use one button to start or stop replay
   - use icons for port monitor pause and resume and for refreshing the

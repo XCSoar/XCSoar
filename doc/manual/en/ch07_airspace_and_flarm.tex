@@ -285,6 +285,28 @@ warnings for an airspace the pilot wishes to \emph{avoid}, whereas
 granting clearance marks an airspace the pilot is \emph{allowed to
 enter}.
 
+\subsection*{Switching "clearance" functionality on}
+
+The clearance function is disabled by default, and XCSoar offers 
+no clearance buttons
+until it is switched on with \textbf{Clearance} on the airspace
+configuration page (Section~\ref{sec:map-airspace}). Switching it on
+first shows an explanation of how the feature works and a warning on 
+what to consider when using it. You can confirm this with \button{Enable}.
+The explanation appears every time the
+setting is switched on. Switching clearance off also revokes every
+clearance currently granted.
+
+\warning While you are inside a cleared airspace, XCSoar silences the
+warnings of every other airspace in the same place, including smaller
+airspaces inside it. In southern France, for example, large
+restricted areas are often inactive while smaller restricted areas
+and Class~D airspace inside them are active. Clearing (instead of 
+ACKnowledging) the large area
+would hide the warnings for those as well. To silence an airspace you
+believe is inactive, use \button{Ack Day} instead: it silences only
+that airspace.
+
 \subsection*{Concept}
 
 The typical use case is a glider sector or club operating area
@@ -382,9 +404,24 @@ for that airspace class.  When the box is unchecked, the
 \button{Set Clearance} button in the details dialogue is disabled for
 all airspaces of that class.
 
-By default, clearance is permitted for most classes and disabled for
-information regions (FIR, UIR, FIS Sector) where it serves no
-practical purpose.
+By default, using clearances is permitted only for two types of 
+airspace classes:
+\begin{itemize}
+\item Typical gliding sector airspace types (gliding sectors, 
+wave windows, TRA, TSA, aerial sporting and recreational areas, VFR
+sectors).
+\item Airspaces that are typically explicitly ATC controlled 
+(Class~A--D, CTR, TMA, CTA, ATZ, MATZ, TIZ, TIA,
+airways, LTA and UTA).
+\end{itemize}
+By default, the feature is not available for all other
+airspace types (e.g. restricted, prohibited and danger
+areas, for NOTAMs, for TMZ, RMZ etc.). For those, disabling
+them via the "acknowledge" feature is usually sufficient.
+
+If the clearance feature is necessary for one of these airspace
+types for some reason (an unusual glider sector type in an airspace 
+file, for example), the permission can be enabled in this dialog.
 
 \warning Granting clearance on a large airspace such as a FIR will
 suppress warnings for all overlapping airspace within that region.
@@ -441,7 +478,8 @@ The list shows one row per airspace class with three checkbox columns:
 \item[Show]  Controls whether the class is drawn on the map.
 \item[Warn]  Controls whether approach and inside warnings are generated.
 \item[Clrnc] Controls whether the \button{Set Clearance} function is
-  available for airspaces of this class.  See
+  available for airspaces of this class. It only takes effect if the
+  clearance feature itself is switched on.  See
   Section~\ref{sec:airspace-clearances} for details.
 \end{description}
 To use the dialogue, tap or click a checkbox to toggle it directly, or
