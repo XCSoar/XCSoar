@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright The XCSoar Project
 
+#include "TestSkySight.hpp"
 #include "Weather/SkySight/ForecastUtils.hpp"
 #include "TestUtil.hpp"
 
@@ -152,13 +153,11 @@ TestAutomaticForecastSelection()
       9 * DAY + 12 * 60 * 60);
 }
 
-int
-main()
+void
+TestSkySightForecastUtils()
 {
-  plan_tests(44);
   TestForecastPreloadSelection();
   TestForecastBusyState();
   TestCachedForecastMerge();
   TestAutomaticForecastSelection();
-  return exit_status();
 }
