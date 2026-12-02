@@ -21,46 +21,24 @@ AirspaceWarningConfig::SetDefaults()
   class_warnings[FIS_SECTOR] = false;
   class_warnings[FIR] = false;
 
-  std::fill_n(class_clearance_allowed, unsigned(AIRSPACECLASSCOUNT), true);
-  class_clearance_allowed[FIR] = false;
-  class_clearance_allowed[UIR] = false;
-  class_clearance_allowed[FIS_SECTOR] = false;
+  /* Clearance is allowed by default only for airspace that is
+     entered with an ATC clearance, and for glider and sport areas
+     that are opened for the pilot.  Everything else stays out: a
+     restricted area or a TMZ often contains smaller airspace, and
+     clearing it would silence that too.  A class added later stays
+     out until it is listed here. */
+  std::fill_n(class_clearance_allowed, unsigned(AIRSPACECLASSCOUNT), false);
 
-  /* Restrictions, and airspace whose kind is not known.  A large
-     restricted area often contains smaller airspace that is active
-     when the large one is not, and clearing it would silence that
-     airspace too. */
-  class_clearance_allowed[OTHER] = false;
-  class_clearance_allowed[RESTRICTED] = false;
-  class_clearance_allowed[PROHIBITED] = false;
-  class_clearance_allowed[DANGER] = false;
-  class_clearance_allowed[NOGLIDER] = false;
-  class_clearance_allowed[UNCLASSIFIED] = false;
-  class_clearance_allowed[ALERT] = false;
-  class_clearance_allowed[WARNING] = false;
-  class_clearance_allowed[PROTECTED] = false;
-  class_clearance_allowed[HTZ] = false;
-  class_clearance_allowed[TRP] = false;
-  class_clearance_allowed[OVERFLIGHT_RESTRICTION] = false;
-  class_clearance_allowed[MRT] = false;
-  class_clearance_allowed[TFR] = false;
-  class_clearance_allowed[NOTAM] = false;
-  class_clearance_allowed[NONE] = false;
+  static constexpr AirspaceClass clearable[] = {
+    /* ATC clearance */
+    CLASSA, CLASSB, CLASSC, CLASSD,
+    CTR, TMA, CTA, ATZ, MATZ, TIZ, TIA, AWY, LTA, UTA,
 
-  /* Zones that ask for equipment or identification, routes, and
-     large areas that need no clearance.  Several of them contain
-     CTRs and other airspace that clearing would silence. */
-  class_clearance_allowed[AATASK] = false;
-  class_clearance_allowed[CLASSE] = false;
-  class_clearance_allowed[CLASSF] = false;
-  class_clearance_allowed[TMZ] = false;
-  class_clearance_allowed[CLASSG] = false;
-  class_clearance_allowed[RMZ] = false;
-  class_clearance_allowed[ADIZ] = false;
-  class_clearance_allowed[MTR] = false;
-  class_clearance_allowed[MTA] = false;
-  class_clearance_allowed[ACC_SECTOR] = false;
-  class_clearance_allowed[TRAFR] = false;
-  class_clearance_allowed[TRZ] = false;
-  class_clearance_allowed[VFR_ROUTE] = false;
+    /* glider and sport areas */
+    GLIDING_SECTOR, WAVE, TRA, TSA,
+    AERIAL_SPORTING_RECREATIONAL, ASRA, VFR_SECTOR,
+  };
+
+  for (const AirspaceClass cls : clearable)
+    class_clearance_allowed[cls] = true;
 }
