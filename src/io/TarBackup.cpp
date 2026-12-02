@@ -17,6 +17,7 @@
 #include "system/FileUtil.hpp"
 #include "system/Error.hxx"
 #include "system/Path.hpp"
+#include "util/ScopeExit.hxx"
 #include "util/UTF8.hpp"
 
 #include <algorithm>
@@ -381,6 +382,7 @@ try {
     error_message = "Failed to create restore temp directory.";
     return false;
   }
+  AtScopeExit(&temp_root) { Directory::Remove(temp_root); };
 
   std::vector<std::string> extracted_names;
 
@@ -460,16 +462,13 @@ try {
     }
   } catch (...) {
     failed_files = 1;
-    Directory::Remove(temp_root);
     throw;
   }
 
   /* move extracted files to final destination */
   for (const auto &name : extracted_names) {
-    if (env.IsCancelled()) {
-      Directory::Remove(temp_root);
+    if (env.IsCancelled())
       throw OperationCancelled{};
-    }
 
     AllocatedPath source = AllocatedPath::Build(temp_root, name.c_str());
     AllocatedPath dest = ResolveRestoreDestination(source, destination_root,
@@ -502,8 +501,6 @@ try {
       ++failed_files;
     }
   }
-
-  Directory::Remove(temp_root);
 
   progress.Complete();
   return true;
