@@ -924,9 +924,8 @@ run one program::
 ``-v`` needs an argument, so use ``-v 1``. An unknown option aborts the
 program.
 
-Four ``testfast`` programs are already part of ``make check``:
-``test_fixed``, ``TestWaypoints``, ``test_pressure`` and ``test_task``.
-The other harness programs are not.
+All ``testfast`` programs are part of ``make check`` as well; the
+``testslow`` programs are not.
 
 The flight programs share :file:`test/src/harness_flight.cpp`. An
 autopilot flies a constructed task through the task engine. Wind is one
@@ -939,7 +938,6 @@ time. The random seed is fixed at startup, so a run repeats.
 
 * ``test_fixed``, ``TestWaypoints``, ``test_pressure``, ``test_task``
   — fixed-point maths, waypoints, pressure, and task construction.
-  These four also run under ``make check``.
 * ``test_mc`` — writes MacCready polar samples under
   ``output/results/``. It does not compare them with an expected value.
 * ``test_modes`` — abort, goto, and an empty task.
