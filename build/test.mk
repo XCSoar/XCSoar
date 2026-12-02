@@ -111,7 +111,7 @@ TEST_NAMES = \
 	TestColorRamp TestXCThermBandQuery TestGeoPoint TestDiffFilter \
 	TestFileUtil TestRepository TestFileType TestMarkdownCheckbox TestPath TestPolars TestCSVLine TestGlidePolar \
 	TestLXNAVPolarConversion \
-	test_replay_task TestProjection TestFlatPoint TestFlatLine TestFlatGeoPoint \
+	test_replay_task TestProjection TestFlat \
 	TestSlideGrid \
 	TestMacCready TestFinalGlide TestTerrainReach TestOrderedTask TestAATPoint TestTaskSave \
 	TestTaskFileSeeYouParsing \
@@ -1401,23 +1401,14 @@ TEST_DIFF_FILTER_SOURCES = \
 TEST_DIFF_FILTER_DEPENDS = MATH
 $(eval $(call link-program,TestDiffFilter,TEST_DIFF_FILTER))
 
-TEST_FLAT_POINT_SOURCES = \
+TEST_FLAT_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestFlatPoint.cpp
-TEST_FLAT_POINT_DEPENDS = GEO MATH
-$(eval $(call link-program,TestFlatPoint,TEST_FLAT_POINT))
-
-TEST_FLAT_GEO_POINT_SOURCES = \
-	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestFlatGeoPoint.cpp
-TEST_FLAT_GEO_POINT_DEPENDS = GEO MATH
-$(eval $(call link-program,TestFlatGeoPoint,TEST_FLAT_GEO_POINT))
-
-TEST_FLAT_LINE_SOURCES = \
-	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestFlatLine.cpp
-TEST_FLAT_LINE_DEPENDS = GEO MATH
-$(eval $(call link-program,TestFlatLine,TEST_FLAT_LINE))
+	$(TEST_SRC_DIR)/TestFlatPoint.cpp \
+	$(TEST_SRC_DIR)/TestFlatGeoPoint.cpp \
+	$(TEST_SRC_DIR)/TestFlatLine.cpp \
+	$(TEST_SRC_DIR)/TestFlat.cpp
+TEST_FLAT_DEPENDS = GEO MATH
+$(eval $(call link-program,TestFlat,TEST_FLAT))
 
 TEST_SLIDE_GRID_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \
