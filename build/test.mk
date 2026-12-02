@@ -96,8 +96,7 @@ TEST_NAMES = \
 	TestRadixTree TestGeoBounds TestGeoClip \
 	TestPCMetGeoreference \
 	TestOperaRadar \
-	TestEumetviewSatellite \
-	TestEumetviewEnhance \
+	TestEumetview \
 	TestLogger TestGPSDeviceName TestDeviceConfig TestGLoadSample TestBlackboard TestGRecord TestVolksloggerGRecord TestClimbAvCalc TestCirclingWind \
 	TestFilteredVarioComputer \
 	TestBasicComputer \
@@ -889,21 +888,17 @@ TEST_OPERA_RADAR_SOURCES = \
 TEST_OPERA_RADAR_DEPENDS = GEO MATH TIME FMT UTIL
 $(eval $(call link-program,TestOperaRadar,TEST_OPERA_RADAR))
 
-TEST_EUMETVIEW_SATELLITE_SOURCES = \
+TEST_EUMETVIEW_SOURCES = \
 	$(SRC)/Weather/EUMETView/SatelliteData.cpp \
 	$(SRC)/ui/canvas/custom/GeoBitmapTile.cpp \
 	$(SRC)/Geo/Quadrilateral.cpp \
 	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestEumetviewSatellite.cpp
-TEST_EUMETVIEW_SATELLITE_DEPENDS = GEO MATH TIME FMT UTIL
-$(eval $(call link-program,TestEumetviewSatellite,TEST_EUMETVIEW_SATELLITE))
-
-TEST_EUMETVIEW_ENHANCE_SOURCES = \
 	$(SRC)/Weather/EUMETView/Enhance.cpp \
-	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestEumetviewEnhance.cpp
-TEST_EUMETVIEW_ENHANCE_DEPENDS = MATH UTIL
-$(eval $(call link-program,TestEumetviewEnhance,TEST_EUMETVIEW_ENHANCE))
+	$(TEST_SRC_DIR)/TestEumetviewSatellite.cpp \
+	$(TEST_SRC_DIR)/TestEumetviewEnhance.cpp \
+	$(TEST_SRC_DIR)/TestEumetview.cpp
+TEST_EUMETVIEW_DEPENDS = GEO MATH TIME FMT UTIL
+$(eval $(call link-program,TestEumetview,TEST_EUMETVIEW))
 
 TEST_ARANGE_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \
