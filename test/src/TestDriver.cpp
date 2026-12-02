@@ -5266,5 +5266,6 @@ int main()
   TestLXNAVQNHEcho();
 
   DeinitialiseDataPath();
+  Directory::Remove(data_path);
   return exit_status();
 }
