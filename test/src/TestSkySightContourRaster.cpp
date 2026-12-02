@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright The XCSoar Project
 
+#include "TestSkySight.hpp"
 #include "Weather/SkySight/FieldImage.hpp"
 #include "TestUtil.hpp"
 
@@ -467,11 +468,9 @@ TestGeoFieldGrid()
   ok1(equals(geo.GetSampleCorner(4, 1).latitude.Degrees(), 49.75));
 }
 
-int
-main()
+void
+TestSkySightContourRaster()
 {
-  plan_tests(16 + 11 + 3 + 5 + 5 + 16 + 11 + 8 + 3 + 4 + 5 + 2 + 6 + 3 +
-             11 + 12);
   TestDecodeGridValue();
   TestBipolarDeadZone();
   TestNegativeStopsStillPaint();
@@ -488,5 +487,4 @@ main()
   TestRasterizerKeepsMissingDataTransparent();
   TestQuantisationRoundTrip();
   TestGeoFieldGrid();
-  return exit_status();
 }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright The XCSoar Project
 
+#include "TestSkySight.hpp"
 #include "Weather/SkySight/Layers.hpp"
 #include "Weather/SkySight/LiveTileUtils.hpp"
 #include "TestUtil.hpp"
@@ -63,11 +64,9 @@ TestLiveTileResolution()
   ok1(SkySight::SelectCoherentLiveTileTimestamp(10'000, empty_coverage) == 0);
 }
 
-int
-main()
+void
+TestSkySightLiveTileUtils()
 {
-  plan_tests(26);
   TestKnownLiveTimestamp();
   TestLiveTileResolution();
-  return exit_status();
 }

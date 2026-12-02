@@ -416,13 +416,22 @@ TEST_WEATHER_UI_STATE_SOURCES = \
 TEST_WEATHER_UI_STATE_DEPENDS = TIME UTIL
 $(eval $(call link-program,TestWeatherUIState,TEST_WEATHER_UI_STATE))
 
-TEST_NAMES += TestSkySightForecastUtils
+TEST_NAMES += TestSkySight
 
-TEST_SKYSIGHT_FORECAST_UTILS_SOURCES = \
+TEST_SKYSIGHT_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestSkySightForecastUtils.cpp
-TEST_SKYSIGHT_FORECAST_UTILS_DEPENDS = TIME UTIL
-$(eval $(call link-program,TestSkySightForecastUtils,TEST_SKYSIGHT_FORECAST_UTILS))
+	$(SRC)/Weather/SkySight/ContourRaster.cpp \
+	$(SRC)/Weather/SkySight/FieldImage.cpp \
+	$(TEST_SRC_DIR)/FakeLogFile.cpp \
+	$(TEST_SRC_DIR)/TestSkySightForecastUtils.cpp \
+	$(TEST_SRC_DIR)/TestSkySightContourRaster.cpp \
+	$(TEST_SRC_DIR)/TestSkySightRegionTime.cpp \
+	$(TEST_SRC_DIR)/TestSkySightRequestPolicy.cpp \
+	$(TEST_SRC_DIR)/TestSkySightLiveTileUtils.cpp \
+	$(TEST_SRC_DIR)/TestSkySight.cpp
+TEST_SKYSIGHT_DEPENDS = TIME UTIL GEO MATH FMT
+TEST_SKYSIGHT_LDLIBS = $(LIBTIFF_LDLIBS)
+$(eval $(call link-program,TestSkySight,TEST_SKYSIGHT))
 
 TEST_NAMES += TestFlarmRangeEstimate
 
@@ -434,34 +443,6 @@ TEST_FLARM_RANGE_ESTIMATE_SOURCES = \
 TEST_FLARM_RANGE_ESTIMATE_DEPENDS = LIBNMEA GEO MATH IO OS TIME UTIL FMT
 $(eval $(call link-program,TestFlarmRangeEstimate,TEST_FLARM_RANGE_ESTIMATE))
 
-TEST_NAMES += TestSkySightContourRaster
-
-TEST_SKYSIGHT_CONTOUR_RASTER_SOURCES = \
-	$(SRC)/Weather/SkySight/ContourRaster.cpp \
-	$(SRC)/Weather/SkySight/FieldImage.cpp \
-	$(TEST_SRC_DIR)/FakeLogFile.cpp \
-	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestSkySightContourRaster.cpp
-TEST_SKYSIGHT_CONTOUR_RASTER_DEPENDS = GEO MATH TIME UTIL FMT
-TEST_SKYSIGHT_CONTOUR_RASTER_LDLIBS = $(LIBTIFF_LDLIBS)
-$(eval $(call link-program,TestSkySightContourRaster,TEST_SKYSIGHT_CONTOUR_RASTER))
-
-TEST_NAMES += TestSkySightRegionTime
-
-TEST_SKYSIGHT_REGION_TIME_SOURCES = \
-	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestSkySightRegionTime.cpp
-TEST_SKYSIGHT_REGION_TIME_DEPENDS = TIME UTIL
-$(eval $(call link-program,TestSkySightRegionTime,TEST_SKYSIGHT_REGION_TIME))
-
-TEST_NAMES += TestSkySightRequestPolicy
-
-TEST_SKYSIGHT_REQUEST_POLICY_SOURCES = \
-	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestSkySightRequestPolicy.cpp
-TEST_SKYSIGHT_REQUEST_POLICY_DEPENDS = TIME UTIL
-$(eval $(call link-program,TestSkySightRequestPolicy,TEST_SKYSIGHT_REQUEST_POLICY))
-
 TEST_NAMES += TestPhaseMapScale
 
 TEST_PHASE_MAP_SCALE_SOURCES = \
@@ -469,14 +450,6 @@ TEST_PHASE_MAP_SCALE_SOURCES = \
 	$(TEST_SRC_DIR)/TestPhaseMapScale.cpp
 TEST_PHASE_MAP_SCALE_DEPENDS = TIME UTIL
 $(eval $(call link-program,TestPhaseMapScale,TEST_PHASE_MAP_SCALE))
-
-TEST_NAMES += TestSkySightLiveTileUtils
-
-TEST_SKYSIGHT_LIVE_TILE_UTILS_SOURCES = \
-	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestSkySightLiveTileUtils.cpp
-TEST_SKYSIGHT_LIVE_TILE_UTILS_DEPENDS = TIME UTIL
-$(eval $(call link-program,TestSkySightLiveTileUtils,TEST_SKYSIGHT_LIVE_TILE_UTILS))
 
 TEST_NAMES += TestWeatherOverlayPagePlacement
 

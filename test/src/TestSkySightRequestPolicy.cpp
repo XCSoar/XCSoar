@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright The XCSoar Project
 
+#include "TestSkySight.hpp"
 #include "Weather/SkySight/SkySightLimits.hpp"
 #include "Weather/SkySight/SkySightRequestPolicy.hpp"
 #include "TestUtil.hpp"
@@ -155,13 +156,11 @@ TestResourcePolicies()
   ok1(!SkySight::IsNetCdfGridSizeAllowed(4096, 4096));
 }
 
-int
-main()
+void
+TestSkySightRequestPolicy()
 {
-  plan_tests(68);
   TestRequestFailurePolicy();
   TestAuthenticationFailurePolicy();
   TestRequestPacing();
   TestResourcePolicies();
-  return exit_status();
 }
