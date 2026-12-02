@@ -114,6 +114,8 @@ Profile::Load(const ProfileMap &map, AirspaceComputerSettings &settings)
   map.Get(ProfileKeys::AcknowledgementTime,
           settings.warnings.acknowledgement_time);
   map.Get(ProfileKeys::RepetitiveSound, settings.warnings.repetitive_sound);
+  map.Get(ProfileKeys::AirspaceClearanceEnabled,
+          settings.warnings.clearance_enabled);
 
   char name[64];
   unsigned value;

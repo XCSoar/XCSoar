@@ -28,6 +28,12 @@ struct AirspaceWarningConfig
   bool class_warnings[AIRSPACECLASSCOUNT];
 
   /**
+   * Allow granting clearance at all. While false, no airspace can
+   * be cleared, and existing clearances are revoked.
+   */
+  bool clearance_enabled;
+
+  /**
    * Class-specific permission for the "set clearance" function. When
    * false, the user cannot grant a clearance for an airspace of this
    * class. Defaults to false for information regions (FIR, UIR,

@@ -78,6 +78,8 @@ constexpr std::string_view TaskSpeedUnitsValue = "TaskSpeedUnit";
 constexpr std::string_view WarningTime = "WarnTime";
 constexpr std::string_view RepetitiveSound = "RepetitiveSound";
 constexpr std::string_view AcknowledgementTime = "AcknowledgementTime";
+constexpr std::string_view AirspaceClearanceEnabled =
+  "AirspaceClearanceEnabled";
 constexpr std::string_view AirfieldFileList = "AirfieldFileList"; // pL
 constexpr std::string_view AirspaceFileList = "AirspaceFileList";
 constexpr std::string_view FlarmFile = "FlarmFile";

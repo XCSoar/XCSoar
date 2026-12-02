@@ -48,12 +48,12 @@ ProtectedAirspaceWarningManager::AcknowledgeDay(ConstAirspacePtr airspace,
   lease->AcknowledgeDay(std::move(airspace), set);
 }
 
-void
+bool
 ProtectedAirspaceWarningManager::SetCleared(ConstAirspacePtr airspace,
                                             const bool set)
 {
   ExclusiveLease lease(*this);
-  lease->SetCleared(std::move(airspace), set);
+  return lease->SetCleared(std::move(airspace), set);
 }
 
 bool

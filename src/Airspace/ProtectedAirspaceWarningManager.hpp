@@ -28,7 +28,8 @@ public:
 
   void AcknowledgeDay(ConstAirspacePtr airspace, bool set=true);
 
-  void SetCleared(ConstAirspacePtr airspace, bool set=true);
+  /** @see AirspaceWarningManager::SetCleared() */
+  bool SetCleared(ConstAirspacePtr airspace, bool set=true);
 
   [[gnu::pure]]
   bool GetCleared(const AbstractAirspace &airspace) const noexcept;

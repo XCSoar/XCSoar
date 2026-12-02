@@ -52,7 +52,13 @@ TrySetAirspaceClearance(ProtectedAirspaceWarningManager &manager,
                         bool set) noexcept
 {
   try {
-    manager.SetCleared(std::move(airspace), set);
+    if (!manager.SetCleared(std::move(airspace), set)) {
+      /* the warning manager has not yet seen the switch turned on,
+         e.g. without a GPS fix */
+      LogFmt("Airspace clearance refused: switched off");
+      Message::AddMessage(_("Failed to update airspace clearance"));
+      return false;
+    }
     return true;
   } catch (const std::exception &e) {
     LogFmt("Failed to update airspace clearance: {}", e.what());

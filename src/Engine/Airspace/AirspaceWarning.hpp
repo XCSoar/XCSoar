@@ -270,7 +270,10 @@ public:
    */
   void SetCleared(const bool set=true) noexcept {
     cleared_day = set;
-    expired = IsAckExpired();
+    /* Only silencing is applied at once. A revoked clearance is
+       left for the next #ChangedState(), so the warning alerts. */
+    if (set)
+      expired = IsAckExpired();
   }
 
   /**
@@ -291,7 +294,9 @@ public:
    */
   void SetCoveredByClearance(const bool set) noexcept {
     covered_by_clearance = set;
-    expired = IsAckExpired();
+    /* as in #SetCleared(): uncovering alerts on the next update */
+    if (set)
+      expired = IsAckExpired();
   }
 
   /**

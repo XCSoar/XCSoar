@@ -21,12 +21,16 @@ AirspaceWarningConfig::SetDefaults()
   class_warnings[FIS_SECTOR] = false;
   class_warnings[FIR] = false;
 
-  /* Clearance is allowed by default only for airspace that is
-     entered with an ATC clearance, and for glider and sport areas
-     that are opened for the pilot.  Everything else stays out: a
-     restricted area or a TMZ often contains smaller airspace, and
-     clearing it would silence that too.  A class added later stays
-     out until it is listed here. */
+  clearance_enabled = true;
+
+  /* Clearance is allowed by default only for airspace types only
+     entered with an ATC clearance, and for typical glider and 
+     sport areas "sector" airspace types.
+     Everything else stays out: These are not typically used
+     in a way that overrules overlapping airspaces, so using
+     clearance on them is likely to be unintended.
+     The user can still enable any class in the settings if
+     required */
   std::fill_n(class_clearance_allowed, unsigned(AIRSPACECLASSCOUNT), false);
 
   static constexpr AirspaceClass clearable[] = {
