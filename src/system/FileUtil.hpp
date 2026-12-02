@@ -71,6 +71,13 @@ bool
 Remove(Path path) noexcept;
 
 /**
+ * Remove a directory only if it is empty.
+ * @return True if the directory was removed
+ */
+bool
+RemoveEmpty(Path path) noexcept;
+
+/**
  * Returns whether the given directory is writable.
  * On POSIX this uses `access(path, W_OK)`.
  * On Windows it will attempt to create a temporary file.
