@@ -105,9 +105,11 @@ TestFlarmMessagingIO()
 
   // Read back into a new database
   FlarmMessagingDatabase db2;
-  FileReader fr(out_path);
-  BufferedReader br(fr);
-  LoadFlarmMessagingFile(br, db2);
+  {
+    FileReader fr(out_path);
+    BufferedReader br(fr);
+    LoadFlarmMessagingFile(br, db2);
+  }
 
   // Verify the record persisted correctly
   auto mr = FindMessagingRecord(db2, "DDAED5");
@@ -348,9 +350,12 @@ TestFlarmMessagingThreadSafety()
 
     // Load back and check we see the last update (ensures no deadlock/corruption)
     FlarmMessagingDatabase db2;
-    FileReader fr(out_path);
-    BufferedReader br(fr);
-    LoadFlarmMessagingFile(br, db2);
+    {
+      // Windows cannot delete a file that is still open
+      FileReader fr(out_path);
+      BufferedReader br(fr);
+      LoadFlarmMessagingFile(br, db2);
+    }
     File::Delete(out_path);
 
     auto mr = db2.FindRecordById(base.id);
