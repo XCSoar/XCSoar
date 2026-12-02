@@ -9,6 +9,7 @@
 #include "system/FileUtil.hpp"
 #include "system/Path.hpp"
 #include "TestUtil.hpp"
+#include "util/ScopeExit.hxx"
 #include "util/SpanCast.hxx"
 #include "util/StringAPI.hxx"
 
@@ -53,6 +54,7 @@ TestDefaultsWithoutFile()
 {
   char template_path[] = "/tmp/xcsoar-state-XXXXXX";
   const auto state_path = SetUpDataPath(template_path);
+  AtScopeExit(&template_path) { Directory::Remove(Path(template_path)); };
 
   DeviceFile::Load();
   ok1(DeviceFile::GetStartupMode() == DeviceFile::StartupMode::ASK);
@@ -67,6 +69,7 @@ TestRoundTrip()
 {
   char template_path[] = "/tmp/xcsoar-state-XXXXXX";
   const auto state_path = SetUpDataPath(template_path);
+  AtScopeExit(&template_path) { Directory::Remove(Path(template_path)); };
 
   DeviceFile::Load();
   DeviceFile::SetStartupMode(DeviceFile::StartupMode::FLY);
@@ -92,6 +95,7 @@ TestPreservesUnknownKeys()
 {
   char template_path[] = "/tmp/xcsoar-state-XXXXXX";
   const auto state_path = SetUpDataPath(template_path);
+  AtScopeExit(&template_path) { Directory::Remove(Path(template_path)); };
 
   ok1(WriteTextFile(state_path,
                     "FutureKey=\"hello\"\n"
@@ -112,6 +116,7 @@ TestInvalidValues()
 {
   char template_path[] = "/tmp/xcsoar-state-XXXXXX";
   const auto state_path = SetUpDataPath(template_path);
+  AtScopeExit(&template_path) { Directory::Remove(Path(template_path)); };
 
   ok1(WriteTextFile(state_path, "StartupMode=\"99\"\n"));
   DeviceFile::Load();

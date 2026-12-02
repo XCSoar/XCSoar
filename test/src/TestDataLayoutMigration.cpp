@@ -13,6 +13,7 @@
 #include "io/OutputStream.hxx"
 #include "system/FileUtil.hpp"
 #include "TestUtil.hpp"
+#include "util/ScopeExit.hxx"
 #include "util/SpanCast.hxx"
 #include "util/StringAPI.hxx"
 
@@ -36,6 +37,7 @@ TestMigratesFilesAndAllProfiles()
 {
   char template_path[] = "/tmp/xcsoar-migrate-XXXXXX";
   ok1(mkdtemp(template_path) != nullptr);
+  AtScopeExit(&template_path) { Directory::Remove(Path(template_path)); };
 
   const Path data_path(template_path);
   SetSingleDataPath(data_path);
@@ -150,6 +152,7 @@ TestMovesPlanesOutOfProfiles()
 {
   char template_path[] = "/tmp/xcsoar-migrate-planes-XXXXXX";
   ok1(mkdtemp(template_path) != nullptr);
+  AtScopeExit(&template_path) { Directory::Remove(Path(template_path)); };
 
   const Path data_path(template_path);
   SetSingleDataPath(data_path);
@@ -192,6 +195,7 @@ TestRewritesPlanePathWhenAlreadyMoved()
 {
   char template_path[] = "/tmp/xcsoar-migrate-plane-retry-XXXXXX";
   ok1(mkdtemp(template_path) != nullptr);
+  AtScopeExit(&template_path) { Directory::Remove(Path(template_path)); };
 
   const Path data_path(template_path);
   SetSingleDataPath(data_path);
@@ -227,6 +231,7 @@ TestDoesNotWriteMarkerWhenAllMovesFail()
 {
   char template_path[] = "/tmp/xcsoar-migrate-fail-XXXXXX";
   ok1(mkdtemp(template_path) != nullptr);
+  AtScopeExit(&template_path) { Directory::Remove(Path(template_path)); };
 
   const Path data_path(template_path);
   SetSingleDataPath(data_path);

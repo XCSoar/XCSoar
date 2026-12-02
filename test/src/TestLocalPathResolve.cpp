@@ -9,6 +9,7 @@
 #include "io/FileOutputStream.hxx"
 #include "system/FileUtil.hpp"
 #include "TestUtil.hpp"
+#include "util/ScopeExit.hxx"
 #include "util/SpanCast.hxx"
 #include "util/StringAPI.hxx"
 
@@ -57,6 +58,7 @@ TestResolveTypedDataFilePath()
 {
   char template_path[] = "/tmp/xcsoar-resolve-XXXXXX";
   ok1(mkdtemp(template_path) != nullptr);
+  AtScopeExit(&template_path) { Directory::Remove(Path(template_path)); };
   SetSingleDataPath(Path(template_path));
 
   const auto root = LocalPath("user.cup");
@@ -78,6 +80,7 @@ TestResolveRepositoryDataPath()
 {
   char template_path[] = "/tmp/xcsoar-repo-XXXXXX";
   ok1(mkdtemp(template_path) != nullptr);
+  AtScopeExit(&template_path) { Directory::Remove(Path(template_path)); };
   SetSingleDataPath(Path(template_path));
 
   const auto in_cache = CacheDataSavePath("repository");
@@ -110,6 +113,7 @@ TestResolveCacheDataPath()
 {
   char template_path[] = "/tmp/xcsoar-notam-XXXXXX";
   ok1(mkdtemp(template_path) != nullptr);
+  AtScopeExit(&template_path) { Directory::Remove(Path(template_path)); };
   SetSingleDataPath(Path(template_path));
 
   const auto in_cache = CacheDataSavePath("notams.json");
@@ -135,6 +139,7 @@ TestResolveLogsDataPath()
 {
   char template_path[] = "/tmp/xcsoar-logs-XXXXXX";
   ok1(mkdtemp(template_path) != nullptr);
+  AtScopeExit(&template_path) { Directory::Remove(Path(template_path)); };
   SetSingleDataPath(Path(template_path));
 
   const auto in_logs = LogsDataSavePath("xcsoar.log");
@@ -153,6 +158,7 @@ TestDefaultTaskPaths()
 {
   char template_path[] = "/tmp/xcsoar-task-XXXXXX";
   ok1(mkdtemp(template_path) != nullptr);
+  AtScopeExit(&template_path) { Directory::Remove(Path(template_path)); };
   SetSingleDataPath(Path(template_path));
 
   const auto save_path = TypedDataSavePath(FileType::TASK, "Default.tsk");
@@ -173,6 +179,7 @@ TestTypedDataSavePathCreatesNestedDirs()
 {
   char template_path[] = "/tmp/xcsoar-typed-save-XXXXXX";
   ok1(mkdtemp(template_path) != nullptr);
+  AtScopeExit(&template_path) { Directory::Remove(Path(template_path)); };
   SetSingleDataPath(Path(template_path));
 
   const auto plane_path = TypedDataSavePath(FileType::PLANE, "plane.xcp");
@@ -188,6 +195,7 @@ TestTextLayoutSniffing()
 {
   char template_path[] = "/tmp/xcsoar-layout-sniff-XXXXXX";
   ok1(mkdtemp(template_path) != nullptr);
+  AtScopeExit(&template_path) { Directory::Remove(Path(template_path)); };
   SetSingleDataPath(Path(template_path));
 
   const auto airspace_file = LocalPath("known-airspace.txt");
@@ -269,6 +277,7 @@ TestWaypointDetailsPickerFindsLegacyAirspaceTxt()
 {
   char template_path[] = "/tmp/xcsoar-details-picker-XXXXXX";
   ok1(mkdtemp(template_path) != nullptr);
+  AtScopeExit(&template_path) { Directory::Remove(Path(template_path)); };
   SetSingleDataPath(Path(template_path));
 
   const auto airspace_dir = LocalPath(Path("airspace"));
