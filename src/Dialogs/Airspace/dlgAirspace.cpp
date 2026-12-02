@@ -389,12 +389,16 @@ AirspaceSettingsListWidget::ApplyClassFlags(AirspaceClass type,
   auto &computer = CommonInterface::SetComputerSettings().airspace;
   auto &renderer = CommonInterface::SetMapSettings().airspace;
 
+  const bool clrnc_changed =
+    computer.warnings.class_clearance_allowed[type] != clrnc;
+
   renderer.classes[type].display = show;
   computer.warnings.class_warnings[type] = warn;
   computer.warnings.class_clearance_allowed[type] = clrnc;
 
   Profile::SetAirspaceMode(Profile::map, type, show, warn);
-  Profile::SetAirspaceClearance(Profile::map, type, clrnc);
+  if (clrnc_changed)
+    Profile::SetAirspaceClearance(Profile::map, type, clrnc);
 
   changed = true;
   ActionInterface::SendMapSettings();
