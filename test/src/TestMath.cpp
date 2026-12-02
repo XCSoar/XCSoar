@@ -6,10 +6,11 @@
 
 int main()
 {
-  plan_tests(N_TEST_LINE2D + N_TEST_QUADRILATERAL);
+  plan_tests(N_TEST_LINE2D + N_TEST_QUADRILATERAL + N_TEST_MATH_TABLES);
 
   TestLine2D();
   TestQuadrilateral();
+  TestMathTables();
 
   return exit_status();
 }

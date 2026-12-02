@@ -86,7 +86,6 @@ TEST_NAMES = \
 	TestPolylineDecoder \
 	TestTransponderCode \
 	TestMath \
-	TestMathTables \
 	TestAngle TestARange \
 	TestGrahamScan \
 	TestUnits TestHorizonReadout TestEarth TestSunEphemeris \
@@ -904,12 +903,15 @@ TEST_REPLAY_TASK_SOURCES = \
 TEST_REPLAY_TASK_DEPENDS = TASKFILE ROUTE WAYPOINT GLIDE LIBNMEA GEO MATH IO OS UTIL TIME UNITS
 $(eval $(call link-program,test_replay_task,TEST_REPLAY_TASK))
 
-TEST_MATH_TABLES_SOURCES = \
-	$(SRC)/Computer/ThermalRecency.cpp \
+TEST_MATH_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \
+	$(SRC)/Computer/ThermalRecency.cpp \
+	$(TEST_SRC_DIR)/TestLine2D.cpp \
+	$(TEST_SRC_DIR)/TestQuadrilateral.cpp \
+	$(TEST_SRC_DIR)/TestMath.cpp \
 	$(TEST_SRC_DIR)/TestMathTables.cpp
-TEST_MATH_TABLES_DEPENDS = MATH
-$(eval $(call link-program,TestMathTables,TEST_MATH_TABLES))
+TEST_MATH_DEPENDS = MATH
+$(eval $(call link-program,TestMath,TEST_MATH))
 
 TEST_ANGLE_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \
@@ -946,14 +948,6 @@ TEST_ARANGE_SOURCES = \
 	$(TEST_SRC_DIR)/TestARange.cpp
 TEST_ARANGE_DEPENDS = MATH
 $(eval $(call link-program,TestARange,TEST_ARANGE))
-
-TEST_MATH_SOURCES = \
-	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestLine2D.cpp \
-	$(TEST_SRC_DIR)/TestQuadrilateral.cpp \
-	$(TEST_SRC_DIR)/TestMath.cpp
-QUADRILATERAL_ARANGE_DEPENDS = MATH
-$(eval $(call link-program,TestMath,TEST_MATH))
 
 TEST_GRAHAM_SCAN_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \
