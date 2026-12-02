@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright The XCSoar Project
 
+#include "TestScoring.hpp"
 #include "TestUtil.hpp"
 
 #include <cmath>
@@ -188,18 +189,14 @@ TestScoreRounding()
   ok1(equals(rounded, 100.12));
 }
 
-int
-main()
+void
+TestWeglideScoring()
 {
-  plan_tests(4 + 3 + 3 + 4 + 4 + 5);
-
   TestWeglideDistance();
   TestWeglideFAI();
   TestWeglideOR();
   TestWeglideFree();
   TestMinimumScore();
   TestScoreRounding();
-
-  return exit_status();
 }
 

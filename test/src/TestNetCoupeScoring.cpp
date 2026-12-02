@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright The XCSoar Project
 
+#include "TestScoring.hpp"
 #include "TestUtil.hpp"
 
 #include <cmath>
@@ -77,13 +78,9 @@ TestFfvpDeclaredSuccessIndex()
   ok1(equals(rounded, 167.10));
 }
 
-int
-main()
+void
+TestNetCoupeScoring()
 {
-  plan_tests(4 + 3);
-
   TestFfvpFreeFlight();
   TestFfvpDeclaredSuccessIndex();
-
-  return exit_status();
 }

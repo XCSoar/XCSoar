@@ -166,9 +166,7 @@ TEST_NAMES = \
 	TestVersionNumber \
 	TestSlowCPU \
 	TestSystemTools \
-	TestWeglideScoring \
-	TestNetCoupeScoring \
-	TestDMStScoring
+	TestScoring
 	# TestHttpsVerify — disabled: live HTTPS fetch to download.xcsoar.org
 	# is unreliable in CI (network/infrastructure flake)
 
@@ -3563,23 +3561,14 @@ TEST_WAYLAND_SCALE_SOURCES = \
 TEST_WAYLAND_SCALE_DEPENDS = MATH
 $(eval $(call link-program,TestWaylandScale,TEST_WAYLAND_SCALE))
 
-TEST_WEGLIDE_SCORING_SOURCES = \
+TEST_SCORING_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestWeglideScoring.cpp
-TEST_WEGLIDE_SCORING_DEPENDS = MATH
-$(eval $(call link-program,TestWeglideScoring,TEST_WEGLIDE_SCORING))
-
-TEST_NETCOUPE_SCORING_SOURCES = \
-	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestNetCoupeScoring.cpp
-TEST_NETCOUPE_SCORING_DEPENDS = MATH
-$(eval $(call link-program,TestNetCoupeScoring,TEST_NETCOUPE_SCORING))
-
-TEST_DMST_SCORING_SOURCES = \
-	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestDMStScoring.cpp
-TEST_DMST_SCORING_DEPENDS = MATH
-$(eval $(call link-program,TestDMStScoring,TEST_DMST_SCORING))
+	$(TEST_SRC_DIR)/TestWeglideScoring.cpp \
+	$(TEST_SRC_DIR)/TestNetCoupeScoring.cpp \
+	$(TEST_SRC_DIR)/TestDMStScoring.cpp \
+	$(TEST_SRC_DIR)/TestScoring.cpp
+TEST_SCORING_DEPENDS = MATH
+$(eval $(call link-program,TestScoring,TEST_SCORING))
 
 TEST_VERSION_NUMBER_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \

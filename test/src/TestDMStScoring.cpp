@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright The XCSoar Project
 
+#include "TestScoring.hpp"
 #include "TestUtil.hpp"
 
 #include <cmath>
@@ -327,11 +328,9 @@ TestScoreRounding()
   ok1(equals(RoundScore(100.12), 100.12));
 }
 
-int
-main()
+void
+TestDMStScoring()
 {
-  plan_tests(5 + 3 + 3 + 6 + 4 + 4 + 2 + 5 + 4);
-
   TestDistanceScoring();
   TestTriangleBonus();
   TestORBonus();
@@ -341,6 +340,4 @@ main()
   TestCompositeScoring();
   TestTriangleValidation();
   TestScoreRounding();
-
-  return exit_status();
 }
