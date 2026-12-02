@@ -2,7 +2,6 @@
 // Copyright The XCSoar Project
 
 #include "DataLayoutMigration.hpp"
-#include "FakeLogFile.hpp"
 #include "LocalPath.hpp"
 #include "Profile/Current.hpp"
 #include "Profile/File.hpp"
@@ -258,8 +257,6 @@ TestDoesNotWriteMarkerWhenAllMovesFail()
 int
 main()
 {
-  SetFakeLogFileQuiet(true);
-
   plan_tests(62);
   TestMigratesFilesAndAllProfiles();
   TestMovesPlanesOutOfProfiles();

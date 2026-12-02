@@ -2,7 +2,6 @@
 // Copyright The XCSoar Project
 
 #include "LogFile.hpp"
-#include "FakeLogFile.hpp"
 #include "util/Exception.hxx"
 
 #include <fmt/format.h>
@@ -10,15 +9,10 @@
 #include <exception>
 #include <cstdarg>
 #include <cstdio>
+#include <cstdlib>
 #include <iterator>
 
-static bool quiet;
-
-void
-SetFakeLogFileQuiet(bool _quiet) noexcept
-{
-  quiet = _quiet;
-}
+static const bool quiet = getenv("HARNESS_ACTIVE") != nullptr;
 
 void
 LogString(std::string_view s) noexcept

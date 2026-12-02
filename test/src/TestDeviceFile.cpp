@@ -2,7 +2,6 @@
 // Copyright The XCSoar Project
 
 #include "DeviceFile.hpp"
-#include "FakeLogFile.hpp"
 #include "LocalPath.hpp"
 #include "io/FileLineReader.hpp"
 #include "io/FileOutputStream.hxx"
@@ -131,8 +130,6 @@ TestInvalidValues()
 int
 main()
 {
-  SetFakeLogFileQuiet(true);
-
   plan_tests(22);
   TestDefaultsWithoutFile();
   TestRoundTrip();
