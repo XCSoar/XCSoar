@@ -30,8 +30,9 @@ struct AirspaceWarningConfig
   /**
    * Class-specific permission for the "set clearance" function. When
    * false, the user cannot grant a clearance for an airspace of this
-   * class. Defaults to true for all classes except information
-   * regions (FIR, UIR, FIS_SECTOR).
+   * class. Defaults to false for information regions (FIR, UIR,
+   * FIS_SECTOR), restrictions (restricted, prohibited, danger and
+   * similar areas, NOTAMs) and airspace of unknown kind.
    */
   bool class_clearance_allowed[AIRSPACECLASSCOUNT];
 

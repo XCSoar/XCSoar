@@ -25,4 +25,25 @@ AirspaceWarningConfig::SetDefaults()
   class_clearance_allowed[FIR] = false;
   class_clearance_allowed[UIR] = false;
   class_clearance_allowed[FIS_SECTOR] = false;
+
+  /* Restrictions, and airspace whose kind is not known.  A large
+     restricted area often contains smaller airspace that is active
+     when the large one is not, and clearing it would silence that
+     airspace too. */
+  class_clearance_allowed[OTHER] = false;
+  class_clearance_allowed[RESTRICTED] = false;
+  class_clearance_allowed[PROHIBITED] = false;
+  class_clearance_allowed[DANGER] = false;
+  class_clearance_allowed[NOGLIDER] = false;
+  class_clearance_allowed[UNCLASSIFIED] = false;
+  class_clearance_allowed[ALERT] = false;
+  class_clearance_allowed[WARNING] = false;
+  class_clearance_allowed[PROTECTED] = false;
+  class_clearance_allowed[HTZ] = false;
+  class_clearance_allowed[TRP] = false;
+  class_clearance_allowed[OVERFLIGHT_RESTRICTION] = false;
+  class_clearance_allowed[MRT] = false;
+  class_clearance_allowed[TFR] = false;
+  class_clearance_allowed[NOTAM] = false;
+  class_clearance_allowed[NONE] = false;
 }

@@ -136,7 +136,22 @@ GetWarning(AirspaceWarningManager &mgr, const AbstractAirspace &as)
 int
 main()
 {
-  plan_tests(47 + 3);
+  plan_tests(47 + 3 + 2);
+
+  /* Clearance defaults: restrictions and airspace of unknown kind
+     cannot be cleared, a glider sector and a CTR can. */
+  {
+    AirspaceWarningConfig cfg;
+    cfg.SetDefaults();
+    ok1(!cfg.IsClassClearanceAllowed(RESTRICTED) &&
+        !cfg.IsClassClearanceAllowed(PROHIBITED) &&
+        !cfg.IsClassClearanceAllowed(DANGER) &&
+        !cfg.IsClassClearanceAllowed(NOTAM) &&
+        !cfg.IsClassClearanceAllowed(OTHER) &&
+        !cfg.IsClassClearanceAllowed(UNCLASSIFIED));
+    ok1(cfg.IsClassClearanceAllowed(GLIDING_SECTOR) &&
+        cfg.IsClassClearanceAllowed(CTR));
+  }
 
   /* Place airspaces near 50N where 0.01 deg lon ~ 716m.
      We choose simple longitudinal layouts (heading east) so that
