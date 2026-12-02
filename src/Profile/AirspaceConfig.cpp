@@ -126,7 +126,9 @@ Profile::Load(const ProfileMap &map, AirspaceComputerSettings &settings)
         settings.warnings.class_warnings[i] = (value & 0x2) != 0;
     }
 
-    MakeAirspaceSettingName(name, "AirspaceClearance", i);
+    /* "AirspaceClearance<n>" (7.46) is ignored on purpose in
+       order to reset once to the new defaults */
+    MakeAirspaceSettingName(name, "AirspaceClearanceAllowed", i);
     map.Get(name, settings.warnings.class_clearance_allowed[i]);
   }
 
@@ -154,7 +156,7 @@ Profile::SetAirspaceClearance(ProfileMap &map,
                               unsigned i, bool clearance_allowed)
 {
   char name[64];
-  MakeAirspaceSettingName(name, "AirspaceClearance", i);
+  MakeAirspaceSettingName(name, "AirspaceClearanceAllowed", i);
   map.Set(name, clearance_allowed);
 }
 
