@@ -6700,7 +6700,6 @@
 		5CBFEE2A2D742FA600F05795 /* FakeListPicker.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = FakeListPicker.cpp; sourceTree = "<group>"; };
 		5CBFEE2B2D742FA600F05795 /* FakeLogFile.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = FakeLogFile.cpp; sourceTree = "<group>"; };
 		5CBFEE2C2D742FA600F05795 /* FakeMessage.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = FakeMessage.cpp; sourceTree = "<group>"; };
-		5CBFEE2D2D742FA600F05795 /* FakeNMEALogger.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = FakeNMEALogger.cpp; sourceTree = "<group>"; };
 		5CBFEE2E2D742FA600F05795 /* FakeProfile.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = FakeProfile.cpp; sourceTree = "<group>"; };
 		5CBFEE2F2D742FA600F05795 /* FakeTerrain.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = FakeTerrain.cpp; sourceTree = "<group>"; };
 		5CBFEE302D742FA600F05795 /* FaultInjectionPort.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = FaultInjectionPort.hpp; sourceTree = "<group>"; };
@@ -19852,7 +19851,6 @@
 				5CBFEE2A2D742FA600F05795 /* FakeListPicker.cpp */,
 				5CBFEE2B2D742FA600F05795 /* FakeLogFile.cpp */,
 				5CBFEE2C2D742FA600F05795 /* FakeMessage.cpp */,
-				5CBFEE2D2D742FA600F05795 /* FakeNMEALogger.cpp */,
 				5CBFEE2E2D742FA600F05795 /* FakeProfile.cpp */,
 				5CBFEE2F2D742FA600F05795 /* FakeTerrain.cpp */,
 				5CBFEE302D742FA600F05795 /* FaultInjectionPort.hpp */,
