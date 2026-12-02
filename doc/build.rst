@@ -408,7 +408,7 @@ Optional environment variables::
   SIM_DEVICE_NAME="iPhone 16"      # Optional: require this model; else any iPhone
   SIM_TESTS_MODE=all               # Default mode: run all test_* / Test* binaries
   SIM_TESTS_MODE=smoke             # Run only smoke subset from SIM_SMOKE_TESTS
-  SIM_SMOKE_TESTS="TestCRC8 ..."  # Override smoke test selection
+  SIM_SMOKE_TESTS="TestCRC ..."   # Override smoke test selection
   SIM_SKIP_TESTS="TestWrapText"    # Space-separated tests to skip in simulator
 
 To compile for iOS / ARMv7, run::

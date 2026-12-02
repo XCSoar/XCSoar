@@ -6847,8 +6847,7 @@
 		5CBFEEC02D742FA600F05795 /* TestByteSizeFormatter.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = TestByteSizeFormatter.cpp; sourceTree = "<group>"; };
 		5CBFEEC12D742FA600F05795 /* TestClimbAvCalc.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = TestClimbAvCalc.cpp; sourceTree = "<group>"; };
 		5CBFEEC22D742FA600F05795 /* TestColorRamp.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = TestColorRamp.cpp; sourceTree = "<group>"; };
-		5CBFEEC32D742FA600F05795 /* TestCRC8.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = TestCRC8.cpp; sourceTree = "<group>"; };
-		5CBFEEC42D742FA600F05795 /* TestCRC16.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = TestCRC16.cpp; sourceTree = "<group>"; };
+		5CBFEEC42D742FA600F05795 /* TestCRC.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = TestCRC.cpp; sourceTree = "<group>"; };
 		5CBFEEC52D742FA600F05795 /* TestCSVLine.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = TestCSVLine.cpp; sourceTree = "<group>"; };
 		5CBFEEC62D742FA600F05795 /* TestDateTime.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = TestDateTime.cpp; sourceTree = "<group>"; };
 		5CBFEEC72D742FA600F05795 /* TestDiffFilter.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = TestDiffFilter.cpp; sourceTree = "<group>"; };
@@ -19998,8 +19997,7 @@
 				5CBFEEC02D742FA600F05795 /* TestByteSizeFormatter.cpp */,
 				5CBFEEC12D742FA600F05795 /* TestClimbAvCalc.cpp */,
 				5CBFEEC22D742FA600F05795 /* TestColorRamp.cpp */,
-				5CBFEEC32D742FA600F05795 /* TestCRC8.cpp */,
-				5CBFEEC42D742FA600F05795 /* TestCRC16.cpp */,
+				5CBFEEC42D742FA600F05795 /* TestCRC.cpp */,
 				5CBFEEC52D742FA600F05795 /* TestCSVLine.cpp */,
 				5CBFEEC62D742FA600F05795 /* TestDateTime.cpp */,
 				5CBFEEC72D742FA600F05795 /* TestDiffFilter.cpp */,
