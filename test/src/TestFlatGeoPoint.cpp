@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright The XCSoar Project
 
+#include "TestFlat.hpp"
 #include "Geo/Flat/FlatGeoPoint.hpp"
 #include "TestUtil.hpp"
 
-int main()
+void
+TestFlatGeoPoint()
 {
-  plan_tests(37);
-
   FlatGeoPoint p1(1, 1);
   FlatGeoPoint p2(1, 2);
   FlatGeoPoint p3(3, 10);
@@ -68,6 +68,4 @@ int main()
   ok1(p3.Distance(p1) == 9);
   ok1(p2.Distance(p3) == 8);
   ok1(p3.Distance(p2) == 8);
-
-  return exit_status();
 }
