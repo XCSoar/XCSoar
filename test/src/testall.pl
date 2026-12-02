@@ -2,6 +2,8 @@
 use warnings;
 use strict;
 use TAP::Harness;
+# Tests stay quiet under the harness; run one directly to see its log.
+$ENV{HARNESS_ACTIVE} = 1;
 my $harness = TAP::Harness->new({
         timer => 1,
         color => 1,

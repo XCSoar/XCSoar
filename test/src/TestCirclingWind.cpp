@@ -2,7 +2,6 @@
 // Copyright The XCSoar Project
 
 #include "Computer/Wind/CirclingWind.hpp"
-#include "FakeLogFile.hpp"
 #include "NMEA/CirclingInfo.hpp"
 #include "NMEA/MoreData.hpp"
 #include "TestUtil.hpp"
@@ -258,8 +257,6 @@ int
 main()
 {
   plan_tests(1 + 2 + 2 + 2 + 2 + 2 + 2 + 4 + 8);
-
-  SetFakeLogFileQuiet(true);
 
   TestNotCircling();
   TestStillAir();
