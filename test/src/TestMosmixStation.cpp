@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright The XCSoar Project
 
+#include "TestMosmix.hpp"
 /*
  * The lines below are copied verbatim from the DWD station
  * catalogue.  The expected coordinates are not: they were taken from
@@ -24,10 +25,9 @@ ParsesTo(const char *line, const char *id,
     fabs(station.location.latitude.Degrees() - latitude) < 0.001;
 }
 
-int main()
+void
+TestMosmixStation()
 {
-  plan_tests(26);
-
   /* degrees and minutes, not a decimal fraction: 48.50 is 48 degrees
      50 minutes.  Reading it as 48.5 would place Stuttgart 37 km from
      where it stands. */
@@ -125,6 +125,4 @@ int main()
 
   /* without a fix there is nothing to be near */
   ok1(MOSMIX::FindNearestStation(stations, GeoPoint::Invalid()) == nullptr);
-
-  return exit_status();
 }

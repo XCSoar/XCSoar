@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright The XCSoar Project
 
+#include "TestMosmix.hpp"
 #include "Weather/MOSMIX/AutoUpdate.hpp"
 #include "Profile/Current.hpp"
 #include "Profile/Map.hpp"
@@ -17,11 +18,9 @@ Forget() noexcept
   Profile::map.Clear();
 }
 
-int
-main()
+void
+TestMosmixAutoUpdate()
 {
-  plan_tests(15);
-
   /* nothing known yet: fetch, and there is nothing to show */
   Forget();
   ok1(MOSMIX::ShouldFetchToday(TODAY));
@@ -62,6 +61,4 @@ main()
   MOSMIX::RememberFetch(TODAY, Temperature::FromKelvin(300));
   ok1(MOSMIX::ShouldFetchToday(TOMORROW));
   ok1(!MOSMIX::GetStoredForecast(TOMORROW).has_value());
-
-  return exit_status();
 }

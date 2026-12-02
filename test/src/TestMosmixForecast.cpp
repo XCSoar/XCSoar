@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright The XCSoar Project
 
+#include "TestMosmix.hpp"
 /*
  * The document below is shaped like a MOSMIX KML, cut down to the two
  * parts the parser looks at.  The values are the ones the DWD
@@ -55,10 +56,9 @@ Read(std::string_view document, unsigned year, unsigned month, unsigned day)
                                      BrokenDate(year, month, day));
 }
 
-int main()
+void
+TestMosmixForecast()
 {
-  plan_tests(16);
-
   /* the 18:00 UTC timestep of the day asked for */
   const auto today = Read(DOCUMENT, 2026, 9, 20);
   ok1(today.has_value());
@@ -166,6 +166,4 @@ int main()
   ok1(MOSMIX::MakeForecastURL("10865") ==
       "https://opendata.dwd.de/weather/local_forecasts/mos/MOSMIX_L"
       "/single_stations/10865/kml/MOSMIX_L_LATEST_10865.kmz");
-
-  return exit_status();
 }
