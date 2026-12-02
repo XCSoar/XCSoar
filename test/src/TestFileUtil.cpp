@@ -5,7 +5,11 @@
 #include "TestUtil.hpp"
 
 #ifdef __linux__
+#include "system/Path.hpp"
+
 #include <dirent.h>
+#include <stdlib.h>
+#include <unistd.h>
 #include <stdexcept>
 
 static unsigned
@@ -48,6 +52,27 @@ TestVisitorException()
   ok1(caught == 5);
   ok1(CountFileDescriptors() == before);
 }
+
+static void
+TestRemoveHiddenAndSymlink()
+{
+  char tmpl[] = "/tmp/xcsoar-remove-XXXXXX";
+  ok1(mkdtemp(tmpl) != nullptr);
+  const Path root{tmpl};
+  const auto victim = AllocatedPath::Build(root, "victim");
+  const auto outside = AllocatedPath::Build(root, "outside");
+  const auto kept = AllocatedPath::Build(outside, "kept");
+  Directory::CreateRecursive(AllocatedPath::Build(victim, ".hidden"));
+  Directory::Create(outside);
+  File::CreateExclusive(kept);
+  ok1(symlink(outside.c_str(),
+              AllocatedPath::Build(victim, "link").c_str()) == 0);
+
+  ok1(Directory::Remove(victim));
+  ok1(!Directory::Exists(victim));
+  ok1(File::Exists(kept));
+  ok1(Directory::Remove(root));
+}
 #endif
 
 class TestingFileVisitor: public File::Visitor
@@ -81,7 +106,7 @@ int main()
 {
   plan_tests(17
 #ifdef __linux__
-             + 2
+             + 2 + 6
 #endif
              );
 
@@ -107,6 +132,7 @@ int main()
 
 #ifdef __linux__
   TestVisitorException();
+  TestRemoveHiddenAndSymlink();
 #endif
 
   return exit_status();
