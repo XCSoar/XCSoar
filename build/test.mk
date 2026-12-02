@@ -142,7 +142,7 @@ TEST_NAMES = \
 	TestDisplayDPI \
 	TestDisplayType \
 	TestInputConfig \
-	TestCRC16 TestCRC8 \
+	TestCRC \
 	TestUnitsFormatter \
 	TestGeoPointFormatter \
 	TestHexColorFormatter \
@@ -226,11 +226,11 @@ TEST_SYSTEM_TOOLS_SOURCES = \
 TEST_SYSTEM_TOOLS_DEPENDS = IO OS UTIL
 $(eval $(call link-program,TestSystemTools,TEST_SYSTEM_TOOLS))
 
-TEST_CRC16_SOURCES = \
+TEST_CRC_SOURCES = \
 	$(SRC)/util/CRC16CCITT.cpp \
 	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestCRC16.cpp
-$(eval $(call link-program,TestCRC16,TEST_CRC16))
+	$(TEST_SRC_DIR)/TestCRC.cpp
+$(eval $(call link-program,TestCRC,TEST_CRC))
 
 TEST_FLARM_BINARY_PROTOCOL_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \
@@ -293,11 +293,6 @@ TEST_CU_SONDE_SOURCES = \
 	$(TEST_SRC_DIR)/TestCuSonde.cpp
 TEST_CU_SONDE_DEPENDS = LIBNMEA GEO TIME MATH UTIL UNITS
 $(eval $(call link-program,TestCuSonde,TEST_CU_SONDE))
-
-TEST_CRC8_SOURCES = \
-	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestCRC8.cpp
-$(eval $(call link-program,TestCRC8,TEST_CRC8))
 
 TEST_GDL90_SOURCES = \
 	$(SRC)/util/CRC16CCITT.cpp \

@@ -174,7 +174,7 @@ def main() -> int:
     make_bin = os.environ.get("MAKE_BIN", "gmake")
     target = os.environ.get("TARGET", "IOS64SIM")
     sim_tests_mode = os.environ.get("SIM_TESTS_MODE", "all")
-    smoke_tests_env = os.environ.get("SIM_SMOKE_TESTS", "TestCRC8 TestCRC16 TestHexString")
+    smoke_tests_env = os.environ.get("SIM_SMOKE_TESTS", "TestCRC TestHexString")
     sim_skip_tests_env = os.environ.get("SIM_SKIP_TESTS", "TestWrapText")
 
     target_output_dir = root_dir / "output" / target
