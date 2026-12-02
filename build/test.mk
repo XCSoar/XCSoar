@@ -77,6 +77,7 @@ TEST_NAMES = \
 	TestWaypoints \
 	test_pressure \
 	test_task \
+	test_mc test_modes test_automc test_acfilter test_vopt \
 	TestInputTransformMode TestTextInput \
 	TestOverwritingRingBuffer \
 	TestSkyLinesQueue \
