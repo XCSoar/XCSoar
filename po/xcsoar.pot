@@ -3931,6 +3931,17 @@ msgstr ""
 msgid "Failed to update airspace clearance"
 msgstr ""
 
+msgid ""
+"Warning: This enables the clearance button for airspaces. A clearance suppresses airspace warnings not only from the airspace that you apply it to, but also to all other airspaces as long as these are inside the cleared one. It is therefore stronger than the normal acknowledge button that only affects a single airspace. Clearing a large area airspace can accidentally hide warnings for active airspaces within it.\n"
+"\n"
+"Only grant clearance when this is what you want, and when you are sure that the entire area is cleared to you. To silence an airspace you think is inactive, use Ack Day instead.\n"
+"\n"
+"Clearance can not be set for restricted, danger and prohibited areas, NOTAMs, TMZ and RMZ airspaces unless you allow their class in the airspace Filter list."
+msgstr ""
+
+msgid "Airspace clearance"
+msgstr ""
+
 msgid "Source"
 msgstr ""
 
@@ -3978,6 +3989,9 @@ msgid ""
 "  Warn  - enable warnings when approaching / inside\n"
 "  Clrnc - allow granting a clearance to suppress\n"
 "           warnings from other overlapping airspaces"
+msgstr ""
+
+msgid "Clrnc only takes effect while Clearance is switched on in the airspace settings."
 msgstr ""
 
 msgid "[Invalid text]"
@@ -5337,6 +5351,12 @@ msgid "Acknowledge time"
 msgstr ""
 
 msgid "This is the time period in which an acknowledged airspace warning will not be repeated."
+msgstr ""
+
+msgid "Allow marking an airspace as cleared. While you are inside a cleared airspace, all warnings of other airspaces in the same area are silenced."
+msgstr ""
+
+msgid "Enabled"
 msgstr ""
 
 msgid "Use black outline"

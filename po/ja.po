@@ -12874,3 +12874,24 @@ msgstr ""
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "オフでは現在の縮尺を維持します。手動では旋回時と巡航時の縮尺を別々に記憶します。自動では上昇中の旋回に合わせて縮尺を調整します。"
+
+msgid ""
+"Warning: This enables the clearance button for airspaces. A clearance suppresses airspace warnings not only from the airspace that you apply it to, but also to all other airspaces as long as these are inside the cleared one. It is therefore stronger than the normal acknowledge button that only affects a single airspace. Clearing a large area airspace can accidentally hide warnings for active airspaces within it.\n"
+"\n"
+"Only grant clearance when this is what you want, and when you are sure that the entire area is cleared to you. To silence an airspace you think is inactive, use Ack Day instead.\n"
+"\n"
+"Clearance can not be set for restricted, danger and prohibited areas, NOTAMs, TMZ and RMZ airspaces unless you allow their class in the airspace Filter list."
+msgstr ""
+
+msgid "Airspace clearance"
+msgstr ""
+
+msgid "Clrnc only takes effect while Clearance is switched on in the airspace settings."
+msgstr ""
+
+msgid "Allow marking an airspace as cleared. While you are inside a cleared airspace, all warnings of other airspaces in the same area are silenced."
+msgstr ""
+
+msgid "Enabled"
+msgstr ""
+
