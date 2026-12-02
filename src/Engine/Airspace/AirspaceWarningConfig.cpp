@@ -46,4 +46,21 @@ AirspaceWarningConfig::SetDefaults()
   class_clearance_allowed[TFR] = false;
   class_clearance_allowed[NOTAM] = false;
   class_clearance_allowed[NONE] = false;
+
+  /* Zones that ask for equipment or identification, routes, and
+     large areas that need no clearance.  Several of them contain
+     CTRs and other airspace that clearing would silence. */
+  class_clearance_allowed[AATASK] = false;
+  class_clearance_allowed[CLASSE] = false;
+  class_clearance_allowed[CLASSF] = false;
+  class_clearance_allowed[TMZ] = false;
+  class_clearance_allowed[CLASSG] = false;
+  class_clearance_allowed[RMZ] = false;
+  class_clearance_allowed[ADIZ] = false;
+  class_clearance_allowed[MTR] = false;
+  class_clearance_allowed[MTA] = false;
+  class_clearance_allowed[ACC_SECTOR] = false;
+  class_clearance_allowed[TRAFR] = false;
+  class_clearance_allowed[TRZ] = false;
+  class_clearance_allowed[VFR_ROUTE] = false;
 }

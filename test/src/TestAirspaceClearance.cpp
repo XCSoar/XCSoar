@@ -136,10 +136,11 @@ GetWarning(AirspaceWarningManager &mgr, const AbstractAirspace &as)
 int
 main()
 {
-  plan_tests(47 + 3 + 2);
+  plan_tests(47 + 3 + 3);
 
-  /* Clearance defaults: restrictions and airspace of unknown kind
-     cannot be cleared, a glider sector and a CTR can. */
+  /* Clearance defaults: restrictions, airspace of unknown kind and
+     zones that need no clearance cannot be cleared, a glider sector
+     and a CTR can. */
   {
     AirspaceWarningConfig cfg;
     cfg.SetDefaults();
@@ -149,6 +150,9 @@ main()
         !cfg.IsClassClearanceAllowed(NOTAM) &&
         !cfg.IsClassClearanceAllowed(OTHER) &&
         !cfg.IsClassClearanceAllowed(UNCLASSIFIED));
+    ok1(!cfg.IsClassClearanceAllowed(TMZ) &&
+        !cfg.IsClassClearanceAllowed(RMZ) &&
+        !cfg.IsClassClearanceAllowed(CLASSE));
     ok1(cfg.IsClassClearanceAllowed(GLIDING_SECTOR) &&
         cfg.IsClassClearanceAllowed(CTR));
   }

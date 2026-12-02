@@ -32,7 +32,9 @@ struct AirspaceWarningConfig
    * false, the user cannot grant a clearance for an airspace of this
    * class. Defaults to false for information regions (FIR, UIR,
    * FIS_SECTOR), restrictions (restricted, prohibited, danger and
-   * similar areas, NOTAMs) and airspace of unknown kind.
+   * similar areas, NOTAMs), airspace of unknown kind, and zones,
+   * routes and large areas clearance is not typically used with
+   * (TMZ, RMZ, Class E-G and similar).
    */
   bool class_clearance_allowed[AIRSPACECLASSCOUNT];
 
