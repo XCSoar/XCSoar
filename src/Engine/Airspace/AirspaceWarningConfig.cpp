@@ -21,7 +21,7 @@ AirspaceWarningConfig::SetDefaults()
   class_warnings[FIS_SECTOR] = false;
   class_warnings[FIR] = false;
 
-  clearance_enabled = true;
+  clearance_enabled = false;
 
   /* Clearance is allowed by default only for airspace types only
      entered with an ATC clearance, and for typical glider and 

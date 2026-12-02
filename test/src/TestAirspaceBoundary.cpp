@@ -136,6 +136,7 @@ struct Scene
       db.Add(b);
     db.Optimise();
     cfg.SetDefaults();
+    cfg.clearance_enabled = true;
     task_stats.reset();
     mgr = std::make_unique<AirspaceWarningManager>(cfg, db);
     state.Reset();

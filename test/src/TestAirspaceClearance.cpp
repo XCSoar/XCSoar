@@ -136,7 +136,7 @@ GetWarning(AirspaceWarningManager &mgr, const AbstractAirspace &as)
 int
 main()
 {
-  plan_tests(47 + 3 + 3 + 4);
+  plan_tests(47 + 3 + 4 + 4);
 
   /* Clearance defaults: restrictions, airspace of unknown kind and
      zones that need no clearance cannot be cleared, a glider sector
@@ -144,6 +144,7 @@ main()
   {
     AirspaceWarningConfig cfg;
     cfg.SetDefaults();
+    ok1(!cfg.clearance_enabled);
     ok1(!cfg.IsClassClearanceAllowed(RESTRICTED) &&
         !cfg.IsClassClearanceAllowed(PROHIBITED) &&
         !cfg.IsClassClearanceAllowed(DANGER) &&
@@ -222,6 +223,7 @@ main()
 
     AirspaceWarningConfig cfg;
     cfg.SetDefaults();
+    cfg.clearance_enabled = true;
     AirspaceWarningManager mgr(cfg, airspaces);
 
     auto state = MakeAircraft(origin, 1500.0,
@@ -253,6 +255,7 @@ main()
 
     AirspaceWarningConfig cfg;
     cfg.SetDefaults();
+    cfg.clearance_enabled = true;
     AirspaceWarningManager mgr(cfg, airspaces);
 
     auto state = MakeAircraft(origin, 1500.0,
@@ -289,6 +292,7 @@ main()
 
     AirspaceWarningConfig cfg;
     cfg.SetDefaults();
+    cfg.clearance_enabled = true;
     AirspaceWarningManager mgr(cfg, airspaces);
 
     auto state = MakeAircraft(origin, 1500.0,
@@ -323,6 +327,7 @@ main()
 
     AirspaceWarningConfig cfg;
     cfg.SetDefaults();
+    cfg.clearance_enabled = true;
     AirspaceWarningManager mgr(cfg, airspaces);
 
     auto state = MakeAircraft(origin, 1500.0,
@@ -372,6 +377,7 @@ main()
 
     AirspaceWarningConfig cfg;
     cfg.SetDefaults();
+    cfg.clearance_enabled = true;
     /* Lengthen warning_time so the path reaches into W. */
     cfg.warning_time = std::chrono::seconds{120};
     AirspaceWarningManager mgr(cfg, airspaces);
@@ -414,6 +420,7 @@ main()
 
     AirspaceWarningConfig cfg;
     cfg.SetDefaults();
+    cfg.clearance_enabled = true;
     AirspaceWarningManager mgr(cfg, airspaces);
 
     auto state = MakeAircraft(origin, 1500.0,
@@ -463,6 +470,7 @@ main()
 
     AirspaceWarningConfig cfg;
     cfg.SetDefaults();
+    cfg.clearance_enabled = true;
     AirspaceWarningManager mgr(cfg, airspaces);
 
     auto state = MakeAircraft(origin, 1500.0,
@@ -513,6 +521,7 @@ main()
 
     AirspaceWarningConfig cfg;
     cfg.SetDefaults();
+    cfg.clearance_enabled = true;
     AirspaceWarningManager mgr(cfg, airspaces);
 
     auto state = MakeAircraft(origin, 1500.0,
@@ -562,6 +571,7 @@ main()
 
     AirspaceWarningConfig cfg;
     cfg.SetDefaults();
+    cfg.clearance_enabled = true;
     AirspaceWarningManager mgr(cfg, airspaces);
 
     auto state = MakeAircraft(origin, 1500.0,
@@ -607,6 +617,7 @@ main()
     airspaces.Optimise();
     AirspaceWarningConfig cfg;
     cfg.SetDefaults();
+    cfg.clearance_enabled = true;
     AirspaceWarningManager mgr(cfg, airspaces);
     auto state = MakeAircraft(P(10.015, 49.995), 1500.0,
                               Angle::Degrees(90.0), 30.0);
@@ -686,6 +697,7 @@ main()
     airspaces.Optimise();
     AirspaceWarningConfig cfg;
     cfg.SetDefaults();
+    cfg.clearance_enabled = true;
     AirspaceWarningManager mgr(cfg, airspaces);
     const double lat = 48.277;
     auto state = MakeAircraft(P(7.835, lat), 400.0,
@@ -734,6 +746,7 @@ main()
     airspaces.Optimise();
     AirspaceWarningConfig cfg;
     cfg.SetDefaults();
+    cfg.clearance_enabled = true;
     AirspaceWarningManager mgr(cfg, airspaces);
     auto state = MakeAircraft(P(10.015, 49.995), 1500.0,
                               Angle::Degrees(90.0), 30.0);
@@ -812,6 +825,7 @@ main()
     airspaces.Optimise();
     AirspaceWarningConfig cfg;
     cfg.SetDefaults();
+    cfg.clearance_enabled = true;
     AirspaceWarningManager mgr(cfg, airspaces);
     /* Start inside both just NW of the shared C->D edge and fly along
        its ~28 deg (NNE) bearing, parallel to the boundary. */
@@ -878,6 +892,7 @@ main()
       make_airspaces(airspaces, a, b);
       AirspaceWarningConfig cfg;
       cfg.SetDefaults();
+      cfg.clearance_enabled = true;
       AirspaceWarningManager mgr(cfg, airspaces);
       auto state = MakeAircraft(start, 1500.0, track, 40.0);
       mgr.Reset(state);
@@ -926,6 +941,7 @@ main()
       make_airspaces(airspaces, a, b);
       AirspaceWarningConfig cfg;
       cfg.SetDefaults();
+      cfg.clearance_enabled = true;
       AirspaceWarningManager mgr(cfg, airspaces);
       auto state = MakeAircraft(P(10.080, 49.970), 1500.0,
                                 Angle::Degrees(270.0), 40.0);
@@ -976,6 +992,7 @@ main()
     airspaces.Optimise();
     AirspaceWarningConfig cfg;
     cfg.SetDefaults();
+    cfg.clearance_enabled = true;
     AirspaceWarningManager mgr(cfg, airspaces);
 
     const GeoPoint start =
@@ -1017,6 +1034,7 @@ main()
     airspaces.Optimise();
     AirspaceWarningConfig cfg;
     cfg.SetDefaults();
+    cfg.clearance_enabled = true;
     AirspaceWarningManager mgr(cfg, airspaces);
 
     auto &wa = mgr.GetWarning(a);
@@ -1040,6 +1058,7 @@ main()
 
     AirspaceWarningConfig cfg;
     cfg.SetDefaults();
+    cfg.clearance_enabled = true;
     AirspaceWarningManager mgr(cfg, airspaces);
 
     auto state = MakeAircraft(origin, 1500.0,
@@ -1073,6 +1092,7 @@ main()
 
     AirspaceWarningConfig cfg;
     cfg.SetDefaults();
+    cfg.clearance_enabled = true;
     AirspaceWarningManager mgr(cfg, airspaces);
 
     auto state = MakeAircraft(origin, 2480.0,
@@ -1115,6 +1135,7 @@ main()
 
     AirspaceWarningConfig cfg;
     cfg.SetDefaults();
+    cfg.clearance_enabled = true;
     AirspaceWarningManager mgr(cfg, airspaces);
 
     auto state = MakeAircraft(aircraft, 1500.0,
@@ -1148,6 +1169,7 @@ main()
 
     AirspaceWarningConfig cfg;
     cfg.SetDefaults();
+    cfg.clearance_enabled = true;
     AirspaceWarningManager mgr(cfg, airspaces);
 
     auto state = MakeAircraft(origin, 1500.0,
@@ -1200,6 +1222,7 @@ main()
 
     AirspaceWarningConfig cfg;
     cfg.SetDefaults();
+    cfg.clearance_enabled = true;
     AirspaceWarningManager mgr(cfg, airspaces);
 
     auto state = MakeAircraft(origin, 2000.0,
