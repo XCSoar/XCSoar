@@ -70,17 +70,8 @@ MigrateCacheFiles(Path source_path, Path destination_path) noexcept
     return;
   }
 
-  struct EmptyVisitor final : Directory::DirEntryVisitor {
-    bool empty = true;
-
-    void Visit(Path, Path, bool) noexcept override {
-      empty = false;
-    }
-  } empty_visitor;
-
-  Directory::VisitDirectoriesAndFiles(source_path, empty_visitor);
-  if (empty_visitor.empty)
-    (void)Directory::Remove(source_path);
+  // anything left behind, hidden files included, keeps the directory
+  (void)Directory::RemoveEmpty(source_path);
 }
 
 [[nodiscard]] static bool

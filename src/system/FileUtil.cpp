@@ -402,6 +402,16 @@ Directory::Remove(Path path) noexcept
 }
 
 bool
+Directory::RemoveEmpty(Path path) noexcept
+{
+#ifdef HAVE_POSIX
+  return rmdir(path.c_str()) == 0;
+#else
+  return RemoveDirectoryW(UTF8ToWide(path.c_str()).c_str()) != 0;
+#endif
+}
+
+bool
 File::ExistsAny(Path path) noexcept
 {
 #ifdef HAVE_POSIX
