@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright The XCSoar Project
 
+#include "TestSpokenClips.hpp"
 #include "Airspace/SpokenAlert.hpp"
 #include "TestUtil.hpp"
 
@@ -26,11 +27,9 @@ ClipsAre(AirspaceWarning::State state,
   return clips.size() == 1 && strcmp(clips[0], expected) == 0;
 }
 
-int
-main()
+void
+TestSpokenAirspaceAlert()
 {
-  plan_tests(6);
-
   const auto horizontal = Solution(1200, 1500);
   const auto overhead = Solution(0, 1800);
   const auto underneath = Solution(0, 800);
@@ -47,6 +46,4 @@ main()
                "IDR_WAV_AIRSPACE_ABOVE"));
   ok1(ClipsAre(AirspaceWarning::WARNING_GLIDE, underneath, 1000,
                "IDR_WAV_AIRSPACE_NEAR"));
-
-  return exit_status();
 }
