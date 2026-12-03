@@ -169,10 +169,12 @@ TrackPath(const AppInfo &app, const Session &session, unsigned packet_id,
 
 std::string
 TrackEndPath(const AppInfo &app, const Session &session,
-             unsigned packet_id)
+             unsigned packet_id, TrackEndStatus status)
 {
-  /* status 0 = everything OK, 1 = submit the track */
-  return SessionPrefix("trackEnd"sv, app, session, packet_id) + "/0/1";
+  /* the "1" is "submit the track" (sbm) */
+  return fmt::format("{}/{}/1", SessionPrefix("trackEnd"sv, app, session,
+                                              packet_id),
+                     unsigned(status));
 }
 
 } // namespace LiveTrack24

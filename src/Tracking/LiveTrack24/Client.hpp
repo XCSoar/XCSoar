@@ -56,7 +56,8 @@ public:
                               const Fix &fix, const TrackInfo *info);
 
   /** Ends the session after landing. */
-  Co::Task<void> EndTracking(const Session &session, unsigned packet_id);
+  Co::Task<void> EndTracking(const Session &session, unsigned packet_id,
+                             TrackEndStatus status);
 
 private:
   /**

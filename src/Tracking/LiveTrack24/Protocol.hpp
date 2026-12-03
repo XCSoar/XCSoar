@@ -81,6 +81,20 @@ struct TrackInfo {
   std::string_view device_model;
 };
 
+/**
+ * The status of the pilot, sent with the trackEnd request ("prid" in
+ * the protocol documentation).  These are also the meanings of the
+ * buttons on the LiveTracker24 hardware trackers, which report the
+ * same way: at the end of the track only.
+ */
+enum class TrackEndStatus : uint8_t {
+  EVERYTHING_OK = 0,
+  NEED_RETRIEVE = 1,
+  HELP_NEEDED = 2,
+  HELP_MAYBE_BROKEN = 3,
+  HELP_SERIOUS_INJURY = 4,
+};
+
 struct Fix {
   std::chrono::system_clock::time_point time;
   const GeoPoint &location;
@@ -136,6 +150,6 @@ TrackPath(const AppInfo &app, const Session &session, unsigned packet_id,
 /** The path of the trackEnd request, after landing. */
 std::string
 TrackEndPath(const AppInfo &app, const Session &session,
-             unsigned packet_id);
+             unsigned packet_id, TrackEndStatus status);
 
 } // namespace Livetrack24
