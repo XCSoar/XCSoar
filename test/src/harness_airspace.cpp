@@ -24,6 +24,7 @@ airspace_random_properties(AbstractAirspace& as)
   AirspaceClass asclass = (AirspaceClass)(rand()%14);
   AirspaceAltitude base;
   AirspaceAltitude top;
+  base.reference = top.reference = AltitudeReference::MSL;
   base.altitude = rand()%4000;
   top.altitude = base.altitude+rand()%3000;
   TransponderCode code = TransponderCode::Parse("1234");
