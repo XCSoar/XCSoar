@@ -182,6 +182,12 @@ Version 7.47 - not yet released
     Positions are only sent with a LiveTrack24 account, at most every
     5 seconds; the pilot chooses who can see the track, and the server
     choice is gone #3467
+  - ask after landing how the flight ended and report the answer to
+    LiveTrack24 with the end of the track: Everything OK, need
+    retrieve, or three kinds of help. The new "Ask for the
+    end-of-flight status" setting in the LiveTrack24 configuration
+    turns the question off; then "Everything OK" is reported without
+    asking #199
 * FLARM
   - send your position to the Open Glider Network through the XCSoar
     Cloud, so it joins the OGN track of your FLARM where no receiver
