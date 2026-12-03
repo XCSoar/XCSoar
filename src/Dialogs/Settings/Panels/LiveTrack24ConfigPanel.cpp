@@ -25,6 +25,7 @@ enum ControlIndex {
   LT24_USERNAME,
   LT24_PASSWORD,
   LT24_PRIVACY,
+  LT24_ASK_STATUS,
 };
 
 static constexpr StaticEnumChoice vehicle_type_list[] = {
@@ -71,6 +72,7 @@ LiveTrack24ConfigPanel::SetEnabled(bool enabled)
   SetRowEnabled(LT24_USERNAME, enabled);
   SetRowEnabled(LT24_PASSWORD, enabled);
   SetRowEnabled(LT24_PRIVACY, enabled);
+  SetRowEnabled(LT24_ASK_STATUS, enabled);
 }
 
 void
@@ -109,6 +111,13 @@ LiveTrack24ConfigPanel::Prepare(ContainerWindow &parent,
   AddEnum(_("Privacy"), _("Who can see your track on LiveTrack24."),
           privacy_list, (unsigned)settings.livetrack24.privacy);
 
+  AddBoolean(_("Ask for the end-of-flight status"),
+             _("After landing, ask how the flight ended and report the "
+               "answer to LiveTrack24 (as the LiveTracker24 trackers do "
+               "with their buttons).  When disabled, \"Everything OK\" "
+               "is reported without asking."),
+             settings.livetrack24.ask_status);
+
   SetEnabled(settings.livetrack24.enabled);
 }
 
@@ -143,6 +152,9 @@ LiveTrack24ConfigPanel::Save(bool &_changed) noexcept
 
   changed |= SaveValueEnum(LT24_PRIVACY, ProfileKeys::LiveTrack24Privacy,
                            settings.livetrack24.privacy);
+
+  changed |= SaveValue(LT24_ASK_STATUS, ProfileKeys::LiveTrack24AskStatus,
+                       settings.livetrack24.ask_status);
 
   _changed |= changed;
   return true;

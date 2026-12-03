@@ -69,6 +69,7 @@ static void Load(const ProfileMap &map,
   map.GetEnum(ProfileKeys::LiveTrack24TrackingVehicleType, settings.vehicleType);
   map.Get(ProfileKeys::LiveTrack24TrackingVehicleName, settings.vehicle_name);
   map.GetEnum(ProfileKeys::LiveTrack24Privacy, settings.privacy);
+  map.Get(ProfileKeys::LiveTrack24AskStatus, settings.ask_status);
   map.Get(ProfileKeys::LiveTrack24DeviceID, settings.device_id);
 }
 }
