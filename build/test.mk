@@ -104,8 +104,7 @@ TEST_NAMES = \
 	TestWaypointReader TestWaypointDisplay TestThermalBase \
 	TestSpeedVector \
 	TestFlarmNet TestFlarmMessaging TestFlarmBinaryProtocol \
-	TestFlarmSpokenAlert TestSpokenVerticalSpeed \
-	TestSpokenAirspaceAlert \
+	TestSpokenClips \
 	TestSkyLinesFix \
 	TestColorRamp TestXCThermBandQuery TestGeoPoint TestDiffFilter \
 	TestFileUtil TestRepository TestFileType TestMarkdownCheckbox TestPath TestPolars TestCSVLine TestGlidePolar \
@@ -230,22 +229,15 @@ TEST_FLARM_BINARY_PROTOCOL_SOURCES = \
 	$(TEST_SRC_DIR)/TestFlarmBinaryProtocol.cpp
 $(eval $(call link-program,TestFlarmBinaryProtocol,TEST_FLARM_BINARY_PROTOCOL))
 
-TEST_FLARM_SPOKEN_ALERT_SOURCES = \
+TEST_SPOKEN_CLIPS_SOURCES = \
 	$(SRC)/FLARM/SpokenAlert.cpp \
-	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestFlarmSpokenAlert.cpp
-$(eval $(call link-program,TestFlarmSpokenAlert,TEST_FLARM_SPOKEN_ALERT))
-
-TEST_SPOKEN_AIRSPACE_ALERT_SOURCES = \
-	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestSpokenAirspaceAlert.cpp
-$(eval $(call link-program,TestSpokenAirspaceAlert,TEST_SPOKEN_AIRSPACE_ALERT))
-
-TEST_SPOKEN_VERTICAL_SPEED_SOURCES = \
 	$(SRC)/Audio/SpokenVerticalSpeed.cpp \
 	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestSpokenVerticalSpeed.cpp
-$(eval $(call link-program,TestSpokenVerticalSpeed,TEST_SPOKEN_VERTICAL_SPEED))
+	$(TEST_SRC_DIR)/TestFlarmSpokenAlert.cpp \
+	$(TEST_SRC_DIR)/TestSpokenAirspaceAlert.cpp \
+	$(TEST_SRC_DIR)/TestSpokenVerticalSpeed.cpp \
+	$(TEST_SRC_DIR)/TestSpokenClips.cpp
+$(eval $(call link-program,TestSpokenClips,TEST_SPOKEN_CLIPS))
 
 TEST_MOSMIX_SOURCES = \
 	$(SRC)/Weather/MOSMIX/Station.cpp \

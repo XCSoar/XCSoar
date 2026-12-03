@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright The XCSoar Project
 
+#include "TestSpokenClips.hpp"
 #include "Audio/SpokenVerticalSpeed.hpp"
 #include "Units/Unit.hpp"
 #include "TestUtil.hpp"
@@ -30,11 +31,9 @@ Says(double value, Unit unit,
   return true;
 }
 
-int
-main()
+void
+TestSpokenVerticalSpeed()
 {
-  plan_tests(17);
-
   constexpr Unit ms = Unit::METER_PER_SECOND;
   ok1(Says(1.5, ms, {"NUMBER_1", "POINT", "NUMBER_5_END"}));
   ok1(Says(0, ms, {"NUMBER_0", "POINT", "NUMBER_0_END"}));
@@ -59,6 +58,4 @@ main()
   ok1(Says(40, fpm, {"NUMBER_0_END"}));
   ok1(Says(20000, fpm,
            {"NUMBER_9", "THOUSAND", "NUMBER_9", "HUNDRED"}));
-
-  return exit_status();
 }
