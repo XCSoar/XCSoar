@@ -465,8 +465,8 @@ libjpeg = github_tarball(
 
 libusb = github_tarball(
     AutotoolsProject,
-    "libusb/libusb", "v1.0.21",
-    "7dce9cce9a81194b7065ee912bcd55eeffebab694ea403ffb91b67db66b1824b",
+    "libusb/libusb", "v1.0.30",
+    "fea36f34f9156400209595e300840767ab1a385ede1dc7ee893015aea9c6dbaf",
     "lib/libusb-1.0.a",
     [
         "--disable-shared",
