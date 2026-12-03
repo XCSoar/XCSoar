@@ -17,6 +17,7 @@
        On Android 11+ (API 30+), scoped storage is used regardless.
        This flag is ignored on Android 11+ but kept for Android 10 compatibility. -->
   <application
+      android:debuggable="@DEBUGGABLE@"
       android:requestLegacyExternalStorage="true"
       android:preserveLegacyExternalStorage="true"
       android:hasFragileUserData="true"

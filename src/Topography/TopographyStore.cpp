@@ -34,7 +34,8 @@ TopographyStore::GetNextScaleThreshold(double map_scale) const noexcept
 
 unsigned
 TopographyStore::ScanVisibility(const WindowProjection &m_projection,
-                                unsigned max_update) noexcept
+                                unsigned max_update,
+                                unsigned layout_scale) noexcept
 {
   // check if any needs to have cache updates because wasnt
   // visible previously when bounds moved
@@ -44,7 +45,7 @@ TopographyStore::ScanVisibility(const WindowProjection &m_projection,
   unsigned num_updated = 0;
   for (auto &file : files) {
     try {
-      if (file.Update(m_projection)) {
+      if (file.Update(m_projection, layout_scale)) {
         ++num_updated;
         if (num_updated >= max_update)
           break;
@@ -56,6 +57,26 @@ TopographyStore::ScanVisibility(const WindowProjection &m_projection,
 
   serial += num_updated;
   return num_updated;
+}
+
+unsigned
+TopographyStore::PrepareLineBands(const WindowProjection &projection) noexcept
+{
+#ifdef ENABLE_OPENGL
+  unsigned n = 0;
+  for (auto &file : files) {
+    try {
+      if (file.PrepareLineBand(projection))
+        ++n;
+    } catch (...) {
+      LogError(std::current_exception());
+    }
+  }
+  return n;
+#else
+  (void)projection;
+  return 0;
+#endif
 }
 
 void

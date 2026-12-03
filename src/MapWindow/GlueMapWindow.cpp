@@ -10,6 +10,9 @@
 #include "time/PeriodClock.hpp"
 #include "ui/event/Idle.hpp"
 #include "Topography/Thread.hpp"
+#ifdef ENABLE_OPENGL
+#include "Topography/TopographyFileRenderer.hpp"
+#endif
 #include "Terrain/Thread.hpp"
 #include "Components.hpp"
 #include "BackendComponents.hpp"
@@ -38,6 +41,12 @@ GlueMapWindow::SetTopography(TopographyStore *_topography) noexcept
     delete topography_thread;
     topography_thread = nullptr;
   }
+
+#ifdef ENABLE_OPENGL
+  /* Drop debug-overlay name pointers before Reset() frees the
+     TopographyFile objects they refer to. */
+  TopographyGpuStatsClearLast();
+#endif
 
   MapWindow::SetTopography(_topography);
 

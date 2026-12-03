@@ -4,6 +4,7 @@
 #include "Thread.hpp"
 #include "RasterTerrain.hpp"
 #include "Projection/WindowProjection.hpp"
+#include "Projection/MapLod.hpp"
 #include "thread/Util.hpp"
 
 TerrainThread::TerrainThread(RasterTerrain &_terrain,
@@ -20,12 +21,21 @@ TerrainThread::Trigger(const WindowProjection &projection)
 
   GeoPoint center = projection.GetGeoScreenCenter();
   auto radius = projection.GetScreenWidthMeters() / 2;
-  if (last_center.IsValid() && last_radius >= radius &&
-      last_center.DistanceS(center) < 1000)
+  const double scale = projection.GetScale();
+  const double pixel_size = scale > 0 ? 1. / scale : 0;
+  const unsigned lod = MapLod(projection.GetMapScale());
+
+  const bool moved = !last_center.IsValid() ||
+    last_center.DistanceS(center) >= 1000;
+  const bool need_wider = radius > last_radius;
+  const bool lod_changed = lod != last_lod;
+  if (!moved && !need_wider && !lod_changed)
     return;
 
   next_center = center;
   next_radius = radius;
+  next_pixel_size = pixel_size;
+  next_lod = lod;
   StandbyThread::Trigger();
 }
 
@@ -35,18 +45,29 @@ TerrainThread::Tick() noexcept
   SetIdlePriority(); // TODO: call only once
 
   bool again = true;
+  unsigned lod = next_lod;
+  GeoPoint center = GeoPoint::Invalid();
+  double radius = 0;
+  double pixel_size = 0;
   while (next_center.IsValid() && again && !IsStopped()) {
-    const GeoPoint center = next_center;
-    const auto radius = next_radius;
+    center = next_center;
+    radius = next_radius;
+    pixel_size = next_pixel_size;
+    lod = next_lod;
 
     {
       const ScopeUnlock unlock(mutex);
-      again = terrain.UpdateTiles(center, radius);
+      again = terrain.UpdateTiles(center, radius, pixel_size);
     }
 
     last_center = center;
     last_radius = radius;
+    last_lod = lod;
   }
+
+  /* Neighbouring-band JPEG2000 passes were dropped: each tick already
+     loads the current band, and two extra decode passes dominate on
+     slow CPUs (Pi 3 / Cubieboard). */
 
   /* notify the client */
   if (callback) {

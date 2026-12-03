@@ -79,10 +79,23 @@ Version 7.47 - not yet released
     far out. The display shades the terrain, one sample per pen
     pixel. Zoomed out to a continent, the colours stay and the
     slope shading turns off #3449
+  - keep the terrain colours once a terrain sample covers 180 m,
+    about 105 km across a phone. On a high-resolution display
+    that sample is several pixels. Slope shading then uses a
+    coarser sample at the same contrast, so a view from 153 km
+    out to 400 km keeps its shape and does not turn grey
   - keep shaded terrain while panning and fill only the new edge.
     A north or south pan zoomed out keeps the picture until the
     view leaves it. A pinch keeps it until the fingers lift
+* linux
+  - fix -WIDTHxHEIGHT so a Raspberry Pi or other KMS display
+    switches to that resolution when the display lists it
 * map
+  - keep terrain, topography and airspace in discrete zoom bands so
+    pinch inside a band stretches the picture instead of rebuilding
+    it; rotating the map does not rebuild those caches; FIR, UIR and
+    similar large volumes are outlined only at the widest overview,
+    not filled
   - add a filter on the map Waypoints settings page to choose
     which waypoint types are drawn. Task waypoints and watched
     waypoints stay visible
@@ -134,11 +147,29 @@ Version 7.47 - not yet released
     rounded buttons with a light shadow
   - place zoom at the bottom of the map when all four overlay
     buttons are on, so they stay clear of the final glide bar
+  - cache a 4× terrain grid with the overview and use it when one
+    screen pixel is at least that coarse, so a wide view does not
+    decode every fine tile; the first start after this update
+    rebuilds the terrain cache
+  - skip tiny topography fills, simplify large areas without tearing
+    them, thin water and city polygons by screen pixels (so a 186 km
+    overview is not every OSM shoreline), clip long roads to the map
+    view, thin road and railway vertices by screen pixels without
+    dropping sticks, and keep recently seen shapes while panning
   - fix the value labels on the vario bar and the final glide bar
     overlapping those bars
   - fix the kinked and doubled snail trail while circling with
     Trail drift on #3027
   - fix small gaps in the scaled vario snail trail in tight turns
+  - fix terrain shifting sideways against the map as you zoom
+  - fix mouse-wheel and Zoom In/Out stopping at about 170 km on
+    high-DPI screens; the discrete scale list is the scale-bar
+    width, up to 1000 km
+  - fix map fills and outlines (airspace, XC Therm, reach, FAI
+    areas, weather overlays) vanishing when only partly on the map
+  - fix topography labels flickering on and off while panning,
+    centre area names on the feature, sit place names under point
+    icons, and enlarge place names when zoomed in
 * airspace
   - show the bottom airspace warning in bold, white on the red
     Inside fill
@@ -312,7 +343,18 @@ Version 7.47 - not yet released
     In an AAT area it says "In area, arm turn when ready", and after
     leaving the area without arming "Area reached, arm turn when
     ready"
+* documentation
+  - note discrete map zoom bands for terrain, topography and
+    airspace, and that FIR-class volumes are outlined only at the
+    widest overview
 * development
+  - add RunTerrainRenderer to show TerrainRenderer hillshade with a
+    rotating sun; --cpu-shade compares CPU GenerateSlopeImage vs the
+    OpenGL shader, --seconds=N exits for profiling
+  - add RunMapRendererStress to time terrain and topography map paint
+    from an .xcm; --no-cache forces a full rasterize each draw
+  - build system: add DEBUG_PROCESS_LOAD=y to draw a CPU / map-paint
+    sparkline and topography vertex counts on the map
   - queue a key press from Lua with xcsoar.key.press, for scripted
     UI checks and map benchmarks
   - let an Android start intent choose Fly or Simulator with the

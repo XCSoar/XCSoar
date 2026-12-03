@@ -11,6 +11,7 @@
 #include "util/Serial.hpp"
 
 #include <cassert>
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 
@@ -34,6 +35,14 @@ class RasterTileCache {
   // desktop: use a lot of memory
   static constexpr unsigned MAX_ACTIVE_TILES = 512;
 #endif
+
+  /**
+   * Shared resident size for the overview and step grids.  Cubieboard
+   * 2 / Pi 3 share about 1 GB with the system; keep the coarse DEM
+   * caches well under a quarter of that so a malformed cache header
+   * cannot allocate a multi-gigabyte step grid.
+   */
+  static constexpr std::size_t MAX_COARSE_GRID_BYTES = 256u << 20;
 
   /**
    * Target number of steps in intersection searches; total distance
@@ -76,7 +85,7 @@ protected:
   };
 
   struct CacheHeader {
-    static constexpr unsigned VERSION = 0xb;
+    static constexpr unsigned VERSION = 0xe;
 
     unsigned version;
     UnsignedPoint2D size;
@@ -98,12 +107,22 @@ protected:
   Point2D<uint_least16_t> tile_size;
 
   RasterBuffer overview;
+  /**
+   * 4× subsample of the DEM, built with the overview and stored in
+   * the same cache file.  Scanned where a fine tile is not loaded.
+   */
+  RasterBuffer step;
   RasterLocation size;
   RasterLocation overview_size_fine;
 
   GeoBounds bounds;
 
-  StaticArray<MarkerSegmentInfo, 8192> segments;
+  /**
+   * One entry per JPEG2000 tile, plus the main-header markers.
+   * A 1-arc-second Alps map is about 14000 tiles; a shorter list
+   * cannot skip the tail of the file.
+   */
+  StaticArray<MarkerSegmentInfo, 16384> segments;
 
   /**
    * An array that is used to sort the requested tiles by distance.
@@ -247,7 +266,12 @@ public:
       segments.back().tile = index;
   }
 
-  void SetSize(UnsignedPoint2D size,
+  /**
+   * Prepare overview/step grids and the tile table.  Returns false
+   * when the coarse grids would exceed the size budget; the cache
+   * is left empty and the caller must stop decoding.
+   */
+  bool SetSize(UnsignedPoint2D size,
                Point2D<uint_least16_t> tile_size,
                UnsignedPoint2D n_tiles) noexcept;
 

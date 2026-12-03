@@ -11,18 +11,70 @@ extern "C" {
 #include "jasper/jas_seq.h"
 }
 
+#include <cstddef>
 #include <stdexcept>
 
 #include <string.h>
 #include <algorithm>
 
+/**
+ * One sample per step cell the tile covers.  The preferred pixel is
+ * the middle of the cell; a short last cell uses its last pixel.
+ */
 static void
-CopyOverviewRow(TerrainHeight *gcc_restrict dest, const jas_seqent_t *gcc_restrict src,
-                unsigned width, unsigned skip) noexcept
+CopySubsampledRow(TerrainHeight *gcc_restrict dest,
+                  const jas_seqent_t *gcc_restrict src,
+                  unsigned numcols, unsigned shift, unsigned prefer,
+                  unsigned cells) noexcept
 {
-  /* note: this loop rounds up */
-  for (unsigned x = 0; x < width; ++x, src += skip)
-    *dest++ = TerrainHeight(*src);
+  const unsigned skip = 1u << shift;
+  for (unsigned c = 0; c < cells; ++c) {
+    unsigned x = c * skip + prefer;
+    if (x >= numcols || (x >> shift) != c)
+      x = std::min(((c + 1u) << shift) - 1u, numcols - 1u);
+    dest[c] = TerrainHeight(src[x]);
+  }
+}
+
+/**
+ * Copy one sample from the middle of each coarse block.  The sample
+ * stays in the same block a fine-tile lookup uses, so loading the
+ * tile does not slide the terrain east or south.
+ */
+static void
+PutSubsampledTile(RasterBuffer &dest, unsigned shift,
+                  RasterLocation start, const struct jas_matrix &m) noexcept
+{
+  const unsigned dest_pitch = dest.GetSize().x;
+  const unsigned skip = 1u << shift;
+  const unsigned prefer = RasterTraits::SubsamplePhase(shift);
+  const unsigned numcols = unsigned(m.numcols_);
+  const unsigned numrows = unsigned(m.numrows_);
+  const unsigned phase_x = prefer < numcols ? prefer : 0u;
+  const unsigned phase_y = prefer < numrows ? prefer : 0u;
+
+  start.x >>= shift;
+  start.y >>= shift;
+
+  if (start.x >= dest.GetSize().x || start.y >= dest.GetSize().y)
+    return;
+
+  unsigned width = numcols == 0 ? 0u : ((numcols - 1u) >> shift) + 1u;
+  if (start.x + width > dest.GetSize().x)
+    width = dest.GetSize().x - start.x;
+  unsigned height = numrows == 0 ? 0u : ((numrows - 1u) >> shift) + 1u;
+  if (start.y + height > dest.GetSize().y)
+    height = dest.GetSize().y - start.y;
+
+  auto *gcc_restrict out = dest.GetData()
+    + start.y * dest_pitch + start.x;
+
+  for (unsigned c = 0; c < height; ++c, out += dest_pitch) {
+    unsigned y = c * skip + phase_y;
+    if (y >= numrows || (y >> shift) != c)
+      y = std::min(((c + 1u) << shift) - 1u, numrows - 1u);
+    CopySubsampledRow(out, m.rows_[y], numcols, shift, phase_x, width);
+  }
 }
 
 void
@@ -32,29 +84,8 @@ RasterTileCache::PutOverviewTile(unsigned index,
 {
   tiles.GetLinear(index).Set(start, end);
 
-  const unsigned dest_pitch = overview.GetSize().x;
-
-  start.x = RasterTraits::ToOverview(start.x);
-  start.y = RasterTraits::ToOverview(start.y);
-
-  if (start.x >= overview.GetSize().x || start.y >= overview.GetSize().y)
-    return;
-
-  unsigned width = RasterTraits::ToOverviewCeil(m.numcols_);
-  if (start.x + width > overview.GetSize().x)
-    width = overview.GetSize().x - start.x;
-  unsigned height = RasterTraits::ToOverviewCeil(m.numrows_);
-  if (start.y + height > overview.GetSize().y)
-    height = overview.GetSize().y - start.y;
-
-  const unsigned skip = 1 << RasterTraits::OVERVIEW_BITS;
-
-  auto *gcc_restrict dest = overview.GetData()
-    + start.y * dest_pitch + start.x;
-
-  /* note: this loop rounds up */
-  for (unsigned i = 0, y = 0; i < height; ++i, y += skip, dest += dest_pitch)
-    CopyOverviewRow(dest, m.rows_[y], width, skip);
+  PutSubsampledTile(step, RasterTraits::STEP_BITS, start, m);
+  PutSubsampledTile(overview, RasterTraits::OVERVIEW_BITS, start, m);
 }
 
 void
@@ -91,13 +122,11 @@ RasterTileCache::PollTiles(SignedRasterLocation p, unsigned radius) noexcept
      the screen will be loaded in advance */
   radius += 256;
 
-  /**
-   * Maximum number of tiles loaded at a time, to reduce system load
-   * peaks.
-   */
-  constexpr unsigned MAX_ACTIVATE = MAX_ACTIVE_TILES > 32
-    ? 16
-    : MAX_ACTIVE_TILES / 2;
+  /* One JPEG2000 pass walks the file from the start.  Request every
+     visible tile in that pass.  Repeating the walk for a handful of
+     tiles costs more than decoding them together.  MAX_ACTIVE_TILES
+     still bounds how many are held in memory. */
+  constexpr unsigned MAX_ACTIVATE = MAX_ACTIVE_TILES;
 
   /* query all tiles; all tiles which are either in range or already
      loaded are added to RequestTiles */
@@ -155,8 +184,10 @@ RasterTileCache::GetHeight(RasterLocation p) const noexcept
   if (tile.IsLoaded())
     return tile.GetHeight(p);
 
-  // still not found, so go to overview
-  return overview.GetInterpolated(p << (RasterTraits::SUBPIXEL_BITS - RasterTraits::OVERVIEW_BITS));
+  // still not found, so go to the step grid
+  constexpr unsigned shift =
+    RasterTraits::SUBPIXEL_BITS - RasterTraits::STEP_BITS;
+  return step.GetInterpolated(p << shift);
 }
 
 TerrainHeight
@@ -173,11 +204,43 @@ RasterTileCache::GetInterpolatedHeight(RasterLocation l) const noexcept
   if (tile.IsLoaded())
     return tile.GetInterpolatedHeight(px, py, ix, iy);
 
-  // still not found, so go to overview
-  return overview.GetInterpolated({RasterTraits::ToOverview(l.x), RasterTraits::ToOverview(l.y)});
+  // still not found, so go to the step grid
+  return step.GetInterpolated({RasterTraits::ToStep(l.x),
+                               RasterTraits::ToStep(l.y)});
 }
 
-void
+
+/**
+ * True when overview+step fit @p max_bytes without wrapping on
+ * 32-bit size_t.  A malformed header of 1M×1M would otherwise make
+ * the product overflow to zero and pass a naive budget check.
+ */
+static bool
+CoarseGridBytesOK(UnsignedPoint2D size, std::size_t max_bytes) noexcept
+{
+  const std::size_t ow = RasterTraits::ToOverviewCeil(size.x);
+  const std::size_t oh = RasterTraits::ToOverviewCeil(size.y);
+  const std::size_t sw = RasterTraits::ToStepCeil(size.x);
+  const std::size_t sh = RasterTraits::ToStepCeil(size.y);
+
+  if (ow == 0 || oh == 0 || sw == 0 || sh == 0)
+    return false;
+  if (ow > SIZE_MAX / oh || sw > SIZE_MAX / sh)
+    return false;
+
+  const std::size_t overview_n = ow * oh;
+  const std::size_t step_n = sw * sh;
+  if (overview_n > SIZE_MAX - step_n)
+    return false;
+
+  const std::size_t cells = overview_n + step_n;
+  if (cells > SIZE_MAX / sizeof(TerrainHeight))
+    return false;
+
+  return cells * sizeof(TerrainHeight) <= max_bytes;
+}
+
+bool
 RasterTileCache::SetSize(UnsignedPoint2D _size,
                          Point2D<uint_least16_t> _tile_size,
                          UnsignedPoint2D _n_tiles) noexcept
@@ -185,12 +248,26 @@ RasterTileCache::SetSize(UnsignedPoint2D _size,
   size = _size;
   tile_size = _tile_size;
 
+  if (!CoarseGridBytesOK(size, MAX_COARSE_GRID_BYTES)) {
+    /* Leave empty rather than allocating an oversized grid. */
+    size = {0, 0};
+    overview.Reset();
+    step.Reset();
+    overview_size_fine = {0, 0};
+    tiles.GrowDiscard(0, 0);
+    return false;
+  }
+
   /* round the overview size up, because PutOverviewTile() does the
      same */
-  overview.Resize({RasterTraits::ToOverviewCeil(size.x), RasterTraits::ToOverviewCeil(size.y)});
+  overview.Resize({RasterTraits::ToOverviewCeil(size.x),
+                   RasterTraits::ToOverviewCeil(size.y)});
+  step.Resize({RasterTraits::ToStepCeil(size.x),
+               RasterTraits::ToStepCeil(size.y)});
   overview_size_fine = size << RasterTraits::SUBPIXEL_BITS;
 
   tiles.GrowDiscard(_n_tiles.x, _n_tiles.y);
+  return true;
 }
 
 void
@@ -216,6 +293,7 @@ RasterTileCache::Reset() noexcept
   segments.clear();
 
   overview.Reset();
+  step.Reset();
 
   for (auto &i : tiles)
     i.Unload();
@@ -283,9 +361,12 @@ RasterTileCache::SaveCache(BufferedOutputStream &os) const
   i = -1;
   os.Write(ReferenceAsBytes(i));
 
-  /* save overview */
+  /* save overview, then the finer step grid */
   size_t overview_size = overview.GetSize().Area();
   os.Write(std::as_bytes(std::span{overview.GetData(), overview_size}));
+
+  size_t step_size = step.GetSize().Area();
+  os.Write(std::as_bytes(std::span{step.GetData(), step_size}));
 }
 
 void
@@ -308,7 +389,8 @@ RasterTileCache::LoadCache(BufferedReader &r)
       header.bounds.IsEmpty())
     throw std::runtime_error("Malformed terrain cache header");
 
-  SetSize(header.size, header.tile_size, header.n_tiles);
+  if (!SetSize(header.size, header.tile_size, header.n_tiles))
+    throw std::runtime_error("Terrain cache grids exceed size budget");
   bounds = header.bounds;
   if (!bounds.IsValid())
     throw std::runtime_error("Malformed terrain cache bounds");
@@ -331,10 +413,16 @@ RasterTileCache::LoadCache(BufferedReader &r)
     tiles.GetLinear(i).LoadCache(r);
   }
 
-  /* load overview */
+  /* load overview, then the finer step grid */
   size_t overview_size = overview.GetSize().Area();
   r.ReadFull(std::as_writable_bytes(std::span{
         overview.GetData(),
         overview_size,
+      }));
+
+  size_t step_size = step.GetSize().Area();
+  r.ReadFull(std::as_writable_bytes(std::span{
+        step.GetData(),
+        step_size,
       }));
 }

@@ -22,12 +22,16 @@ extern "C" {
 long
 TerrainLoader::SkipMarkerSegment(long file_offset) const
 {
-  if (env.IsCancelled())
+  if (env.IsCancelled() || size_rejected)
     return -1;
 
   if (scan_overview)
     /* use all segments when loading the overview */
     return 0;
+
+  if (HasAllTiles())
+    /* the visible tiles are in memory; do not decode the rest */
+    return -1;
 
   if (remaining_segments > 0) {
     /* enable the follow-up segment */
@@ -146,6 +150,9 @@ TerrainLoader::ProcessComment(const char *data, unsigned size)
 void
 TerrainLoader::StartTile(unsigned index)
 {
+  if (size_rejected)
+    return;
+
   if (scan_overview)
     raster_tile_cache.StartTile(index);
 }
@@ -155,9 +162,13 @@ TerrainLoader::SetSize(unsigned _width, unsigned _height,
                        uint_least16_t _tile_width, uint_least16_t _tile_height,
                        unsigned tile_columns, unsigned tile_rows)
 {
-  if (scan_overview)
-    raster_tile_cache.SetSize({_width, _height}, {_tile_width, _tile_height},
-                              {tile_columns, tile_rows});
+  if (!scan_overview)
+    return;
+
+  if (!raster_tile_cache.SetSize({_width, _height},
+                                {_tile_width, _tile_height},
+                                {tile_columns, tile_rows}))
+    size_rejected = true;
 }
 
 void
@@ -165,6 +176,9 @@ TerrainLoader::PutTileData(unsigned index,
                            RasterLocation start, RasterLocation end,
                            const struct jas_matrix &m)
 {
+  if (size_rejected)
+    return;
+
   if (scan_overview)
     raster_tile_cache.PutOverviewTile(index, start, end, m);
 
@@ -177,8 +191,10 @@ TerrainLoader::PutTileData(unsigned index,
          copy tile data directly, with no IsRequested() check
          which would discard the tile immediately */
       raster_tile_cache.tiles.GetLinear(index).CopyFrom(m);
-    else
+    else if (raster_tile_cache.tiles.GetLinear(index).IsRequested()) {
+      ++tiles_stored;
       raster_tile_cache.PutTileData(index, m);
+    }
   }
 }
 
@@ -239,8 +255,13 @@ LoadJPG2000(jas_stream_t *in, void *loader)
 
   dec->loader = loader;
 
-  if (jpc_dec_decode(dec) != 0)
-    throw std::runtime_error("jpc_dec_decode() failed");
+  if (jpc_dec_decode(dec) != 0) {
+    const auto *tl = static_cast<const TerrainLoader *>(loader);
+    /* Early abort after a rejected SetSize is expected; LoadOverview
+       reports the size-budget error. */
+    if (!tl->HasAllTiles() && !tl->IsSizeRejected())
+      throw std::runtime_error("jpc_dec_decode() failed");
+  }
 }
 
 inline void
@@ -278,6 +299,9 @@ TerrainLoader::LoadOverview(struct zzip_dir *dir,
   try {
     LoadJPG2000(dir, path);
 
+    if (size_rejected)
+      throw std::runtime_error("Terrain grids exceed size budget");
+
     /* if we loaded the JPG2000 file successfully, but no bounds were
        obtained from there, try to load the world file "terrain.j2w" */
     if (!raster_tile_cache.bounds.IsValid() &&
@@ -311,6 +335,7 @@ TerrainLoader::UpdateTiles(struct zzip_dir *dir, const char *path,
 {
   assert(!scan_overview);
 
+  unsigned requested = 0;
   {
     /* this write lock is necessary because
        RasterTileCache::PollTiles() calls RasterTile::Unload() */
@@ -319,8 +344,14 @@ TerrainLoader::UpdateTiles(struct zzip_dir *dir, const char *path,
     if (!raster_tile_cache.PollTiles(p, radius))
       /* nothing to do */
       return;
+
+    for (const auto i : raster_tile_cache.request_tiles)
+      if (raster_tile_cache.tiles.GetLinear(i).IsRequested())
+        ++requested;
   }
 
+  tiles_stored = 0;
+  tiles_wanted = requested;
   AtScopeExit(this) { raster_tile_cache.FinishTileUpdate(); };
   LoadJPG2000(dir, path);
 }

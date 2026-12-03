@@ -240,6 +240,20 @@ Canvas::DrawPolygon(const BulkPixelPoint *points, unsigned num_points) noexcept
 }
 
 void
+Canvas::DrawFilledTriangles(const FloatPoint2D *points,
+                            const GLushort *indices,
+                            unsigned idx_count) noexcept
+{
+  if (brush.IsHollow() || idx_count < 3)
+    return;
+
+  OpenGL::solid_shader->Use();
+  brush.Bind();
+  const ScopeVertexPointer vp(points);
+  glDrawElements(GL_TRIANGLES, idx_count, GL_UNSIGNED_SHORT, indices);
+}
+
+void
 Canvas::DrawTriangleFan(const BulkPixelPoint *points, unsigned num_points) noexcept
 {
   if (brush.IsHollow() && !pen.IsDefined())
@@ -635,17 +649,39 @@ Canvas::DrawClippedText(PixelPoint p, PixelSize size,
   if (texture == nullptr)
     return;
 
-  if (texture->GetHeight() < size.height)
-    size.height = texture->GetHeight();
-  if (texture->GetWidth() < size.width)
-    size.width = texture->GetWidth();
+  DrawAlphaTexture(p, size, *texture);
+}
+
+void
+Canvas::DrawAlphaTexture(PixelPoint p, GLTexture &texture) noexcept
+{
+  assert(offset == OpenGL::translate);
 
   PrepareColoredAlphaTexture(text_color);
 
   const ScopeAlphaBlend alpha_blend;
 
-  texture->Bind();
-  texture->Draw({p, size}, PixelRect{size});
+  texture.Bind();
+  texture.Draw(p);
+}
+
+void
+Canvas::DrawAlphaTexture(PixelPoint p, PixelSize size,
+                         GLTexture &texture) noexcept
+{
+  assert(offset == OpenGL::translate);
+
+  if (texture.GetHeight() < size.height)
+    size.height = texture.GetHeight();
+  if (texture.GetWidth() < size.width)
+    size.width = texture.GetWidth();
+
+  PrepareColoredAlphaTexture(text_color);
+
+  const ScopeAlphaBlend alpha_blend;
+
+  texture.Bind();
+  texture.Draw({p, size}, PixelRect{size});
 }
 
 void

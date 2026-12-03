@@ -8,6 +8,7 @@
 #include "Computer/TraceComputer.hpp"
 #include "Look/TrailLook.hpp"
 #include "MapSettings.hpp"
+#include "Math/Angle.hpp"
 #include "Projection/WindowProjection.hpp"
 #include "Renderer/TrailRenderer.hpp"
 #include "ProductName.hpp"
@@ -46,9 +47,12 @@ struct Options {
   unsigned dpi = 130;
   TrailSettings::Type trail_type = TrailSettings::Type::VARIO_1;
   TrailSettings::Length trail_length = TrailSettings::Length::FULL;
+  bool trail_drift = false;
   bool trail_scaling = true;
   bool sample_end_only = true;
   bool progress = true;
+  /** Degrees of ScreenAngle per timed draw; 0 disables rotate bench. */
+  unsigned rotate_step_deg = 0;
 };
 
 static Options options;
@@ -87,16 +91,24 @@ PrintStandardHelp() noexcept
     "  --dpi=N               Layout DPI for spacing scale (default: 130)\n"
     "  --trail-type=TYPE     vario1, vario1_dots, vario2, altitude\n"
     "  --trail-length=LEN    off, short, long, full (default: full)\n"
+    "  --trail-drift         enable wind-drift projection while drawing\n"
     "  --no-trail-scaling    disable scaled vario trail pens\n"
+    "  --rotate-step=DEG     also time track-up circling: advance ScreenAngle\n"
+    "                        by DEG each draw (e.g. 15); prints circle_rot_*\n"
+    "  --full                Full trail + rotate-step=15 + draws=30\n"
+    "                        (phone-like circling cost)\n"
     "  --timeline            benchmark at each sample point (default: end only)\n"
     "  --end-only            benchmark only after full replay (default)\n"
     "  --no-progress         do not print replay progress on stderr\n"
     "  -h, --help            display this help and exit\n"
     "  --version             output version information and exit\n"
     "\n"
+    "TSV includes per-draw average cost counters (pts, cache_rebuilds,\n"
+    "projected, dots, …) next to the millisecond columns.\n"
+    "\n"
     "Example:\n"
-    "  %s test/data/issue-2661/short_2026-06-20_11-47.nmea OpenVario\n"
-    "  %s --timeline --sample-minutes=5 flight.igc\n"
+    "  %s --full flight.igc\n"
+    "  %s --full --width=720 --height=1612 --dpi=280 flight.igc\n"
     "\n"
     "Report bugs to: <%s>\n"
     "%s home page: <%s>\n",
@@ -132,6 +144,24 @@ ParseTrailLength(const char *value) noexcept
   if (StringIsEqualIgnoreCase(value, "full"))
     return TrailSettings::Length::FULL;
   return std::nullopt;
+}
+
+/** Same window as GlueMapWindow::RenderTrail. */
+[[gnu::pure]]
+static TimeStamp
+TrailMinTime(TrailSettings::Length length, TimeStamp now) noexcept
+{
+  switch (length) {
+  case TrailSettings::Length::OFF:
+    return {};
+  case TrailSettings::Length::LONG:
+    return std::max(now - std::chrono::hours{1}, TimeStamp{});
+  case TrailSettings::Length::SHORT:
+    return std::max(now - std::chrono::minutes{10}, TimeStamp{});
+  case TrailSettings::Length::FULL:
+  default:
+    return {};
+  }
 }
 
 static bool
@@ -210,11 +240,27 @@ ParseCommandLine(Args &args) noexcept
       continue;
     }
 
+    if (StringIsEqual(arg, "--trail-drift")) {
+      args.Skip();
+      options.trail_drift = true;
+      continue;
+    }
+
+    if (StringIsEqual(arg, "--full")) {
+      args.Skip();
+      options.trail_length = TrailSettings::Length::FULL;
+      options.rotate_step_deg = 15;
+      options.draws_per_sample = 30;
+      options.circle_radius_m = 750;
+      continue;
+    }
+
     if (ParseUnsignedOption(arg, "--sample-minutes=", options.sample_minutes) ||
         ParseUnsignedOption(arg, "--draws=", options.draws_per_sample) ||
         ParseUnsignedOption(arg, "--width=", options.width) ||
         ParseUnsignedOption(arg, "--height=", options.height) ||
-        ParseUnsignedOption(arg, "--dpi=", options.dpi)) {
+        ParseUnsignedOption(arg, "--dpi=", options.dpi) ||
+        ParseUnsignedOption(arg, "--rotate-step=", options.rotate_step_deg)) {
       args.Skip();
       continue;
     }
@@ -322,38 +368,115 @@ MakeProjection(const GeoPoint &location, double radius_m,
   return projection;
 }
 
-static double
-BenchmarkDrawMs(Canvas &canvas, TrailRenderer &renderer,
-                TraceComputer &trace_computer,
-                const WindowProjection &projection,
-                const MoreData &basic, const DerivedInfo &calculated,
-                const TrailSettings &trail_settings,
-                unsigned draws) noexcept
-{
-  if (draws == 0)
-    return 0.;
+struct BenchResult {
+  double total_ms = 0;
+  TrailRenderer::DrawStats stats{};
+};
 
-  const PixelPoint aircraft_pos = projection.GeoToScreen(basic.location);
+static BenchResult
+BenchmarkDraw(Canvas &canvas, TrailRenderer &renderer,
+              TraceComputer &trace_computer,
+              const WindowProjection &projection,
+              const MoreData &basic, const DerivedInfo &calculated,
+              const TrailSettings &trail_settings,
+              unsigned draws,
+              bool circling,
+              unsigned rotate_step_deg = 0) noexcept
+{
+  BenchResult result;
+  if (draws == 0)
+    return result;
+
+  const TimeStamp min_time =
+    TrailMinTime(trail_settings.length, basic.time);
+  const bool enable_drift = options.trail_drift && circling;
+
+  WindowProjection draw_projection = projection;
+  const Angle step = Angle::Degrees(rotate_step_deg);
+  Angle angle = Angle::Zero();
 
   using clock = std::chrono::steady_clock;
   const auto t0 = clock::now();
-  for (unsigned i = 0; i < draws; ++i)
-    renderer.Draw(canvas, trace_computer, projection, {},
-                  false, false, aircraft_pos, basic, calculated,
-                  trail_settings);
+  for (unsigned i = 0; i < draws; ++i) {
+    if (rotate_step_deg > 0) {
+      draw_projection.SetScreenAngle(angle);
+      draw_projection.UpdateScreenBounds();
+      angle += step;
+    }
+
+    const PixelPoint aircraft_pos =
+      draw_projection.GeoToScreen(basic.location);
+    renderer.Draw(canvas, trace_computer, draw_projection, min_time,
+                  enable_drift, false /* enable_fade */, aircraft_pos,
+                  basic, calculated, trail_settings);
+    result.stats.Add(renderer.GetLastDrawStats());
+  }
   const auto t1 = clock::now();
 
-  return std::chrono::duration<double, std::milli>(t1 - t0).count();
+  result.total_ms =
+    std::chrono::duration<double, std::milli>(t1 - t0).count();
+  return result;
+}
+
+[[gnu::pure]]
+static TrailRenderer::DrawStats
+AvgStats(const TrailRenderer::DrawStats &sum, unsigned draws) noexcept
+{
+  TrailRenderer::DrawStats avg;
+  if (draws == 0)
+    return avg;
+
+  avg.points = (sum.points + draws / 2) / draws;
+  avg.legs = (sum.legs + draws / 2) / draws;
+  avg.sync_refilter = (sum.sync_refilter + draws / 2) / draws;
+  avg.cache_full_rebuild =
+    (sum.cache_full_rebuild + draws / 2) / draws;
+  avg.cache_append_legs =
+    (sum.cache_append_legs + draws / 2) / draws;
+  avg.projected_pts = (sum.projected_pts + draws / 2) / draws;
+  avg.dots = (sum.dots + draws / 2) / draws;
+  avg.ribbon_strip_draws =
+    (sum.ribbon_strip_draws + draws / 2) / draws;
+  avg.ribbon_quad_draws =
+    (sum.ribbon_quad_draws + draws / 2) / draws;
+  return avg;
+}
+
+static void
+PrintStatsColumns(const TrailRenderer::DrawStats &s) noexcept
+{
+  std::printf("\t%u\t%u\t%u\t%u\t%u\t%u\t%u\t%u\t%u",
+              s.points, s.legs, s.sync_refilter, s.cache_full_rebuild,
+              s.cache_append_legs, s.projected_pts, s.dots,
+              s.ribbon_strip_draws, s.ribbon_quad_draws);
+}
+
+static void
+PrintStatsHeader(const char *prefix) noexcept
+{
+  std::printf("\t%s_pts\t%s_legs\t%s_refilter\t%s_cache_rebuilds"
+              "\t%s_cache_append\t%s_projected\t%s_dots"
+              "\t%s_ribbon_strips\t%s_ribbon_quads",
+              prefix, prefix, prefix, prefix, prefix, prefix, prefix,
+              prefix, prefix);
 }
 
 static void
 PrintSampleHeader() noexcept
 {
-  std::puts("minute\tstore_pts\tmerge_samples\t"
-            "circle_kept\tcruise_kept\t"
-            "circle_budget\tcruise_budget\t"
-            "circle_ms\tcruise_ms\t"
-            "circle_map_scale\tcruise_map_scale");
+  std::fputs("minute\tstore_pts\tmerge_samples\t"
+             "circle_kept\tcruise_kept\t"
+             "circle_budget\tcruise_budget\t"
+             "circle_ms",
+             stdout);
+  PrintStatsHeader("circle");
+  if (options.rotate_step_deg > 0) {
+    std::fputs("\tcircle_rot_ms", stdout);
+    PrintStatsHeader("circle_rot");
+  }
+  std::fputs("\tcruise_ms", stdout);
+  PrintStatsHeader("cruise");
+  std::puts("\tcircle_map_scale\tcruise_map_scale");
 }
 
 static void
@@ -361,15 +484,26 @@ PrintSample(unsigned flight_minutes, unsigned store_pts,
             unsigned merge_samples,
             unsigned circle_kept, unsigned cruise_kept,
             unsigned circle_budget, unsigned cruise_budget,
-            double circle_ms, double cruise_ms,
+            double circle_ms,
+            const TrailRenderer::DrawStats &circle_stats,
+            double circle_rot_ms,
+            const TrailRenderer::DrawStats &circle_rot_stats,
+            double cruise_ms,
+            const TrailRenderer::DrawStats &cruise_stats,
             double circle_map_scale, double cruise_map_scale) noexcept
 {
-  std::printf("%u\t%u\t%u\t%u\t%u\t%u\t%u\t%.2f\t%.2f\t%.0f\t%.0f\n",
+  std::printf("%u\t%u\t%u\t%u\t%u\t%u\t%u\t%.2f",
               flight_minutes, store_pts, merge_samples,
               circle_kept, cruise_kept,
-              circle_budget, cruise_budget,
-              circle_ms, cruise_ms,
-              circle_map_scale, cruise_map_scale);
+              circle_budget, cruise_budget, circle_ms);
+  PrintStatsColumns(circle_stats);
+  if (options.rotate_step_deg > 0) {
+    std::printf("\t%.2f", circle_rot_ms);
+    PrintStatsColumns(circle_rot_stats);
+  }
+  std::printf("\t%.2f", cruise_ms);
+  PrintStatsColumns(cruise_stats);
+  std::printf("\t%.0f\t%.0f\n", circle_map_scale, cruise_map_scale);
 }
 
 static unsigned
@@ -416,35 +550,46 @@ SampleAndPrint(Canvas &canvas, TrailRenderer &renderer,
   const auto cruise_projection =
     MakeProjection(basic.location, options.cruise_radius_m, screen_size);
 
+  const TimeStamp min_time =
+    TrailMinTime(trail_settings.length, basic.time);
   const TrailQuery circle_query =
-    TrailRenderer::MakeTrailQuery({}, circle_projection);
+    TrailRenderer::MakeTrailQuery(min_time, circle_projection);
   const TrailQuery cruise_query =
-    TrailRenderer::MakeTrailQuery({}, cruise_projection);
+    TrailRenderer::MakeTrailQuery(min_time, cruise_projection);
   const unsigned circle_kept = CountKeptPoints(trace_computer, circle_query);
   const unsigned cruise_kept = CountKeptPoints(trace_computer, cruise_query);
 
   if (options.progress)
     std::fprintf(stderr,
                  "benchmarking minute %u (store %u, circle kept %u/%u, "
-                 "cruise kept %u/%u)...\n",
+                 "cruise kept %u/%u, drift=%d rotate=%u)...\n",
                  flight_minutes, unsigned(points.size()),
                  circle_kept, circle_query.max_points,
-                 cruise_kept, cruise_query.max_points);
+                 cruise_kept, cruise_query.max_points,
+                 options.trail_drift ? 1 : 0,
+                 options.rotate_step_deg);
 
-  const double circle_ms =
-    BenchmarkDrawMs(canvas, renderer, trace_computer, circle_projection,
-                    basic, calculated, trail_settings,
-                    options.draws_per_sample);
-  const double cruise_ms =
-    BenchmarkDrawMs(canvas, renderer, trace_computer, cruise_projection,
-                    basic, calculated, trail_settings,
-                    options.draws_per_sample);
+  const unsigned draws = options.draws_per_sample;
+  const BenchResult circle =
+    BenchmarkDraw(canvas, renderer, trace_computer, circle_projection,
+                  basic, calculated, trail_settings, draws, true);
+  BenchResult circle_rot{};
+  if (options.rotate_step_deg > 0)
+    circle_rot =
+      BenchmarkDraw(canvas, renderer, trace_computer, circle_projection,
+                    basic, calculated, trail_settings, draws, true,
+                    options.rotate_step_deg);
+  const BenchResult cruise =
+    BenchmarkDraw(canvas, renderer, trace_computer, cruise_projection,
+                  basic, calculated, trail_settings, draws, false);
 
   PrintSample(flight_minutes, unsigned(points.size()),
               unsigned(merge_samples.size()),
               circle_kept, cruise_kept,
               circle_query.max_points, cruise_query.max_points,
-              circle_ms, cruise_ms,
+              circle.total_ms, AvgStats(circle.stats, draws),
+              circle_rot.total_ms, AvgStats(circle_rot.stats, draws),
+              cruise.total_ms, AvgStats(cruise.stats, draws),
               circle_projection.GetMapScale(),
               cruise_projection.GetMapScale());
 }
@@ -570,7 +715,7 @@ try {
   canvas.ClearWhite();
 
   TrailSettings trail_settings{};
-  trail_settings.wind_drift_enabled = false;
+  trail_settings.wind_drift_enabled = options.trail_drift;
   trail_settings.scaling_enabled = options.trail_scaling;
   trail_settings.type = options.trail_type;
   trail_settings.length = options.trail_length;
