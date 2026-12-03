@@ -903,7 +903,8 @@ Flight harness
 The program lists are ``TESTFAST`` and ``TESTSLOW`` in
 :file:`build/test.mk`. ``build-harness`` only compiles them, and
 ``everything`` includes that compile. Continuous integration runs
-``make check``, not these two targets.
+``make check``; the UNIX release build for version tags also runs
+``testslow``.
 
 .. code-block:: bash
 
@@ -911,7 +912,7 @@ The program lists are ``TESTFAST`` and ``TESTSLOW`` in
    make -j$(nproc) TARGET=UNIX testslow
 
 ``testfast`` finishes in a few seconds. ``testslow`` flies simulated
-tasks and takes a few minutes. ``test_replay_olc`` replays
+tasks and takes about half a minute. ``test_replay_olc`` replays
 :file:`test/data/0asljd01.igc`. Android builds omit that replay because
 it needs Java.
 
