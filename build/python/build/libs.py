@@ -330,8 +330,8 @@ freetype = MesonProject(
 
 cares = github_tarball(
     CmakeProject,
-    "c-ares/c-ares", "v1.34.8",
-    "c222b6d681096f9444d2c4863d2c1174019e27cacca0a4a5c114d36dd7d7bf78",
+    "c-ares/c-ares", "v1.34.9",
+    "9364b70a12eb59a06830fb488d9357f90100dff0d98b23ea3593a183d43e6f2f",
     "lib/libcares.a",
     [
         "-DCARES_STATIC=ON",
