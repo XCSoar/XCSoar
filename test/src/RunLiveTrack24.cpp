@@ -92,7 +92,8 @@ TestTracking(int argc, char *argv[], LiveTrack24::Client &client)
   printf("done\n");
 
   printf("Stopping tracking ... ");
-  co_await client.EndTracking(session, packet_id);
+  co_await client.EndTracking(session, packet_id,
+                              TrackEndStatus::EVERYTHING_OK);
   printf("done\n");
 }
 

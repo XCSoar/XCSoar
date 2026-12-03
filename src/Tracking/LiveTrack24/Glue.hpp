@@ -62,6 +62,24 @@ class Glue final {
   std::atomic<bool> landed{false};
 
   /**
+   * True while waiting for the answer of the end-of-flight status
+   * dialog (Settings::ask_status).  The session is kept open until
+   * the pilot answers, the next flight starts or the wait times out;
+   * then trackEnd closes it with the answer, or with "Everything OK"
+   * if there was none.  Only accessed by Tick() and SetSettings().
+   */
+  bool waiting_status = false;
+
+  /**
+   * The Settings::status_serial value observed while flying and when
+   * the wait began; the wait ends when the dialog increments it.
+   */
+  unsigned status_serial_seen = 0;
+
+  /** When Tick() began waiting for the dialog's answer. */
+  std::chrono::steady_clock::time_point status_wait_since{};
+
+  /**
    * No request before this time: #MIN_INTERVAL after the previous
    * request ended, or longer after the server's rate limit.  Written
    * by OnCompletion() in the I/O thread and by SetSettings() after

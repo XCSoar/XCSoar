@@ -37,6 +37,12 @@ static constexpr std::chrono::seconds MIN_INTERVAL{5};
 /** How long the server blocks a pilot who sent too many requests. */
 static constexpr std::chrono::minutes RATE_LIMIT_PAUSE{20};
 
+/**
+ * How long Tick() waits for the pilot's answer of the end-of-flight
+ * status dialog before it closes the session with "Everything OK".
+ */
+static constexpr std::chrono::minutes STATUS_ANSWER_TIMEOUT{10};
+
 static VehicleType
 MapVehicleTypeToLivetrack24(Settings::VehicleType vt)
 {
@@ -84,6 +90,7 @@ Glue::SetSettings(const Settings &_settings)
     /* now it's safe to access these variables */
     settings = _settings;
     session = {};
+    waiting_status = false;
     device_id = settings.device_id;
     client.SetDeviceID(device_id.empty()
                        ? std::string_view{FALLBACK_DEVICE_ID}
@@ -178,13 +185,40 @@ Glue::Tick(Settings settings)
 
   if (!flying) {
     if (session.IsDefined()) {
+      if (settings.ask_status && !waiting_status) {
+        /* Give the pilot a chance to say how the flight ended: the
+           LANDING event shows the dialog, whose answer arrives in
+           Settings::status_serial/status.  Keep the session until
+           then (or the timeout below), so the status can still be
+           sent with trackEnd. */
+        waiting_status = true;
+        status_wait_since = std::chrono::steady_clock::now();
+        last_timestamp = {};
+        co_return;
+      }
+
+      if (waiting_status && !airborne &&
+          std::chrono::steady_clock::now() - status_wait_since <
+            STATUS_ANSWER_TIMEOUT &&
+          settings.status_serial == status_serial_seen)
+        /* still no answer: keep waiting */
+        co_return;
+
+      /* The answer (if any) decides the status; without one, report
+         "Everything OK", as the LiveTracker24 trackers do. */
+      const TrackEndStatus status =
+        settings.ask_status && settings.status_serial != status_serial_seen
+        ? settings.status
+        : TrackEndStatus::EVERYTHING_OK;
+      waiting_status = false;
+
       /* Keep the session until trackEnd succeeds, so a failure is
          retried.  Drop the fix time so that retry is not skipped.
          landed stays set, so a takeoff cannot resume this session. */
       session.privacy = unsigned(settings.privacy);
       last_timestamp = {};
       try {
-        co_await client.EndTracking(session, packet_id);
+        co_await client.EndTracking(session, packet_id, status);
       } catch (...) {
         if (airborne) {
           /* the next flight has started and this end failed */
@@ -196,10 +230,15 @@ Glue::Tick(Settings settings)
       session = {};
     }
 
+    waiting_status = false;
     landed.store(false);
     /* don't track if not flying */
     co_return;
   }
+
+  /* remember the dialog answers that existed before this flight; a
+     new answer can only be this flight's landing dialog */
+  status_serial_seen = settings.status_serial;
 
   const auto current_timestamp = date_time.ToTimePoint();
 
@@ -210,7 +249,8 @@ Glue::Tick(Settings settings)
        because a later fix error does not clear packet id > 1. */
     session.privacy = unsigned(settings.privacy);
     try {
-      co_await client.EndTracking(session, packet_id);
+      co_await client.EndTracking(session, packet_id,
+                                  TrackEndStatus::EVERYTHING_OK);
     } catch (...) {
       session = {};
       throw;

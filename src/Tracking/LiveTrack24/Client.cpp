@@ -69,11 +69,12 @@ Client::SendPosition(const Session &session, unsigned packet_id,
 }
 
 Co::Task<void>
-Client::EndTracking(const Session &session, unsigned packet_id)
+Client::EndTracking(const Session &session, unsigned packet_id,
+                    TrackEndStatus status)
 {
   return [](Client &client, std::string path) -> Co::Task<void> {
     co_await client.Request(std::move(path));
-  }(*this, TrackEndPath(app, session, packet_id));
+  }(*this, TrackEndPath(app, session, packet_id, status));
 }
 
 } // namespace LiveTrack24

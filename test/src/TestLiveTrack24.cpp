@@ -92,18 +92,21 @@ TestPaths()
       "/api/t/lt/track/KEY/7.47/xcsoar/123/45/T-_/0/99/3/1700000000/"
       "-33.500000/-70.250000/-3/0/0");
 
-  ok1(TrackEndPath(app, session, 7) ==
+  ok1(TrackEndPath(app, session, 7, TrackEndStatus::EVERYTHING_OK) ==
       "/api/t/lt/trackEnd/KEY/7.47/xcsoar/123/45/T-_/0/99/7/0/1");
 
   session.privacy = 2;
-  ok1(TrackEndPath(app, session, 8) ==
+  ok1(TrackEndPath(app, session, 8, TrackEndStatus::EVERYTHING_OK) ==
       "/api/t/lt/trackEnd/KEY/7.47/xcsoar/123/45/T-_/2/99/8/0/1");
+
+  ok1(TrackEndPath(app, session, 9, TrackEndStatus::HELP_SERIOUS_INJURY) ==
+      "/api/t/lt/trackEnd/KEY/7.47/xcsoar/123/45/T-_/2/99/9/4/1");
 }
 
 int
 main()
 {
-  plan_tests(3 + 10 + 6);
+  plan_tests(3 + 10 + 7);
 
   TestToken();
   TestParseReply();
