@@ -52,6 +52,7 @@ type=gce
 data=LANDING
 event=StatusMessage Landing
 event=AutoLogger stop
+event=LiveTrack24Landing
 
 mode=default
 type=gce
