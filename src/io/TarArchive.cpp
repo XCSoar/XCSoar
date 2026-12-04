@@ -53,14 +53,6 @@ PadToBlockSize(uint64_t size) noexcept
   return (TAR_BLOCK_SIZE - (size % TAR_BLOCK_SIZE)) % TAR_BLOCK_SIZE;
 }
 
-bool
-ReadHeaderBlock(Reader &in, TarHeader &header)
-{
-  const size_t n = in.Read(std::span<std::byte>(
-    reinterpret_cast<std::byte *>(header.data()), header.size()));
-  return n == header.size();
-}
-
 void
 SkipBytes(Reader &in, uint64_t size,
           const std::function<void(uint64_t)> &on_bytes={})
@@ -72,7 +64,7 @@ SkipBytes(Reader &in, uint64_t size,
       static_cast<size_t>(std::min<uint64_t>(buffer.size(), size));
     const size_t n = in.Read(std::span<std::byte>(buffer.data(), to_read));
     if (n == 0)
-      break;
+      throw std::runtime_error("short read in tar data");
 
     size -= n;
     if (on_bytes)
@@ -182,9 +174,10 @@ bool
 TarReader::Next(std::string &name, uint64_t &size, unsigned &mode)
 {
   for (;;) {
+    /* TarWriter::Finish() always writes the end-of-archive marker;
+       running out before it means the archive was cut */
     TarHeader header{};
-    if (!ReadHeaderBlock(input, header))
-      return false;
+    input.ReadFull(std::as_writable_bytes(std::span{header}));
 
     if (IsZeroHeader(header))
       return false;
