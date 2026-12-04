@@ -28,6 +28,7 @@ class WeGlideDownloadGlue;
 namespace WeGlide { class DeclaredStartup; }
 #ifdef HAVE_DOWNLOAD_MANAGER
 class RaspDownloadGlue;
+namespace Repository { class Service; }
 #endif
 
 /**
@@ -58,6 +59,7 @@ struct NetComponents {
   std::unique_ptr<WeGlide::DeclaredStartup> weglide_declared;
 #endif
 #ifdef HAVE_DOWNLOAD_MANAGER
+  const std::unique_ptr<Repository::Service> repository;
   const std::unique_ptr<RaspDownloadGlue> rasp_download;
 #endif
 
