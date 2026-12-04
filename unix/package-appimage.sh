@@ -63,7 +63,7 @@ runtime="runtime-$arch"
 url="https://github.com/AppImage/type2-runtime/releases/download/20251108"
 fetch_asset "$url/$runtime" "$runtime_checksum"
 
-image="XCSoar-$(cat VERSION.txt)-$arch.AppImage"
+image="XCSoar-${APPIMAGE_VERSION:-$(cat VERSION.txt)}-$arch.AppImage"
 APPIMAGE_EXTRACT_AND_RUN=1 LDAI_RUNTIME_FILE="$stage/$runtime" \
   LDAI_OUTPUT="$stage/$image" "$stage/$tool" \
   --appdir "$appdir" \

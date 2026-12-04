@@ -5,7 +5,8 @@ prefix = $(DESTDIR)/usr
 
 .PHONY: appimage
 appimage: $(XCSOAR_BIN)
-	$(Q)MAKE="$(MAKE_COMMAND)" bash $(topdir)/unix/package-appimage.sh "$<"
+	$(Q)MAKE="$(MAKE_COMMAND)" APPIMAGE_VERSION="$(VERSION)" \
+	  bash $(topdir)/unix/package-appimage.sh "$<"
 
 install-mo: mo
 	install -d -m 0755 $(patsubst %,$(prefix)/share/locale/%/LC_MESSAGES,$(LINGUAS))
