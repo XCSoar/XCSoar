@@ -8,7 +8,11 @@
 void
 Reader::ReadFull(std::span<std::byte> dest)
 {
-	const auto nbytes = Read(dest);
-	if (nbytes < dest.size())
-		throw std::runtime_error{"Unexpected end of file"};
+	while (!dest.empty()) {
+		const auto nbytes = Read(dest);
+		if (nbytes == 0)
+			throw std::runtime_error{"Unexpected end of file"};
+
+		dest = dest.subspan(nbytes);
+	}
 }
