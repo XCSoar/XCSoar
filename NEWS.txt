@@ -312,6 +312,8 @@ Version 7.47 - not yet released
   - load a File Manager update of a file selected in Site files
     without restarting. This covers the map, waypoints, airspace,
     RASP, FLARMNet, the checklist, and the input file #1115 #3092
+  - reject a damaged backup instead of restoring it as a success
+    with later files missing
   - use the data directory above profiles/ when a profile from
     another location is selected. The profile folder itself was
     used, so the maps and waypoints there were not found

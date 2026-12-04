@@ -75,6 +75,76 @@ TestRejectLongName()
   ok1(thrown);
 }
 
+/**
+ * Returns at most 7 bytes per Read(), like a pipe or an Android
+ * InputStream.
+ */
+class TrickleReader final : public Reader {
+  Reader &next;
+
+public:
+  explicit TrickleReader(Reader &_next) noexcept :next(_next) {}
+
+  std::size_t Read(std::span<std::byte> dest) override {
+    return next.Read(dest.first(std::min<std::size_t>(dest.size(), 7)));
+  }
+};
+
+static std::string
+MakeArchive()
+{
+  const std::string a = "first", b = "second";
+  MemoryReader a_input(std::as_bytes(std::span(a.data(), a.size())));
+  MemoryReader b_input(std::as_bytes(std::span(b.data(), b.size())));
+  StringOutputStream output;
+  TarWriter writer(output);
+  writer.Add("a", a_input, a.size());
+  writer.Add("b", b_input, b.size());
+  writer.Finish();
+  return output.GetValue();
+}
+
+static void
+TestShortReads()
+{
+  const std::string archive = MakeArchive();
+  MemoryReader memory(std::as_bytes(std::span(archive.data(),
+                                              archive.size())));
+  TrickleReader input(memory);
+  TarReader reader(input);
+
+  std::string name;
+  uint64_t size;
+  ok1(reader.Next(name, size) && name == "a");
+  StringOutputStream extracted;
+  reader.ReadData(extracted);
+  ok1(extracted.GetValue() == "first");
+  ok1(reader.Next(name, size) && name == "b");
+  reader.Skip();
+  ok1(!reader.Next(name, size));
+}
+
+/** A truncated archive must fail, not end early. */
+static void
+TestTruncated(std::size_t length)
+{
+  const std::string archive = MakeArchive().substr(0, length);
+  MemoryReader input(std::as_bytes(std::span(archive.data(),
+                                             archive.size())));
+  TarReader reader(input);
+
+  bool thrown = false;
+  try {
+    std::string name;
+    uint64_t size;
+    while (reader.Next(name, size))
+      reader.Skip();
+  } catch (const std::runtime_error &) {
+    thrown = true;
+  }
+  ok1(thrown);
+}
+
 #ifdef HAVE_POSIX
 
 static void
@@ -191,12 +261,16 @@ int
 main()
 {
 #ifdef HAVE_POSIX
-  plan_tests(7 + 5 * 9 + 6);
+  plan_tests(7 + 4 + 3 + 5 * 9 + 6);
 #else
-  plan_tests(7);
+  plan_tests(7 + 4 + 3);
 #endif
   TestRoundTripMaxNameLength();
   TestRejectLongName();
+  TestShortReads();
+  TestTruncated(100);
+  TestTruncated(513);
+  TestTruncated(1024);
 #ifdef HAVE_POSIX
   TestRestoreUserTools(0002);
   TestRestoreUserTools(0000);
