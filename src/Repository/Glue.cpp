@@ -98,6 +98,10 @@ PurgeChangedUserRepositoryFiles(const char *old_list,
     if (old_entry != new_entry) {
       char filename[32];
       StringFormat(filename, std::size(filename), "user_repository_%d", i);
+      /* a running download would recreate the file with the old URL's
+         index, now under another entry's name */
+      Net::DownloadManager::Cancel(
+        Path(RepositoryDownloadRelativePath(filename).c_str()));
       File::Delete(ResolveRepositoryDataPath(filename));
     }
   }

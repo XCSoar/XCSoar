@@ -319,6 +319,8 @@ Version 7.47 - not yet released
     used, so the maps and waypoints there were not found
   - keep later downloads going when one is cancelled just as it
     finishes. The next download stopped until XCSoar was restarted
+  - keep a removed User repositories entry's files from showing
+    under the next entry in the File Manager
 * airspace
   - keep the airspace warning banner at the bottom edge of the screen
     on the map, with the menu open and over a dialog, instead of
