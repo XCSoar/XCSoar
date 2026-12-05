@@ -157,12 +157,13 @@ struct LocatedReplyKey {
 struct LocatedReplyKeyHash {
   [[nodiscard]]
   std::size_t operator()(const LocatedReplyKey &key) const noexcept {
-    std::size_t hash = 14695981039346656037ull;
+    /* 64-bit FNV-1a, also where std::size_t has 32 bits */
+    uint64_t hash = 14695981039346656037ull;
     for (uint8_t i = 0; i < key.size; ++i) {
-      hash ^= std::size_t(key.data[i]);
+      hash ^= uint64_t(key.data[i]);
       hash *= 1099511628211ull;
     }
-    return hash;
+    return std::size_t(hash);
   }
 };
 
