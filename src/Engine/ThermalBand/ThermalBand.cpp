@@ -18,10 +18,19 @@ double
 ThermalBand::GetSliceCenter(const unsigned index) const noexcept
 {
   assert(index < size());
-  if (index+1 == size()) {
-    return GetSliceHeight(index-1) + slices[index].n*dh + dh/2;
-  }
-  return GetSliceHeight(index) + dh/2;
+  const double center = GetSliceHeight(index) + dh / 2;
+  if (size() < 2)
+    return center;
+
+  /* the top slice is partly filled: its n counts how far into the
+     slice below the climbs got, so relative to that slice's n it is
+     the average fill, and the profile ends at that height */
+  const ThermalSlice &below = slices[size() - 2];
+  const double fill = below.Occupied()
+    ? slices.back().n / below.n
+    : slices.back().n;
+  const double top = GetSliceHeight(size() - 2) + std::min(fill, 1.) * dh;
+  return std::min(center, top);
 }
 
 void
