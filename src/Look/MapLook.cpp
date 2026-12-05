@@ -10,7 +10,8 @@
 
 void
 MapLook::Initialise(const MapSettings &settings,
-                    const Font &font, const Font &bold_font)
+                    const Font &font, const Font &bold_font,
+                    bool dark_mode)
 {
   const uint8_t alpha = ALPHA_OVERLAY;
 
@@ -82,5 +83,5 @@ MapLook::Initialise(const MapSettings &settings,
   topography.Initialise();
   airspace.Initialise(settings.airspace, topography.important_label_font);
 
-  overlay.Initialise(font, bold_font);
+  overlay.Initialise(font, bold_font, dark_mode);
 }
