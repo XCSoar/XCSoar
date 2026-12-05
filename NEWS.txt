@@ -1,4 +1,7 @@
 Version 7.48 - not yet released
+* ui
+  - tell you about a new XCSoar release; Windows, macOS, Kobo and the
+    Linux AppImage
 
 Version 7.47 - 2026-12-06
 * highlights

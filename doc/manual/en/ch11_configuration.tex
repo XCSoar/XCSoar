@@ -1326,6 +1326,27 @@ Set the local time offset with respect to UTC.
 
 
 %%%%%%%%%%%%%%%%%%
+\section{Software Update}\label{sec:software-update}
+
+XCSoar can tell you when a new release is available.  The versions
+published on xcsoar.org do: Windows, macOS, Kobo and the Linux
+AppImage.  Versions installed from an app store or a Linux
+distribution are updated by that store or package manager.
+
+At startup, XCSoar downloads the list of releases at most once a day.
+With \emph{Auto update} of the data files (Site Files) on, it uses the
+list that downloads at every start.  When a newer release is
+available, a message offers to open its download page.
+\button{Skip this version} stops the message until the next release;
+\button{Not Now} shows it again at the next start.  The message never
+appears while flying.
+
+XCSoar does not install the release itself.  Download it from the
+page, then install it like the version you are running.  The Kobo has
+no web browser, so the message shows the address of the page instead;
+open it on another computer.
+
+%%%%%%%%%%%%%%%%%%
 \section{Setup / System Tools}
 
 On supported Linux versions, this page shows installed maintenance tools,

@@ -783,6 +783,14 @@ endif
 endif
 
 ifeq ($(HAVE_HTTP),y)
+# The builds which xcsoar.org publishes; store builds (Android, iOS)
+# are updated by their store
+ifneq ($(filter UNIX KOBO WIN32OPENGL WIN64OPENGL MACOS,$(TARGET_FLAVOR)),)
+XCSOAR_CPPFLAGS += -DHAVE_UPDATE_CHECK -DUPDATE_TARGET=\"$(TARGET_FLAVOR)\"
+XCSOAR_SOURCES += \
+	$(SRC)/Dialogs/SoftwareUpdate.cpp
+endif
+
 XCSOAR_SOURCES += \
 	$(SRC)/net/client/WeGlide/Account.cpp \
 	$(SRC)/Weather/WeGlide/DeclaredStartup.cpp \

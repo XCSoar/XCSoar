@@ -28,6 +28,10 @@
 #include "util/StringCompare.hxx"
 #include "util/IterableSplitString.hxx"
 
+#ifdef HAVE_UPDATE_CHECK
+#include "Dialogs/SoftwareUpdate.hpp"
+#endif
+
 #ifdef HAVE_DOWNLOAD_MANAGER
 #include "Dialogs/DownloadFileModal.hpp"
 #include "Dialogs/Error.hpp"
@@ -342,7 +346,9 @@ FileTypeSupportsDownload(FileType type) noexcept
 
 /**
  * After a repository index arrives, queue newer copies of files
- * already on disk. Missing files stay missing.
+ * already on disk (if "Auto update" is enabled), and look for a new
+ * XCSoar release (if this build supports it).  Missing files stay
+ * missing.
  * shortcut: listener stays up all session, so a later index refresh
  * updates too. Split it from File Manager if that double-reloads.
  */
@@ -362,6 +368,32 @@ class RepositoryAutoUpdate final : public Net::DownloadListener {
   bool terrain_idle = false;
   bool stop = false;
   bool updated = false;
+
+  /** Is the data file "Auto update" enabled? */
+  bool update_files = false;
+
+#ifdef HAVE_UPDATE_CHECK
+  bool check_software = false;
+
+  /** The index is ready; look for a new release. */
+  bool software_pending = false;
+
+  /** Was a release offered in this session?  At most once. */
+  bool software_offered = false;
+
+  void OfferSoftwareOnce() noexcept {
+    software_pending = false;
+
+    /* a modal dialog would distract the pilot; offer it at the next
+       start */
+    if (software_offered || CommonInterface::Calculated().flight.flying)
+      return;
+
+    /* each index download runs this again, so an index that arrives
+       later in the session still gets its offer shown */
+    software_offered = OfferSoftwareUpdate();
+  }
+#endif
 
   void Push(bool error, Path path) noexcept {
     if (path == nullptr || path.empty())
@@ -448,8 +480,16 @@ class RepositoryAutoUpdate final : public Net::DownloadListener {
       }
     }
 
-    if (index)
+    if (index && update_files)
       EnqueueOutOfDate();
+
+#ifdef HAVE_UPDATE_CHECK
+    if (index && check_software)
+      software_pending = true;
+
+    if (software_pending)
+      OfferSoftwareOnce();
+#endif
 
     /* A map or airspace reload suspends threads and drops warnings.
        While flying, leave the new file on disk until the next start. */
@@ -481,14 +521,30 @@ public:
     if (registered || stop || !Net::DownloadManager::IsAvailable())
       return;
 
-    bool enabled = false;
-    Profile::Get(ProfileKeys::RepositoryAutoUpdate, enabled);
-    if (!enabled)
+    Profile::Get(ProfileKeys::RepositoryAutoUpdate, update_files);
+#ifdef HAVE_UPDATE_CHECK
+    check_software = IsSoftwareUpdateSupported();
+#else
+    constexpr bool check_software = false;
+#endif
+    if (!update_files && !check_software)
       return;
 
     Net::DownloadManager::AddListener(*this);
     registered = true;
-    EnqueueRepositoryDownload(true);
+
+    if (update_files)
+      EnqueueRepositoryDownload(true);
+#ifdef HAVE_UPDATE_CHECK
+    else if (!IsRepositoryIndexFresh())
+      EnqueueRepositoryDownload(true, true, false);
+    else {
+      /* not from here: Start() runs inside the startup code, and
+         this may open a dialog */
+      software_pending = true;
+      notify.SendNotification();
+    }
+#endif
   }
 
   void TerrainIdle() noexcept {
