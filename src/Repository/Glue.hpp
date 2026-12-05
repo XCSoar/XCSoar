@@ -128,8 +128,11 @@ EnqueueConfiguredRaspDownload(const FileRepository &repository) noexcept;
  * modally, showing a #ProgressDialog for each one.  Errors are
  * reported to the user.  Call this after the user changes the
  * repository URL list in the configuration.
+ *
+ * @return false if a download failed (already reported) or was
+ * cancelled
  */
-void
+bool
 DownloadRepositoriesModal(bool main_repo=true, bool user_repo=true);
 
 /**
