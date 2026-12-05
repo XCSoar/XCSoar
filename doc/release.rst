@@ -195,6 +195,20 @@ three numbers; ``uri`` must be an ``http://`` or ``https://`` link to
 the download page.  An entry with another ``channel`` or a malformed
 field is ignored, and older XCSoar versions ignore all of them.
 
+Builds which can install a release also need the package.  Add these
+fields to the entry; a missing, malformed or larger than 512 MiB
+package makes XCSoar ignore the whole entry::
+
+  architecture = x86_64
+  package = https://download.xcsoar.org/releases/7.48/XCSoar-7.48-x86_64.AppImage
+  package-size = 98765432
+  sha256 = <SHA-256 of the package, 64 hex digits>
+
+``architecture`` (``x86_64``, ``aarch64``, ``armhf``) is needed where
+one target has packages for several CPUs, i.e. the Linux AppImages;
+publish one entry per CPU.  An entry without ``architecture`` applies
+to every build of its target.
+
 To test without touching the main index, serve such an index from any
 folder, e.g. with ``python3 -m http.server 8000``, and add
 ``http://<this computer>:8000/repository`` under Config → Site Files →

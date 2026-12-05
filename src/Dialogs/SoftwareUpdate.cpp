@@ -25,10 +25,22 @@
 #include <cstdlib>
 #include <exception>
 #include <stdexcept>
+#include <string_view>
 #include <system_error>
 
 #ifndef UPDATE_TARGET
 #error UPDATE_TARGET is not defined, check build/main.mk
+#endif
+
+/* the names of the AppImage and the repository "architecture" field */
+#ifdef __x86_64__
+static constexpr std::string_view UPDATE_ARCHITECTURE = "x86_64";
+#elif defined(__aarch64__)
+static constexpr std::string_view UPDATE_ARCHITECTURE = "aarch64";
+#elif defined(__arm__)
+static constexpr std::string_view UPDATE_ARCHITECTURE = "armhf";
+#else
+static constexpr std::string_view UPDATE_ARCHITECTURE{};
 #endif
 
 bool
@@ -121,7 +133,7 @@ FindCachedSoftwareUpdate(bool report_user_errors)
   }
 
   const auto *record =
-    repository.FindSoftwareUpdate(UPDATE_TARGET,
+    repository.FindSoftwareUpdate(UPDATE_TARGET, UPDATE_ARCHITECTURE,
                                   VersionNumber(XCSoar_Version));
   if (record != nullptr)
     return *record;

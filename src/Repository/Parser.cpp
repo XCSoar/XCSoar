@@ -7,7 +7,11 @@
 #include "util/StringStrip.hxx"
 #include "util/StringCompare.hxx"
 #include "util/HexString.hpp"
+#include "util/NumberParser.hxx"
 #include "system/Path.hpp"
+
+#include <optional>
+#include <stdexcept>
 
 /**
  * Parses a line of the repository file.
@@ -40,8 +44,40 @@ ParseLine(char *line)
  */
 struct SoftwareFields {
   bool is_software = false;
-  std::string target, version, channel;
+  std::string target, version, channel, architecture;
+  std::string package, package_size, sha256;
 };
+
+[[gnu::pure]]
+static bool
+IsHttpUri(const std::string &uri) noexcept
+{
+  return StringStartsWith(uri.c_str(), "https://") ||
+    StringStartsWith(uri.c_str(), "http://");
+}
+
+/**
+ * @return the package, or std::nullopt if a package field is missing
+ * or malformed
+ */
+static std::optional<SoftwarePackage>
+ParseSoftwarePackage(const SoftwareFields &fields) noexcept
+{
+  if (!IsHttpUri(fields.package))
+    return std::nullopt;
+
+  const auto size = ParseInteger<uint_least64_t>(fields.package_size);
+  if (!size || *size == 0 || *size > MAX_SOFTWARE_PACKAGE_SIZE)
+    return std::nullopt;
+
+  try {
+    return SoftwarePackage{
+      fields.package, *size, ParseHexString<32>(fields.sha256),
+    };
+  } catch (const std::invalid_argument &) {
+    return std::nullopt;
+  }
+}
 
 /**
  * Add a software entry to the repository's software list.  An entry
@@ -59,11 +95,20 @@ CommitSoftware(FileRepository &repository, const AvailableFile &file,
 
   /* the link is opened in the web browser: never another scheme, such
      as file: or one which launches an application */
-  if (!StringStartsWith(file.uri.c_str(), "https://") &&
-      !StringStartsWith(file.uri.c_str(), "http://"))
+  if (!IsHttpUri(file.uri))
     return;
 
-  repository.software.push_back({fields.target, *version, file.uri});
+  SoftwareRecord record{fields.target, *version, file.uri};
+  record.architecture = fields.architecture;
+
+  if (!fields.package.empty()) {
+    /* a broken package description makes the whole entry suspect */
+    record.package = ParseSoftwarePackage(fields);
+    if (!record.package)
+      return;
+  }
+
+  repository.software.push_back(std::move(record));
 }
 
 static bool
@@ -147,11 +192,18 @@ ParseFileRepository(FileRepository &repository, NLineReader &reader)
       software.version.assign(value);
     } else if (StringIsEqual(name, "channel")) {
       software.channel.assign(value);
+    } else if (StringIsEqual(name, "architecture")) {
+      software.architecture.assign(value);
+    } else if (StringIsEqual(name, "package")) {
+      software.package.assign(value);
+    } else if (StringIsEqual(name, "package-size")) {
+      software.package_size.assign(value);
     } else if (StringIsEqual(name, "update")) {
       unsigned year, month, day;
       if (sscanf(value, "%04u-%02u-%02u", &year, &month, &day) == 3)
         file.update_date = BrokenDate(year, month, day);
     } else if (StringIsEqual(name, "sha256")) {
+      software.sha256.assign(value);
       try {
         file.sha256_hash = ParseHexString<32>(std::string_view(value));
       } catch (std::exception &e) {

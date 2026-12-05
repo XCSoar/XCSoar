@@ -495,21 +495,86 @@ TestFindSoftwareUpdate()
   repo.software.push_back({"UNIX", VersionNumber(7, 51), "https://x/751"});
   repo.software.push_back({"KOBO", VersionNumber(7, 60), "https://x/kobo"});
 
-  const auto *update = repo.FindSoftwareUpdate("UNIX", VersionNumber(7, 44));
+  const auto *update =
+    repo.FindSoftwareUpdate("UNIX", "x86_64", VersionNumber(7, 44));
   ok1(update != nullptr && update->version == VersionNumber(7, 51));
 
   /* the running version itself is not an update */
-  ok1(repo.FindSoftwareUpdate("UNIX", VersionNumber(7, 51)) == nullptr);
+  ok1(repo.FindSoftwareUpdate("UNIX", "x86_64", VersionNumber(7, 51)) ==
+      nullptr);
 
   /* another target's release is never offered */
-  ok1(repo.FindSoftwareUpdate("WIN64", VersionNumber(7, 44)) == nullptr);
+  ok1(repo.FindSoftwareUpdate("WIN64", "x86_64", VersionNumber(7, 44)) ==
+      nullptr);
 
   /* the same version from a user repository does not replace the
      main repository's entry */
   repo.software.push_back({"UNIX", VersionNumber(7, 51), "http://y/751",
                            "http://y/repository"});
-  update = repo.FindSoftwareUpdate("UNIX", VersionNumber(7, 44));
+  update = repo.FindSoftwareUpdate("UNIX", "x86_64", VersionNumber(7, 44));
   ok1(update != nullptr && update->source.empty());
+
+  /* a package for another CPU is never offered */
+  SoftwareRecord arm{"UNIX", VersionNumber(7, 60), "https://x/760"};
+  arm.architecture = "aarch64";
+  repo.software.push_back(std::move(arm));
+  update = repo.FindSoftwareUpdate("UNIX", "x86_64", VersionNumber(7, 44));
+  ok1(update != nullptr && update->version == VersionNumber(7, 51));
+  update = repo.FindSoftwareUpdate("UNIX", "aarch64", VersionNumber(7, 44));
+  ok1(update != nullptr && update->version == VersionNumber(7, 60));
+}
+
+static void
+TestSoftwarePackage()
+{
+  char input[] =
+    "name = xcsoar-UNIX-x86_64\n"
+    "uri = https://xcsoar.org/download/\n"
+    "type = software-update\n"
+    "target = UNIX\n"
+    "architecture = x86_64\n"
+    "version = 7.50\n"
+    "channel = stable\n"
+    "package = https://x/XCSoar-7.50-x86_64.AppImage\n"
+    "package-size = 1234\n"
+    "sha256 = 00112233445566778899aabbccddeeff"
+    "00112233445566778899aabbccddeeff\n"
+    "\n"
+    "name = xcsoar-UNIX-aarch64\n"
+    "uri = https://xcsoar.org/download/\n"
+    "type = software-update\n"
+    "target = UNIX\n"
+    "architecture = aarch64\n"
+    "version = 7.50\n"
+    "channel = stable\n"
+    "package = https://x/XCSoar-7.50-aarch64.AppImage\n"
+    "package-size = 999999999999\n"
+    "sha256 = 00112233445566778899aabbccddeeff"
+    "00112233445566778899aabbccddeeff\n"
+    "\n"
+    "name = xcsoar-KOBO\n"
+    "uri = https://xcsoar.org/download/\n"
+    "type = software-update\n"
+    "target = KOBO\n"
+    "version = 7.50\n"
+    "channel = stable\n"
+    "package = https://x/KoboRoot.tgz\n"
+    "package-size = 1234\n"
+    "sha256 = 0011\n";
+  StringLineReader reader(input);
+  FileRepository repo;
+
+  ok1(ParseFileRepository(repo, reader));
+
+  /* oversized and malformed hash: the whole entry is skipped */
+  ok1(repo.software.size() == 1);
+
+  const auto &record = repo.software.front();
+  ok1(record.architecture == "x86_64");
+  ok1(record.package &&
+      record.package->uri == "https://x/XCSoar-7.50-x86_64.AppImage" &&
+      record.package->size == 1234 &&
+      record.package->sha256[1] == std::byte{0x11});
 }
 
 int main()
@@ -535,7 +600,8 @@ int main()
     7 +   // TestRaspForecastOutOfDate
     10 +  // TestAvailableFile
     7 +   // TestSoftwareRecords
-    4     // TestFindSoftwareUpdate
+    6 +   // TestFindSoftwareUpdate
+    4     // TestSoftwarePackage
   );
 
   TestEmpty();
@@ -555,6 +621,7 @@ int main()
   TestWhitespaceHandling();
   TestSoftwareRecords();
   TestFindSoftwareUpdate();
+  TestSoftwarePackage();
   TestFindByName();
   TestFieldsBeforeName();
   TestRaspForecastOutOfDate();
