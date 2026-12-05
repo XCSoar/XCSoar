@@ -586,6 +586,27 @@ actual hardware. Supports Vega, FLARM, and ATR833 devices.
    # Terminal 2: Connect XCSoar to /tmp/flarm and test FLARM features
    # XCSoar will send commands, emulator will respond appropriately
 
+RunAppImageSignature
+~~~~~~~~~~~~~~~~~~~~
+
+Checks the OBS signature embedded in an AppImage, as the updater does,
+and prints ``valid``, ``missing`` or ``invalid``.  Linux (``UNIX``)
+only.
+
+**Usage**:
+
+.. code-block:: bash
+
+   ./output/UNIX/bin/RunAppImageSignature XCSoar-7.47-x86_64.AppImage
+   ./output/UNIX/bin/RunAppImageSignature IMAGE public.pem
+
+Without a key file, the XCSoar OBS key compiled into XCSoar is used.
+``test/test_appimage_signature.py`` signs disposable images with a
+throw-away key the way OBS does and checks the results; set
+``XCSOAR_OBS_APPIMAGE`` to a published AppImage to check the real key
+as well.  ``FuzzAppImageSignature`` (``TARGET=FUZZER``) fuzzes the same
+code.
+
 Data Conversion Utilities
 --------------------------
 

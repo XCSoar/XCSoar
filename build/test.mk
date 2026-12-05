@@ -1745,7 +1745,8 @@ endif
 ifeq ($(TARGET),UNIX)
 DEBUG_PROGRAM_NAMES += \
 	AnalyseFlight \
-	FeedFlyNetData
+	FeedFlyNetData \
+	RunAppImageSignature
 endif
 
 ifeq ($(TARGET),PC)
@@ -2016,6 +2017,15 @@ RUN_MD5_SOURCES = \
 	$(TEST_SRC_DIR)/RunMD5.cpp
 RUN_MD5_DEPENDS = IO OS UTIL
 $(eval $(call link-program,RunMD5,RUN_MD5))
+
+RUN_APPIMAGE_SIGNATURE_SOURCES = \
+	$(SRC)/Update/AppImage/Signature.cpp \
+	$(SRC)/Operation/Operation.cpp \
+	$(SRC)/Version.cpp \
+	$(SRC)/system/StandardVersion.cpp \
+	$(TEST_SRC_DIR)/RunAppImageSignature.cpp
+RUN_APPIMAGE_SIGNATURE_DEPENDS = LIBCRYPTO LIBSODIUM IO OS UTIL
+$(eval $(call link-program,RunAppImageSignature,RUN_APPIMAGE_SIGNATURE))
 
 RUN_SHA256_SOURCES = \
 	$(TEST_SRC_DIR)/RunSHA256.cpp
