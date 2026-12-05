@@ -69,7 +69,7 @@ SkipBytes(Reader &in, uint64_t size,
 
   while (size > 0) {
     const size_t to_read =
-      std::min<size_t>(buffer.size(), static_cast<size_t>(size));
+      static_cast<size_t>(std::min<uint64_t>(buffer.size(), size));
     const size_t n = in.Read(std::span<std::byte>(buffer.data(), to_read));
     if (n == 0)
       break;
@@ -88,8 +88,8 @@ CopyBytes(Reader &in, OutputStream &out, uint64_t size,
   uint64_t remaining = size;
 
   while (remaining > 0) {
-    const size_t to_read = std::min<size_t>(buffer.size(),
-                                            static_cast<size_t>(remaining));
+    const size_t to_read =
+      static_cast<size_t>(std::min<uint64_t>(buffer.size(), remaining));
     const size_t n = in.Read(std::span<std::byte>(buffer.data(), to_read));
     if (n == 0)
       throw std::runtime_error("short read in tar data");
