@@ -503,6 +503,13 @@ TestFindSoftwareUpdate()
 
   /* another target's release is never offered */
   ok1(repo.FindSoftwareUpdate("WIN64", VersionNumber(7, 44)) == nullptr);
+
+  /* the same version from a user repository does not replace the
+     main repository's entry */
+  repo.software.push_back({"UNIX", VersionNumber(7, 51), "http://y/751",
+                           "http://y/repository"});
+  update = repo.FindSoftwareUpdate("UNIX", VersionNumber(7, 44));
+  ok1(update != nullptr && update->source.empty());
 }
 
 int main()
@@ -528,7 +535,7 @@ int main()
     7 +   // TestRaspForecastOutOfDate
     10 +  // TestAvailableFile
     7 +   // TestSoftwareRecords
-    3     // TestFindSoftwareUpdate
+    4     // TestFindSoftwareUpdate
   );
 
   TestEmpty();

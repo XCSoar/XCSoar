@@ -4,9 +4,10 @@
 #pragma once
 
 /*
- * Tells the pilot about a new XCSoar release announced in the main
- * repository index.  Only builds which xcsoar.org publishes have this
- * (HAVE_UPDATE_CHECK); store builds are updated by their store.
+ * Tells the pilot about a new XCSoar release announced in a
+ * repository index (the main one, or a user repository).  Only
+ * builds which xcsoar.org publishes have this (HAVE_UPDATE_CHECK);
+ * store builds are updated by their store.
  */
 
 #include "Repository/FileRepository.hpp"
@@ -36,16 +37,21 @@ bool
 IsRepositoryIndexFresh() noexcept;
 
 /**
- * Read the cached main repository index.
+ * Read the cached repository indexes: the main one and those of the
+ * user repositories.  A user repository whose index is not cached
+ * (not downloaded yet) is skipped.
  *
- * Throws if it cannot be read (e.g. not downloaded yet) or is
- * malformed.
+ * Throws if no release was found and the main index cannot be read
+ * (e.g. not downloaded yet) or is malformed.
  *
+ * @param report_user_errors throw if the cached index of a user
+ * repository cannot be read or is malformed, instead of logging and
+ * skipping it
  * @return the newest release for this build, or std::nullopt if
  * there is no newer one
  */
 std::optional<SoftwareRecord>
-FindCachedSoftwareUpdate();
+FindCachedSoftwareUpdate(bool report_user_errors = false);
 
 /**
  * Format a version like the release names: "7.50", or "7.50.1".
@@ -55,7 +61,7 @@ StaticString<16>
 FormatSoftwareVersion(VersionNumber version) noexcept;
 
 /**
- * The automatic check: look at the cached main repository index and
+ * The automatic check: look at the cached repository indexes and
  * offer a new release, unless the pilot has skipped that version.
  * Errors are logged, not shown, because nobody asked for this check.
  *
@@ -66,8 +72,8 @@ bool
 OfferSoftwareUpdate() noexcept;
 
 /**
- * The manual check of the settings page: download the main repository
- * index now.  Shows errors, and the message about a new release.
+ * The manual check of the settings page: download the repository
+ * indexes now.  Shows errors, and the message about a new release.
  */
 void
 CheckSoftwareUpdateModal() noexcept;

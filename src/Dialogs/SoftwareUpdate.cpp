@@ -14,13 +14,18 @@
 #include "Profile/Profile.hpp"
 #include "Version.hpp"
 #include "io/FileLineReader.hpp"
+#include "system/Error.hxx"
 #include "system/FileUtil.hpp"
 #include "system/OpenLink.hpp"
+#include "util/Exception.hxx"
 #include "util/StaticString.hxx"
+#include "util/UTF8.hpp"
 
 #include <chrono>
 #include <cstdlib>
+#include <exception>
 #include <stdexcept>
+#include <system_error>
 
 #ifndef UPDATE_TARGET
 #error UPDATE_TARGET is not defined, check build/main.mk
@@ -58,25 +63,74 @@ IsRepositoryIndexFresh() noexcept
   return modified <= now && now - modified < std::chrono::hours{24};
 }
 
-std::optional<SoftwareRecord>
-FindCachedSoftwareUpdate()
+/**
+ * Add the software entries of one cached index to @a repository.
+ * Throws if the index cannot be read or is malformed; then nothing is
+ * added.
+ *
+ * @param source see SoftwareRecord::source
+ */
+static void
+LoadSoftwareRecords(FileRepository &repository, const char *filename,
+                    std::string_view source)
 {
-  const auto path = ResolveRepositoryDataPath("repository");
+  const auto path = ResolveRepositoryDataPath(filename);
   if (path == nullptr)
     throw std::runtime_error("No data directory");
 
-  FileRepository repository;
+  FileRepository parsed;
   FileLineReaderA reader(path);
-  if (!ParseFileRepository(repository, reader))
+  if (!ParseFileRepository(parsed, reader))
     throw std::runtime_error("Malformed repository index");
+
+  for (auto &record : parsed.software) {
+    record.source = source;
+    repository.software.push_back(std::move(record));
+  }
+}
+
+std::optional<SoftwareRecord>
+FindCachedSoftwareUpdate(bool report_user_errors)
+{
+  FileRepository repository;
+
+  /* first: on equal versions, the main repository wins */
+  std::exception_ptr main_error;
+  try {
+    LoadSoftwareRecords(repository, "repository", {});
+  } catch (...) {
+    main_error = std::current_exception();
+  }
+
+  for (const auto &repo : GetUserRepositories()) {
+    try {
+      LoadSoftwareRecords(repository, repo.filename.c_str(), repo.uri);
+    } catch (...) {
+      const auto error = std::current_exception();
+
+      /* not downloaded yet, or deleted after it failed */
+      const auto *system_error = FindNested<std::system_error>(error);
+      if (system_error != nullptr && IsFileNotFound(*system_error))
+        continue;
+
+      if (report_user_errors)
+        std::throw_with_nested(std::runtime_error{repo.uri});
+
+      LogError(error, repo.uri.c_str());
+    }
+  }
 
   const auto *record =
     repository.FindSoftwareUpdate(UPDATE_TARGET,
                                   VersionNumber(XCSoar_Version));
-  if (record == nullptr)
-    return std::nullopt;
+  if (record != nullptr)
+    return *record;
 
-  return *record;
+  /* without the main repository, "no update" would be a guess */
+  if (main_error)
+    std::rethrow_exception(main_error);
+
+  return std::nullopt;
 }
 
 StaticString<16>
@@ -103,10 +157,21 @@ ShowSoftwareUpdate(const SoftwareRecord &record) noexcept
   const auto version = FormatSoftwareVersion(record.version);
 
   StaticString<512> text;
-  /* first %s: the new version number, e.g. "7.50"; second %s: the web
-     address of its download page */
-  text.Format(_("XCSoar %s is available: %s"),
-              version.c_str(), record.uri.c_str());
+  if (record.source.empty())
+    /* first %s: the new version number, e.g. "7.50"; second %s: the
+       web address of its download page */
+    text.Format(_("XCSoar %s is available: %s"),
+                version.c_str(), record.uri.c_str());
+  else
+    /* first %s: the new version number, e.g. "7.50"; second %s: the
+       address of a repository the user added; third %s: the web
+       address of the download page */
+    text.Format(_("XCSoar %s is announced by the user repository %s: %s"),
+                version.c_str(), record.source.c_str(),
+                record.uri.c_str());
+
+  /* both addresses come from outside and may be long */
+  CropIncompleteUTF8(text.buffer());
 
   const MessageBoxButton buttons[]{
 #ifndef KOBO
@@ -158,11 +223,12 @@ CheckSoftwareUpdateModal() noexcept
 {
   checked_manually = true;
 
-  if (!DownloadRepositoriesModal(true, false))
+  if (!DownloadRepositoriesModal(true, true))
     return;
 
   try {
-    if (const auto record = FindCachedSoftwareUpdate())
+    /* the pilot asked: a repository which is not read is an error */
+    if (const auto record = FindCachedSoftwareUpdate(true))
       ShowSoftwareUpdate(*record);
   } catch (...) {
     ShowError(std::current_exception(), _("Software Update"));

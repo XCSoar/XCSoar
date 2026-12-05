@@ -173,6 +173,36 @@ example ``7.47``) and refresh the date of its existing entry.
 Renovate updates the OBS Boost and ZXing source URLs with the build pins.
 Update ``BOOST_SHA256`` when accepting a new Boost archive.
 
+Announcing the release in XCSoar
+================================
+
+Windows, macOS, Kobo and Linux AppImage builds tell the pilot about a
+new release (Config → Setup → Software Update).  They read
+``type = software-update`` entries from the main repository index,
+``https://download.xcsoar.org/repository``.  After publishing the
+packages, add one entry per build target::
+
+  name = xcsoar-WIN64OPENGL
+  uri = https://xcsoar.org/download/
+  type = software-update
+  target = WIN64OPENGL
+  version = 7.48
+  channel = stable
+
+``target`` is the build's ``TARGET`` (``UNIX``, ``KOBO``,
+``WIN32OPENGL``, ``WIN64OPENGL``, ``MACOS``).  ``version`` has two or
+three numbers; ``uri`` must be an ``http://`` or ``https://`` link to
+the download page.  An entry with another ``channel`` or a malformed
+field is ignored, and older XCSoar versions ignore all of them.
+
+To test without touching the main index, serve such an index from any
+folder, e.g. with ``python3 -m http.server 8000``, and add
+``http://<this computer>:8000/repository`` under Config → Site Files →
+User repositories.  Use a version newer than the build under test;
+**Check now** shows the result, and the message names the user
+repository.  On Linux, start the build with ``APPIMAGE`` set, since
+other Linux installations do not check.
+
 Play Store
 ==========
 

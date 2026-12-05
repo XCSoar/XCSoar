@@ -33,6 +33,8 @@
 #endif
 
 #ifdef HAVE_DOWNLOAD_MANAGER
+#include "net/http/CoDownloadToFile.hpp"
+#include "util/Exception.hxx"
 #include "Dialogs/DownloadFileModal.hpp"
 #include "Dialogs/Error.hpp"
 #include "Language/Language.hpp"
@@ -296,6 +298,46 @@ EnqueueConfiguredRaspDownload(const FileRepository &repository) noexcept
 
 #ifdef HAVE_DOWNLOAD_MANAGER
 
+/**
+ * Did the server answer that the file is gone (404 Not Found, 410
+ * Gone)?  Then it is reachable but no longer publishes the file.
+ * Other statuses, e.g. 503 of a busy server, may be temporary.
+ *
+ * @param error the error of Net::DownloadListener::OnDownloadError();
+ * empty if the download was cancelled
+ */
+static bool
+IsFileGoneError(std::exception_ptr error) noexcept
+{
+  /* FindNested() would rethrow an empty one: std::terminate() */
+  if (!error)
+    return false;
+
+  const auto *e = FindNested<Net::HttpStatusError>(error);
+  return e != nullptr &&
+    (e->GetStatus() == 404 || e->GetStatus() == 410);
+}
+
+/**
+ * Delete the cached index of a user repository whose server says it
+ * is gone (404, 410), e.g. after it moved: otherwise its last
+ * releases would still be offered.  A network error or another
+ * status keeps the index; the server may be back later.
+ */
+static void
+ForgetFailedUserRepository(Path path_relative,
+                           std::exception_ptr error) noexcept
+{
+  const Path name = path_relative.GetBase();
+  if (name == nullptr || !IsUserRepositoryFile(name.c_str()) ||
+      !IsFileGoneError(error))
+    return;
+
+  /* both the modal and the background download report the error */
+  if (File::Delete(LocalPath(path_relative)))
+    LogFormat("Deleted the index of user repository %s", name.c_str());
+}
+
 bool
 DownloadRepositoriesModal(bool main_repo, bool user_repo)
 {
@@ -317,14 +359,15 @@ DownloadRepositoriesModal(bool main_repo, bool user_repo)
   if (user_repo) {
     bool user_repo_download_success = true;
     for (const auto &repo : GetUserRepositories()) {
+      const auto path =
+        RepositoryDownloadRelativePath(repo.filename.c_str());
       try {
-        const auto path =
-          RepositoryDownloadRelativePath(repo.filename.c_str());
         if (DownloadFileModal(_("Updating repository"),
                               repo.uri.c_str(), path.c_str()) == nullptr)
           return false; /* cancelled */
       } catch (...) {
         user_repo_download_success = false;
+        ForgetFailedUserRepository(path, std::current_exception());
         ShowError(std::current_exception(), _("Updating repository"));
       }
     }
@@ -541,7 +584,7 @@ public:
       EnqueueRepositoryDownload(true);
 #ifdef HAVE_UPDATE_CHECK
     else if (!IsRepositoryIndexFresh())
-      EnqueueRepositoryDownload(true, true, false);
+      EnqueueRepositoryDownload(true);
     else {
       /* not from here: Start() runs inside the startup code, and
          this may open a dialog */
@@ -580,7 +623,10 @@ public:
   }
 
   void OnDownloadError(Path path_relative,
-                       std::exception_ptr) noexcept override {
+                       std::exception_ptr error) noexcept override {
+    /* here, in the download thread which writes the indexes, so the
+       offer which Push() may trigger does not see it any more */
+    ForgetFailedUserRepository(path_relative, error);
     Push(true, path_relative);
   }
 };

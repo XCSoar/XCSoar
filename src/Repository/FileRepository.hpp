@@ -24,6 +24,14 @@ struct SoftwareRecord {
 
   /** Absolute URI of the release (download page or package). */
   std::string uri;
+
+  /**
+   * Where this entry was announced: empty for the main repository,
+   * else the URL of the user repository.  Set by the caller after
+   * parsing, never from the index itself, so a user repository cannot
+   * pass for the main one.
+   */
+  std::string source;
 };
 
 /**
@@ -57,7 +65,9 @@ struct FileRepository {
   const AvailableFile *FindByName(const char *name) const;
 
   /**
-   * Find the newest release for the given build target.
+   * Find the newest release for the given build target.  Of two
+   * entries with the same version, the first one wins, so add the main
+   * repository's entries first.
    *
    * @return the record, or nullptr if no release for this target is
    * newer than @a running
