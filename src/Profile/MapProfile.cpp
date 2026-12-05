@@ -131,6 +131,8 @@ Profile::Load(const ProfileMap &map, MapSettings &settings)
 
   map.Get(ProfileKeys::EnableVarioBar,
           settings.vario_bar_enabled);
+  map.Get(ProfileKeys::EnableBearingDifference,
+          settings.bearing_difference_enabled);
 
   Load(map, settings.trail);
   Load(map, settings.item_list);

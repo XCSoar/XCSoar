@@ -3100,6 +3100,14 @@ msgstr "Variostengel"
 msgid "If set to \"On\" the vario bar will be shown."
 msgstr "Hier kannst Du den Variostengel einschalten"
 
+msgid "Direction commander"
+msgstr "Richtungsanzeiger"
+
+msgid ""
+"Shows the bearing difference to the active task point at the top of the map."
+msgstr ""
+"Zeigt die Peildifferenz zum aktiven Wegpunkt der Aufgabe oben auf der Karte."
+
 msgid "No position target"
 msgstr "Kein Positionsziel"
 

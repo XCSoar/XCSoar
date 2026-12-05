@@ -3114,6 +3114,15 @@ msgstr "Barra del vario"
 msgid "If set to \"On\" the vario bar will be shown."
 msgstr "Si se establece en ON, se mostrará la barra de vario"
 
+msgid "Direction commander"
+msgstr "Indicador de dirección"
+
+msgid ""
+"Shows the bearing difference to the active task point at the top of the map."
+msgstr ""
+"Muestra la diferencia de rumbo al punto activo de la tarea en la parte "
+"superior del mapa."
+
 msgid "No position target"
 msgstr "Objetivo sin posición"
 
