@@ -62,21 +62,19 @@ struct ReadVersionJob final : Job {
 };
 
 /**
- * Download, check and install the AppImage of @a record over
- * @a target.  Throws on error.
+ * Check a staged AppImage and move it over @a target: the signature,
+ * then (by running it) its version.  Throws on error.
  *
+ * @param require_signature refuse an unsigned image instead of
+ * asking the pilot
+ * @param announced the version the image must contain; if not set, it
+ * only needs to be newer than the running XCSoar
  * @return false if cancelled or refused
  */
 static bool
-InstallAppImage(const SoftwareRecord &record, Path target)
+InstallStagedAppImage(Path staged, Path target, bool require_signature,
+                      std::optional<VersionNumber> announced)
 {
-  /* next to the target, so the final rename() is atomic */
-  const auto staged = target + ".new";
-  AtScopeExit(&staged) { File::Delete(staged); };
-
-  if (!DownloadSoftwarePackage(*record.package, staged))
-    return false;
-
   if (RefuseSoftwareInstallInFlight())
     return false;
 
@@ -93,8 +91,7 @@ InstallAppImage(const SoftwareRecord &record, Path target)
     throw std::runtime_error{"The AppImage has an invalid signature"};
 
   case AppImageSignature::MISSING:
-    /* the XCSoar project signs every image it publishes */
-    if (record.source.empty())
+    if (require_signature)
       throw std::runtime_error{"The AppImage is not signed"};
 
     if (ShowMessageBox(_("This AppImage is not signed by the XCSoar "
@@ -113,7 +110,7 @@ InstallAppImage(const SoftwareRecord &record, Path target)
                  _("Software Update"), version, true))
     return false;
 
-  if (version.result != record.version ||
+  if ((announced && version.result != announced) ||
       !(VersionNumber(XCSoar_Version) < *version.result))
     throw std::runtime_error{
       "The AppImage does not contain the announced version"};
@@ -125,6 +122,27 @@ InstallAppImage(const SoftwareRecord &record, Path target)
     throw MakeErrno("Failed to replace the AppImage");
 
   return true;
+}
+
+/**
+ * Download, check and install the AppImage of @a record over
+ * @a target.  Throws on error.
+ *
+ * @return false if cancelled or refused
+ */
+static bool
+InstallAppImage(const SoftwareRecord &record, Path target)
+{
+  /* next to the target, so the final rename() is atomic */
+  const auto staged = target + ".new";
+  AtScopeExit(&staged) { File::Delete(staged); };
+
+  if (!DownloadSoftwarePackage(*record.package, staged))
+    return false;
+
+  /* the XCSoar project signs every image it publishes */
+  return InstallStagedAppImage(staged, target, record.source.empty(),
+                               record.version);
 }
 
 bool
