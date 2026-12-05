@@ -202,6 +202,10 @@ Version 7.47 - not yet released
     end-of-flight status" setting in the LiveTrack24 configuration
     turns the question off; then "Everything OK" is reported without
     asking #199
+  - SkyLines and XCSoar Cloud: on a network without IPv6, as many
+    mobile networks are, use the server's IPv4 address. Until now
+    XCSoar could pick the IPv6 address, and tracking and Cloud
+    traffic were lost without a message
 * FLARM
   - send your position to the Open Glider Network through the XCSoar
     Cloud, so it joins the OGN track of your FLARM where no receiver

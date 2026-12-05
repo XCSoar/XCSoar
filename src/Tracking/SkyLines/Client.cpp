@@ -296,6 +296,18 @@ SkyLinesTracking::Client::OnSocketReady(unsigned) noexcept
   // TODO check for errors?
 }
 
+/**
+ * Does this host have a route to the address?  connect() on a UDP
+ * socket sends nothing, it only fails if there is no route.
+ */
+static bool
+IsReachable(SocketAddress address) noexcept
+{
+  UniqueSocketDescriptor socket;
+  return socket.Create(address.GetFamily(), SOCK_DGRAM, 0) &&
+    socket.Connect(address);
+}
+
 void
 SkyLinesTracking::Client::OnResolverSuccess(std::forward_list<AllocatedSocketAddress> addresses) noexcept
 {
@@ -310,7 +322,18 @@ SkyLinesTracking::Client::OnResolverSuccess(std::forward_list<AllocatedSocketAdd
     return;
   }
 
-  Open(addresses.front());
+  /* the DNS often returns the IPv6 address first; on a network without
+     IPv6 (many mobile networks) every packet sent there would be lost
+     silently, so pick the first address this host can reach */
+  for (const auto &address : addresses) {
+    if (IsReachable(address)) {
+      Open(address);
+      return;
+    }
+  }
+
+  if (handler != nullptr)
+    handler->OnSkyLinesError(std::make_exception_ptr(std::runtime_error("No reachable address")));
 }
 
 void
