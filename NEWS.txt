@@ -317,6 +317,8 @@ Version 7.47 - not yet released
   - use the data directory above profiles/ when a profile from
     another location is selected. The profile folder itself was
     used, so the maps and waypoints there were not found
+  - keep later downloads going when one is cancelled just as it
+    finishes. The next download stopped until XCSoar was restarted
 * airspace
   - keep the airspace warning banner at the bottom edge of the screen
     on the map, with the menu open and over a dialog, instead of

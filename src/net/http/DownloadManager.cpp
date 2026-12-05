@@ -13,6 +13,7 @@
 #include "thread/Mutex.hxx"
 #include "thread/SafeList.hxx"
 #include "co/InjectTask.hxx"
+#include "event/Call.hxx"
 
 #include <string>
 #include <list>
@@ -111,7 +112,6 @@ public:
   }
 
   void Cancel(Path relative_path) noexcept {
-    bool cancel_active = false;
     bool cancelled = false;
 
     {
@@ -125,57 +125,46 @@ public:
         /* queued download; simply remove it from the list */
         queue.erase(i);
         cancelled = true;
-      } else {
-        cancel_active = true;
       }
     }
 
-    if (cancel_active) {
-      /* If #task is already idle, the coroutine finished and
-         OnCompletion() is in flight (InjectTask clears #alive before
-         invoking the callback).  Do not advance the queue here or we
-         race with OnCompletion() and trip assert(!task) in Start(). */
-      if (!task)
-        return;
+    /* OnCompletion() runs in the event loop; checking and cancelling
+       there keeps it from finishing this download and handing #task
+       to the next one in between, which we would then cancel */
+    if (!cancelled)
+      BlockingCall(task.GetEventLoop(), [this, relative_path, &cancelled]{
+        {
+          const std::lock_guard lock{mutex};
 
-      /* Re-check that the requested item is still the active download;
-         OnCompletion() may have finished it and started the next one
-         while we were waiting to call task.Cancel() */
-      {
-        const std::lock_guard lock{mutex};
-
-        if (queue.empty() || queue.front() != relative_path) {
           auto i = std::find(queue.begin(), queue.end(), relative_path);
           if (i == queue.end())
             return;
 
-          if (i != queue.begin()) {
+          cancelled = true;
+
+          if (i != queue.begin() || !task) {
+            /* not running; simply remove it from the list */
             queue.erase(i);
-            cancelled = true;
+            return;
           }
-
-          return;
         }
-      }
 
-      /* Cancel the coroutine without holding #mutex: task.Cancel() blocks on
-         the event loop, which may be in OnCompletion() waiting for #mutex */
-      task.Cancel();
+        /* without #mutex: tearing down the transfer may still report
+           progress, which locks it */
+        task.Cancel();
 
-      const std::lock_guard lock{mutex};
+        const std::lock_guard lock{mutex};
 
-      auto i = std::find(queue.begin(), queue.end(), relative_path);
-      if (i == queue.end())
-        return;
+        /* BeginShutdown() may have cleared the queue meanwhile */
+        if (queue.empty() || queue.front() != relative_path)
+          return;
 
-      cancelled = true;
+        queue.pop_front();
+        current_size = current_position = -1;
 
-      current_size = current_position = -1;
-      queue.erase(i);
-
-      if (!queue.empty() && !task && current_position == -1)
-        Start();
-    }
+        if (!queue.empty())
+          Start();
+      });
 
     if (cancelled) {
       listeners.ForEach([relative_path](auto *listener){
