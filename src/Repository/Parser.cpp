@@ -33,8 +33,35 @@ ParseLine(char *line)
   return value;
 }
 
+/**
+ * The fields of a "type = software-update" entry; they may appear
+ * before or after the "type" line.
+ */
+struct SoftwareFields {
+  bool is_software = false;
+  std::string target, version, channel;
+};
+
+/**
+ * Add a software entry to the repository's software list.  An entry
+ * this version does not understand (another channel, a malformed
+ * version) is skipped, not an error: the index stays usable for the
+ * File Manager.
+ */
+static void
+CommitSoftware(FileRepository &repository, const AvailableFile &file,
+               const SoftwareFields &fields)
+{
+  const auto version = VersionNumber::Parse(fields.version);
+  if (!version || fields.target.empty() || fields.channel != "stable")
+    return;
+
+  repository.software.push_back({fields.target, *version, file.uri});
+}
+
 static bool
-Commit(FileRepository &repository, AvailableFile &file)
+Commit(FileRepository &repository, AvailableFile &file,
+       SoftwareFields &software)
 {
   if (file.IsEmpty())
     return true;
@@ -46,8 +73,13 @@ Commit(FileRepository &repository, AvailableFile &file)
   if (!file.IsValid())
     return false;
 
-  repository.files.emplace_back(std::move(file));
+  if (software.is_software)
+    CommitSoftware(repository, file, software);
+  else
+    repository.files.emplace_back(std::move(file));
+
   file.Clear();
+  software = {};
   return true;
 }
 
@@ -56,6 +88,7 @@ ParseFileRepository(FileRepository &repository, NLineReader &reader)
 {
   AvailableFile file;
   file.Clear();
+  SoftwareFields software;
 
   char *line;
   while ((line = reader.ReadLine()) != nullptr) {
@@ -68,7 +101,7 @@ ParseFileRepository(FileRepository &repository, NLineReader &reader)
       return false;
 
     if (StringIsEqual(name, "name")) {
-      if (!Commit(repository, file))
+      if (!Commit(repository, file, software))
         return false;
 
       file.name.assign(value);
@@ -99,6 +132,14 @@ ParseFileRepository(FileRepository &repository, NLineReader &reader)
         file.type = FileType::TASK;
       else if (StringIsEqual(value, "checklist"))
         file.type = FileType::CHECKLIST;
+      else if (StringIsEqual(value, "software-update"))
+        software.is_software = true;
+    } else if (StringIsEqual(name, "target")) {
+      software.target.assign(value);
+    } else if (StringIsEqual(name, "version")) {
+      software.version.assign(value);
+    } else if (StringIsEqual(name, "channel")) {
+      software.channel.assign(value);
     } else if (StringIsEqual(name, "update")) {
       unsigned year, month, day;
       if (sscanf(value, "%04u-%02u-%02u", &year, &month, &day) == 3)
@@ -112,5 +153,5 @@ ParseFileRepository(FileRepository &repository, NLineReader &reader)
     }
   }
 
-  return Commit(repository, file);
+  return Commit(repository, file, software);
 }

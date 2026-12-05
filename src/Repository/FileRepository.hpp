@@ -4,8 +4,26 @@
 #pragma once
 
 #include "AvailableFile.hpp"
+#include "util/VersionNumber.hxx"
 
 #include <list>
+#include <string>
+#include <vector>
+
+/**
+ * A stable XCSoar release announced by a "type = software-update"
+ * entry.  These are not files for the File Manager, so they are kept
+ * apart from #FileRepository::files.
+ */
+struct SoftwareRecord {
+  /** The build target, e.g. "UNIX" or "ANDROID". */
+  std::string target;
+
+  VersionNumber version;
+
+  /** Absolute URI of the release (download page or package). */
+  std::string uri;
+};
 
 /**
  * The announced contents of a remote file repository.  These are the
@@ -17,8 +35,11 @@ struct FileRepository {
 
   FileList files;
 
+  std::vector<SoftwareRecord> software;
+
   void Clear() {
     files.clear();
+    software.clear();
   }
 
   [[gnu::pure]]

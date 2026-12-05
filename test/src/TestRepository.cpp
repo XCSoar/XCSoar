@@ -434,6 +434,51 @@ TestAvailableFile()
   ok1(f.type == FileType::UNKNOWN);
 }
 
+static void
+TestSoftwareRecords()
+{
+  char input[] =
+    "name = xcsoar-UNIX\n"
+    "target = UNIX\n"
+    "uri = https://download.xcsoar.org/releases/7.50/\n"
+    "type = software-update\n"
+    "version = 7.50\n"
+    "channel = stable\n"
+    "\n"
+    "name = map.xcm\n"
+    "uri = http://x/map.xcm\n"
+    "type = map\n"
+    "\n"
+    "name = xcsoar-KOBO\n"
+    "uri = https://x/kobo\n"
+    "type = software-update\n"
+    "target = KOBO\n"
+    "version = 7.51-rc1\n"
+    "channel = stable\n"
+    "\n"
+    "name = xcsoar-ANDROID\n"
+    "uri = https://x/android\n"
+    "type = software-update\n"
+    "target = ANDROID\n"
+    "version = 7.51\n"
+    "channel = testing\n";
+  StringLineReader reader(input);
+  FileRepository repo;
+
+  ok1(ParseFileRepository(repo, reader));
+
+  /* software entries never reach the File Manager's list */
+  ok1(repo.FindByName("xcsoar-UNIX") == nullptr);
+  ok1(repo.FindByName("map.xcm") != nullptr);
+
+  /* malformed version and non-stable channel are skipped */
+  ok1(repo.software.size() == 1);
+  ok1(repo.software.front().target == "UNIX");
+  ok1(repo.software.front().version == VersionNumber(7, 50));
+  ok1(repo.software.front().uri ==
+      "https://download.xcsoar.org/releases/7.50/");
+}
+
 int main()
 {
   plan_tests(
@@ -455,7 +500,8 @@ int main()
     5 +   // TestFindByName
     3 +   // TestFieldsBeforeName
     7 +   // TestRaspForecastOutOfDate
-    10    // TestAvailableFile
+    10 +  // TestAvailableFile
+    7     // TestSoftwareRecords
   );
 
   TestEmpty();
@@ -473,6 +519,7 @@ int main()
   TestInvalidFilename();
   TestInvalidFilenameSlash();
   TestWhitespaceHandling();
+  TestSoftwareRecords();
   TestFindByName();
   TestFieldsBeforeName();
   TestRaspForecastOutOfDate();
