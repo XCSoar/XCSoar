@@ -42,7 +42,9 @@ ThermalBandRenderer::ScaleChartFromThermalBand(const ThermalBand &thermal_band,
 {
   if (thermal_band.Valid()) {
     chart.ScaleXFromValue(thermal_band.GetMaxW());
-    chart.ScaleYFromValue(thermal_band.GetCeiling()-hoffset);
+    chart.ScaleYFromValue(thermal_band.GetSliceCenter(0) - hoffset);
+    chart.ScaleYFromValue(thermal_band.GetSliceCenter(thermal_band.size() - 1)
+                          - hoffset);
   }
 }
 
@@ -194,7 +196,7 @@ ThermalBandRenderer::_DrawThermalBand(const MoreData &basic,
   }
 
   // draw working band lines
-  DrawWorkingBand(calculated, chart, hoffset);
+  DrawWorkingBand(basic, calculated, chart, hoffset);
 
   // position of MC
   if (basic.NavAltitudeAvailable()) {
@@ -266,12 +268,19 @@ ThermalBandRenderer::DrawThermalBandSpark(const MoreData &basic,
 }
 
 void
-ThermalBandRenderer::DrawWorkingBand(const DerivedInfo &calculated_info,
+ThermalBandRenderer::DrawWorkingBand(const MoreData &basic,
+                                     const DerivedInfo &calculated_info,
                                      ChartRenderer &chart,
                                      const double hoffset) const noexcept
 {
-  const auto h_max = calculated_info.common_stats.height_max_working-hoffset;
-  if ((h_max> chart.GetYMin()) && (h_max< chart.GetYMax())) {
+  /* the working band is computed a cycle behind the altitude; like
+     GlideComputer::CalculateWorkingBand, keep its top at or above the
+     glider, or the line blinks while climbing to a new high */
+  auto h_max = calculated_info.common_stats.height_max_working;
+  if (basic.NavAltitudeAvailable())
+    h_max = std::max(h_max, basic.nav_altitude);
+  h_max -= hoffset;
+  if ((h_max> chart.GetYMin()) && (h_max<= chart.GetYMax())) {
     chart.DrawLine({0, h_max}, {chart.GetXMax(), h_max}, look.working_band_pen);
   }
   const auto h_min = calculated_info.common_stats.height_min_working-hoffset;

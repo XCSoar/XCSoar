@@ -79,6 +79,10 @@ Version 7.47 - not yet released
     far out. The display shades the terrain, one sample per pen
     pixel. Zoomed out to a continent, the colours stay and the
     slope shading turns off #3449
+  - fix the thermal band meter spilling down the map when earlier
+    climbs started below the break-off height, its profile
+    reaching above the height actually climbed, and its top line
+    blinking while climbing above the previous high
   - keep shaded terrain while panning and fill only the new edge.
     A north or south pan zoomed out keeps the picture until the
     view leaves it. A pinch keeps it until the fingers lift

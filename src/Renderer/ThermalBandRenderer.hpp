@@ -56,7 +56,8 @@ protected:
                   ChartRenderer &chart,
                   const double hoffset) const noexcept;
 
-  void DrawWorkingBand(const DerivedInfo &calculated,
+  void DrawWorkingBand(const MoreData &basic,
+                       const DerivedInfo &calculated,
                        ChartRenderer &chart,
                        const double hoffset) const noexcept;
 
