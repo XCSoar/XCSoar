@@ -8,6 +8,7 @@
 
 #include <list>
 #include <string>
+#include <string_view>
 #include <vector>
 
 /**
@@ -54,4 +55,15 @@ struct FileRepository {
 
   [[gnu::pure]]
   const AvailableFile *FindByName(const char *name) const;
+
+  /**
+   * Find the newest release for the given build target.
+   *
+   * @return the record, or nullptr if no release for this target is
+   * newer than @a running
+   */
+  [[gnu::pure]]
+  const SoftwareRecord *
+  FindSoftwareUpdate(std::string_view target,
+                     VersionNumber running) const noexcept;
 };

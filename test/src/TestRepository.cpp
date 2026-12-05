@@ -487,6 +487,24 @@ TestSoftwareRecords()
       "https://download.xcsoar.org/releases/7.50/");
 }
 
+static void
+TestFindSoftwareUpdate()
+{
+  FileRepository repo;
+  repo.software.push_back({"UNIX", VersionNumber(7, 50), "https://x/750"});
+  repo.software.push_back({"UNIX", VersionNumber(7, 51), "https://x/751"});
+  repo.software.push_back({"KOBO", VersionNumber(7, 60), "https://x/kobo"});
+
+  const auto *update = repo.FindSoftwareUpdate("UNIX", VersionNumber(7, 44));
+  ok1(update != nullptr && update->version == VersionNumber(7, 51));
+
+  /* the running version itself is not an update */
+  ok1(repo.FindSoftwareUpdate("UNIX", VersionNumber(7, 51)) == nullptr);
+
+  /* another target's release is never offered */
+  ok1(repo.FindSoftwareUpdate("WIN64", VersionNumber(7, 44)) == nullptr);
+}
+
 int main()
 {
   plan_tests(
@@ -509,7 +527,8 @@ int main()
     3 +   // TestFieldsBeforeName
     7 +   // TestRaspForecastOutOfDate
     10 +  // TestAvailableFile
-    7     // TestSoftwareRecords
+    7 +   // TestSoftwareRecords
+    3     // TestFindSoftwareUpdate
   );
 
   TestEmpty();
@@ -528,6 +547,7 @@ int main()
   TestInvalidFilenameSlash();
   TestWhitespaceHandling();
   TestSoftwareRecords();
+  TestFindSoftwareUpdate();
   TestFindByName();
   TestFieldsBeforeName();
   TestRaspForecastOutOfDate();
