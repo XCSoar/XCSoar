@@ -461,7 +461,14 @@ TestSoftwareRecords()
     "type = software-update\n"
     "target = ANDROID\n"
     "version = 7.51\n"
-    "channel = testing\n";
+    "channel = testing\n"
+    "\n"
+    "name = xcsoar-WIN64OPENGL\n"
+    "uri = file:///etc/passwd\n"
+    "type = software-update\n"
+    "target = WIN64OPENGL\n"
+    "version = 7.51\n"
+    "channel = stable\n";
   StringLineReader reader(input);
   FileRepository repo;
 
@@ -471,7 +478,8 @@ TestSoftwareRecords()
   ok1(repo.FindByName("xcsoar-UNIX") == nullptr);
   ok1(repo.FindByName("map.xcm") != nullptr);
 
-  /* malformed version and non-stable channel are skipped */
+  /* malformed version, non-stable channel and non-HTTP link are
+     skipped */
   ok1(repo.software.size() == 1);
   ok1(repo.software.front().target == "UNIX");
   ok1(repo.software.front().version == VersionNumber(7, 50));

@@ -5,6 +5,7 @@
 #include "FileRepository.hpp"
 #include "io/LineReader.hpp"
 #include "util/StringStrip.hxx"
+#include "util/StringCompare.hxx"
 #include "util/HexString.hpp"
 #include "system/Path.hpp"
 
@@ -54,6 +55,12 @@ CommitSoftware(FileRepository &repository, const AvailableFile &file,
 {
   const auto version = VersionNumber::Parse(fields.version);
   if (!version || fields.target.empty() || fields.channel != "stable")
+    return;
+
+  /* the link is opened in the web browser: never another scheme, such
+     as file: or one which launches an application */
+  if (!StringStartsWith(file.uri.c_str(), "https://") &&
+      !StringStartsWith(file.uri.c_str(), "http://"))
     return;
 
   repository.software.push_back({fields.target, *version, file.uri});
