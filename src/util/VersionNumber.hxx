@@ -38,7 +38,9 @@ struct VersionNumber
 
   constexpr VersionNumber(unsigned int major, unsigned int minor,
                           unsigned int patch = 0)
-      : major(major), minor(minor), patch(patch)
+      /* braces: musl's <sys/sysmacros.h> defines major() and
+         minor() macros */
+      : major{major}, minor{minor}, patch{patch}
   {
   }
 
