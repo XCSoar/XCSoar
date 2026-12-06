@@ -1,3 +1,9 @@
+xcsoar (7.48) unstable; urgency=low
+
+  * new release
+
+ -- Philipp Wollschlegel <folken@kabelsalat.ch>  Sun, 06 Dec 2026 16:54:10 +0100
+
 xcsoar (7.47) unstable; urgency=low
 
   * Sign in to WeGlide with a QR code and approve it on your phone: Copilot
