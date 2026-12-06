@@ -74,7 +74,12 @@ SymbolButtonRenderer::DrawSymbol(Canvas &canvas, PixelRect rc,
     }
   }
 
-  const char ch = (char)caption[0u];
+  if (icon != SymbolRenderer::Icon::NONE) {
+    SymbolRenderer::DrawIcon(canvas, rc, icon);
+    return;
+  }
+
+  const char ch = caption[0u];
 
   // Draw arrow symbol instead of <
   if (ch == '<')
@@ -126,7 +131,7 @@ SymbolButtonRenderer::DrawButton(Canvas &canvas, const PixelRect &rc,
   if (!map_overlay)
     frame_renderer.DrawButton(canvas, rc, state);
 
-  if (!caption.empty())
+  if (!caption.empty() || icon != SymbolRenderer::Icon::NONE)
     DrawSymbol(canvas, frame_renderer.GetDrawingRect(rc, state),
                state);
 }

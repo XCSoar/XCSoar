@@ -57,9 +57,11 @@ ButtonPanel::Add(std::unique_ptr<ButtonRenderer> &&renderer,
 }
 
 Button *
-ButtonPanel::Add(const char *caption, Button::Callback callback) noexcept
+ButtonPanel::Add(const char *caption,
+                 Button::Callback callback,
+                 SymbolRenderer::Icon icon) noexcept
 {
-  return Add(std::make_unique<TextButtonRenderer>(look, caption),
+  return Add(std::make_unique<TextButtonRenderer>(look, caption, icon),
              std::move(callback));
 }
 
@@ -68,6 +70,14 @@ ButtonPanel::AddSymbol(const char *caption,
                        Button::Callback callback) noexcept
 {
   return Add(std::make_unique<SymbolButtonRenderer>(look, caption),
+             std::move(callback));
+}
+
+Button *
+ButtonPanel::AddSymbol(SymbolRenderer::Icon icon,
+                       Button::Callback callback) noexcept
+{
+  return Add(std::make_unique<SymbolButtonRenderer>(look, icon),
              std::move(callback));
 }
 
