@@ -802,6 +802,35 @@ XCSOAR_SOURCES += \
 	$(SRC)/Update/AppImage/Signature.cpp \
 	$(SRC)/Update/Version.cpp
 endif
+
+ifeq ($(TARGET_FLAVOR),KOBO)
+XCSOAR_CPPFLAGS += -DHAVE_SOFTWARE_INSTALL
+# the Ed25519 public key which signs official packages, in hex (see
+# doc/release.rst); without it, only user repositories can update
+ifneq ($(KOBO_SIGNING_KEY),)
+KOBO_SIGNING_KEY_BYTES = \
+	$(shell echo '$(KOBO_SIGNING_KEY)' | sed 's/../std::byte{0x&},/g')
+XCSOAR_CPPFLAGS += -DXCSOAR_KOBO_SIGNING_KEY="$(KOBO_SIGNING_KEY_BYTES)"
+endif
+XCSOAR_SOURCES += \
+	$(SRC)/Dialogs/SoftwareInstall/Kobo.cpp \
+	$(SRC)/Update/Kobo/Package.cpp \
+	$(SRC)/Update/Kobo/RamDisk.cpp \
+	$(SRC)/Update/Version.cpp
+
+# Rebuild Kobo.cpp when KOBO_SIGNING_KEY changes; make does not track
+# preprocessor flag changes, and a stale key would refuse every
+# official package
+KOBO_SIGNING_KEY_STAMP = $(ABI_OUTPUT_DIR)/.kobo_signing_key.stamp
+$(KOBO_SIGNING_KEY_STAMP): FORCE | $(ABI_OUTPUT_DIR)/dirstamp
+	@value=$(KOBO_SIGNING_KEY); \
+	if [ ! -f $@ ] || [ "$$(cat $@ 2>/dev/null)" != "$$value" ]; then \
+		echo "$$value" > $@.$(RANDOM_NUMBER).tmp && \
+			mv $@.$(RANDOM_NUMBER).tmp $@; \
+	fi
+$(call SRC_TO_OBJ,$(SRC)/Dialogs/SoftwareInstall/Kobo.cpp): \
+	$(KOBO_SIGNING_KEY_STAMP)
+endif
 endif
 
 XCSOAR_SOURCES += \

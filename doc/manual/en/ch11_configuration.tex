@@ -1351,7 +1351,7 @@ distribution are updated by that store or package manager.
 \item[\button{Download and install}]  Installs the release shown under
   \emph{Available}, as \button{Install} in the message does (see
   below).  Greyed out when there is none, or when XCSoar cannot install
-  it.  Linux AppImage only.
+  it.  Linux AppImage and Kobo only.
 \end{description}
 
 A user repository (see Site Files) may announce releases too, for
@@ -1377,6 +1377,15 @@ offers to install it.  It is checked the same way; an unsigned
 AppImage, such as a developer's build, is installed only after you
 confirm.  This happens only on the ground and only while
 \emph{Check automatically} is on.
+
+The Kobo can install the release itself too: \button{Install}
+downloads it to the Kobo's memory and checks it the same way.  The Kobo
+installs it while it restarts; \button{Restart} does that right away,
+\button{Not Now} at the next restart.  While an update waits for the
+restart, XCSoar installs no other one and offers to restart first.
+Because the Kobo cannot verify the server it downloads from, the
+warning before installing an unsigned package from a user repository
+is stronger: such a package gets full access to the Kobo.
 
 On the other versions, download the release from the page, then
 install it like the version you are running.  The Kobo has no web

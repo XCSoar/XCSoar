@@ -6,9 +6,9 @@
 /*
  * Installing a release.  Each platform which can
  * (HAVE_SOFTWARE_INSTALL) implements these functions in its own file,
- * which build/main.mk picks: SoftwareInstall/AppImage.cpp.  Installing
- * from storage is optional.  The check and the message box in
- * SoftwareUpdate.cpp are shared.
+ * which build/main.mk picks: SoftwareInstall/AppImage.cpp,
+ * SoftwareInstall/Kobo.cpp.  Installing from storage is optional.
+ * The check and the message box in SoftwareUpdate.cpp are shared.
  */
 
 #include "util/VersionNumber.hxx"

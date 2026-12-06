@@ -195,8 +195,9 @@ three numbers; ``uri`` must be an ``http://`` or ``https://`` link to
 the download page.  An entry with another ``channel`` or a malformed
 field is ignored, and older XCSoar versions ignore all of them.
 
-Builds which can install a release (the Linux AppImage) also need the
-package, the image as signed by OBS.  Add these fields to the entry; a
+Builds which can install a release (the Linux AppImage, the Kobo) also
+need the package: the AppImage as signed by OBS, or the
+``KoboRoot.tgz`` signed as described below.  Add these fields to the entry; a
 missing, malformed or larger than 512 MiB package makes XCSoar ignore
 the whole entry::
 
@@ -224,6 +225,30 @@ offer a published AppImage from the test index.  Build the XCSoar under
 test as an older version, e.g. ``touch src/Version.cpp`` and
 ``make VERSION=7.46``; the installer refuses images which are not
 newer than the running build.
+
+Signing Kobo packages
+---------------------
+
+The Kobo checks an Ed25519 signature in the gzip header of
+``KoboRoot.tgz``, because it cannot check TLS certificates.  The
+maintainers keep the private key; CI holds it as a secret.  Create it
+once::
+
+  openssl genpkey -algorithm ed25519 -out kobo-signing-key.pem
+  tools/sign_kobo_package.py --public-key kobo-signing-key.pem
+
+Build the Kobo release with the printed public key, and sign the
+package before publishing it::
+
+  make TARGET=KOBO KOBO_SIGNING_KEY=<public key> output/KOBO/KoboRoot.tgz
+  tools/sign_kobo_package.py kobo-signing-key.pem \
+      output/KOBO/KoboRoot.tgz KoboRoot-7.48.tgz
+
+A build without the key cannot install official packages
+(**Install** is missing), only packages from user repositories, after
+a warning.  Check a package with ``RunKoboPackage`` (see
+``doc/test_debug_utilities.rst``).  A Kobo entry needs no
+``architecture``.
 
 Play Store
 ==========
