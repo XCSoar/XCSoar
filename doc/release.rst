@@ -217,6 +217,20 @@ publish one entry per CPU.  An entry without ``architecture`` applies
 to every build of its target, but the AppImage installs only from an
 entry naming its architecture.
 
+``tools/software_update_entry.py`` prints such an entry, with the size
+and the SHA-256 read from the package::
+
+  tools/software_update_entry.py --target UNIX --version 7.48 \
+      --architecture x86_64 \
+      --package-url https://download.xcsoar.org/releases/7.48/XCSoar-7.48-x86_64.AppImage \
+      XCSoar-7.48-x86_64.AppImage
+
+It refuses a package URL which does not end in the file's name, and an
+AppImage whose name does not contain the version and the architecture.
+It does not look inside the package: XCSoar reads the version from the
+package before installing it and refuses one which is not the
+announced version.
+
 To test without touching the main index, serve such an index from any
 folder, e.g. with ``python3 -m http.server 8000``, and add
 ``http://<this computer>:8000/repository`` under Config → Site Files →
