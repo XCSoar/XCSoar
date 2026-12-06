@@ -4,6 +4,7 @@
 #pragma once
 
 #include "ButtonRenderer.hpp"
+#include "SymbolRenderer.hpp"
 #include "util/StaticString.hxx"
 
 /**
@@ -14,6 +15,7 @@ class SymbolButtonRenderer : public ButtonRenderer {
   ButtonFrameRenderer frame_renderer;
 
   const StaticString<16> caption;
+  SymbolRenderer::Icon icon = SymbolRenderer::Icon::NONE;
 
   bool menu_scale;
 
@@ -34,12 +36,24 @@ public:
      menu_scale(style == Style::MENU),
      map_overlay(style == Style::OVERLAY) {}
 
+  SymbolButtonRenderer(const ButtonLook &_look,
+                       SymbolRenderer::Icon _icon) noexcept
+      : frame_renderer(_look), caption(""), icon(_icon), menu_scale(false),
+        map_overlay(false)
+  {
+  }
+
   const ButtonLook &GetLook() const noexcept {
     return frame_renderer.GetLook();
   }
 
   StaticString<64>::const_pointer GetCaption() const noexcept {
     return caption;
+  }
+
+  void SetIcon(SymbolRenderer::Icon _icon) noexcept
+  {
+    icon = _icon;
   }
 
   void DrawButton(Canvas &canvas, const PixelRect &rc,

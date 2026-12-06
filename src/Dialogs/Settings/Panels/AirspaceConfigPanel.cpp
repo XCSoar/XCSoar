@@ -116,9 +116,11 @@ AirspaceConfigPanel::Show(const PixelRect &rc) noexcept
     dlgAirspaceShowModal(true);
   });
 
-  ConfigPanel::BorrowExtraButton(2, _("Filter"), [](){
-    dlgAirspaceShowModal(false);
-  });
+  ConfigPanel::BorrowExtraButton(
+    2,
+    _("Filter"),
+    []() { dlgAirspaceShowModal(false); },
+    SymbolRenderer::Icon::FILTER);
 
   RowFormWidget::Show(rc);
 }

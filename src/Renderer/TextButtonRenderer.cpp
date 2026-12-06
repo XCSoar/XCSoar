@@ -14,8 +14,15 @@ TextButtonRenderer::GetMinimumButtonWidth(const ButtonLook &look,
     + look.font->TextSize(caption).width;
 }
 
+static unsigned
+IconWidth(const Font &font) noexcept
+{
+  return font.GetHeight() + Layout::GetTextPadding();
+}
+
 inline void
-TextButtonRenderer::DrawCaption(Canvas &canvas, const PixelRect &rc,
+TextButtonRenderer::DrawCaption(Canvas &canvas,
+                                PixelRect rc,
                                 ButtonState state) const noexcept
 {
   const ButtonLook &look = GetLook();
@@ -43,14 +50,32 @@ TextButtonRenderer::DrawCaption(Canvas &canvas, const PixelRect &rc,
 
   canvas.Select(*look.font);
 
+  if (icon != SymbolRenderer::Icon::NONE) {
+    const unsigned size       = look.font->GetHeight();
+    const unsigned icon_width = IconWidth(*look.font);
+    const unsigned width =
+      icon_width + look.font->TextSize(GetCaption()).width;
+    /* A narrow button must still show the action's label. */
+    if (rc.GetWidth() >= width && rc.GetHeight() >= size) {
+      const int left = rc.left + int((rc.GetWidth() - width) / 2);
+      const int top  = rc.top + int((rc.GetHeight() - size) / 2);
+      canvas.SelectNullPen();
+      canvas.Select(Brush(canvas.GetTextColor()));
+      SymbolRenderer::DrawIcon(
+        canvas, {left, top, left + int(size), top + int(size)}, icon);
+      rc.left += int(icon_width);
+    }
+  }
+
   text_renderer.Draw(canvas, rc, GetCaption());
 }
 
 unsigned
 TextButtonRenderer::GetMinimumButtonWidth() const noexcept
 {
-  return 2 * (frame_renderer.GetMargin() + Layout::GetTextPadding())
-    + GetLook().font->TextSize(caption.c_str()).width;
+  const auto &look = GetLook();
+  return GetMinimumButtonWidth(look, GetCaption()) +
+         (icon == SymbolRenderer::Icon::NONE ? 0 : IconWidth(*look.font));
 }
 
 void
