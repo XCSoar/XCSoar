@@ -12873,69 +12873,69 @@ msgstr ""
 #, no-c-format
 msgctxt "Observation"
 msgid "XCSoar"
-msgstr ""
+msgstr "XCSoar"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "Cloud"
-msgstr ""
+msgstr "Cloud"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "SkyLines"
-msgstr ""
+msgstr "SkyLines"
 
 #, c-format
 msgid "%s ago"
-msgstr ""
+msgstr "πριν %s"
 
 msgid "At startup, download a newer copy of each file already on this device. The progress bar shows the download."
-msgstr ""
+msgstr "Κατά την εκκίνηση κατεβάζει νεότερο αντίγραφο κάθε αρχείου που υπάρχει ήδη σε αυτή τη συσκευή. Η γραμμή προόδου δείχνει τη λήψη."
 
 msgid "Data files have been updated"
-msgstr ""
+msgstr "Τα αρχεία δεδομένων ενημερώθηκαν"
 
 msgid "No current contest entry."
-msgstr ""
+msgstr "Δεν υπάρχει τρέχουσα συμμετοχή σε αγώνα."
 
 
 msgid "Sign-in was denied."
-msgstr ""
+msgstr "Η σύνδεση απορρίφθηκε."
 
 msgid "Unfinished flight detected. Restore flight settings?"
-msgstr ""
+msgstr "Εντοπίστηκε ημιτελής πτήση. Επαναφορά των ρυθμίσεων πτήσης;"
 
 msgid "Sharing is not available."
-msgstr ""
+msgstr "Η κοινοποίηση δεν είναι διαθέσιμη."
 
 #, no-c-format
 msgctxt "Button"
 msgid "Share"
-msgstr ""
+msgstr "Κοινοποίηση"
 
 msgid "Source"
-msgstr ""
+msgstr "Πηγή"
 
 msgid "Starts"
-msgstr ""
+msgstr "Έναρξη"
 
 msgid "undefined"
-msgstr ""
+msgstr "απροσδιόριστο"
 
 msgid "Ends"
-msgstr ""
+msgstr "Λήξη"
 
 msgid "active"
-msgstr ""
+msgstr "ενεργός"
 
 msgid "inactive"
-msgstr ""
+msgstr "ανενεργός"
 
 msgid ", dismissed"
-msgstr ""
+msgstr ", επιβεβαιωμένη"
 
 msgid ", enabled"
-msgstr ""
+msgstr ", ειδοποίηση"
 
 #, c-format
 msgid "Do you want to upload this flight to %s?"
@@ -12947,7 +12947,7 @@ msgstr "Μόνο αρχεία .igc μπορούν να μεταφορτωθού�
 
 #, c-format
 msgid "Sign in from Services, %s."
-msgstr ""
+msgstr "Συνδεθείτε από τις Υπηρεσίες, %s."
 
 #, c-format
 msgid "Asks whether to upload flight to %s, after flight is downloaded from external logger."
@@ -12955,10 +12955,10 @@ msgstr "Αsks αν πρέπει να μεταδίδεται η εξέγερση 
 
 #, no-c-format
 msgid "Altitude above mean sea level reported by the GPS. Tap to open the altitude panel. In simulation mode that panel can change this altitude."
-msgstr ""
+msgstr "Υψόμετρο πάνω από τη μέση στάθμη θάλασσας κατά το GPS. Το πάτημα ανοίγει τον πίνακα υψομέτρου. Στην προσομοίωση αυτός ο πίνακας μπορεί να αλλάξει αυτό το υψόμετρο."
 
 msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Hold Enter, or press it twice without moving, to choose a different InfoBox for that position."
-msgstr ""
+msgstr "Το Enter παίρνει το επιλεγμένο InfoBox, τα βελάκια το μετακινούν και το Enter ξανά το αφήνει. Κρατήστε το Enter ή πατήστε το δύο φορές χωρίς κίνηση, για να διαλέξετε άλλο InfoBox σε αυτή τη θέση."
 
 
 msgid "Point the camera at a task QR code"
@@ -12981,7 +12981,7 @@ msgstr "Η κάμερα δεν μπορεί να χρησιμοποιηθεί"
 
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
-msgstr ""
+msgstr "Εμφάνιση της ταχύτητας πτήσης ως ενδεικνυόμενη ταχύτητα."
 
 msgid "wrong email or password"
 msgstr "λάθος email ή κωδικός"
@@ -12996,67 +12996,67 @@ msgid "login rejected:"
 msgstr "η σύνδεση απορρίφθηκε:"
 
 msgid "Deactivate"
-msgstr ""
+msgstr "Απενεργοποίηση"
 
 msgid "Deactivate the current plane?"
-msgstr ""
+msgstr "Απενεργοποίηση του τρέχοντος ανεμοπλάνου;"
 
 msgid "Enter three to five ASCII letters or digits. Leave the code empty to clear it."
-msgstr ""
+msgstr "Εισάγετε τρία έως πέντε γράμματα ή ψηφία ASCII. Αφήστε τον κωδικό κενό για να σβηστεί."
 
 msgid "[DEL]"
-msgstr ""
+msgstr "[ΔΙΑΓΡ]"
 
 msgid "Spoken climb rate"
-msgstr ""
+msgstr "Εκφωνούμενη άνοδος"
 
 msgid "While circling, speak the average climb of the last 30 seconds every 30 seconds: \"one point five\"."
-msgstr ""
+msgstr "Στην άνοδο σε κύκλους, κάθε 30 δευτερόλεπτα λέει τη μέση άνοδο των τελευταίων 30 δευτερολέπτων: \"one point five\"."
 
 msgid "Trail fade"
-msgstr ""
+msgstr "Ξεθώριασμα ίχνους"
 
 msgid "Fades the snail trail with its age, a step every minute, so its most recent part stands out."
-msgstr ""
+msgstr "Το ίχνος ξεθωριάζει με την ηλικία, ένα βήμα το λεπτό, ώστε να ξεχωρίζει το νεότερο μέρος."
 
 msgid "The whole trail is drawn at full strength."
-msgstr ""
+msgstr "Όλο το ίχνος σχεδιάζεται σε πλήρη ένταση."
 
 msgid "In circling mode, the trail fades with its age, so the last circles stand out."
-msgstr ""
+msgstr "Στους κύκλους το ίχνος ξεθωριάζει με την ηλικία, ώστε να ξεχωρίζουν οι τελευταίοι κύκλοι."
 
 msgid "Always"
-msgstr ""
+msgstr "Πάντα"
 
 msgid "The trail fades with its age, also in cruise."
-msgstr ""
+msgstr "Το ίχνος ξεθωριάζει με την ηλικία και στην ευθεία."
 
 msgid "Seek"
-msgstr ""
+msgstr "Μετάβαση"
 
 msgid "Flight min"
-msgstr ""
+msgstr "Λεπτά πτήσης"
 
 msgid "Position in the flight to jump to, in minutes since the recording started."
-msgstr ""
+msgstr "Θέση στην πτήση για μετάβαση, σε λεπτά από την έναρξη της εγγραφής."
 
 msgid "Replay is not active."
-msgstr ""
+msgstr "Η αναπαραγωγή δεν είναι ενεργή."
 
 msgid "Could not seek replay."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η μετάβαση στην αναπαραγωγή."
 
 msgid "No further circling phase found."
-msgstr ""
+msgstr "Δεν βρέθηκε άλλη φάση κύκλων."
 
 msgid "No further cruise phase found."
-msgstr ""
+msgstr "Δεν βρέθηκε άλλη φάση ευθείας."
 
 msgid "+10'"
-msgstr ""
+msgstr "+10'"
 
 msgid "Sim"
-msgstr ""
+msgstr "Sim"
 
 #, no-c-format
 msgid "Public"
@@ -13081,40 +13081,40 @@ msgstr "Ο λογαριασμός σας στο LiveTrack24. Χωρίς λογα
 msgid "Who can see your track on LiveTrack24."
 msgstr "Ποιος μπορεί να δει το ίχνος σας στο LiveTrack24."
 msgid "Everything OK"
-msgstr ""
+msgstr "Όλα εντάξει"
 msgid "Need retrieve"
-msgstr ""
+msgstr "Χρειάζεται περισυλλογή"
 msgid "HELP needed"
-msgstr ""
+msgstr "ΧΡΕΙΑΖΕΤΑΙ ΒΟΗΘΕΙΑ"
 msgid "HELP needed, maybe something broken"
-msgstr ""
+msgstr "ΧΡΕΙΑΖΕΤΑΙ ΒΟΗΘΕΙΑ, ίσως κάτι χαλασμένο"
 msgid "HELP, SERIOUS INJURY"
-msgstr ""
+msgstr "ΒΟΗΘΕΙΑ, ΣΟΒΑΡΟΣ ΤΡΑΥΜΑΤΙΣΜΟΣ"
 msgid "How did the flight end?"
-msgstr ""
+msgstr "Πώς τελείωσε η πτήση;"
 msgid "Ask for the end-of-flight status"
-msgstr ""
+msgstr "Ερώτηση για την κατάσταση τέλους πτήσης"
 msgid "After landing, ask how the flight ended and report the answer to LiveTrack24 (as the LiveTracker24 trackers do with their buttons).  When disabled, \"Everything OK\" is reported without asking."
-msgstr ""
+msgstr "Μετά την προσγείωση ρωτά πώς τελείωσε η πτήση και στέλνει την απάντηση στο LiveTrack24 (όπως τα κουμπιά των ιχνηλατών LiveTracker24). Αν είναι ανενεργό, στέλνεται \"Όλα εντάξει\" χωρίς ερώτηση."
 #, c-format
 msgid "When XCSoar starts, download the task declared on %s and set it as the active task. The task file stored on this device is kept."
-msgstr ""
+msgstr "Όταν ξεκινά το XCSoar, κατεβάζει τη διαδρομή που δηλώθηκε στο %s και την ορίζει ως ενεργή διαδρομή. Το αρχείο διαδρομής σε αυτή τη συσκευή διατηρείται."
 
 #, c-format
 msgid "Downloaded the task declared on %s."
-msgstr ""
+msgstr "Η διαδρομή που δηλώθηκε στο %s κατέβηκε."
 
 #, c-format
 msgid "Downloaded task \"%s\" declared on %s."
-msgstr ""
+msgstr "Η διαδρομή \"%s\" που δηλώθηκε στο %s κατέβηκε."
 
 msgid "Auto declare"
-msgstr ""
+msgstr "Αυτόματη δήλωση"
 
 msgid "When XCSoar starts, declare the active task to each logger once that logger is connected and has a GPS fix. XCSoar waits until a Download Declaration has finished."
-msgstr ""
+msgstr "Όταν ξεκινά το XCSoar, δηλώνει την ενεργή διαδρομή σε κάθε καταγραφέα μόλις συνδεθεί και έχει θέση GPS. Το XCSoar περιμένει να τελειώσει η «Λήψη δήλωσης»."
 msgid "Could not activate the downloaded task."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η ενεργοποίηση της διαδρομής που κατέβηκε."
 msgid "Free"
 msgstr ""
 msgid "Free (4 TP)"

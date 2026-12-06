@@ -12822,69 +12822,69 @@ msgstr ""
 #, no-c-format
 msgctxt "Observation"
 msgid "XCSoar"
-msgstr ""
+msgstr "XCSoar"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "Cloud"
-msgstr ""
+msgstr "Cloud"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "SkyLines"
-msgstr ""
+msgstr "SkyLines"
 
 #, c-format
 msgid "%s ago"
-msgstr ""
+msgstr "fa %s"
 
 msgid "At startup, download a newer copy of each file already on this device. The progress bar shows the download."
-msgstr ""
+msgstr "En arrencar, baixa una còpia més recent de cada fitxer que ja hi ha en aquest dispositiu. La barra de progrés mostra la baixada."
 
 msgid "Data files have been updated"
-msgstr ""
+msgstr "Els fitxers de dades s'han actualitzat"
 
 msgid "No current contest entry."
-msgstr ""
+msgstr "No hi ha una participació actual al concurs."
 
 
 msgid "Sign-in was denied."
-msgstr ""
+msgstr "Inici de sessió denegat."
 
 msgid "Unfinished flight detected. Restore flight settings?"
-msgstr ""
+msgstr "S'ha detectat un vol sense acabar. Voleu restaurar la configuració del vol?"
 
 msgid "Sharing is not available."
-msgstr ""
+msgstr "Compartir no està disponible."
 
 #, no-c-format
 msgctxt "Button"
 msgid "Share"
-msgstr ""
+msgstr "Comparteix"
 
 msgid "Source"
-msgstr ""
+msgstr "Origen"
 
 msgid "Starts"
-msgstr ""
+msgstr "Inici"
 
 msgid "undefined"
-msgstr ""
+msgstr "indefinit"
 
 msgid "Ends"
-msgstr ""
+msgstr "Fi"
 
 msgid "active"
-msgstr ""
+msgstr "actiu"
 
 msgid "inactive"
-msgstr ""
+msgstr "inactiu"
 
 msgid ", dismissed"
-msgstr ""
+msgstr ", confirmat"
 
 msgid ", enabled"
-msgstr ""
+msgstr ", activat"
 
 #, c-format
 msgid "Do you want to upload this flight to %s?"
@@ -12896,7 +12896,7 @@ msgstr "Només es poden pujar fitxers .igc a %s."
 
 #, c-format
 msgid "Sign in from Services, %s."
-msgstr ""
+msgstr "Inicieu la sessió des de Serveis, %s."
 
 #, c-format
 msgid "Asks whether to upload flight to %s, after flight is downloaded from external logger."
@@ -12904,10 +12904,10 @@ msgstr "Demana si s'ha de carregar el vol a %s després que es carregui del regi
 
 #, no-c-format
 msgid "Altitude above mean sea level reported by the GPS. Tap to open the altitude panel. In simulation mode that panel can change this altitude."
-msgstr ""
+msgstr "Altitud sobre el nivell mitjà del mar indicada pel GPS. Un toc obre el plafó d'altitud. En simulació, aquest plafó pot canviar aquesta altitud."
 
 msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Hold Enter, or press it twice without moving, to choose a different InfoBox for that position."
-msgstr ""
+msgstr "Retorn agafa la InfoBox seleccionada, les tecles de cursor la mouen i Retorn una altra vegada la deixa. Manteniu Retorn, o premeu-lo dues vegades sense moure, per triar una altra InfoBox en aquesta posició."
 
 
 msgid "Point the camera at a task QR code"
@@ -12930,7 +12930,7 @@ msgstr "La càmera no es pot utilitzar"
 
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
-msgstr ""
+msgstr "Mostra la velocitat a volar com a velocitat indicada."
 
 msgid "wrong email or password"
 msgstr "correu o contrasenya incorrectes"
@@ -12945,67 +12945,67 @@ msgid "login rejected:"
 msgstr "inici de sessió rebutjat:"
 
 msgid "Deactivate"
-msgstr ""
+msgstr "Desactiva"
 
 msgid "Deactivate the current plane?"
-msgstr ""
+msgstr "Voleu desactivar el planador actual?"
 
 msgid "Enter three to five ASCII letters or digits. Leave the code empty to clear it."
-msgstr ""
+msgstr "Introduïu de tres a cinc lletres o dígits ASCII. Deixeu-ho buit per esborrar el codi."
 
 msgid "[DEL]"
-msgstr ""
+msgstr "[SUPR]"
 
 msgid "Spoken climb rate"
-msgstr ""
+msgstr "Taxa de pujada parlada"
 
 msgid "While circling, speak the average climb of the last 30 seconds every 30 seconds: \"one point five\"."
-msgstr ""
+msgstr "En tèrmica, diu cada 30 segons la pujada mitjana dels darrers 30 segons: \"one point five\"."
 
 msgid "Trail fade"
-msgstr ""
+msgstr "Esvaïment del traç"
 
 msgid "Fades the snail trail with its age, a step every minute, so its most recent part stands out."
-msgstr ""
+msgstr "Esvaeix el traç amb l'edat, un graó per minut, perquè en destaqui la part més recent."
 
 msgid "The whole trail is drawn at full strength."
-msgstr ""
+msgstr "Tot el traç es dibuixa a plena intensitat."
 
 msgid "In circling mode, the trail fades with its age, so the last circles stand out."
-msgstr ""
+msgstr "En mode de tèrmica, el traç s'esvaeix amb l'edat, perquè destaquin els darrers cercles."
 
 msgid "Always"
-msgstr ""
+msgstr "Sempre"
 
 msgid "The trail fades with its age, also in cruise."
-msgstr ""
+msgstr "El traç s'esvaeix amb l'edat, també en transició."
 
 msgid "Seek"
-msgstr ""
+msgstr "Ves a"
 
 msgid "Flight min"
-msgstr ""
+msgstr "Min de vol"
 
 msgid "Position in the flight to jump to, in minutes since the recording started."
-msgstr ""
+msgstr "Posició del vol on saltar, en minuts des de l'inici de l'enregistrament."
 
 msgid "Replay is not active."
-msgstr ""
+msgstr "La reproducció no està activa."
 
 msgid "Could not seek replay."
-msgstr ""
+msgstr "No s'ha pogut saltar a la reproducció."
 
 msgid "No further circling phase found."
-msgstr ""
+msgstr "No s'ha trobat cap altra fase de tèrmica."
 
 msgid "No further cruise phase found."
-msgstr ""
+msgstr "No s'ha trobat cap altra fase de transició."
 
 msgid "+10'"
-msgstr ""
+msgstr "+10'"
 
 msgid "Sim"
-msgstr ""
+msgstr "Sim"
 
 #, no-c-format
 msgid "Public"
@@ -13030,40 +13030,40 @@ msgstr "El teu compte de LiveTrack24. Sense compte no s'envia cap posició."
 msgid "Who can see your track on LiveTrack24."
 msgstr "Qui pot veure el teu trajecte a LiveTrack24."
 msgid "Everything OK"
-msgstr ""
+msgstr "Tot bé"
 msgid "Need retrieve"
-msgstr ""
+msgstr "Cal recollida"
 msgid "HELP needed"
-msgstr ""
+msgstr "CAL AJUDA"
 msgid "HELP needed, maybe something broken"
-msgstr ""
+msgstr "CAL AJUDA, potser alguna cosa trencada"
 msgid "HELP, SERIOUS INJURY"
-msgstr ""
+msgstr "AJUDA, LESIÓ GREU"
 msgid "How did the flight end?"
-msgstr ""
+msgstr "Com ha acabat el vol?"
 msgid "Ask for the end-of-flight status"
-msgstr ""
+msgstr "Demana l'estat de final de vol"
 msgid "After landing, ask how the flight ended and report the answer to LiveTrack24 (as the LiveTracker24 trackers do with their buttons).  When disabled, \"Everything OK\" is reported without asking."
-msgstr ""
+msgstr "Després d'aterrar, pregunta com ha acabat el vol i envia la resposta a LiveTrack24 (com els botons dels rastrejadors LiveTracker24). Si està desactivat, s'envia \"Tot bé\" sense preguntar."
 #, c-format
 msgid "When XCSoar starts, download the task declared on %s and set it as the active task. The task file stored on this device is kept."
-msgstr ""
+msgstr "Quan l'XCSoar arrenca, baixa la tasca declarada a %s i la defineix com a tasca activa. El fitxer de la tasca desat en aquest dispositiu es conserva."
 
 #, c-format
 msgid "Downloaded the task declared on %s."
-msgstr ""
+msgstr "Tasca declarada a %s baixada."
 
 #, c-format
 msgid "Downloaded task \"%s\" declared on %s."
-msgstr ""
+msgstr "Tasca \"%s\" declarada a %s baixada."
 
 msgid "Auto declare"
-msgstr ""
+msgstr "Declara automàticament"
 
 msgid "When XCSoar starts, declare the active task to each logger once that logger is connected and has a GPS fix. XCSoar waits until a Download Declaration has finished."
-msgstr ""
+msgstr "Quan l'XCSoar arrenca, declara la tasca activa a cada logger tan bon punt està connectat i té un fix GPS. L'XCSoar espera que acabi «Descarrega la declaració»."
 msgid "Could not activate the downloaded task."
-msgstr ""
+msgstr "No s'ha pogut activar la tasca baixada."
 msgid "Free"
 msgstr ""
 msgid "Free (4 TP)"

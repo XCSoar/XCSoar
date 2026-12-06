@@ -12782,69 +12782,69 @@ msgstr ""
 #, no-c-format
 msgctxt "Observation"
 msgid "XCSoar"
-msgstr ""
+msgstr "XCSoar"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "Cloud"
-msgstr ""
+msgstr "Cloud"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "SkyLines"
-msgstr ""
+msgstr "SkyLines"
 
 #, c-format
 msgid "%s ago"
-msgstr ""
+msgstr "%s ezelőtt"
 
 msgid "At startup, download a newer copy of each file already on this device. The progress bar shows the download."
-msgstr ""
+msgstr "Indításkor letölti minden, ezen az eszközön már meglévő fájl újabb példányát. A folyamatjelző mutatja a letöltést."
 
 msgid "Data files have been updated"
-msgstr ""
+msgstr "Az adatfájlok frissültek"
 
 msgid "No current contest entry."
-msgstr ""
+msgstr "Nincs aktuális versenynevezés."
 
 
 msgid "Sign-in was denied."
-msgstr ""
+msgstr "A bejelentkezést elutasították."
 
 msgid "Unfinished flight detected. Restore flight settings?"
-msgstr ""
+msgstr "Befejezetlen repülés. Visszaállítsuk a repülés beállításait?"
 
 msgid "Sharing is not available."
-msgstr ""
+msgstr "A megosztás nem érhető el."
 
 #, no-c-format
 msgctxt "Button"
 msgid "Share"
-msgstr ""
+msgstr "Megosztás"
 
 msgid "Source"
-msgstr ""
+msgstr "Forrás"
 
 msgid "Starts"
-msgstr ""
+msgstr "Kezdet"
 
 msgid "undefined"
-msgstr ""
+msgstr "nincs megadva"
 
 msgid "Ends"
-msgstr ""
+msgstr "Vég"
 
 msgid "active"
-msgstr ""
+msgstr "aktív"
 
 msgid "inactive"
-msgstr ""
+msgstr "inaktív"
 
 msgid ", dismissed"
-msgstr ""
+msgstr ", nyugtázva"
 
 msgid ", enabled"
-msgstr ""
+msgstr ", bekapcsolva"
 
 #, c-format
 msgid "Do you want to upload this flight to %s?"
@@ -12856,7 +12856,7 @@ msgstr "A %s-ra csak .igc fájlok tölthetők fel."
 
 #, c-format
 msgid "Sign in from Services, %s."
-msgstr ""
+msgstr "Jelentkezzen be a Szolgáltatásokból, %s."
 
 #, c-format
 msgid "Asks whether to upload flight to %s, after flight is downloaded from external logger."
@@ -12864,10 +12864,10 @@ msgstr "Kérdezi, hogy töltheti-e le a repülést a %s-be, miután a külső lo
 
 #, no-c-format
 msgid "Altitude above mean sea level reported by the GPS. Tap to open the altitude panel. In simulation mode that panel can change this altitude."
-msgstr ""
+msgstr "A GPS által jelzett magasság a közepes tengerszint felett. Koppintásra megnyílik a magasság panel. Szimulációban ez a panel megváltoztathatja a magasságot."
 
 msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Hold Enter, or press it twice without moving, to choose a different InfoBox for that position."
-msgstr ""
+msgstr "Az Enter felveszi a kijelölt InfoBoxot, a kurzorbillentyűk mozgatják, az Enter újra leteszi. Tartsa lenyomva az Entert, vagy nyomja meg kétszer mozdulatlanul, ha másik InfoBoxot választ erre a helyre."
 
 
 msgid "Point the camera at a task QR code"
@@ -12890,7 +12890,7 @@ msgstr "A kamera nem használható"
 
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
-msgstr ""
+msgstr "A repülendő sebesség mutatása műszer szerinti sebességként."
 
 msgid "wrong email or password"
 msgstr "hibás e-mail vagy jelszó"
@@ -12905,67 +12905,67 @@ msgid "login rejected:"
 msgstr "bejelentkezés elutasítva:"
 
 msgid "Deactivate"
-msgstr ""
+msgstr "Kikapcsolás"
 
 msgid "Deactivate the current plane?"
-msgstr ""
+msgstr "Kikapcsolja a jelenlegi gépet?"
 
 msgid "Enter three to five ASCII letters or digits. Leave the code empty to clear it."
-msgstr ""
+msgstr "Írjon be három–öt ASCII betűt vagy számjegyet. A kód törléséhez hagyja üresen."
 
 msgid "[DEL]"
-msgstr ""
+msgstr "[TÖRÖL]"
 
 msgid "Spoken climb rate"
-msgstr ""
+msgstr "Kimondott emelkedés"
 
 msgid "While circling, speak the average climb of the last 30 seconds every 30 seconds: \"one point five\"."
-msgstr ""
+msgstr "Körözés közben 30 másodpercenként kimondja az utolsó 30 másodperc átlagos emelkedését: \"one point five\"."
 
 msgid "Trail fade"
-msgstr ""
+msgstr "Nyom halványítása"
 
 msgid "Fades the snail trail with its age, a step every minute, so its most recent part stands out."
-msgstr ""
+msgstr "A nyom a korával halványul, percenként egy lépéssel, hogy a legújabb rész kitűnjön."
 
 msgid "The whole trail is drawn at full strength."
-msgstr ""
+msgstr "A teljes nyom teljes erősséggel rajzolódik."
 
 msgid "In circling mode, the trail fades with its age, so the last circles stand out."
-msgstr ""
+msgstr "Körözésben a nyom a korával halványul, hogy az utolsó körök kitűnjenek."
 
 msgid "Always"
-msgstr ""
+msgstr "Mindig"
 
 msgid "The trail fades with its age, also in cruise."
-msgstr ""
+msgstr "A nyom a korával halványul siklásban is."
 
 msgid "Seek"
-msgstr ""
+msgstr "Ugrás"
 
 msgid "Flight min"
-msgstr ""
+msgstr "Rep. perc"
 
 msgid "Position in the flight to jump to, in minutes since the recording started."
-msgstr ""
+msgstr "A repülés azon pontja, ahová ugrani kell, percben a rögzítés kezdetétől."
 
 msgid "Replay is not active."
-msgstr ""
+msgstr "A lejátszás nem aktív."
 
 msgid "Could not seek replay."
-msgstr ""
+msgstr "A lejátszásban nem sikerült a pontra ugrani."
 
 msgid "No further circling phase found."
-msgstr ""
+msgstr "Nincs további körözési szakasz."
 
 msgid "No further cruise phase found."
-msgstr ""
+msgstr "Nincs további siklási szakasz."
 
 msgid "+10'"
-msgstr ""
+msgstr "+10'"
 
 msgid "Sim"
-msgstr ""
+msgstr "Szim"
 
 #, no-c-format
 msgid "Public"
@@ -12990,40 +12990,40 @@ msgstr "A LiveTrack24-fiókod. Fiók nélkül nem küldünk helyzetet."
 msgid "Who can see your track on LiveTrack24."
 msgstr "Ki láthatja a nyomvonaladat a LiveTrack24-en."
 msgid "Everything OK"
-msgstr ""
+msgstr "Minden rendben"
 msgid "Need retrieve"
-msgstr ""
+msgstr "Beszállítás kell"
 msgid "HELP needed"
-msgstr ""
+msgstr "SEGÍTSÉG kell"
 msgid "HELP needed, maybe something broken"
-msgstr ""
+msgstr "SEGÍTSÉG kell, talán valami eltört"
 msgid "HELP, SERIOUS INJURY"
-msgstr ""
+msgstr "SEGÍTSÉG, SÚLYOS SÉRÜLÉS"
 msgid "How did the flight end?"
-msgstr ""
+msgstr "Hogyan ért véget a repülés?"
 msgid "Ask for the end-of-flight status"
-msgstr ""
+msgstr "Kérdezze meg a repülés végének állapotát"
 msgid "After landing, ask how the flight ended and report the answer to LiveTrack24 (as the LiveTracker24 trackers do with their buttons).  When disabled, \"Everything OK\" is reported without asking."
-msgstr ""
+msgstr "Leszállás után megkérdezi, hogyan ért véget a repülés, és a választ elküldi a LiveTrack24-nek (ahogy a LiveTracker24 készülékek gombjai). Ha ki van kapcsolva, kérdés nélkül a \"Minden rendben\" állapotot küldi."
 #, c-format
 msgid "When XCSoar starts, download the task declared on %s and set it as the active task. The task file stored on this device is kept."
-msgstr ""
+msgstr "Az XCSoar indulásakor letölti a %s oldalon deklarált feladatot, és aktív feladatként beállítja. Az eszközön tárolt feladatfájl megmarad."
 
 #, c-format
 msgid "Downloaded the task declared on %s."
-msgstr ""
+msgstr "A %s oldalon deklarált feladat letöltve."
 
 #, c-format
 msgid "Downloaded task \"%s\" declared on %s."
-msgstr ""
+msgstr "A \"%s\" feladat, deklarálva a %s oldalon, letöltve."
 
 msgid "Auto declare"
-msgstr ""
+msgstr "Automatikus deklarálás"
 
 msgid "When XCSoar starts, declare the active task to each logger once that logger is connected and has a GPS fix. XCSoar waits until a Download Declaration has finished."
-msgstr ""
+msgstr "Az XCSoar indulásakor deklarálja az aktív feladatot minden loggernek, amint az csatlakozik és van GPS-fixje. Az XCSoar megvárja, amíg a „Deklaráció letöltése“ befejeződik."
 msgid "Could not activate the downloaded task."
-msgstr ""
+msgstr "A letöltött feladatot nem sikerült aktiválni."
 msgid "Free"
 msgstr ""
 msgid "Free (4 TP)"

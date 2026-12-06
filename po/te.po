@@ -12557,69 +12557,69 @@ msgstr ""
 #, no-c-format
 msgctxt "Observation"
 msgid "XCSoar"
-msgstr ""
+msgstr "XCSoar"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "Cloud"
-msgstr ""
+msgstr "Cloud"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "SkyLines"
-msgstr ""
+msgstr "SkyLines"
 
 #, c-format
 msgid "%s ago"
-msgstr ""
+msgstr "%s క్రితం"
 
 msgid "At startup, download a newer copy of each file already on this device. The progress bar shows the download."
-msgstr ""
+msgstr "ప్రారంభంలో, ఈ పరికరంలో ఇప్పటికే ఉన్న ప్రతి ఫైలు యొక్క కొత్త కాపీని దించుకుంటుంది. పురోగతి పట్టీ దింపును చూపిస్తుంది."
 
 msgid "Data files have been updated"
-msgstr ""
+msgstr "డేటా ఫైళ్లు నవీకరించబడ్డాయి"
 
 msgid "No current contest entry."
-msgstr ""
+msgstr "ప్రస్తుత పోటీ నమోదు లేదు."
 
 
 msgid "Sign-in was denied."
-msgstr ""
+msgstr "సైన్-ఇన్ తిరస్కరించబడింది."
 
 msgid "Unfinished flight detected. Restore flight settings?"
-msgstr ""
+msgstr "పూర్తి కాని విమానం కనిపించింది. విమాన అమరికలను పునరుద్ధరించాలా?"
 
 msgid "Sharing is not available."
-msgstr ""
+msgstr "పంచుకోవడం అందుబాటులో లేదు."
 
 #, no-c-format
 msgctxt "Button"
 msgid "Share"
-msgstr ""
+msgstr "పంచుకోండి"
 
 msgid "Source"
-msgstr ""
+msgstr "మూలం"
 
 msgid "Starts"
-msgstr ""
+msgstr "ప్రారంభం"
 
 msgid "undefined"
-msgstr ""
+msgstr "నిర్వచించలేదు"
 
 msgid "Ends"
-msgstr ""
+msgstr "ముగింపు"
 
 msgid "active"
-msgstr ""
+msgstr "చురుకు"
 
 msgid "inactive"
-msgstr ""
+msgstr "నిష్క్రియం"
 
 msgid ", dismissed"
-msgstr ""
+msgstr ", ఆమోదం"
 
 msgid ", enabled"
-msgstr ""
+msgstr ", ఆన్"
 
 #, c-format
 msgid "Do you want to upload this flight to %s?"
@@ -12631,18 +12631,18 @@ msgstr "Na %s se mogu prenijeti samo .igc ఫైళ్లు."
 
 #, c-format
 msgid "Sign in from Services, %s."
-msgstr ""
+msgstr "సేవల నుండి సైన్ ఇన్ చేయండి, %s."
 
 #, c-format
 msgid "Asks whether to upload flight to %s, after flight is downloaded from external logger."
-msgstr ""
+msgstr "బయటి లాగర్ నుండి విమానం దించిన తర్వాత దాన్ని %sకు ఎక్కించాలా అని అడుగుతుంది."
 
 #, no-c-format
 msgid "Altitude above mean sea level reported by the GPS. Tap to open the altitude panel. In simulation mode that panel can change this altitude."
-msgstr ""
+msgstr "GPS నివేదించిన సగటు సముద్ర మట్టానికి ఎత్తు. నొక్కితే ఎత్తు ప్యానెల్ తెరుచుకుంటుంది. అనుకరణలో ఆ ప్యానెల్ ఈ ఎత్తును మార్చగలదు."
 
 msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Hold Enter, or press it twice without moving, to choose a different InfoBox for that position."
-msgstr ""
+msgstr "Enter ఎంచుకున్న InfoBoxను తీసుకుంటుంది, కర్సర్ కీలు దాన్ని కదిలిస్తాయి, మళ్లీ Enter దించుతుంది. Enterను పట్టుకోండి, లేదా కదలకుండా రెండుసార్లు నొక్కండి, ఆ స్థానానికి వేరే InfoBox ఎంచుకోవడానికి."
 
 
 msgid "Point the camera at a task QR code"
@@ -12665,7 +12665,7 @@ msgstr "కెమెరా ఉపయోగించలేనిది"
 
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
-msgstr ""
+msgstr "ఎగరవలసిన వేగాన్ని సూచిక వాయు వేగంగా చూపించు."
 
 msgid "wrong email or password"
 msgstr "తప్పు ఇమెయిల్ లేదా పాస్‌వర్డ్"
@@ -12680,67 +12680,67 @@ msgid "login rejected:"
 msgstr "లాగిన్ తిరస్కరించబడింది:"
 
 msgid "Deactivate"
-msgstr ""
+msgstr "నిలిపివేయి"
 
 msgid "Deactivate the current plane?"
-msgstr ""
+msgstr "ప్రస్తుత విమానాన్ని నిలిపివేయాలా?"
 
 msgid "Enter three to five ASCII letters or digits. Leave the code empty to clear it."
-msgstr ""
+msgstr "మూడు నుండి ఐదు ASCII అక్షరాలు లేదా అంకెలు ఇవ్వండి. కోడ్ తొలగించడానికి ఖాళీగా వదలండి."
 
 msgid "[DEL]"
-msgstr ""
+msgstr "[తొలగించు]"
 
 msgid "Spoken climb rate"
-msgstr ""
+msgstr "చదివే ఎక్కుడు రేటు"
 
 msgid "While circling, speak the average climb of the last 30 seconds every 30 seconds: \"one point five\"."
-msgstr ""
+msgstr "వలయంలో, ప్రతి 30 సెకన్లకు గత 30 సెకన్ల సగటు ఎక్కుడును చెబుతుంది: \"one point five\"."
 
 msgid "Trail fade"
-msgstr ""
+msgstr "జాడ మసకబారడం"
 
 msgid "Fades the snail trail with its age, a step every minute, so its most recent part stands out."
-msgstr ""
+msgstr "జాడ వయసుతో మసకబడుతుంది, నిమిషానికి ఒక మెట్టు, తాజా భాగం కనిపించేలా."
 
 msgid "The whole trail is drawn at full strength."
-msgstr ""
+msgstr "జాడంతా పూర్తి తీవ్రతతో గీయబడుతుంది."
 
 msgid "In circling mode, the trail fades with its age, so the last circles stand out."
-msgstr ""
+msgstr "వలయ స్థితిలో జాడ వయసుతో మసకబడుతుంది, చివరి వలయాలు కనిపించేలా."
 
 msgid "Always"
-msgstr ""
+msgstr "ఎల్లప్పుడూ"
 
 msgid "The trail fades with its age, also in cruise."
-msgstr ""
+msgstr "క్రూజ్‌లో కూడా జాడ వయసుతో మసకబడుతుంది."
 
 msgid "Seek"
-msgstr ""
+msgstr "వెళ్లు"
 
 msgid "Flight min"
-msgstr ""
+msgstr "విమాన నిమి"
 
 msgid "Position in the flight to jump to, in minutes since the recording started."
-msgstr ""
+msgstr "రికార్డింగ్ మొదలైనప్పటి నుండి నిమిషాల్లో, దూకవలసిన విమాన స్థానం."
 
 msgid "Replay is not active."
-msgstr ""
+msgstr "పునరుత్పత్తి చురుకుగా లేదు."
 
 msgid "Could not seek replay."
-msgstr ""
+msgstr "పునరుత్పత్తిలో ఆ స్థానానికి వెళ్లలేకపోయింది."
 
 msgid "No further circling phase found."
-msgstr ""
+msgstr "తర్వాతి వలయ దశ కనబడలేదు."
 
 msgid "No further cruise phase found."
-msgstr ""
+msgstr "తర్వాతి క్రూజ్ దశ కనబడలేదు."
 
 msgid "+10'"
-msgstr ""
+msgstr "+10'"
 
 msgid "Sim"
-msgstr ""
+msgstr "అనుకరణ"
 
 #, no-c-format
 msgid "Public"
@@ -12765,40 +12765,40 @@ msgstr "మీ LiveTrack24 ఖాతా. ఖాతా లేకుండా స�
 msgid "Who can see your track on LiveTrack24."
 msgstr "LiveTrack24లో మీ ట్రాక్‌ను ఎవరు చూడగలరు."
 msgid "Everything OK"
-msgstr ""
+msgstr "అంతా బాగుంది"
 msgid "Need retrieve"
-msgstr ""
+msgstr "తీసుకెళ్లడం అవసరం"
 msgid "HELP needed"
-msgstr ""
+msgstr "సహాయం కావాలి"
 msgid "HELP needed, maybe something broken"
-msgstr ""
+msgstr "సహాయం కావాలి, ఏదైనా పాడై ఉండవచ్చు"
 msgid "HELP, SERIOUS INJURY"
-msgstr ""
+msgstr "సహాయం, తీవ్ర గాయం"
 msgid "How did the flight end?"
-msgstr ""
+msgstr "విమానం ఎలా ముగిసింది?"
 msgid "Ask for the end-of-flight status"
-msgstr ""
+msgstr "విమానం ముగింపు స్థితిని అడుగు"
 msgid "After landing, ask how the flight ended and report the answer to LiveTrack24 (as the LiveTracker24 trackers do with their buttons).  When disabled, \"Everything OK\" is reported without asking."
-msgstr ""
+msgstr "దిగిన తర్వాత విమానం ఎలా ముగిసిందో అడిగి, సమాధానాన్ని LiveTrack24కు పంపుతుంది (LiveTracker24 ట్రాకర్ల బటన్లలాగే). ఆఫ్ అయితే అడగకుండా \"అంతా బాగుంది\" పంపబడుతుంది."
 #, c-format
 msgid "When XCSoar starts, download the task declared on %s and set it as the active task. The task file stored on this device is kept."
-msgstr ""
+msgstr "XCSoar మొదలైనప్పుడు %sలో ప్రకటించిన పనిని దించి, దాన్ని చురుకైన పనిగా పెడుతుంది. ఈ పరికరంలో ఉన్న పని ఫైలు ఉంచబడుతుంది."
 
 #, c-format
 msgid "Downloaded the task declared on %s."
-msgstr ""
+msgstr "%sలో ప్రకటించిన పని దించబడింది."
 
 #, c-format
 msgid "Downloaded task \"%s\" declared on %s."
-msgstr ""
+msgstr "పని \"%s\", %sలో ప్రకటించబడింది, దించబడింది."
 
 msgid "Auto declare"
-msgstr ""
+msgstr "స్వయంగా ప్రకటించు"
 
 msgid "When XCSoar starts, declare the active task to each logger once that logger is connected and has a GPS fix. XCSoar waits until a Download Declaration has finished."
-msgstr ""
+msgstr "XCSoar మొదలైనప్పుడు, లాగర్ కలిసి GPS స్థానం వచ్చిన వెంటనే చురుకైన పనిని ప్రతి లాగర్‌కు ప్రకటిస్తుంది. „ప్రకటనను డౌన్‌లోడ్ చేయండి“ అయిపోే వరకు వేచి ఉంటుంది."
 msgid "Could not activate the downloaded task."
-msgstr ""
+msgstr "దించిన పనిని చురుకు చేయలేకపోయింది."
 msgid "Free"
 msgstr ""
 msgid "Free (4 TP)"
