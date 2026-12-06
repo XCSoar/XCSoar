@@ -888,6 +888,7 @@ GlueMapWindow::Render(Canvas &canvas, const PixelRect &rc) noexcept
     DrawFlightMode(canvas, layout);
     DrawFinalGlide(canvas, layout);
     DrawVario(canvas, layout);
+    DrawBearingDifference(canvas, layout);
     DrawWarnings(canvas, layout, true);
   } else
     /* Simulator and Replay stay visible while the map is panned

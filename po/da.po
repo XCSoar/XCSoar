@@ -3080,6 +3080,13 @@ msgstr "Variobar"
 msgid "If set to \"On\" the vario bar will be shown."
 msgstr "Hvis sat til \"På\" vil variobarren vises."
 
+msgid "Direction commander"
+msgstr "Retningsviser"
+
+msgid ""
+"Shows the bearing difference to the active task point at the top of the map."
+msgstr "Viser kursforskellen til det aktive opgavepunkt øverst på kortet."
+
 msgid "No position target"
 msgstr "Intet positionsmål"
 

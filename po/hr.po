@@ -3079,6 +3079,13 @@ msgid "If set to \"On\" the vario bar will be shown."
 msgstr ""
 "Ako je postavljen na \"Uključeno\", indikator variometra će biti prikazan."
 
+msgid "Direction commander"
+msgstr "Pokazivač smjera"
+
+msgid ""
+"Shows the bearing difference to the active task point at the top of the map."
+msgstr "Prikazuje razliku u smjeru prema aktivnoj točki zadatka na vrhu karte."
+
 msgid "No position target"
 msgstr "Nema ciljne pozicije"
 

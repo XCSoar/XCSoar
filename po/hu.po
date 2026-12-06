@@ -3086,6 +3086,14 @@ msgstr "Varió"
 msgid "If set to \"On\" the vario bar will be shown."
 msgstr "Ha be van engedélyezve, megjeleníti a variometer barát."
 
+msgid "Direction commander"
+msgstr "Irányjelző"
+
+msgid ""
+"Shows the bearing difference to the active task point at the top of the map."
+msgstr ""
+"Megjeleníti az irányeltérést a feladat aktív pontjához a térkép tetején."
+
 msgid "No position target"
 msgstr "Menj a célhoz"
 

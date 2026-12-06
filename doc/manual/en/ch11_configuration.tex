@@ -346,8 +346,9 @@ This page let you specify the favoured map orientation and view.
 %%%%%%%%%%%%%%%%%%
 \section{Map Display / Overlays}
 
-The final glide bar, the vario bar and the thermal band are drawn on
-the map. They stay at the edge of the map area.
+The final glide bar, the vario bar, the thermal band and the direction
+commander are drawn on the map. They stay at the edge of the map
+area.
 
 \begin{description}
 \item[Thermal band] \label{conf:thermalband} Enables the display of the
@@ -359,6 +360,13 @@ the map. They stay at the edge of the map area.
   indicating the required altitude to reach the final waypoint at MC zero.
   Hidden while the final glide bar is off.
 \item[Vario bar*]  Shows the vario bar on the map.
+\item[Direction commander] Shows at the top of the map how many degrees
+  the ground track differs from the bearing to the active task point
+  (the target in an AAT area), with arrows on the side to turn to, so
+  that the glider flies straight to it. Being based on the ground
+  track, it takes the wind drift into account. Within 1\degree{} of
+  course, only the arrows on both sides are shown. The same value as
+  the Bearing Difference InfoBox. On by default.
 \end{description}
 
 

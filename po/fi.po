@@ -3076,6 +3076,14 @@ msgstr "Variometrin ruutu"
 msgid "If set to \"On\" the vario bar will be shown."
 msgstr "Asettamalla \"Käytössä\" näytetään variometrin ruutu."
 
+msgid "Direction commander"
+msgstr "Suunnan osoitin"
+
+msgid ""
+"Shows the bearing difference to the active task point at the top of the map."
+msgstr ""
+"Näyttää suunnan erotuksen tehtävän aktiiviseen pisteeseen kartan yläreunassa."
+
 msgid "No position target"
 msgstr "Ei sijaintikohdetta"
 
