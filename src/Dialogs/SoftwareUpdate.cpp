@@ -45,6 +45,10 @@
 #include "Form/DataField/ComboList.hpp"
 #include "Storage/StorageEvents.hpp"
 #include "Storage/StorageManager.hpp"
+#include "io/CopyStream.hxx"
+#include "io/FileOutputStream.hxx"
+#include "io/LimitOutputStream.hxx"
+#include "io/Reader.hxx"
 #include "ui/event/Notify.hpp"
 
 #include <algorithm>
@@ -405,7 +409,13 @@ struct CopyFromStorageJob final : Job {
     :device(_device), source(_source), destination(_destination) {}
 
   void Run(OperationEnvironment &env) override {
-    device.CopyToLocal(source, destination, &env);
+    /* not StorageDevice::CopyToLocal(): the file may have grown since
+       it was listed, and must not fill the storage */
+    const auto reader = device.OpenRead(source);
+    FileOutputStream output{destination};
+    LimitOutputStream limit{output, MAX_SOFTWARE_PACKAGE_SIZE};
+    CopyStream(*reader, limit, &env, reader->GetSize());
+    output.Commit();
   }
 };
 
@@ -415,15 +425,8 @@ bool
 CopyStoragePackage(const StorageDevice &device, Path name, Path path)
 {
   CopyFromStorageJob copy{device, name, path};
-  if (!JobDialog(UIGlobals::GetMainWindow(), UIGlobals::GetDialogLook(),
-                 _("Software Update"), copy, true))
-    return false;
-
-  /* the file may have changed since it was listed */
-  if (File::GetSize(path) > MAX_SOFTWARE_PACKAGE_SIZE)
-    throw std::runtime_error{"The package is too large"};
-
-  return true;
+  return JobDialog(UIGlobals::GetMainWindow(), UIGlobals::GetDialogLook(),
+                   _("Software Update"), copy, true);
 }
 
 namespace {

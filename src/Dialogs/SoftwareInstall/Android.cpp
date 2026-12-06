@@ -30,6 +30,7 @@
 #include "java/Global.hxx"
 #include "io/CopyStream.hxx"
 #include "io/FileOutputStream.hxx"
+#include "io/LimitOutputStream.hxx"
 #include "java/String.hxx"
 #include "thread/Mutex.hxx"
 #include "ui/event/Globals.hpp"
@@ -257,7 +258,9 @@ struct CopyDocumentJob final : Job {
 
     SAFReader reader{java_env, stream.Get()};
     FileOutputStream output{destination};
-    CopyStream(reader, output, &env, *size);
+    /* the provider's size may be wrong */
+    LimitOutputStream limit{output, MAX_SOFTWARE_PACKAGE_SIZE};
+    CopyStream(reader, limit, &env, *size);
     output.Commit();
   }
 };
@@ -275,10 +278,6 @@ InstallDocument(const char *uri)
   if (!JobDialog(UIGlobals::GetMainWindow(), UIGlobals::GetDialogLook(),
                  _("Software Update"), copy, true))
     return;
-
-  /* the file may have grown while it was copied */
-  if (File::GetSize(apk) > MAX_SOFTWARE_PACKAGE_SIZE)
-    throw std::runtime_error{"The package is too large"};
 
   /* the version comes from the APK */
   InstallApk(apk, std::nullopt);
