@@ -3676,7 +3676,7 @@ msgid ""
 "In a climb the map follows the turn being flown. Zooming by hand holds "
 "until the climb ends. Cruise and final glide show two minutes at minimum "
 "speed."
-msgstr ""
+msgstr "Ve stoupání mapa sleduje právě letěnou zatáčku. Ruční přiblížení zůstane do konce stoupání. Přeskok a konečný klouz ukážou dvě minuty při minimální rychlosti."
 
 msgid "Map shift reference"
 msgstr "Reference posunu mapy"
@@ -12674,69 +12674,69 @@ msgstr ""
 #, no-c-format
 msgctxt "Observation"
 msgid "XCSoar"
-msgstr ""
+msgstr "XCSoar"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "Cloud"
-msgstr ""
+msgstr "Cloud"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "SkyLines"
-msgstr ""
+msgstr "SkyLines"
 
 #, c-format
 msgid "%s ago"
-msgstr ""
+msgstr "před %s"
 
 msgid "At startup, download a newer copy of each file already on this device. The progress bar shows the download."
-msgstr ""
+msgstr "Při startu stáhne novější kopii každého souboru, který už v tomto zařízení je. Ukazatel průběhu zobrazuje stahování."
 
 msgid "Data files have been updated"
-msgstr ""
+msgstr "Datové soubory byly aktualizovány"
 
 msgid "No current contest entry."
-msgstr ""
+msgstr "Žádná aktuální soutěžní přihláška."
 
 
 msgid "Sign-in was denied."
-msgstr ""
+msgstr "Přihlášení bylo odmítnuto."
 
 msgid "Unfinished flight detected. Restore flight settings?"
-msgstr ""
+msgstr "Zjištěn nedokončený let. Obnovit nastavení letu?"
 
 msgid "Sharing is not available."
-msgstr ""
+msgstr "Sdílení není k dispozici."
 
 #, no-c-format
 msgctxt "Button"
 msgid "Share"
-msgstr ""
+msgstr "Sdílet"
 
 msgid "Source"
-msgstr ""
+msgstr "Zdroj"
 
 msgid "Starts"
-msgstr ""
+msgstr "Začátek"
 
 msgid "undefined"
-msgstr ""
+msgstr "neurčeno"
 
 msgid "Ends"
-msgstr ""
+msgstr "Konec"
 
 msgid "active"
-msgstr ""
+msgstr "aktivní"
 
 msgid "inactive"
-msgstr ""
+msgstr "neaktivní"
 
 msgid ", dismissed"
-msgstr ""
+msgstr ", potvrzeno"
 
 msgid ", enabled"
-msgstr ""
+msgstr ", zapnuto"
 
 #, c-format
 msgid "Do you want to upload this flight to %s?"
@@ -12748,7 +12748,7 @@ msgstr "Na %s lze nahrát pouze soubory .igc."
 
 #, c-format
 msgid "Sign in from Services, %s."
-msgstr ""
+msgstr "Přihlaste se ve Službách, %s."
 
 #, c-format
 msgid "Asks whether to upload flight to %s, after flight is downloaded from external logger."
@@ -12756,10 +12756,10 @@ msgstr "Po stažení letu z externího loggeru se zeptá, zda nahrát let na %s.
 
 #, no-c-format
 msgid "Altitude above mean sea level reported by the GPS. Tap to open the altitude panel. In simulation mode that panel can change this altitude."
-msgstr ""
+msgstr "Výška nad střední hladinou moře podle GPS. Klepnutím se otevře panel výšky. V simulaci může tento panel výšku změnit."
 
 msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Hold Enter, or press it twice without moving, to choose a different InfoBox for that position."
-msgstr ""
+msgstr "Enter vezme zvolený InfoBox, kurzorové klávesy ho posunou a další Enter ho položí. Podržte Enter, nebo ho stiskněte dvakrát bez pohybu, abyste pro toto místo zvolili jiný InfoBox."
 
 
 msgid "Point the camera at a task QR code"
@@ -12782,7 +12782,7 @@ msgstr "Fotoaparát nelze použít"
 
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
-msgstr ""
+msgstr "Zobrazit rychlost letu jako indikovanou rychlost."
 
 msgid "wrong email or password"
 msgstr "nesprávný e-mail nebo heslo"
@@ -12797,67 +12797,67 @@ msgid "login rejected:"
 msgstr "přihlášení odmítnuto:"
 
 msgid "Deactivate"
-msgstr ""
+msgstr "Deaktivovat"
 
 msgid "Deactivate the current plane?"
-msgstr ""
+msgstr "Deaktivovat aktuální letadlo?"
 
 msgid "Enter three to five ASCII letters or digits. Leave the code empty to clear it."
-msgstr ""
+msgstr "Zadejte tři až pět znaků ASCII, písmen nebo číslic. Prázdný kód ho smaže."
 
 msgid "[DEL]"
-msgstr ""
+msgstr "[SMAZ]"
 
 msgid "Spoken climb rate"
-msgstr ""
+msgstr "Hlášené stoupání"
 
 msgid "While circling, speak the average climb of the last 30 seconds every 30 seconds: \"one point five\"."
-msgstr ""
+msgstr "Při kroužení řekne každých 30 sekund průměrné stoupání za posledních 30 sekund: \"one point five\"."
 
 msgid "Trail fade"
-msgstr ""
+msgstr "Blednutí stopy"
 
 msgid "Fades the snail trail with its age, a step every minute, so its most recent part stands out."
-msgstr ""
+msgstr "Nechá stopu blednout podle stáří, o stupeň za minutu, aby vynikla nejnovější část."
 
 msgid "The whole trail is drawn at full strength."
-msgstr ""
+msgstr "Celá stopa se kreslí plnou silou."
 
 msgid "In circling mode, the trail fades with its age, so the last circles stand out."
-msgstr ""
+msgstr "Při kroužení stopa bledne podle stáří, aby vynikly poslední kruhy."
 
 msgid "Always"
-msgstr ""
+msgstr "Vždy"
 
 msgid "The trail fades with its age, also in cruise."
-msgstr ""
+msgstr "Stopa bledne podle stáří i na přeskoku."
 
 msgid "Seek"
-msgstr ""
+msgstr "Přejít"
 
 msgid "Flight min"
-msgstr ""
+msgstr "Min letu"
 
 msgid "Position in the flight to jump to, in minutes since the recording started."
-msgstr ""
+msgstr "Místo v letu, kam přejít, v minutách od začátku záznamu."
 
 msgid "Replay is not active."
-msgstr ""
+msgstr "Přehrávání není aktivní."
 
 msgid "Could not seek replay."
-msgstr ""
+msgstr "V přehrávání se nepodařilo přejít na místo."
 
 msgid "No further circling phase found."
-msgstr ""
+msgstr "Další fáze kroužení nenalezena."
 
 msgid "No further cruise phase found."
-msgstr ""
+msgstr "Další fáze přeskoku nenalezena."
 
 msgid "+10'"
-msgstr ""
+msgstr "+10'"
 
 msgid "Sim"
-msgstr ""
+msgstr "Sim"
 
 #, no-c-format
 msgid "Public"
@@ -12882,37 +12882,37 @@ msgstr "Váš účet LiveTrack24. Bez účtu se poloha neodesílá."
 msgid "Who can see your track on LiveTrack24."
 msgstr "Kdo vidí vaši trať na LiveTrack24."
 msgid "Everything OK"
-msgstr ""
+msgstr "Vše v pořádku"
 msgid "Need retrieve"
-msgstr ""
+msgstr "Nutný svoz"
 msgid "HELP needed"
-msgstr ""
+msgstr "NUTNÁ POMOC"
 msgid "HELP needed, maybe something broken"
-msgstr ""
+msgstr "NUTNÁ POMOC, možná něco poškozeno"
 msgid "HELP, SERIOUS INJURY"
-msgstr ""
+msgstr "POMOC, VÁŽNÉ ZRANĚNÍ"
 msgid "How did the flight end?"
-msgstr ""
+msgstr "Jak let skončil?"
 msgid "Ask for the end-of-flight status"
-msgstr ""
+msgstr "Zeptat se na stav na konci letu"
 msgid "After landing, ask how the flight ended and report the answer to LiveTrack24 (as the LiveTracker24 trackers do with their buttons).  When disabled, \"Everything OK\" is reported without asking."
-msgstr ""
+msgstr "Po přistání se zeptá, jak let skončil, a odpověď odešle na LiveTrack24 (jako tlačítka zařízení LiveTracker24). Je-li vypnuto, odešle se bez dotazu \"Vše v pořádku\"."
 #, c-format
 msgid "When XCSoar starts, download the task declared on %s and set it as the active task. The task file stored on this device is kept."
-msgstr ""
+msgstr "Při startu XCSoar stáhne úlohu deklarovanou na %s a nastaví ji jako aktivní úlohu. Soubor úlohy uložený v tomto zařízení zůstane."
 
 #, c-format
 msgid "Downloaded the task declared on %s."
-msgstr ""
+msgstr "Úloha deklarovaná na %s byla stažena."
 
 #, c-format
 msgid "Downloaded task \"%s\" declared on %s."
-msgstr ""
+msgstr "Úloha \"%s\" deklarovaná na %s byla stažena."
 
 msgid "Auto declare"
-msgstr ""
+msgstr "Deklarovat automaticky"
 
 msgid "When XCSoar starts, declare the active task to each logger once that logger is connected and has a GPS fix. XCSoar waits until a Download Declaration has finished."
-msgstr ""
+msgstr "Při startu XCSoar deklaruje aktivní úlohu každému loggeru, jakmile je připojen a má GPS fix. XCSoar počká, až skončí „Stáhnout deklaraci“."
 msgid "Could not activate the downloaded task."
-msgstr ""
+msgstr "Staženou úlohu se nepodařilo aktivovat."

@@ -3575,7 +3575,7 @@ msgid ""
 "In a climb the map follows the turn being flown. Zooming by hand holds "
 "until the climb ends. Cruise and final glide show two minutes at minimum "
 "speed."
-msgstr ""
+msgstr "上升時，地圖跟隨正在飛的轉彎。手動縮放會保持到上升結束。巡航和最後下滑至少顯示兩分鐘的最小速度。"
 
 msgid "Map shift reference"
 msgstr "地圖位移參考"
@@ -12233,69 +12233,69 @@ msgstr "機上水壓載，單位為公升。註解顯示機翼載荷，滑翔機
 #, no-c-format
 msgctxt "Observation"
 msgid "XCSoar"
-msgstr ""
+msgstr "XCSoar"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "Cloud"
-msgstr ""
+msgstr "Cloud"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "SkyLines"
-msgstr ""
+msgstr "SkyLines"
 
 #, c-format
 msgid "%s ago"
-msgstr ""
+msgstr "%s前"
 
 msgid "At startup, download a newer copy of each file already on this device. The progress bar shows the download."
-msgstr ""
+msgstr "啟動時，下載此裝置上已有的每個檔案的較新複本。進度列顯示下載。"
 
 msgid "Data files have been updated"
-msgstr ""
+msgstr "資料檔案已更新"
 
 msgid "No current contest entry."
-msgstr ""
+msgstr "沒有目前的比賽報名。"
 
 
 msgid "Sign-in was denied."
-msgstr ""
+msgstr "登入被拒絕。"
 
 msgid "Unfinished flight detected. Restore flight settings?"
-msgstr ""
+msgstr "發現未完成的飛行。還原飛行設定？"
 
 msgid "Sharing is not available."
-msgstr ""
+msgstr "無法分享。"
 
 #, no-c-format
 msgctxt "Button"
 msgid "Share"
-msgstr ""
+msgstr "分享"
 
 msgid "Source"
-msgstr ""
+msgstr "來源"
 
 msgid "Starts"
-msgstr ""
+msgstr "開始"
 
 msgid "undefined"
-msgstr ""
+msgstr "未定義"
 
 msgid "Ends"
-msgstr ""
+msgstr "結束"
 
 msgid "active"
-msgstr ""
+msgstr "作用中"
 
 msgid "inactive"
-msgstr ""
+msgstr "未作用"
 
 msgid ", dismissed"
-msgstr ""
+msgstr "，已確認"
 
 msgid ", enabled"
-msgstr ""
+msgstr "，已啟用"
 
 #, c-format
 msgid "Do you want to upload this flight to %s?"
@@ -12307,7 +12307,7 @@ msgstr "只能向 %s 上傳 .igc 檔案。"
 
 #, c-format
 msgid "Sign in from Services, %s."
-msgstr ""
+msgstr "請從服務登入，%s。"
 
 #, c-format
 msgid "Asks whether to upload flight to %s, after flight is downloaded from external logger."
@@ -12315,10 +12315,10 @@ msgstr "下載飛行記錄後，詢問是否上傳至%s。"
 
 #, no-c-format
 msgid "Altitude above mean sea level reported by the GPS. Tap to open the altitude panel. In simulation mode that panel can change this altitude."
-msgstr ""
+msgstr "GPS回報的平均海平面高度。點一下開啟高度面板。模擬時，該面板可以更改此高度。"
 
 msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Hold Enter, or press it twice without moving, to choose a different InfoBox for that position."
-msgstr ""
+msgstr "按確認取下所選的InfoBox，用方向鍵移動，再按確認放下。按住確認，或不移動而連按兩次，可為該位置另選一個InfoBox。"
 
 
 msgid "Point the camera at a task QR code"
@@ -12341,7 +12341,7 @@ msgstr "相機無法使用"
 
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
-msgstr ""
+msgstr "把應飛速度顯示為指示空速。"
 
 msgid "wrong email or password"
 msgstr "電子郵件或密碼錯誤"
@@ -12356,67 +12356,67 @@ msgid "login rejected:"
 msgstr "登入被拒絕:"
 
 msgid "Deactivate"
-msgstr ""
+msgstr "停用"
 
 msgid "Deactivate the current plane?"
-msgstr ""
+msgstr "停用目前飛機？"
 
 msgid "Enter three to five ASCII letters or digits. Leave the code empty to clear it."
-msgstr ""
+msgstr "輸入三到五個ASCII字母或數字。留空可清除代碼。"
 
 msgid "[DEL]"
-msgstr ""
+msgstr "[刪除]"
 
 msgid "Spoken climb rate"
-msgstr ""
+msgstr "語音爬升率"
 
 msgid "While circling, speak the average climb of the last 30 seconds every 30 seconds: \"one point five\"."
-msgstr ""
+msgstr "盤旋時，每30秒說出最近30秒的平均爬升：「one point five」。"
 
 msgid "Trail fade"
-msgstr ""
+msgstr "航跡淡出"
 
 msgid "Fades the snail trail with its age, a step every minute, so its most recent part stands out."
-msgstr ""
+msgstr "航跡隨時間變淡，每分鐘一級，使最近的一段更突出。"
 
 msgid "The whole trail is drawn at full strength."
-msgstr ""
+msgstr "整條航跡以全強度繪製。"
 
 msgid "In circling mode, the trail fades with its age, so the last circles stand out."
-msgstr ""
+msgstr "盤旋時航跡隨時間變淡，使最後幾圈更突出。"
 
 msgid "Always"
-msgstr ""
+msgstr "始終"
 
 msgid "The trail fades with its age, also in cruise."
-msgstr ""
+msgstr "巡航時航跡也隨時間變淡。"
 
 msgid "Seek"
-msgstr ""
+msgstr "跳轉"
 
 msgid "Flight min"
-msgstr ""
+msgstr "飛行分鐘"
 
 msgid "Position in the flight to jump to, in minutes since the recording started."
-msgstr ""
+msgstr "要跳到的飛行位置，從記錄開始算起的分鐘數。"
 
 msgid "Replay is not active."
-msgstr ""
+msgstr "重放未在進行。"
 
 msgid "Could not seek replay."
-msgstr ""
+msgstr "無法跳到重放中的該位置。"
 
 msgid "No further circling phase found."
-msgstr ""
+msgstr "沒有找到下一段盤旋。"
 
 msgid "No further cruise phase found."
-msgstr ""
+msgstr "沒有找到下一段巡航。"
 
 msgid "+10'"
-msgstr ""
+msgstr "+10'"
 
 msgid "Sim"
-msgstr ""
+msgstr "模擬"
 
 #, no-c-format
 msgid "Public"
@@ -12441,37 +12441,37 @@ msgstr "你的 LiveTrack24 帳戶。沒有帳戶時不傳送位置。"
 msgid "Who can see your track on LiveTrack24."
 msgstr "誰可以在 LiveTrack24 上看到你的航跡。"
 msgid "Everything OK"
-msgstr ""
+msgstr "一切正常"
 msgid "Need retrieve"
-msgstr ""
+msgstr "需要接回"
 msgid "HELP needed"
-msgstr ""
+msgstr "需要幫助"
 msgid "HELP needed, maybe something broken"
-msgstr ""
+msgstr "需要幫助，可能有損壞"
 msgid "HELP, SERIOUS INJURY"
-msgstr ""
+msgstr "幫助，嚴重受傷"
 msgid "How did the flight end?"
-msgstr ""
+msgstr "這次飛行如何結束？"
 msgid "Ask for the end-of-flight status"
-msgstr ""
+msgstr "詢問飛行結束狀態"
 msgid "After landing, ask how the flight ended and report the answer to LiveTrack24 (as the LiveTracker24 trackers do with their buttons).  When disabled, \"Everything OK\" is reported without asking."
-msgstr ""
+msgstr "著陸後詢問飛行如何結束，並把回答報告給LiveTrack24（與LiveTracker24追蹤器上的按鈕相同）。關閉時，不問就報告「一切正常」。"
 #, c-format
 msgid "When XCSoar starts, download the task declared on %s and set it as the active task. The task file stored on this device is kept."
-msgstr ""
+msgstr "XCSoar啟動時，下載在%s上申報的任務，並設為目前任務。此裝置上儲存的任務檔案會保留。"
 
 #, c-format
 msgid "Downloaded the task declared on %s."
-msgstr ""
+msgstr "已下載在%s上申報的任務。"
 
 #, c-format
 msgid "Downloaded task \"%s\" declared on %s."
-msgstr ""
+msgstr "已下載任務「%s」，申報於%s。"
 
 msgid "Auto declare"
-msgstr ""
+msgstr "自動申報"
 
 msgid "When XCSoar starts, declare the active task to each logger once that logger is connected and has a GPS fix. XCSoar waits until a Download Declaration has finished."
-msgstr ""
+msgstr "XCSoar啟動時，一旦記錄器已連接並有GPS定位，就把目前任務申報給該記錄器。XCSoar會等到「下載申報」結束。"
 msgid "Could not activate the downloaded task."
-msgstr ""
+msgstr "無法啟用已下載的任務。"

@@ -3706,7 +3706,7 @@ msgid ""
 "In a climb the map follows the turn being flown. Zooming by hand holds "
 "until the climb ends. Cruise and final glide show two minutes at minimum "
 "speed."
-msgstr ""
+msgstr "În urcare, harta urmărește virajul zburat. Un zoom manual rămâne până la sfârșitul urcării. În croazieră și pe panta finală se arată două minute la viteza minimă."
 
 msgid "Map shift reference"
 msgstr "Referință pentru deplasare a avionului pe harta"
@@ -12780,69 +12780,69 @@ msgstr ""
 #, no-c-format
 msgctxt "Observation"
 msgid "XCSoar"
-msgstr ""
+msgstr "XCSoar"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "Cloud"
-msgstr ""
+msgstr "Cloud"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "SkyLines"
-msgstr ""
+msgstr "SkyLines"
 
 #, c-format
 msgid "%s ago"
-msgstr ""
+msgstr "cu %s în urmă"
 
 msgid "At startup, download a newer copy of each file already on this device. The progress bar shows the download."
-msgstr ""
+msgstr "La pornire descarcă o copie mai nouă a fiecărui fișier care este deja pe acest dispozitiv. Bara de progres arată descărcarea."
 
 msgid "Data files have been updated"
-msgstr ""
+msgstr "Fișierele de date au fost actualizate"
 
 msgid "No current contest entry."
-msgstr ""
+msgstr "Nu există o înscriere curentă la concurs."
 
 
 msgid "Sign-in was denied."
-msgstr ""
+msgstr "Autentificarea a fost refuzată."
 
 msgid "Unfinished flight detected. Restore flight settings?"
-msgstr ""
+msgstr "Zbor neterminat detectat. Restaurați setările zborului?"
 
 msgid "Sharing is not available."
-msgstr ""
+msgstr "Partajarea nu este disponibilă."
 
 #, no-c-format
 msgctxt "Button"
 msgid "Share"
-msgstr ""
+msgstr "Partajează"
 
 msgid "Source"
-msgstr ""
+msgstr "Sursă"
 
 msgid "Starts"
-msgstr ""
+msgstr "Începe"
 
 msgid "undefined"
-msgstr ""
+msgstr "nedefinit"
 
 msgid "Ends"
-msgstr ""
+msgstr "Se termină"
 
 msgid "active"
-msgstr ""
+msgstr "activ"
 
 msgid "inactive"
-msgstr ""
+msgstr "inactiv"
 
 msgid ", dismissed"
-msgstr ""
+msgstr ", confirmat"
 
 msgid ", enabled"
-msgstr ""
+msgstr ", activat"
 
 #, c-format
 msgid "Do you want to upload this flight to %s?"
@@ -12854,7 +12854,7 @@ msgstr "Solo i fișier .igc possono essere caricati su %s."
 
 #, c-format
 msgid "Sign in from Services, %s."
-msgstr ""
+msgstr "Autentificați-vă din Servicii, %s."
 
 #, c-format
 msgid "Asks whether to upload flight to %s, after flight is downloaded from external logger."
@@ -12862,10 +12862,10 @@ msgstr "întreba dacă se va încărca traseu la %s după ce acesta este descăr
 
 #, no-c-format
 msgid "Altitude above mean sea level reported by the GPS. Tap to open the altitude panel. In simulation mode that panel can change this altitude."
-msgstr ""
+msgstr "Altitudine deasupra nivelului mediu al mării raportată de GPS. O atingere deschide panoul de altitudine. În simulare, panoul poate schimba această altitudine."
 
 msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Hold Enter, or press it twice without moving, to choose a different InfoBox for that position."
-msgstr ""
+msgstr "Enter ia InfoBoxul selectat, tastele cursor îl mută, iar Enter din nou îl așază. Țineți Enter sau apăsați-l de două ori fără să vă mișcați, ca să alegeți alt InfoBox pentru acea poziție."
 
 
 msgid "Point the camera at a task QR code"
@@ -12888,7 +12888,7 @@ msgstr "Camera nu poate fi folosită"
 
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
-msgstr ""
+msgstr "Arată viteza de zbor ca viteză indicată."
 
 msgid "wrong email or password"
 msgstr "email sau parolă greșite"
@@ -12903,67 +12903,67 @@ msgid "login rejected:"
 msgstr "autentificare respinsă:"
 
 msgid "Deactivate"
-msgstr ""
+msgstr "Dezactivează"
 
 msgid "Deactivate the current plane?"
-msgstr ""
+msgstr "Dezactivați planorul curent?"
 
 msgid "Enter three to five ASCII letters or digits. Leave the code empty to clear it."
-msgstr ""
+msgstr "Introduceți trei până la cinci litere sau cifre ASCII. Lăsați codul gol ca să îl ștergeți."
 
 msgid "[DEL]"
-msgstr ""
+msgstr "[ȘTERGE]"
 
 msgid "Spoken climb rate"
-msgstr ""
+msgstr "Viteza de urcare rostită"
 
 msgid "While circling, speak the average climb of the last 30 seconds every 30 seconds: \"one point five\"."
-msgstr ""
+msgstr "În spirală, spune la fiecare 30 de secunde urcarea medie din ultimele 30 de secunde: \"one point five\"."
 
 msgid "Trail fade"
-msgstr ""
+msgstr "Estomparea urmei"
 
 msgid "Fades the snail trail with its age, a step every minute, so its most recent part stands out."
-msgstr ""
+msgstr "Estompează urma cu vârsta, un pas pe minut, ca partea cea mai recentă să iasă în evidență."
 
 msgid "The whole trail is drawn at full strength."
-msgstr ""
+msgstr "Toată urma este desenată la intensitate maximă."
 
 msgid "In circling mode, the trail fades with its age, so the last circles stand out."
-msgstr ""
+msgstr "În modul spirală, urma se estompează cu vârsta, ca ultimele ture să iasă în evidență."
 
 msgid "Always"
-msgstr ""
+msgstr "Întotdeauna"
 
 msgid "The trail fades with its age, also in cruise."
-msgstr ""
+msgstr "Urma se estompează cu vârsta și în croazieră."
 
 msgid "Seek"
-msgstr ""
+msgstr "Sari la"
 
 msgid "Flight min"
-msgstr ""
+msgstr "Min de zbor"
 
 msgid "Position in the flight to jump to, in minutes since the recording started."
-msgstr ""
+msgstr "Poziția din zbor la care sări, în minute de la începutul înregistrării."
 
 msgid "Replay is not active."
-msgstr ""
+msgstr "Redarea nu este activă."
 
 msgid "Could not seek replay."
-msgstr ""
+msgstr "Nu s-a putut sări în redare."
 
 msgid "No further circling phase found."
-msgstr ""
+msgstr "Nu s-a găsit o altă fază de spirală."
 
 msgid "No further cruise phase found."
-msgstr ""
+msgstr "Nu s-a găsit o altă fază de croazieră."
 
 msgid "+10'"
-msgstr ""
+msgstr "+10'"
 
 msgid "Sim"
-msgstr ""
+msgstr "Sim"
 
 #, no-c-format
 msgid "Public"
@@ -12988,37 +12988,37 @@ msgstr "Contul tău LiveTrack24. Fără cont nu se trimite nicio poziție."
 msgid "Who can see your track on LiveTrack24."
 msgstr "Cine poate vedea traseul tău pe LiveTrack24."
 msgid "Everything OK"
-msgstr ""
+msgstr "Totul este în regulă"
 msgid "Need retrieve"
-msgstr ""
+msgstr "Trebuie recuperat"
 msgid "HELP needed"
-msgstr ""
+msgstr "ESTE NEVOIE DE AJUTOR"
 msgid "HELP needed, maybe something broken"
-msgstr ""
+msgstr "ESTE NEVOIE DE AJUTOR, poate ceva stricat"
 msgid "HELP, SERIOUS INJURY"
-msgstr ""
+msgstr "AJUTOR, RĂNIRE GRAVĂ"
 msgid "How did the flight end?"
-msgstr ""
+msgstr "Cum s-a terminat zborul?"
 msgid "Ask for the end-of-flight status"
-msgstr ""
+msgstr "Întreabă starea de la sfârșitul zborului"
 msgid "After landing, ask how the flight ended and report the answer to LiveTrack24 (as the LiveTracker24 trackers do with their buttons).  When disabled, \"Everything OK\" is reported without asking."
-msgstr ""
+msgstr "După aterizare întreabă cum s-a terminat zborul și trimite răspunsul la LiveTrack24 (ca butoanele dispozitivelor LiveTracker24). Dacă este dezactivat, se trimite \"Totul este în regulă\" fără să întrebe."
 #, c-format
 msgid "When XCSoar starts, download the task declared on %s and set it as the active task. The task file stored on this device is kept."
-msgstr ""
+msgstr "Când pornește XCSoar, descarcă proba declarată pe %s și o setează ca probă activă. Fișierul probei de pe acest dispozitiv este păstrat."
 
 #, c-format
 msgid "Downloaded the task declared on %s."
-msgstr ""
+msgstr "Proba declarată pe %s a fost descărcată."
 
 #, c-format
 msgid "Downloaded task \"%s\" declared on %s."
-msgstr ""
+msgstr "Proba \"%s\" declarată pe %s a fost descărcată."
 
 msgid "Auto declare"
-msgstr ""
+msgstr "Declară automat"
 
 msgid "When XCSoar starts, declare the active task to each logger once that logger is connected and has a GPS fix. XCSoar waits until a Download Declaration has finished."
-msgstr ""
+msgstr "Când pornește XCSoar, declară proba activă fiecărui logger de îndată ce este conectat și are un fix GPS. XCSoar așteaptă până se termină „Descarcă declarația“."
 msgid "Could not activate the downloaded task."
-msgstr ""
+msgstr "Proba descărcată nu a putut fi activată."
