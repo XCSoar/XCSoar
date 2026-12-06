@@ -116,16 +116,19 @@ MenuSymbolCaption(const char *caption) noexcept
 }
 
 void
-Button::SetMenuCaption(const ButtonLook &look, const char *caption) noexcept
+Button::SetMenuCaption(const ButtonLook &look,
+                       const char *caption,
+                       SymbolRenderer::Icon icon) noexcept
 {
   assert(caption != nullptr);
 
-  const char *symbol = MenuSymbolCaption(caption);
+  const char *symbol =
+    icon == SymbolRenderer::Icon::NONE ? MenuSymbolCaption(caption) : nullptr;
   if (symbol != nullptr)
     renderer = std::make_unique<SymbolButtonRenderer>(
       look, symbol, SymbolButtonRenderer::Style::MENU);
   else
-    renderer = std::make_unique<TextButtonRenderer>(look, caption);
+    renderer = std::make_unique<TextButtonRenderer>(look, caption, icon);
 
   Invalidate();
 }

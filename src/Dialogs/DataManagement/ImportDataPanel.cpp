@@ -336,11 +336,14 @@ ShowImportDataDialog()
     import_container.SetCurrent(std::move(d));
   });
 
-  dialog.AddButton(C_("Button", "Choose location"), [&import_container]() {
-    PickStorageLocationAndApply([&import_container](AllocatedPath new_src) {
-      import_container.SetSource(std::move(new_src));
-    });
-  });
+  dialog.AddButton(
+    C_("Button", "Choose location"),
+    [&import_container]() {
+      PickStorageLocationAndApply([&import_container](AllocatedPath new_src) {
+        import_container.SetSource(std::move(new_src));
+      });
+    },
+    SymbolRenderer::Icon::FOLDER);
 
   dialog.AddButton(C_("Button", "Select all"), [&file_list]() { file_list.SelectAllFiles(); });
   dialog.AddButton(C_("Button", "Select none"), [&file_list]() { file_list.ClearSelection(); });

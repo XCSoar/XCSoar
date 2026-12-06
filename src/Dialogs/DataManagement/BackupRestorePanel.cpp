@@ -377,11 +377,14 @@ ShowBackupManagerDialogWithTarget(const AllocatedPath &initial_target)
     }
   }
 
-  dialog.AddButton(C_("Button", "Choose location"), [container_ptr]() {
-    PickStorageLocationAndApply([container_ptr](AllocatedPath chosen) {
-      container_ptr->SetTarget(std::move(chosen));
-    });
-  });
+  dialog.AddButton(
+    C_("Button", "Choose location"),
+    [container_ptr]() {
+      PickStorageLocationAndApply([container_ptr](AllocatedPath chosen) {
+        container_ptr->SetTarget(std::move(chosen));
+      });
+    },
+    SymbolRenderer::Icon::FOLDER);
 
   dialog.AddButton(C_("Button", "Create backup"), [container_ptr]() {
     if (CommonInterface::Calculated().flight.flying) {

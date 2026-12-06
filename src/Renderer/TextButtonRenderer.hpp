@@ -4,6 +4,7 @@
 #pragma once
 
 #include "ButtonRenderer.hpp"
+#include "SymbolRenderer.hpp"
 #include "TextRenderer.hpp"
 #include "util/StaticString.hxx"
 
@@ -17,6 +18,7 @@ class TextButtonRenderer : public ButtonRenderer {
   TextRenderer text_renderer;
 
   StaticString<64> caption;
+  SymbolRenderer::Icon icon = SymbolRenderer::Icon::NONE;
 
 public:
   explicit TextButtonRenderer(const ButtonLook &_look) noexcept
@@ -26,9 +28,12 @@ public:
     text_renderer.SetControl();
   }
 
-  TextButtonRenderer(const ButtonLook &_look,
-                     StaticString<64>::const_pointer _caption) noexcept
-    :frame_renderer(_look), caption(_caption) {
+  TextButtonRenderer(
+    const ButtonLook &_look,
+    StaticString<64>::const_pointer _caption,
+    SymbolRenderer::Icon _icon = SymbolRenderer::Icon::NONE) noexcept
+      : frame_renderer(_look), caption(_caption), icon(_icon)
+  {
     text_renderer.SetCenter();
     text_renderer.SetVCenter();
     text_renderer.SetControl();
@@ -58,6 +63,6 @@ public:
                   ButtonState state) const noexcept override;
 
 private:
-  void DrawCaption(Canvas &canvas, const PixelRect &rc,
-                   ButtonState state) const noexcept;
+  void
+  DrawCaption(Canvas &canvas, PixelRect rc, ButtonState state) const noexcept;
 };

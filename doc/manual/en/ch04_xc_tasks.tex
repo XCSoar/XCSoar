@@ -393,13 +393,15 @@ Download Declaration use that sign-in.
 \end{itemize}
 
 Choosing a task from one of those lists loads it into the task manager.
+The circular arrow button refreshes the list.
 
 \subsection*{SoaringScoring}
 This page is shown when the pilot is signed in under Services,
 \menulabelr{\bmenuw{SoaringScoring}} SoaringScoring.  It lists the published
 tasks for the current contest, limited to the pilot's class.  On a
 distance-handicap day the cursor starts on the row for the current
-plane's handicap.  \bmenuw{Load} downloads the XCSoar task.
+plane's handicap.  \bmenuw{Load} downloads the XCSoar task. The circular
+arrow button refreshes the list.
 
 \subsection*{Rules}
 The values in the menu depend on the task type selected. Clicking any existing
@@ -1118,7 +1120,6 @@ menu:
 \begin{quote}
 \bmenug{Config 2}\blink\bmenug{Replay}
 \end{quote}
-\sketch{figures/loggerreplay.png}
 
 During replay, a white label with a circular arrow and the speed,
 such as Replay 2x, sits on the map scale row when it fits, and
@@ -1126,8 +1127,8 @@ otherwise at the lower left of the map.  During replay, the program
 behaves as if real GPS updates are being received by a GPS.\@  The
 logger replay dialogue does not need to be open during replay.
 
-To start a log replay, first select the file to load, and then select the
-\button{Start} button.  The file selector lists IGC and NMEA logs.  IGC
+To start a log replay, first select the file to load, and then press the
+play button (triangle).  The file selector lists IGC and NMEA logs.  IGC
 files show detected takeoff, landing and duration as the list is scanned.
 The number of IGC files with a detected launch and landing, and their
 total time as hours:minutes, are shown under the list.
@@ -1137,9 +1138,8 @@ by changing the time scale from 1x to a higher number, and paused by
 setting the time scale to zero.  High time scales can result in degraded
 performance of the wind estimation and other statistics/analysis routines.
 
-Stop the log by pressing \button{Stop}.
-Once a log is started, further presses of the \button{Start} has the
-effect of restarting the replay.
+While replay is active, the same button shows a square. Press it to stop.
+It returns to a triangle when replay stops or reaches the end of the log.
 
 \button{+10'} skips ten minutes forward in the recording.  Type a
 number in the Flight min field and press \button{Seek} to jump to that
