@@ -104,6 +104,19 @@ std::optional<VersionNumber>
 MatchStoragePackage(std::string_view name) noexcept;
 
 /**
+ * Copy @a name from @a device to @a path, showing the progress, and
+ * check that it is not larger than a package may be.  The caller
+ * deletes @a path, also after an error.  Implemented in
+ * SoftwareUpdate.cpp.
+ *
+ * Throws on error.
+ *
+ * @return false if the pilot cancelled
+ */
+bool
+CopyStoragePackage(const StorageDevice &device, Path name, Path path);
+
+/**
  * Copy, check and install the package @a name (as matched by
  * MatchStoragePackage()) from @a device, like InstallSoftware().
  *

@@ -184,19 +184,6 @@ InstallSoftware(const SoftwareRecord &record)
   return true;
 }
 
-struct CopyFromStorageJob final : Job {
-  const StorageDevice &device;
-  const Path source, destination;
-
-  CopyFromStorageJob(const StorageDevice &_device, Path _source,
-                     Path _destination) noexcept
-    :device(_device), source(_source), destination(_destination) {}
-
-  void Run(OperationEnvironment &env) override {
-    device.CopyToLocal(source, destination, &env);
-  }
-};
-
 /**
  * Copy, check and install @a name from @a device over @a target.
  * Throws on error.
@@ -210,14 +197,8 @@ InstallStorageAppImage(const StorageDevice &device, Path name,
   const auto staged = target + ".new";
   AtScopeExit(&staged) { File::Delete(staged); };
 
-  CopyFromStorageJob copy{device, name, staged};
-  if (!JobDialog(UIGlobals::GetMainWindow(), UIGlobals::GetDialogLook(),
-                 _("Software Update"), copy, true))
+  if (!CopyStoragePackage(device, name, staged))
     return false;
-
-  /* the file may have changed since it was listed */
-  if (File::GetSize(staged) > MAX_SOFTWARE_PACKAGE_SIZE)
-    throw std::runtime_error{"The AppImage is too large"};
 
   /* nothing vouches for a file on storage but its signature; an
      unsigned image, e.g. a developer's build, needs the pilot's

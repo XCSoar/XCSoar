@@ -40,6 +40,7 @@
 #include "Job/Async.hpp"
 #include "Job/Job.hpp"
 #include "Operation/Operation.hpp"
+#include "Dialogs/JobDialog.hpp"
 #include "Storage/StorageEvents.hpp"
 #include "Storage/StorageManager.hpp"
 #include "ui/event/Notify.hpp"
@@ -388,6 +389,38 @@ CheckSoftwareUpdateModal() noexcept
 }
 
 #ifdef HAVE_STORAGE_SOFTWARE_INSTALL
+
+namespace {
+
+struct CopyFromStorageJob final : Job {
+  const StorageDevice &device;
+  const Path source, destination;
+
+  CopyFromStorageJob(const StorageDevice &_device, Path _source,
+                     Path _destination) noexcept
+    :device(_device), source(_source), destination(_destination) {}
+
+  void Run(OperationEnvironment &env) override {
+    device.CopyToLocal(source, destination, &env);
+  }
+};
+
+} // anonymous namespace
+
+bool
+CopyStoragePackage(const StorageDevice &device, Path name, Path path)
+{
+  CopyFromStorageJob copy{device, name, path};
+  if (!JobDialog(UIGlobals::GetMainWindow(), UIGlobals::GetDialogLook(),
+                 _("Software Update"), copy, true))
+    return false;
+
+  /* the file may have changed since it was listed */
+  if (File::GetSize(path) > MAX_SOFTWARE_PACKAGE_SIZE)
+    throw std::runtime_error{"The package is too large"};
+
+  return true;
+}
 
 namespace {
 
