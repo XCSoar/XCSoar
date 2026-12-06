@@ -12916,3 +12916,42 @@ msgid "When XCSoar starts, declare the active task to each logger once that logg
 msgstr ""
 msgid "Could not activate the downloaded task."
 msgstr ""
+
+#, no-c-format
+msgid "Software Update"
+msgstr ""
+
+msgid "Version"
+msgstr ""
+
+msgid "Available"
+msgstr ""
+
+msgid "Check automatically"
+msgstr ""
+
+msgid "At startup, download the list of XCSoar releases at most once a day, and tell you when a new one is available."
+msgstr ""
+
+msgid "The newest release, as of the last check."
+msgstr ""
+
+msgid "Check now"
+msgstr ""
+
+msgid "XCSoar is up to date."
+msgstr ""
+
+#, c-format
+msgid "XCSoar %s is available: %s"
+msgstr ""
+
+#, c-format
+msgid "XCSoar %s is announced by the user repository %s: %s"
+msgstr ""
+
+msgid "Open download page"
+msgstr ""
+
+msgid "Skip this version"
+msgstr ""
