@@ -180,6 +180,7 @@ ifeq ($(HAVE_WIN32),n)
 TEST_NAMES += \
 	TestProcess \
 	TestAppImage \
+	TestKoboPackage \
 	TestDataLayoutMigration \
 	TestLocalPathResolve \
 	TestFileOutputStream \
@@ -1748,7 +1749,8 @@ ifeq ($(TARGET),UNIX)
 DEBUG_PROGRAM_NAMES += \
 	AnalyseFlight \
 	FeedFlyNetData \
-	RunAppImageSignature
+	RunAppImageSignature \
+	RunKoboPackage
 endif
 
 ifeq ($(TARGET),PC)
@@ -2028,6 +2030,15 @@ RUN_APPIMAGE_SIGNATURE_SOURCES = \
 	$(TEST_SRC_DIR)/RunAppImageSignature.cpp
 RUN_APPIMAGE_SIGNATURE_DEPENDS = LIBCRYPTO LIBSODIUM IO OS UTIL
 $(eval $(call link-program,RunAppImageSignature,RUN_APPIMAGE_SIGNATURE))
+
+RUN_KOBO_PACKAGE_SOURCES = \
+	$(SRC)/Update/Kobo/Package.cpp \
+	$(SRC)/Operation/Operation.cpp \
+	$(SRC)/Version.cpp \
+	$(SRC)/system/StandardVersion.cpp \
+	$(TEST_SRC_DIR)/RunKoboPackage.cpp
+RUN_KOBO_PACKAGE_DEPENDS = LIBSODIUM IO OS ZLIB FMT UTIL
+$(eval $(call link-program,RunKoboPackage,RUN_KOBO_PACKAGE))
 
 RUN_SHA256_SOURCES = \
 	$(TEST_SRC_DIR)/RunSHA256.cpp
@@ -3582,6 +3593,14 @@ TEST_APPIMAGE_SOURCES = \
 	$(TEST_SRC_DIR)/TestAppImage.cpp
 TEST_APPIMAGE_DEPENDS = OS UTIL
 $(eval $(call link-program,TestAppImage,TEST_APPIMAGE))
+
+TEST_KOBO_PACKAGE_SOURCES = \
+	$(SRC)/Update/Kobo/Package.cpp \
+	$(SRC)/Operation/Operation.cpp \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestKoboPackage.cpp
+TEST_KOBO_PACKAGE_DEPENDS = LIBSODIUM IO OS ZLIB FMT UTIL
+$(eval $(call link-program,TestKoboPackage,TEST_KOBO_PACKAGE))
 
 TEST_PROCESS_SOURCES = \
 	$(SRC)/Update/Version.cpp \

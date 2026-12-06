@@ -607,6 +607,28 @@ throw-away key the way OBS does and checks the results; set
 as well.  ``FuzzAppImageSignature`` (``TARGET=FUZZER``) fuzzes the same
 code.
 
+RunKoboPackage
+~~~~~~~~~~~~~~
+
+Checks the signature of a ``KoboRoot.tgz``, as the Kobo updater does,
+and prints ``valid``, ``missing`` or ``invalid``.  With a third
+argument, it also unpacks ``opt/xcsoar/bin/xcsoar`` to that file, as
+the updater does before running it.  Linux (``UNIX``) only.
+
+**Usage**:
+
+.. code-block:: bash
+
+   ./output/UNIX/bin/RunKoboPackage KoboRoot.tgz PUBLIC_KEY
+   ./output/UNIX/bin/RunKoboPackage KoboRoot.tgz PUBLIC_KEY xcsoar
+
+``PUBLIC_KEY`` is the Ed25519 key in hex, as
+``tools/sign_kobo_package.py --public-key KEY.pem`` prints it.
+``test/test_kobo_package_signature.py`` signs disposable packages with
+a throw-away key and checks them with ``RunKoboPackage``, GNU tar and
+busybox tar; set ``XCSOAR_KOBO_PACKAGE`` to a built ``KoboRoot.tgz`` to
+sign and unpack that one as well.
+
 Data Conversion Utilities
 --------------------------
 
