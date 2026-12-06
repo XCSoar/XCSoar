@@ -12228,69 +12228,69 @@ msgstr "机上水压载，单位为升。注释显示机翼载荷，滑翔机超
 #, no-c-format
 msgctxt "Observation"
 msgid "XCSoar"
-msgstr ""
+msgstr "XCSoar"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "Cloud"
-msgstr ""
+msgstr "Cloud"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "SkyLines"
-msgstr ""
+msgstr "SkyLines"
 
 #, c-format
 msgid "%s ago"
-msgstr ""
+msgstr "%s前"
 
 msgid "At startup, download a newer copy of each file already on this device. The progress bar shows the download."
-msgstr ""
+msgstr "启动时，下载此设备上已有的每个文件的较新副本。进度条显示下载。"
 
 msgid "Data files have been updated"
-msgstr ""
+msgstr "数据文件已更新"
 
 msgid "No current contest entry."
-msgstr ""
+msgstr "没有当前的比赛报名。"
 
 
 msgid "Sign-in was denied."
-msgstr ""
+msgstr "登录被拒绝。"
 
 msgid "Unfinished flight detected. Restore flight settings?"
-msgstr ""
+msgstr "发现未完成的飞行。恢复飞行设置？"
 
 msgid "Sharing is not available."
-msgstr ""
+msgstr "无法分享。"
 
 #, no-c-format
 msgctxt "Button"
 msgid "Share"
-msgstr ""
+msgstr "分享"
 
 msgid "Source"
-msgstr ""
+msgstr "来源"
 
 msgid "Starts"
-msgstr ""
+msgstr "开始"
 
 msgid "undefined"
-msgstr ""
+msgstr "未定义"
 
 msgid "Ends"
-msgstr ""
+msgstr "结束"
 
 msgid "active"
-msgstr ""
+msgstr "活动"
 
 msgid "inactive"
-msgstr ""
+msgstr "未活动"
 
 msgid ", dismissed"
-msgstr ""
+msgstr "，已确认"
 
 msgid ", enabled"
-msgstr ""
+msgstr "，已启用"
 
 #, c-format
 msgid "Do you want to upload this flight to %s?"
@@ -12302,7 +12302,7 @@ msgstr "只能向 %s 上传 .igc 文件。"
 
 #, c-format
 msgid "Sign in from Services, %s."
-msgstr ""
+msgstr "请从服务登录，%s。"
 
 #, c-format
 msgid "Asks whether to upload flight to %s, after flight is downloaded from external logger."
@@ -12310,10 +12310,10 @@ msgstr "下载飞行数据后询问是否上传至%s。"
 
 #, no-c-format
 msgid "Altitude above mean sea level reported by the GPS. Tap to open the altitude panel. In simulation mode that panel can change this altitude."
-msgstr ""
+msgstr "GPS报告的平均海平面高度。点按打开高度面板。模拟时，该面板可以更改此高度。"
 
 msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Hold Enter, or press it twice without moving, to choose a different InfoBox for that position."
-msgstr ""
+msgstr "按回车取下所选的InfoBox，用方向键移动，再按回车放下。按住回车，或不移动而连按两次，可为该位置另选一个InfoBox。"
 
 
 msgid "Point the camera at a task QR code"
@@ -12336,7 +12336,7 @@ msgstr "相机不可用"
 
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
-msgstr ""
+msgstr "把应飞速度显示为指示空速。"
 
 msgid "wrong email or password"
 msgstr "邮箱或密码错误"
@@ -12351,67 +12351,67 @@ msgid "login rejected:"
 msgstr "登录被拒绝:"
 
 msgid "Deactivate"
-msgstr ""
+msgstr "停用"
 
 msgid "Deactivate the current plane?"
-msgstr ""
+msgstr "停用当前飞机？"
 
 msgid "Enter three to five ASCII letters or digits. Leave the code empty to clear it."
-msgstr ""
+msgstr "输入三到五个ASCII字母或数字。留空可清除代码。"
 
 msgid "[DEL]"
-msgstr ""
+msgstr "[删除]"
 
 msgid "Spoken climb rate"
-msgstr ""
+msgstr "语音爬升率"
 
 msgid "While circling, speak the average climb of the last 30 seconds every 30 seconds: \"one point five\"."
-msgstr ""
+msgstr "盘旋时，每30秒说出最近30秒的平均爬升：“one point five”。"
 
 msgid "Trail fade"
-msgstr ""
+msgstr "航迹淡出"
 
 msgid "Fades the snail trail with its age, a step every minute, so its most recent part stands out."
-msgstr ""
+msgstr "航迹随时间变淡，每分钟一级，使最近的一段更突出。"
 
 msgid "The whole trail is drawn at full strength."
-msgstr ""
+msgstr "整条航迹以全强度绘制。"
 
 msgid "In circling mode, the trail fades with its age, so the last circles stand out."
-msgstr ""
+msgstr "盘旋时航迹随时间变淡，使最后几圈更突出。"
 
 msgid "Always"
-msgstr ""
+msgstr "始终"
 
 msgid "The trail fades with its age, also in cruise."
-msgstr ""
+msgstr "巡航时航迹也随时间变淡。"
 
 msgid "Seek"
-msgstr ""
+msgstr "跳转"
 
 msgid "Flight min"
-msgstr ""
+msgstr "飞行分钟"
 
 msgid "Position in the flight to jump to, in minutes since the recording started."
-msgstr ""
+msgstr "要跳到的飞行位置，从记录开始算起的分钟数。"
 
 msgid "Replay is not active."
-msgstr ""
+msgstr "回放未在进行。"
 
 msgid "Could not seek replay."
-msgstr ""
+msgstr "无法跳到回放中的该位置。"
 
 msgid "No further circling phase found."
-msgstr ""
+msgstr "没有找到下一段盘旋。"
 
 msgid "No further cruise phase found."
-msgstr ""
+msgstr "没有找到下一段巡航。"
 
 msgid "+10'"
-msgstr ""
+msgstr "+10'"
 
 msgid "Sim"
-msgstr ""
+msgstr "模拟"
 
 #, no-c-format
 msgid "Public"
@@ -12436,40 +12436,40 @@ msgstr "你的 LiveTrack24 账户。没有账户时不发送位置。"
 msgid "Who can see your track on LiveTrack24."
 msgstr "谁可以在 LiveTrack24 上看到你的航迹。"
 msgid "Everything OK"
-msgstr ""
+msgstr "一切正常"
 msgid "Need retrieve"
-msgstr ""
+msgstr "需要接回"
 msgid "HELP needed"
-msgstr ""
+msgstr "需要帮助"
 msgid "HELP needed, maybe something broken"
-msgstr ""
+msgstr "需要帮助，可能有损坏"
 msgid "HELP, SERIOUS INJURY"
-msgstr ""
+msgstr "帮助，严重受伤"
 msgid "How did the flight end?"
-msgstr ""
+msgstr "这次飞行如何结束？"
 msgid "Ask for the end-of-flight status"
-msgstr ""
+msgstr "询问飞行结束状态"
 msgid "After landing, ask how the flight ended and report the answer to LiveTrack24 (as the LiveTracker24 trackers do with their buttons).  When disabled, \"Everything OK\" is reported without asking."
-msgstr ""
+msgstr "着陆后询问飞行如何结束，并把回答报告给LiveTrack24（与LiveTracker24跟踪器上的按钮相同）。关闭时，不问就报告“一切正常”。"
 #, c-format
 msgid "When XCSoar starts, download the task declared on %s and set it as the active task. The task file stored on this device is kept."
-msgstr ""
+msgstr "XCSoar启动时，下载在%s上申报的任务，并设为当前任务。此设备上保存的任务文件会保留。"
 
 #, c-format
 msgid "Downloaded the task declared on %s."
-msgstr ""
+msgstr "已下载在%s上申报的任务。"
 
 #, c-format
 msgid "Downloaded task \"%s\" declared on %s."
-msgstr ""
+msgstr "已下载任务“%s”，申报于%s。"
 
 msgid "Auto declare"
-msgstr ""
+msgstr "自动申报"
 
 msgid "When XCSoar starts, declare the active task to each logger once that logger is connected and has a GPS fix. XCSoar waits until a Download Declaration has finished."
-msgstr ""
+msgstr "XCSoar启动时，一旦记录器已连接并有GPS定位，就把当前任务申报给该记录器。XCSoar会等到“下载申报”结束。"
 msgid "Could not activate the downloaded task."
-msgstr ""
+msgstr "无法激活已下载的任务。"
 msgid "Free"
 msgstr ""
 msgid "Free (4 TP)"

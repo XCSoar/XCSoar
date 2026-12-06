@@ -12698,69 +12698,69 @@ msgstr ""
 #, no-c-format
 msgctxt "Observation"
 msgid "XCSoar"
-msgstr ""
+msgstr "XCSoar"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "Cloud"
-msgstr ""
+msgstr "Cloud"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "SkyLines"
-msgstr ""
+msgstr "SkyLines"
 
 #, c-format
 msgid "%s ago"
-msgstr ""
+msgstr "pred %s"
 
 msgid "At startup, download a newer copy of each file already on this device. The progress bar shows the download."
-msgstr ""
+msgstr "Ob zagonu prenese novejšo kopijo vsake datoteke, ki je že na tej napravi. Vrstica napredka pokaže prenos."
 
 msgid "Data files have been updated"
-msgstr ""
+msgstr "Podatkovne datoteke so posodobljene"
 
 msgid "No current contest entry."
-msgstr ""
+msgstr "Ni trenutne prijave na tekmovanje."
 
 
 msgid "Sign-in was denied."
-msgstr ""
+msgstr "Prijava je bila zavrnjena."
 
 msgid "Unfinished flight detected. Restore flight settings?"
-msgstr ""
+msgstr "Zaznan je nedokončan let. Obnovim nastavitve leta?"
 
 msgid "Sharing is not available."
-msgstr ""
+msgstr "Deljenje ni na voljo."
 
 #, no-c-format
 msgctxt "Button"
 msgid "Share"
-msgstr ""
+msgstr "Deli"
 
 msgid "Source"
-msgstr ""
+msgstr "Vir"
 
 msgid "Starts"
-msgstr ""
+msgstr "Začetek"
 
 msgid "undefined"
-msgstr ""
+msgstr "nedoločeno"
 
 msgid "Ends"
-msgstr ""
+msgstr "Konec"
 
 msgid "active"
-msgstr ""
+msgstr "aktiven"
 
 msgid "inactive"
-msgstr ""
+msgstr "neaktiven"
 
 msgid ", dismissed"
-msgstr ""
+msgstr ", potrjeno"
 
 msgid ", enabled"
-msgstr ""
+msgstr ", vključeno"
 
 #, c-format
 msgid "Do you want to upload this flight to %s?"
@@ -12772,7 +12772,7 @@ msgstr "Na %s se mogu prenijeti samo .igc datoteke."
 
 #, c-format
 msgid "Sign in from Services, %s."
-msgstr ""
+msgstr "Prijavite se v Storitvah, %s."
 
 #, c-format
 msgid "Asks whether to upload flight to %s, after flight is downloaded from external logger."
@@ -12780,10 +12780,10 @@ msgstr "Zahteva, ali naj se let je naloži na %s, po tem ko je prebrano iz zunan
 
 #, no-c-format
 msgid "Altitude above mean sea level reported by the GPS. Tap to open the altitude panel. In simulation mode that panel can change this altitude."
-msgstr ""
+msgstr "Višina nad srednjo morsko gladino po GPS. Dotik odpre ploščo višine. V simulaciji lahko ta plošča to višino spremeni."
 
 msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Hold Enter, or press it twice without moving, to choose a different InfoBox for that position."
-msgstr ""
+msgstr "Enter vzame izbrani InfoBox, smerni tipki ga premakneta, ponovni Enter ga odloži. Držite Enter ali ga pritisnite dvakrat brez premika, da za to mesto izberete drug InfoBox."
 
 
 msgid "Point the camera at a task QR code"
@@ -12806,7 +12806,7 @@ msgstr "Kamere ni mogoče uporabiti"
 
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
-msgstr ""
+msgstr "Pokaži hitrost letenja kot indicirano hitrost."
 
 msgid "wrong email or password"
 msgstr "napačen e-poštni naslov ali geslo"
@@ -12821,67 +12821,67 @@ msgid "login rejected:"
 msgstr "prijava zavrnjena:"
 
 msgid "Deactivate"
-msgstr ""
+msgstr "Izklopi"
 
 msgid "Deactivate the current plane?"
-msgstr ""
+msgstr "Izklopim trenutno letalo?"
 
 msgid "Enter three to five ASCII letters or digits. Leave the code empty to clear it."
-msgstr ""
+msgstr "Vnesite tri do pet črk ali števk ASCII. Kodo izbrišete tako, da jo pustite prazno."
 
 msgid "[DEL]"
-msgstr ""
+msgstr "[BRIŠI]"
 
 msgid "Spoken climb rate"
-msgstr ""
+msgstr "Izgovorjeno dviganje"
 
 msgid "While circling, speak the average climb of the last 30 seconds every 30 seconds: \"one point five\"."
-msgstr ""
+msgstr "Med kroženjem vsakih 30 sekund izgovori povprečno dviganje zadnjih 30 sekund: \"one point five\"."
 
 msgid "Trail fade"
-msgstr ""
+msgstr "Bledenje sledi"
 
 msgid "Fades the snail trail with its age, a step every minute, so its most recent part stands out."
-msgstr ""
+msgstr "Sled bledi s starostjo, eno stopnjo na minuto, da izstopi najnovejši del."
 
 msgid "The whole trail is drawn at full strength."
-msgstr ""
+msgstr "Celotna sled je narisana s polno močjo."
 
 msgid "In circling mode, the trail fades with its age, so the last circles stand out."
-msgstr ""
+msgstr "Med kroženjem sled bledi s starostjo, da izstopijo zadnji krogi."
 
 msgid "Always"
-msgstr ""
+msgstr "Vedno"
 
 msgid "The trail fades with its age, also in cruise."
-msgstr ""
+msgstr "Sled bledi s starostjo tudi na preletu."
 
 msgid "Seek"
-msgstr ""
+msgstr "Skoči"
 
 msgid "Flight min"
-msgstr ""
+msgstr "Min leta"
 
 msgid "Position in the flight to jump to, in minutes since the recording started."
-msgstr ""
+msgstr "Položaj v letu, na katerega skočiti, v minutah od začetka zapisa."
 
 msgid "Replay is not active."
-msgstr ""
+msgstr "Predvajanje ni aktivno."
 
 msgid "Could not seek replay."
-msgstr ""
+msgstr "V predvajanju ni bilo mogoče skočiti na položaj."
 
 msgid "No further circling phase found."
-msgstr ""
+msgstr "Naslednje faze kroženja ni."
 
 msgid "No further cruise phase found."
-msgstr ""
+msgstr "Naslednje faze preleta ni."
 
 msgid "+10'"
-msgstr ""
+msgstr "+10'"
 
 msgid "Sim"
-msgstr ""
+msgstr "Sim."
 
 #, no-c-format
 msgid "Public"
@@ -12906,40 +12906,40 @@ msgstr "Vaš račun LiveTrack24. Brez računa se položaj ne pošlje."
 msgid "Who can see your track on LiveTrack24."
 msgstr "Kdo lahko vidi vašo sled na LiveTrack24."
 msgid "Everything OK"
-msgstr ""
+msgstr "Vse v redu"
 msgid "Need retrieve"
-msgstr ""
+msgstr "Potreben prevzem"
 msgid "HELP needed"
-msgstr ""
+msgstr "POTREBNA POMOČ"
 msgid "HELP needed, maybe something broken"
-msgstr ""
+msgstr "POTREBNA POMOČ, morda je kaj poškodovano"
 msgid "HELP, SERIOUS INJURY"
-msgstr ""
+msgstr "POMOČ, HUDA POŠKODBA"
 msgid "How did the flight end?"
-msgstr ""
+msgstr "Kako se je let končal?"
 msgid "Ask for the end-of-flight status"
-msgstr ""
+msgstr "Vprašaj za stanje ob koncu leta"
 msgid "After landing, ask how the flight ended and report the answer to LiveTrack24 (as the LiveTracker24 trackers do with their buttons).  When disabled, \"Everything OK\" is reported without asking."
-msgstr ""
+msgstr "Po pristanku vpraša, kako se je let končal, in odgovor pošlje na LiveTrack24 (kot gumbi naprav LiveTracker24). Če je izklopljeno, brez vprašanja pošlje \"Vse v redu\"."
 #, c-format
 msgid "When XCSoar starts, download the task declared on %s and set it as the active task. The task file stored on this device is kept."
-msgstr ""
+msgstr "Ob zagonu XCSoar prenese nalogo, deklarirano na %s, in jo nastavi kot aktivno nalogo. Datoteka naloge na tej napravi ostane."
 
 #, c-format
 msgid "Downloaded the task declared on %s."
-msgstr ""
+msgstr "Naloga, deklarirana na %s, je prenesena."
 
 #, c-format
 msgid "Downloaded task \"%s\" declared on %s."
-msgstr ""
+msgstr "Naloga \"%s\", deklarirana na %s, je prenesena."
 
 msgid "Auto declare"
-msgstr ""
+msgstr "Deklariraj samodejno"
 
 msgid "When XCSoar starts, declare the active task to each logger once that logger is connected and has a GPS fix. XCSoar waits until a Download Declaration has finished."
-msgstr ""
+msgstr "Ob zagonu XCSoar deklarira aktivno nalogo vsakemu loggerju, ko je povezan in ima GPS-položaj. XCSoar počaka, da se konča „Prenesi deklaracijo“."
 msgid "Could not activate the downloaded task."
-msgstr ""
+msgstr "Prenesene naloge ni bilo mogoče aktivirati."
 msgid "Free"
 msgstr ""
 msgid "Free (4 TP)"
