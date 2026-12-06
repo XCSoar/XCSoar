@@ -4,12 +4,16 @@
 #include "ApkInstaller.hpp"
 #include "Context.hpp"
 #include "java/Class.hxx"
+#include "java/Env.hxx"
 #include "java/Exception.hxx"
+#include "java/String.hxx"
+#include "system/Path.hpp"
 
 namespace ApkInstaller {
 
 static Java::TrivialClass cls;
-static jmethodID isReleaseBuild_method;
+static jmethodID isReleaseBuild_method, getVersionName_method,
+  install_method;
 
 void
 Initialise(JNIEnv *env) noexcept
@@ -19,6 +23,13 @@ Initialise(JNIEnv *env) noexcept
   isReleaseBuild_method =
     env->GetStaticMethodID(cls, "isReleaseBuild",
                            "(Landroid/content/Context;)Z");
+  getVersionName_method =
+    env->GetStaticMethodID(cls, "getVersionName",
+                           "(Landroid/content/Context;Ljava/lang/String;)"
+                           "Ljava/lang/String;");
+  install_method =
+    env->GetStaticMethodID(cls, "install",
+                           "(Landroid/content/Context;Ljava/lang/String;)V");
 }
 
 void
@@ -34,6 +45,23 @@ IsReleaseBuild(JNIEnv *env, Context &context)
     env->CallStaticBooleanMethod(cls, isReleaseBuild_method, context.Get());
   Java::RethrowException(env);
   return result;
+}
+
+std::string
+GetVersionName(JNIEnv *env, Context &context, Path apk)
+{
+  const Java::String path{env, apk.c_str()};
+  const auto name = Java::CallStaticObjectMethodRethrow(
+    env, cls, getVersionName_method, context.Get(), path.Get());
+  return Java::String::ToString(env, static_cast<jstring>(name.Get()));
+}
+
+void
+Install(JNIEnv *env, Context &context, Path apk)
+{
+  const Java::String path{env, apk.c_str()};
+  env->CallStaticVoidMethod(cls, install_method, context.Get(), path.Get());
+  Java::RethrowException(env);
 }
 
 } // namespace ApkInstaller

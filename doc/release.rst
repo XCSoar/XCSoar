@@ -200,11 +200,11 @@ three numbers; ``uri`` must be an ``http://`` or ``https://`` link to
 the download page.  An entry with another ``channel`` or a malformed
 field is ignored, and older XCSoar versions ignore all of them.
 
-Builds which can install a release (the Linux AppImage, the Kobo) also
-need the package: the AppImage as signed by OBS, or the
-``KoboRoot.tgz`` signed as described below.  Add these fields to the entry; a
-missing, malformed or larger than 512 MiB package makes XCSoar ignore
-the whole entry::
+Builds which can install a release (the Linux AppImage, the Kobo,
+Android) also need the package: the AppImage as signed by OBS, the
+``KoboRoot.tgz`` signed as described below, or the release APK.  Add
+these fields to the entry; a missing, malformed or larger than 512 MiB
+package makes XCSoar ignore the whole entry::
 
   architecture = x86_64
   package = https://download.xcsoar.org/releases/7.48/XCSoar-7.48-x86_64.AppImage

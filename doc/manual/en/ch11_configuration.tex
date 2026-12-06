@@ -1352,7 +1352,7 @@ that store or package manager.
 \item[\button{Download and install}]  Installs the release shown under
   \emph{Available}, as \button{Install} in the message does (see
   below).  Greyed out when there is none, or when XCSoar cannot install
-  it.  Linux AppImage and Kobo only.
+  it.  Linux AppImage, Kobo and Android APK only.
 \end{description}
 
 A user repository (see Site Files) may announce releases too, for
@@ -1387,6 +1387,19 @@ restart, XCSoar installs no other one and offers to restart first.
 Because the Kobo cannot verify the server it downloads from, the
 warning before installing an unsigned package from a user repository
 is stronger: such a package gets full access to the Kobo.
+
+The Android APK from xcsoar.org can install the release too:
+\button{Install} downloads it, checks the checksum and the version,
+and that it is signed with the same key as the installed XCSoar.
+XCSoar says that it closes for the installation; after
+\button{OK}, Android asks you to confirm and replaces XCSoar.  Android
+does not let XCSoar start itself again; tap the notification `XCSoar
+update installed', or start XCSoar as usual.  The notification appears
+only if you allowed XCSoar to show notifications.
+The first time, Android may ask
+you to allow XCSoar to install apps.  An APK from a user repository
+must be signed with the same key too, because Android refuses
+anything else.
 
 On the other versions, download the release from the page, then
 install it like the version you are running.  The Kobo has no web

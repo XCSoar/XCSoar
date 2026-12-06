@@ -64,6 +64,13 @@ MANIFEST_PACKAGE = org.xcsoar
 MANIFEST_APP_LABEL = @string/app_name
 endif
 
+# Play does not allow installing APKs, and updates its build itself
+ifeq ($(PLAY),y)
+MANIFEST_INSTALL_PERMISSION =
+else
+MANIFEST_INSTALL_PERMISSION = <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+endif
+
 # Set XCSOAR_TESTING based on package name (for red resources in testing builds)
 ifeq ($(MANIFEST_PACKAGE),org.xcsoar.testing)
   TARGET_CPPFLAGS += -DXCSOAR_TESTING
@@ -74,15 +81,22 @@ MANIFEST_PROCESSED = $(NO_ARCH_OUTPUT_DIR)/AndroidManifest.xml
 MANIFEST_PACKAGE_STAMP = $(NO_ARCH_OUTPUT_DIR)/.manifest_package.stamp
 MANIFEST = $(MANIFEST_PROCESSED)
 
+# what the processed manifest gets from make variables: a change
+# rebuilds it
+MANIFEST_STAMP_VALUE = $(MANIFEST_PACKAGE) \
+	install=$(if $(MANIFEST_INSTALL_PERMISSION),y,n)
+
 $(MANIFEST_PACKAGE_STAMP): FORCE | $(NO_ARCH_OUTPUT_DIR)/dirstamp
-	@if [ ! -f $@ ] || [ "$$(cat $@ 2>/dev/null)" != "$(MANIFEST_PACKAGE)" ]; then \
-		echo "$(MANIFEST_PACKAGE)" > $@.tmp && mv $@.tmp $@; \
+	@if [ ! -f $@ ] || \
+	    [ "$$(cat $@ 2>/dev/null)" != "$(MANIFEST_STAMP_VALUE)" ]; then \
+		echo "$(MANIFEST_STAMP_VALUE)" > $@.tmp && mv $@.tmp $@; \
 	fi
 
 $(MANIFEST_PROCESSED): $(MANIFEST_TEMPLATE) $(MANIFEST_PACKAGE_STAMP) $(topdir)/VERSION.txt | $(NO_ARCH_OUTPUT_DIR)/dirstamp
 	@$(NQ)echo "  PROCESS $@"
 	$(Q)sed -e 's/@PACKAGE_NAME@/$(MANIFEST_PACKAGE)/g' \
 		-e 's|@APP_LABEL@|$(MANIFEST_APP_LABEL)|g' \
+		-e 's|@INSTALL_PERMISSION@|$(MANIFEST_INSTALL_PERMISSION)|' \
 		-e 's/android:versionCode="[0-9][0-9]*"/android:versionCode="$(ANDROID_VERSION_CODE)"/' \
 		-e 's/android:versionName="[^"]*"/android:versionName="$(ANDROID_VERSION_NAME)"/' \
 		$< > $@

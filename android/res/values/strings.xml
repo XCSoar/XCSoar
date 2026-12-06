@@ -8,4 +8,7 @@
   <string name="no_file_manager">The file manager is not available on this device.</string>
   <string name="opening_igc">Opening the IGC file.</string>
   <string name="igc_open_failed">Could not open the IGC file.</string>
+  <string name="update_notification_channel">Software updates</string>
+  <string name="update_installed">%1$s update installed</string>
+  <string name="update_open">Tap to open %1$s</string>
 </resources>

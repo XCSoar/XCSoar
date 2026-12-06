@@ -5,7 +5,10 @@
 
 #include <jni.h>
 
+#include <string>
+
 class Context;
+class Path;
 
 /**
  * Updating the XCSoar APK published on xcsoar.org; the Java side is
@@ -32,5 +35,27 @@ Deinitialise(JNIEnv *env) noexcept;
  */
 bool
 IsReleaseBuild(JNIEnv *env, Context &context);
+
+/**
+ * Check the APK at @a apk: it must be this app, signed with the same
+ * certificates, with a higher version code.  Android would refuse
+ * anything else after the pilot confirmed it.
+ *
+ * Throws (with the reason) on error.
+ *
+ * @return its version name
+ */
+std::string
+GetVersionName(JNIEnv *env, Context &context, Path apk);
+
+/**
+ * Hand the APK at @a apk to Android's PackageInstaller, which asks
+ * the pilot and then replaces XCSoar.  The file may be deleted when
+ * this returns.
+ *
+ * Throws on error.
+ */
+void
+Install(JNIEnv *env, Context &context, Path apk);
 
 } // namespace ApkInstaller

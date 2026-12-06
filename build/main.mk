@@ -838,6 +838,11 @@ $(KOBO_SIGNING_KEY_STAMP): FORCE | $(ABI_OUTPUT_DIR)/dirstamp
 $(call SRC_TO_OBJ,$(SRC)/Dialogs/SoftwareInstall/Kobo.cpp): \
 	$(KOBO_SIGNING_KEY_STAMP)
 endif
+
+ifeq ($(TARGET_FLAVOR),ANDROID)
+XCSOAR_CPPFLAGS += -DHAVE_SOFTWARE_INSTALL
+XCSOAR_SOURCES += $(SRC)/Dialogs/SoftwareInstall/Android.cpp
+endif
 endif
 
 XCSOAR_SOURCES += \
