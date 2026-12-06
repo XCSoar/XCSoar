@@ -1,4 +1,4 @@
-Version 7.47 - not yet released
+Version 7.47 - 2026-12-06
 * highlights
   - sign in to WeGlide with a QR code and approve it on your
     phone: Copilot thermal and vario layers on the map, and the
