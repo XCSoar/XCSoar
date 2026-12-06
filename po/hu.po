@@ -13076,3 +13076,15 @@ msgstr ""
 
 msgid "Download and install"
 msgstr ""
+
+msgid "The new version starts after a restart."
+msgstr ""
+
+msgid "This package is not signed by the XCSoar project, and the Kobo cannot verify the server it came from. It gets full access to the device. Install it anyway?"
+msgstr ""
+
+msgid "XCSoar closes to install the update. Tap the notification to start the new version."
+msgstr ""
+
+msgid "An update is waiting for the Kobo to restart. Restart before installing another one."
+msgstr ""
