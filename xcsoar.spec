@@ -122,5 +122,5 @@ make TARGET=WAYLAND DEBUG=n ICF=n install-bin install-mo \
 %{_bindir}/vali-xcs
 
 %changelog
-* Tue Nov 24 2026 XCSoar Project <maintainer@xcsoar.org> - 7.47-1
+* Sun Dec 06 2026 XCSoar Project <maintainer@xcsoar.org> - 7.47-1
 - Package the Wayland target

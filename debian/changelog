@@ -1,8 +1,416 @@
 xcsoar (7.47) unstable; urgency=low
 
-  * new release
+  * Sign in to WeGlide with a QR code and approve it on your phone: Copilot
+    thermal and vario layers on the map, and the task declared on WeGlide loaded
+    at startup and declared to the logger #1403.
 
- -- Philipp Wollschlegel <folken@kabelsalat.ch>  Mon, 19 Oct 2026 00:40:00 +0200
+  * Add SoaringScoring: sign in, load the contest task, and upload the flight
+    from the logger #3347.
+
+  * Send live tracks to LiveTrack24 again on its current service, and ask after
+    landing how the flight ended #3467 #199.
+
+  * Show Open Glider Network traffic on the ground as well as in the air, and
+    optionally relay the FLARM position through the XCSoar Cloud where no
+    receiver hears it; off by default #1282.
+
+  * Ask before restoring ballast, crew weight, bugs, QNH, the forecast
+    temperature, the Goto and the checklist ticks of an unfinished flight #1019
+    #2795 #2536.
+
+  * Leave the polar unset until a plane is chosen, and show "No polar" and the
+    GPS status on the map #3270.
+
+  * Filter which waypoint types the map draws, and hide airports that are not
+    ICAO.
+
+  * Download newer copies of site files already on the device when XCSoar
+    starts, and load a site file updated in the File Manager without restarting
+    #417 #1115 #3092.
+
+  * Type punctuation on the on-screen keyboard, also in a password, and type
+    directly in HighScore from an attached keyboard.
+
+  * On Android, share an exported flight, open an IGC file in replay, and start
+    in Fly or Simulator mode from the launcher icon #2859.
+
+  * Seek in replay to a chosen minute, or to the next circling or cruise.
+
+  * Let Circling zoom follow the turn being flown.
+
+  * Open a full-screen horizon from the attitude indicator InfoBox, with speed,
+    altitude and track tapes #2047.
+
+  * Draw map labels as outlined text, and the menu and zoom buttons as
+    translucent rounded buttons.
+
+  * Fade the snail trail with its age.
+
+  * Speak the average climb while circling, in English, off by default.
+
+  * Show own-ship, Cloud and SkyLines thermals as one marker #3093.
+
+  * Keep the airspace warning at the bottom of the screen.
+
+  * Remember water ballast, crew weight, and bugs when XCSoar is restarted
+    during a flight. Startup asks before restoring and restores after 5 seconds;
+    No keeps the logger crew template and empty ballast. Simulator mode does not
+    ask #1019.
+
+  * Remember QNH and the maximum forecast temperature with that same question.
+
+  * Leave the polar unset until a plane or a device provides one, instead of
+    flying with a built-in glider that was never chosen #3270.
+
+  * Say so when a plane with an invalid polar is loaded, and do not keep the
+    previous plane's polar #3270.
+
+  * Show a solid yellow "No polar" and the GPS status on the lower left of the
+    map while they apply: a solid red "GPS not connected", or a solid yellow
+    "GPS waiting for fix". Warn once when no plane is set up and there is still
+    no polar 30 seconds after the start #3270.
+
+  * Deactivate the current plane from the Planes dialog, which clears its polar
+    #3270.
+
+  * Remember the ATC radial and the current Goto when an unfinished flight is
+    restored; loading or resuming an ordered task clears the Goto, and the
+    automatic takeoff Goto is not kept #2795.
+
+  * Speak the average climb of the last 30 seconds every 30 seconds while
+    circling ("one point five"), in the vertical speed unit; never over a FLARM
+    or airspace warning. English only, off by default (Config → Setup → Audio,
+    "Spoken climb rate").
+
+  * Leave targets farther than 4 km off the small FLARM radar. The radar still
+    opens when something is inside 4 km.
+
+  * Add a ground-side shadow to the artificial horizon line so it stays visible
+    on both sky and ground.
+
+  * Draw the artificial-horizon aircraft reference as a yellow bar and nose,
+    with one pair of yellow dashes fixed beside it and a yellow bank pointer. On
+    the full horizon each has a soft shadow under its lower edge.
+
+  * Open the full-screen horizon when the attitude indicator InfoBox is tapped.
+
+  * Estimate pitch and bank for the artificial horizon in simulator mode and
+    during replay, from the climb angle and the rate of turn, so the horizon
+    does not jump once a second.
+
+  * Show a level horizon with a red cross and a red ribbon with "NO AHRS" in
+    white when no attitude data is available. The attitude indicator InfoBox
+    shows "---" and "NO AHRS" in its comment #2047.
+
+  * Show a speed tape and an altitude tape as a shaded overlay on the
+    full-screen horizon. Speed is indicated airspeed, or ground speed when
+    airspeed is missing. Altitude is the navigation altitude. A missing value is
+    shown as "---".
+
+  * Show the true track on a tape along the top of the full-screen horizon. A
+    missing track is shown as "---".
+
+  * Show whether the aircraft is in flight on the Status Times page.
+
+  * Label the MacCready InfoBox speed-to-fly comment TAS, because that speed is
+    true airspeed. Setup can show it as indicated airspeed.
+
+  * Glide the map when panning with the cursor keys, the same way keyboard zoom
+    moves.
+
+  * Keep buttons from growing an inch tall on a phone that reports a slightly
+    higher screen density. Text stays at that density.
+
+  * Size dialog rows and buttons at least as tall with a mouse as on a touch
+    screen #3021.
+
+  * Turn the Thermal average InfoBox orange when the climb is at or below the
+    risk MacCready, and red when it is below two thirds of that value.
+
+  * Add the traffic list to the QuickMenu, beside FLARM Radar.
+
+  * Show the current operation in full-screen progress dialogs.
+
+  * Fix the progress dialog staying on the light splash colours when Dark mode
+    is on.
+
+  * Fix latitude and longitude displays that showed 60 seconds or minutes after
+    rounding.
+
+  * Fix a long pause after the quick guide while a fine terrain file loads the
+    tiles under the map.
+
+  * Fix shaded terrain drifting off airspace when the map is zoomed far out.
+    Zoomed out to a continent, the colours stay and the slope shading turns off
+    #3449.
+
+  * Keep the terrain colours once a terrain sample covers 180 m, about 105 km
+    across a phone. On a high-resolution display that sample is several pixels.
+    Slope shading then uses a coarser sample at the same contrast, so a view
+    from 153 km out to 400 km keeps its shape and does not turn grey.
+
+  * Fix the thermal band meter spilling down the map when earlier climbs started
+    below the break-off height, its profile reaching above the height actually
+    climbed, and its top line blinking while climbing above the previous high.
+
+  * Keep shaded terrain while panning and fill only the new edge. A north or
+    south pan zoomed out keeps the picture until the view leaves it. A pinch
+    keeps it until the fingers lift.
+
+  * Sign in with a QR code from Connect under Services or from Info → Weather,
+    and approve it on your phone; XCSoar stores no password. Disconnect from the
+    same weather page.
+
+  * Show Copilot as a thermal layer or a vario layer once signed in, with the
+    colour legend. The time bar steps the picture back by 15 minutes and
+    switches between the layers #1403.
+
+  * Load the task declared on WeGlide when XCSoar starts, and declare it to each
+    logger once that logger has a GPS fix; XCSoar waits while the task is still
+    loading. The task file already on the device stays. Upload Flight sends the
+    IGC, also right after a logger download. The pilot name and date of birth
+    settings are gone; the sign-in identifies the pilot.
+
+  * Add a filter on the map Waypoints settings page to choose which waypoint
+    types are drawn. Task waypoints and watched waypoints stay visible.
+
+  * Add a Non-ICAO airports row to that filter. It hides airports whose short
+    name is not four characters.
+
+  * Make each map zoom step the same size, about 1.4 times the distance across
+    the screen. Keys, buttons, swipe, and the mouse wheel all use that step
+    #3555.
+
+  * Let Circling zoom follow the turn being flown. During the climb the scale
+    moves when that circle roughly doubles or halves, plus the wind drift during
+    one turn. Cruise and final glide show two minutes at minimum speed. A zoom
+    by hand holds until the climb ends and can go closer, down to about 100 m.
+
+  * Draw the map scale, the contour spacing, and auto-zoom (with a magnifying
+    glass) on one line, and each part of the line above them (PAN with a
+    four-arrow mark, the page name, an overlay, ballast) as its own rounded
+    label on the lower left, as translucent as a NOTAM label.
+
+  * Show a yellow "Battery low" with a battery symbol on the lower left while
+    the internal battery is below 10% and not charging.
+
+  * Show Sim, with a joystick symbol, and Replay with its speed (Replay 2x) and
+    a circular arrow, on the map scale row when they fit; otherwise they stay
+    white labels at the top of that lower-left stack. Errors sit at the bottom,
+    warnings between.
+
+  * Draw the wind arrow light blue when the wind comes from an external sensor,
+    grey when XCSoar estimated it.
+
+  * Draw the instantaneous wind of an external sensor (Larus) as a second, light
+    green wind arrow next to the average wind.
+
+  * Show own-ship, Cloud, SkyLines, and Thermal Information Map thermals as one
+    marker. A tap shows the source, position, lift and age, and can start a Go
+    To. Markers within a kilometre keep the newer one #3093.
+
+  * Draw own-ship, Cloud, and SkyLines wave lines from one list #3094.
+
+  * Add an Imhof Atlas lite terrain colour ramp: the Imhof Atlas colours from
+    500 m up, with lighter colours below that.
+
+  * Add a Trail fade setting (Map, Elements, off by default) that fades the
+    trail every minute of its age, down to 30 % opacity, while circling or
+    always.
+
+  * Span the vario trail's colours over its readings without the 5 % strongest
+    lift and sink, so a gust spike does not take the brightest colours.
+
+  * Draw map labels that are not a warning colour as black outlined text with a
+    white ring, icons included. Coloured warnings keep their fill.
+
+  * Draw the menu, QuickMenu and zoom buttons as translucent rounded buttons
+    with a light shadow.
+
+  * Place zoom at the bottom of the map when all four overlay buttons are on, so
+    they stay clear of the final glide bar.
+
+  * Fix the value labels on the vario bar and the final glide bar overlapping
+    those bars.
+
+  * Fix the kinked and doubled snail trail while circling with Trail drift on
+    #3027.
+
+  * Show the bottom airspace warning in bold, white on the red Inside fill.
+
+  * Keep the airspace warning banner at the bottom edge of the screen on the
+    map, with the menu open and over a dialog, instead of changing places; the
+    InfoBoxes, the map and the menu move up above it while it is shown.
+
+  * Open the list of map elements at a touched location on the airspace drawn
+    there: the smallest one, such as the CTR inside a TMA, unless a waypoint is
+    there.
+
+  * Show when an OpenAir airspace is active from its activation times #2520.
+
+  * Let a keyboard or remote stick pick an airspace warning banner button:
+    Escape on the map highlights it, Left and Right move the highlight, and
+    Enter presses it. The clearance list's Revoke button and the task advance
+    and MAT turn point questions work the same way; Escape goes from the banner
+    to the question and then back to the map #3499.
+
+  * Preserve altitudes below mean sea level when loading OpenAir files.
+
+  * Sign in to SoaringScoring from Services and load the contest task from its
+    task manager page, shown while signed in. Upload Flight sends the IGC, and
+    Automatic Upload asks after a logger download. The pilot approves a code on
+    the phone; XCSoar stores no API key #3347.
+
+  * Scan task QR codes with the camera on iOS, like on Android.
+
+  * Fix the task advance and MAT turn point questions disappearing for good when
+    switching pages or panning; they now stay shown, above the cross section or
+    weather controls of the page.
+
+  * Fix the arm question staying up after the glider has left the start area; it
+    now says "In start area, arm start when ready". In an AAT area it says "In
+    area, arm turn when ready", and after leaving the area without arming "Area
+    reached, arm turn when ready".
+
+  * Add an ACD Manage dialog for software version, available radio, transponder
+    and altitude functions, and supported radio and audio settings; unsent edits
+    are kept if a save fails.
+
+  * Fix a FLARM or Flytec flight log that started at 23:00 so the recorded time
+    wraps at midnight instead of jumping to 15:00.
+
+  * Fix coordinates sent with 60 minutes to FLARM, Altair, CAI302 and LXNAV.
+
+  * Fix a Volkslogger download whose security record gained an extra group when
+    the flight data already ended on a three-byte boundary.
+
+  * Send the position to the Open Glider Network through the XCSoar Cloud, so it
+    joins the OGN track of the FLARM where no receiver hears it; off by default
+    (Config → Services → XCSoar Cloud, "Send to OGN"), and only with a connected
+    FLARM that is not set to privacy or no tracking #1282.
+
+  * Accept lowercase teammate codes and explain the format when a code is
+    invalid.
+
+  * Send live tracks to LiveTrack24 again over its current interface. Positions
+    are only sent with a LiveTrack24 account, at most every 5 seconds; the pilot
+    chooses who can see the track, and the server choice is gone #3467.
+
+  * Ask after landing how the flight ended and report the answer to LiveTrack24
+    with the end of the track: Everything OK, need retrieve, or three kinds of
+    help. The "Ask for the end-of-flight status" setting in the LiveTrack24
+    configuration turns the question off; then "Everything OK" is reported
+    without asking #199.
+
+  * Show XCSoar Cloud and OGN traffic on the ground and in the simulator, for
+    the place the map is showing, every 5 seconds, without uploading a track.
+
+  * SkyLines: while offline, queue one position every 25 seconds, instead of
+    saving an irregular trail #3516.
+
+  * XCSoar Cloud: keep a track from stepping backward when an older position
+    arrives after a newer one, and send the time with Cloud traffic #3518.
+
+  * SkyLines and XCSoar Cloud: on a mobile network without IPv6, use the
+    server's IPv4 address, so tracking and Cloud traffic are not lost without a
+    message.
+
+  * Add a "Startup mode" setting (Setup → Language, Input) to always start in
+    fly or simulator mode instead of answering the Fly / Simulator prompt on
+    every start. The choice is stored per device, not in the profile, so it
+    applies to all profiles #2859.
+
+  * Add seek to a chosen flight minute or to the next circling or cruise phase,
+    showing progress and allowing cancellation.
+
+  * Skip 10 minutes instead of fast-forwarding (+10' button) #933.
+
+  * Draw the rotate suggestion with the same button style as the map overlay
+    buttons.
+
+  * Hold the launcher icon to start in Fly or Simulator mode, or to open the
+    data directory in the file manager.
+
+  * Open an IGC file in replay, in simulator mode at 6x.
+
+  * Add Share to Export flights so selected IGC and NMEA files can be sent with
+    the phone's share sheet (Nearby Share, Drive, mail, and so on).
+
+  * Show the Export flights Share button as the Android share mark.
+
+  * Let file sync apps open the XCSoar data folder through the Android folder
+    picker, also when it is under Android/data.
+
+  * Keep XCSoar from hanging when it stops an IOIO connection, and ignore
+    unexpected messages from the board instead of failing.
+
+  * Reconnect a USB serial device that was unplugged and plugged in again;
+    XCSoar kept reporting "USB serial device not found" until it was restarted
+    #3450.
+
+  * Reconnect a USB serial device that sends no valid data for 10 seconds, for
+    example after a knock on the USB plug, instead of only when it is unplugged.
+    Devices that may stay silent, such as radios, are left out #3346.
+
+  * List thermal hotspots in the waypoint type editor. A CUP file has no style
+    for them, so saving the file stores them as turnpoints #3529.
+
+  * Enter password punctuation with the on-screen #+= key or HighScore controls,
+    and type directly in HighScore with an attached keyboard.
+
+  * Mark the on-screen space key with the space symbol.
+
+  * Blink the text cursor while entering text; it stays steady on e-paper.
+
+  * Follow the dialog theme and frame in the text-entry field, including dark
+    mode.
+
+  * Remember checklist checkbox ticks when an unfinished flight is restored;
+    choosing a different checklist file, or editing a page's text, clears the
+    ticks for that file or page #2536.
+
+  * Apply Configuration changes without restarting XCSoar. This covers Warning
+    time, Acknowledge time, Text size, Display resolution, GR average period,
+    Events, and Log book #3392.
+
+  * Keep a page added from a weather overlay when Pages setup or Configuration
+    is closed.
+
+  * Keep the RASP and XC Therm time control after Pages setup.
+
+  * Say why SkySight does not load when the server rejects the login (wrong
+    e-mail or password, subscription not active, too many devices) instead of
+    "Loading SkySight catalog..." #2860.
+
+  * Fix the selected row in Map elements at this location using black text in
+    light mode.
+
+  * Add an option on Site files to download newer copies of files already on the
+    device when XCSoar starts. The progress bar shows the download, and a
+    message reports when files were updated. A download that finishes in flight
+    is loaded at the next start #417.
+
+  * Load a File Manager update of a file selected in Site files without
+    restarting. This covers the map, waypoints, airspace, RASP, FLARMNet, the
+    checklist, and the input file #1115 #3092.
+
+  * Reject a damaged backup instead of restoring it as a success with later
+    files missing.
+
+  * Use the data directory above profiles/ when a profile from another location
+    is selected. The profile folder itself was used, so the maps and waypoints
+    there were not found.
+
+  * Keep later downloads going when one is cancelled just as it finishes. The
+    next download stopped until XCSoar was restarted.
+
+  * Keep a removed User repositories entry's files from showing under the next
+    entry in the File Manager.
+
+  * Add signed AppImages for x86_64, aarch64 and 32-bit ARM, and Fedora and
+    openSUSE packages. Download them from the Open Build Service #3522.
+
+ -- Philipp Wollschlegel <folken@kabelsalat.ch>  Sun, 06 Dec 2026 16:54:10 +0100
 
 xcsoar (7.46.1) unstable; urgency=low
 
