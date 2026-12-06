@@ -59,6 +59,10 @@
 #include "ui/event/KeyCode.hpp"
 #include "ui/event/Queue.hpp"
 
+#ifdef HAVE_SOFTWARE_INSTALL
+#include "Dialogs/SoftwareInstall.hpp"
+#endif
+
 #ifdef HAVE_STORAGE_SOFTWARE_INSTALL
 #include "Dialogs/SoftwareUpdate.hpp"
 #endif
@@ -904,6 +908,10 @@ MainWindow::InitialiseStorage() noexcept
   storage_event_adapter_ = std::make_unique<Adapter>(*this);
   backend_components->storage_manager->AddEventListener(
     *storage_event_adapter_);
+
+#ifdef HAVE_SOFTWARE_INSTALL
+  DeleteStagedSoftware();
+#endif
 
   /* this first layout may have been calculated before the system had
      applied the window flags we asked for at creation time */

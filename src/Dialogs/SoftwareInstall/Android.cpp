@@ -133,6 +133,14 @@ InstallApk(Path apk, std::optional<VersionNumber> announced)
                    _("Software Update"), install, false);
 }
 
+void
+DeleteStagedSoftware() noexcept
+try {
+  File::Delete(GetStagedApkPath());
+} catch (...) {
+  LogError(std::current_exception(), "Failed to delete the staged APK");
+}
+
 bool
 CanInstallSoftware(const SoftwareRecord &record) noexcept
 {

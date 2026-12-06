@@ -114,6 +114,12 @@ CheckSignature(const SoftwareRecord &record)
                         MB_YESNO | MB_ICONWARNING) == IDYES;
 }
 
+void
+DeleteStagedSoftware() noexcept
+{
+  File::Delete(Path{STAGED});
+}
+
 /**
  * Is a KoboRoot.tgz already waiting for the restart, e.g. after
  * "Not Now", or from another tool?  Replacing it would lose that

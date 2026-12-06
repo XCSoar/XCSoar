@@ -80,6 +80,13 @@ CanInstallSoftware(const SoftwareRecord &record) noexcept;
 bool
 InstallSoftware(const SoftwareRecord &record);
 
+/**
+ * Delete a package which an installation interrupted by a crash or a
+ * power loss has left behind.  Called once at startup.
+ */
+void
+DeleteStagedSoftware() noexcept;
+
 #ifdef HAVE_STORAGE_SOFTWARE_INSTALL
 
 /*
