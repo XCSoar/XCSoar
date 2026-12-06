@@ -145,7 +145,6 @@ DeclaredStartup::OnNotify() noexcept
   }
 
   if (!downloaded) {
-    LogFmt("WeGlide: no declared task");
     MaybeArm();
     return;
   }
@@ -159,7 +158,6 @@ DeclaredStartup::OnNotify() noexcept
 
   auto &manager = *backend_components->protected_task_manager;
   if (manager.GetCommitSerial() != commit_serial) {
-    LogFmt("WeGlide: declared task left inactive");
     downloaded.reset();
     return;
   }
@@ -172,7 +170,6 @@ DeclaredStartup::OnNotify() noexcept
   }
 
   if (manager.GetCommitSerial() != commit_serial) {
-    LogFmt("WeGlide: declared task left inactive");
     downloaded.reset();
     return;
   }
