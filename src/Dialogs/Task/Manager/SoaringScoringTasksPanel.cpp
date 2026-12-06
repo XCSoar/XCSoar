@@ -69,7 +69,7 @@ public:
 
   void CreateButtons(ButtonPanel &panel) noexcept {
     load_button = panel.Add(_("Load"), [this]() { LoadTask(); });
-    panel.Add(_("Refresh"), [this]() { ReloadList(); });
+    panel.AddSymbol(SymbolRenderer::Icon::REFRESH, [this]() { ReloadList(); });
     panel.EnableCursorSelection();
   }
 

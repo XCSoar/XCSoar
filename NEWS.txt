@@ -1,4 +1,9 @@
 Version 7.48 - not yet released
+* dialogs
+  - use one button to start or stop replay
+  - use icons for port monitor pause and resume and for refreshing the
+    WeGlide and SoaringScoring task lists
+  - add icons next to Filter, Export and Choose location
 
 Version 7.47 - 2026-12-06
 * highlights
