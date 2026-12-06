@@ -13,6 +13,7 @@
 #include "Language/Language.hpp"
 #include "Repository/FileRepository.hpp"
 #include "Storage/StorageDevice.hpp"
+#include "UIActions.hpp"
 #include "UIGlobals.hpp"
 #include "Update/AppImage/AppImage.hpp"
 #include "Update/AppImage/Signature.hpp"
@@ -151,9 +152,16 @@ InstallAppImage(const SoftwareRecord &record, Path target)
 static void
 ShowInstalled() noexcept
 {
-  ShowMessageBox(_("The new version starts the next time you "
-                   "start XCSoar."),
-                 _("Software Update"), MB_OK | MB_ICONINFORMATION);
+  const MessageBoxButton buttons[]{
+    {_("Restart"), IDYES},
+    {_("Not Now"), IDCANCEL},
+  };
+
+  /* the pilot may have taken off while this was open */
+  if (ShowMessageBox(_("The new version starts after a restart."),
+                     _("Software Update"), buttons) == IDYES &&
+      !RefuseSoftwareInstallInFlight())
+    UIActions::Exit(UIActions::ExitAction::RESTART_APPIMAGE);
 }
 
 bool

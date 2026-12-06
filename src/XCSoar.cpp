@@ -34,8 +34,10 @@
 #include "util/PrintException.hxx"
 #include "UIActions.hpp"
 #include "Hardware/SystemPower.hpp"
+#include "system/Process.hpp"
 
 #include <cstdio>
+#include <cstdlib>
 
 #ifdef ENABLE_SDL
 #ifdef SDL_MAIN_HANDLED
@@ -156,6 +158,18 @@ try {
 
   case UIActions::ExitAction::POWER_OFF:
     power_action_succeeded = SystemPower::PowerOff();
+    break;
+
+  case UIActions::ExitAction::RESTART_APPIMAGE:
+#ifdef HAVE_POSIX
+    /* a new process: the AppImage runtime which started this one
+       still has the replaced image mounted */
+    if (char *appimage = std::getenv("APPIMAGE")) {
+      argv[0] = appimage;
+      power_action_succeeded = Start(argv);
+    } else
+#endif
+      power_action_succeeded = false;
     break;
 
   case UIActions::ExitAction::NONE:

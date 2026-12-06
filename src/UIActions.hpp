@@ -15,6 +15,9 @@ namespace UIActions {
     QUIT,
     REBOOT,
     POWER_OFF,
+    /** start the replaced AppImage ($APPIMAGE) again, with the same
+        options */
+    RESTART_APPIMAGE,
   };
 
   void SignalShutdown(bool force);

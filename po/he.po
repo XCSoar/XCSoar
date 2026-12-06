@@ -12899,9 +12899,6 @@ msgstr ""
 msgid "Install"
 msgstr ""
 
-msgid "The new version starts the next time you start XCSoar."
-msgstr ""
-
 msgid "This AppImage is not signed by the XCSoar project. Install it anyway?"
 msgstr ""
 
