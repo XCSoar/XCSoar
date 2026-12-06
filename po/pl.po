@@ -12813,69 +12813,69 @@ msgstr ""
 #, no-c-format
 msgctxt "Observation"
 msgid "XCSoar"
-msgstr ""
+msgstr "XCSoar"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "Cloud"
-msgstr ""
+msgstr "Cloud"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "SkyLines"
-msgstr ""
+msgstr "SkyLines"
 
 #, c-format
 msgid "%s ago"
-msgstr ""
+msgstr "%s temu"
 
 msgid "At startup, download a newer copy of each file already on this device. The progress bar shows the download."
-msgstr ""
+msgstr "Przy starcie pobiera nowszą kopię każdego pliku, który już jest na tym urządzeniu. Pasek postępu pokazuje pobieranie."
 
 msgid "Data files have been updated"
-msgstr ""
+msgstr "Pliki danych zostały zaktualizowane"
 
 msgid "No current contest entry."
-msgstr ""
+msgstr "Brak bieżącego zgłoszenia do zawodów."
 
 
 msgid "Sign-in was denied."
-msgstr ""
+msgstr "Logowanie zostało odrzucone."
 
 msgid "Unfinished flight detected. Restore flight settings?"
-msgstr ""
+msgstr "Wykryto niedokończony lot. Przywrócić ustawienia lotu?"
 
 msgid "Sharing is not available."
-msgstr ""
+msgstr "Udostępnianie jest niedostępne."
 
 #, no-c-format
 msgctxt "Button"
 msgid "Share"
-msgstr ""
+msgstr "Udostępnij"
 
 msgid "Source"
-msgstr ""
+msgstr "Źródło"
 
 msgid "Starts"
-msgstr ""
+msgstr "Początek"
 
 msgid "undefined"
-msgstr ""
+msgstr "nieokreślony"
 
 msgid "Ends"
-msgstr ""
+msgstr "Koniec"
 
 msgid "active"
-msgstr ""
+msgstr "aktywna"
 
 msgid "inactive"
-msgstr ""
+msgstr "nieaktywna"
 
 msgid ", dismissed"
-msgstr ""
+msgstr ", potwierdzona"
 
 msgid ", enabled"
-msgstr ""
+msgstr ", włączona"
 
 #, c-format
 msgid "Do you want to upload this flight to %s?"
@@ -12887,7 +12887,7 @@ msgstr "Na %s można przesyłać tylko pliki .igc."
 
 #, c-format
 msgid "Sign in from Services, %s."
-msgstr ""
+msgstr "Zaloguj się w Usługach, %s."
 
 #, c-format
 msgid "Asks whether to upload flight to %s, after flight is downloaded from external logger."
@@ -12895,10 +12895,10 @@ msgstr "Zapytanie o przesłanie lotu do %s po jego pobraniu z zewnętrznego loge
 
 #, no-c-format
 msgid "Altitude above mean sea level reported by the GPS. Tap to open the altitude panel. In simulation mode that panel can change this altitude."
-msgstr ""
+msgstr "Wysokość nad średnim poziomem morza według GPS. Dotknięcie otwiera panel wysokości. W symulacji ten panel może zmienić tę wysokość."
 
 msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Hold Enter, or press it twice without moving, to choose a different InfoBox for that position."
-msgstr ""
+msgstr "Enter bierze wybrany InfoBox, klawisze kursora go przesuwają, a ponowny Enter odkłada. Przytrzymaj Enter albo naciśnij dwa razy bez ruchu, aby wybrać inny InfoBox na tę pozycję."
 
 
 msgid "Point the camera at a task QR code"
@@ -12921,7 +12921,7 @@ msgstr "Aparat nie nadaje się do użycia"
 
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
-msgstr ""
+msgstr "Pokaż prędkość do lotu jako prędkość przyrządową."
 
 msgid "wrong email or password"
 msgstr "nieprawidłowy e-mail lub hasło"
@@ -12936,67 +12936,67 @@ msgid "login rejected:"
 msgstr "logowanie odrzucone:"
 
 msgid "Deactivate"
-msgstr ""
+msgstr "Dezaktywuj"
 
 msgid "Deactivate the current plane?"
-msgstr ""
+msgstr "Dezaktywować bieżący szybowiec?"
 
 msgid "Enter three to five ASCII letters or digits. Leave the code empty to clear it."
-msgstr ""
+msgstr "Wpisz od trzech do pięciu liter lub cyfr ASCII. Zostaw kod pusty, aby go skasować."
 
 msgid "[DEL]"
-msgstr ""
+msgstr "[USUŃ]"
 
 msgid "Spoken climb rate"
-msgstr ""
+msgstr "Mówione noszenie"
 
 msgid "While circling, speak the average climb of the last 30 seconds every 30 seconds: \"one point five\"."
-msgstr ""
+msgstr "W krążeniu co 30 sekund wypowiada średnie noszenie z ostatnich 30 sekund: \"one point five\"."
 
 msgid "Trail fade"
-msgstr ""
+msgstr "Wygaszanie śladu"
 
 msgid "Fades the snail trail with its age, a step every minute, so its most recent part stands out."
-msgstr ""
+msgstr "Wygasza ślad z wiekiem, o stopień na minutę, aby najnowsza część była wyraźna."
 
 msgid "The whole trail is drawn at full strength."
-msgstr ""
+msgstr "Cały ślad jest rysowany pełną mocą."
 
 msgid "In circling mode, the trail fades with its age, so the last circles stand out."
-msgstr ""
+msgstr "W krążeniu ślad wygasa z wiekiem, aby ostatnie kręgi były wyraźne."
 
 msgid "Always"
-msgstr ""
+msgstr "Zawsze"
 
 msgid "The trail fades with its age, also in cruise."
-msgstr ""
+msgstr "Ślad wygasa z wiekiem także na przelocie."
 
 msgid "Seek"
-msgstr ""
+msgstr "Skocz"
 
 msgid "Flight min"
-msgstr ""
+msgstr "Min lotu"
 
 msgid "Position in the flight to jump to, in minutes since the recording started."
-msgstr ""
+msgstr "Pozycja w locie, do której skoczyć, w minutach od początku zapisu."
 
 msgid "Replay is not active."
-msgstr ""
+msgstr "Odtwarzanie nie jest aktywne."
 
 msgid "Could not seek replay."
-msgstr ""
+msgstr "Nie udało się skoczyć w odtwarzaniu."
 
 msgid "No further circling phase found."
-msgstr ""
+msgstr "Nie znaleziono kolejnej fazy krążenia."
 
 msgid "No further cruise phase found."
-msgstr ""
+msgstr "Nie znaleziono kolejnej fazy przelotu."
 
 msgid "+10'"
-msgstr ""
+msgstr "+10'"
 
 msgid "Sim"
-msgstr ""
+msgstr "Sim"
 
 #, no-c-format
 msgid "Public"
@@ -13021,40 +13021,40 @@ msgstr "Twoje konto LiveTrack24. Bez konta pozycja nie jest wysyłana."
 msgid "Who can see your track on LiveTrack24."
 msgstr "Kto może zobaczyć twój ślad w LiveTrack24."
 msgid "Everything OK"
-msgstr ""
+msgstr "Wszystko w porządku"
 msgid "Need retrieve"
-msgstr ""
+msgstr "Potrzebny zbiór"
 msgid "HELP needed"
-msgstr ""
+msgstr "POTRZEBNA POMOC"
 msgid "HELP needed, maybe something broken"
-msgstr ""
+msgstr "POTRZEBNA POMOC, może coś uszkodzone"
 msgid "HELP, SERIOUS INJURY"
-msgstr ""
+msgstr "POMOC, POWAŻNE OBRAŻENIA"
 msgid "How did the flight end?"
-msgstr ""
+msgstr "Jak zakończył się lot?"
 msgid "Ask for the end-of-flight status"
-msgstr ""
+msgstr "Pytaj o stan na końcu lotu"
 msgid "After landing, ask how the flight ended and report the answer to LiveTrack24 (as the LiveTracker24 trackers do with their buttons).  When disabled, \"Everything OK\" is reported without asking."
-msgstr ""
+msgstr "Po lądowaniu pyta, jak zakończył się lot, i wysyła odpowiedź do LiveTrack24 (jak przyciski trackerów LiveTracker24). Gdy wyłączone, bez pytania wysyłane jest \"Wszystko w porządku\"."
 #, c-format
 msgid "When XCSoar starts, download the task declared on %s and set it as the active task. The task file stored on this device is kept."
-msgstr ""
+msgstr "Przy starcie XCSoar pobiera zadanie zadeklarowane w %s i ustawia je jako aktywne zadanie. Plik zadania zapisany na tym urządzeniu zostaje."
 
 #, c-format
 msgid "Downloaded the task declared on %s."
-msgstr ""
+msgstr "Pobrano zadanie zadeklarowane w %s."
 
 #, c-format
 msgid "Downloaded task \"%s\" declared on %s."
-msgstr ""
+msgstr "Pobrano zadanie \"%s\" zadeklarowane w %s."
 
 msgid "Auto declare"
-msgstr ""
+msgstr "Deklaruj automatycznie"
 
 msgid "When XCSoar starts, declare the active task to each logger once that logger is connected and has a GPS fix. XCSoar waits until a Download Declaration has finished."
-msgstr ""
+msgstr "Przy starcie XCSoar deklaruje aktywne zadanie każdemu loggerowi, gdy tylko jest połączony i ma fix GPS. XCSoar czeka, aż skończy się „Pobierz deklarację“."
 msgid "Could not activate the downloaded task."
-msgstr ""
+msgstr "Nie udało się aktywować pobranego zadania."
 msgid "Free"
 msgstr ""
 msgid "Free (4 TP)"

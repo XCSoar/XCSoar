@@ -12674,69 +12674,69 @@ msgstr ""
 #, no-c-format
 msgctxt "Observation"
 msgid "XCSoar"
-msgstr ""
+msgstr "XCSoar"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "Cloud"
-msgstr ""
+msgstr "Cloud"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "SkyLines"
-msgstr ""
+msgstr "SkyLines"
 
 #, c-format
 msgid "%s ago"
-msgstr ""
+msgstr "för %s sedan"
 
 msgid "At startup, download a newer copy of each file already on this device. The progress bar shows the download."
-msgstr ""
+msgstr "Vid start hämtas en nyare kopia av varje fil som redan finns på den här enheten. Förloppsindikatorn visar hämtningen."
 
 msgid "Data files have been updated"
-msgstr ""
+msgstr "Datafilerna har uppdaterats"
 
 msgid "No current contest entry."
-msgstr ""
+msgstr "Ingen aktuell tävlingsanmälan."
 
 
 msgid "Sign-in was denied."
-msgstr ""
+msgstr "Inloggningen nekades."
 
 msgid "Unfinished flight detected. Restore flight settings?"
-msgstr ""
+msgstr "Oavslutad flygning hittades. Återställ flyginställningarna?"
 
 msgid "Sharing is not available."
-msgstr ""
+msgstr "Delning är inte tillgänglig."
 
 #, no-c-format
 msgctxt "Button"
 msgid "Share"
-msgstr ""
+msgstr "Dela"
 
 msgid "Source"
-msgstr ""
+msgstr "Källa"
 
 msgid "Starts"
-msgstr ""
+msgstr "Börjar"
 
 msgid "undefined"
-msgstr ""
+msgstr "odefinierad"
 
 msgid "Ends"
-msgstr ""
+msgstr "Slutar"
 
 msgid "active"
-msgstr ""
+msgstr "aktiv"
 
 msgid "inactive"
-msgstr ""
+msgstr "inaktiv"
 
 msgid ", dismissed"
-msgstr ""
+msgstr ", kvitterad"
 
 msgid ", enabled"
-msgstr ""
+msgstr ", påslagen"
 
 #, c-format
 msgid "Do you want to upload this flight to %s?"
@@ -12748,7 +12748,7 @@ msgstr "Endast .igc-filer kan laddas upp till %s."
 
 #, c-format
 msgid "Sign in from Services, %s."
-msgstr ""
+msgstr "Logga in via Tjänster, %s."
 
 #, c-format
 msgid "Asks whether to upload flight to %s, after flight is downloaded from external logger."
@@ -12756,10 +12756,10 @@ msgstr "Frågar om flödet ska laddas upp till %s efter att det har laddats ner 
 
 #, no-c-format
 msgid "Altitude above mean sea level reported by the GPS. Tap to open the altitude panel. In simulation mode that panel can change this altitude."
-msgstr ""
+msgstr "Höjd över havets medelnivå enligt GPS. Tryck för att öppna höjdpanelen. I simulatorn kan den panelen ändra den här höjden."
 
 msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Hold Enter, or press it twice without moving, to choose a different InfoBox for that position."
-msgstr ""
+msgstr "Enter tar den valda InfoBoxen, piltangenterna flyttar den och Enter igen släpper den. Håll Enter, eller tryck två gånger utan att flytta, för att välja en annan InfoBox för den platsen."
 
 
 msgid "Point the camera at a task QR code"
@@ -12782,7 +12782,7 @@ msgstr "Kameran går inte att använda"
 
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
-msgstr ""
+msgstr "Visa fart att flyga som indikerad fart."
 
 msgid "wrong email or password"
 msgstr "fel e-post eller lösenord"
@@ -12797,67 +12797,67 @@ msgid "login rejected:"
 msgstr "inloggning nekad:"
 
 msgid "Deactivate"
-msgstr ""
+msgstr "Inaktivera"
 
 msgid "Deactivate the current plane?"
-msgstr ""
+msgstr "Inaktivera det aktuella flygplanet?"
 
 msgid "Enter three to five ASCII letters or digits. Leave the code empty to clear it."
-msgstr ""
+msgstr "Ange tre till fem ASCII-bokstäver eller siffror. Lämna koden tom för att radera den."
 
 msgid "[DEL]"
-msgstr ""
+msgstr "[RADERA]"
 
 msgid "Spoken climb rate"
-msgstr ""
+msgstr "Uppläst stig"
 
 msgid "While circling, speak the average climb of the last 30 seconds every 30 seconds: \"one point five\"."
-msgstr ""
+msgstr "Vid kurvning sägs den genomsnittliga stigningen de senaste 30 sekunderna var 30:e sekund: \"one point five\"."
 
 msgid "Trail fade"
-msgstr ""
+msgstr "Spår som tonar"
 
 msgid "Fades the snail trail with its age, a step every minute, so its most recent part stands out."
-msgstr ""
+msgstr "Tonar spåret med åldern, ett steg per minut, så att den senaste delen syns tydligt."
 
 msgid "The whole trail is drawn at full strength."
-msgstr ""
+msgstr "Hela spåret ritas med full styrka."
 
 msgid "In circling mode, the trail fades with its age, so the last circles stand out."
-msgstr ""
+msgstr "Vid kurvning tonar spåret med åldern, så att de senaste varven syns tydligt."
 
 msgid "Always"
-msgstr ""
+msgstr "Alltid"
 
 msgid "The trail fades with its age, also in cruise."
-msgstr ""
+msgstr "Spåret tonar med åldern, även i glidflykt."
 
 msgid "Seek"
-msgstr ""
+msgstr "Hoppa till"
 
 msgid "Flight min"
-msgstr ""
+msgstr "Flygmin"
 
 msgid "Position in the flight to jump to, in minutes since the recording started."
-msgstr ""
+msgstr "Position i flygningen att hoppa till, i minuter sedan inspelningen började."
 
 msgid "Replay is not active."
-msgstr ""
+msgstr "Uppspelningen är inte aktiv."
 
 msgid "Could not seek replay."
-msgstr ""
+msgstr "Kunde inte hoppa i uppspelningen."
 
 msgid "No further circling phase found."
-msgstr ""
+msgstr "Ingen ytterligare kurvningsfas hittades."
 
 msgid "No further cruise phase found."
-msgstr ""
+msgstr "Ingen ytterligare glidfas hittades."
 
 msgid "+10'"
-msgstr ""
+msgstr "+10'"
 
 msgid "Sim"
-msgstr ""
+msgstr "Sim"
 
 #, no-c-format
 msgid "Public"
@@ -12882,40 +12882,40 @@ msgstr "Ditt LiveTrack24-konto. Utan konto skickas ingen position."
 msgid "Who can see your track on LiveTrack24."
 msgstr "Vem som kan se ditt spår på LiveTrack24."
 msgid "Everything OK"
-msgstr ""
+msgstr "Allt är okej"
 msgid "Need retrieve"
-msgstr ""
+msgstr "Hämtning behövs"
 msgid "HELP needed"
-msgstr ""
+msgstr "HJÄLP behövs"
 msgid "HELP needed, maybe something broken"
-msgstr ""
+msgstr "HJÄLP behövs, kanske något trasigt"
 msgid "HELP, SERIOUS INJURY"
-msgstr ""
+msgstr "HJÄLP, ALLVARLIG SKADA"
 msgid "How did the flight end?"
-msgstr ""
+msgstr "Hur slutade flygningen?"
 msgid "Ask for the end-of-flight status"
-msgstr ""
+msgstr "Fråga efter status vid flygningens slut"
 msgid "After landing, ask how the flight ended and report the answer to LiveTrack24 (as the LiveTracker24 trackers do with their buttons).  When disabled, \"Everything OK\" is reported without asking."
-msgstr ""
+msgstr "Efter landning frågas hur flygningen slutade och svaret skickas till LiveTrack24 (som knapparna på LiveTracker24-enheterna). Avstängt skickas \"Allt är okej\" utan att fråga."
 #, c-format
 msgid "When XCSoar starts, download the task declared on %s and set it as the active task. The task file stored on this device is kept."
-msgstr ""
+msgstr "När XCSoar startar hämtas uppgiften som deklarerats på %s och sätts som aktiv uppgift. Uppgiftsfilen som finns på den här enheten behålls."
 
 #, c-format
 msgid "Downloaded the task declared on %s."
-msgstr ""
+msgstr "Uppgiften som deklarerats på %s har hämtats."
 
 #, c-format
 msgid "Downloaded task \"%s\" declared on %s."
-msgstr ""
+msgstr "Uppgift \"%s\", deklarerad på %s, har hämtats."
 
 msgid "Auto declare"
-msgstr ""
+msgstr "Deklarera automatiskt"
 
 msgid "When XCSoar starts, declare the active task to each logger once that logger is connected and has a GPS fix. XCSoar waits until a Download Declaration has finished."
-msgstr ""
+msgstr "När XCSoar startar deklareras den aktiva uppgiften till varje logger så snart den är ansluten och har en GPS-fix. XCSoar väntar tills „Ladda ner deklaration“ är klar."
 msgid "Could not activate the downloaded task."
-msgstr ""
+msgstr "Den hämtade uppgiften kunde inte aktiveras."
 msgid "Free"
 msgstr ""
 msgid "Free (4 TP)"
