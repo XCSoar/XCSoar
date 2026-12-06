@@ -112,6 +112,13 @@ UpdateConfigPanel::Prepare(ContainerWindow &parent,
 
   /* only now that the "Download and install" row exists */
   UpdateAvailable();
+
+#ifdef HAVE_STORAGE_SOFTWARE_INSTALL
+  if (CanInstallSoftwareFromFile())
+    AddButton(_("Install from file"), []{
+      InstallSoftwareFromFile();
+    });
+#endif
 }
 
 bool

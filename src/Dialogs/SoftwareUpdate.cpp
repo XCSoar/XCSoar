@@ -40,12 +40,16 @@
 #include "Job/Async.hpp"
 #include "Job/Job.hpp"
 #include "Operation/Operation.hpp"
+#include "Dialogs/ComboPicker.hpp"
 #include "Dialogs/JobDialog.hpp"
+#include "Form/DataField/ComboList.hpp"
 #include "Storage/StorageEvents.hpp"
 #include "Storage/StorageManager.hpp"
 #include "ui/event/Notify.hpp"
 
+#include <algorithm>
 #include <memory>
+#include <string>
 #include <vector>
 #endif
 
@@ -424,6 +428,107 @@ CopyStoragePackage(const StorageDevice &device, Path name, Path path)
 
 namespace {
 
+/**
+ * Lists the packages in a folder and its sub-folders.  The search is
+ * bounded: a full USB stick has thousands of files, and on Android
+ * each folder is a query of the Storage Access Framework.
+ */
+struct ListPackagesJob final : Job {
+  static constexpr unsigned MAX_DEPTH = 3, MAX_ENTRIES = 2000;
+
+  const StorageDevice &folder;
+
+  /** paths relative to the folder */
+  std::vector<std::string> names;
+
+  unsigned n_entries = 0;
+
+  explicit ListPackagesJob(const StorageDevice &_folder) noexcept
+    :folder(_folder) {}
+
+  void Run(OperationEnvironment &env) override {
+    List({}, 0, env);
+    std::sort(names.begin(), names.end());
+  }
+
+private:
+  void List(const std::string &directory, unsigned depth,
+            OperationEnvironment &env) {
+    for (const auto &entry : folder.ListEntries(Path{directory.c_str()})) {
+      if (env.IsCancelled() || ++n_entries > MAX_ENTRIES)
+        return;
+
+      /* hidden, e.g. a trash folder */
+      if (entry.name.starts_with('.'))
+        continue;
+
+      const auto path = directory.empty()
+        ? entry.name
+        : directory + '/' + entry.name;
+
+      if (!entry.is_directory) {
+        /* refuse a huge file before copying it */
+        if (IsSoftwarePackageFile(entry.name) && entry.size &&
+            *entry.size <= MAX_SOFTWARE_PACKAGE_SIZE)
+          names.push_back(path);
+      } else if (depth < MAX_DEPTH)
+        List(path, depth + 1, env);
+    }
+  }
+};
+
+} // anonymous namespace
+
+void
+ShowSoftwareFolder(const StorageDevice &folder) noexcept
+try {
+  ListPackagesJob list{folder};
+  if (!JobDialog(UIGlobals::GetMainWindow(), UIGlobals::GetDialogLook(),
+                 _("Software Update"), list, true))
+    return;
+
+  if (list.names.empty()) {
+    ShowMessageBox(_("No XCSoar package was found in this folder."),
+                   _("Software Update"), MB_OK | MB_ICONINFORMATION);
+    return;
+  }
+
+  ComboList combo;
+  for (const auto &name : list.names)
+    combo.Append(name.c_str());
+
+  const int i = ComboPicker(_("Install from file"), combo);
+  if (i < 0)
+    return;
+
+  RunSoftwareInstall([&]{
+    InstallStoragePackage(folder, list.names[i]);
+  });
+} catch (...) {
+  ShowError(std::current_exception(), _("Software Update"));
+}
+
+bool
+CanInstallSoftwareFromFile() noexcept
+{
+  return IsSoftwareUpdateSupported() && CanInstallFromStorage();
+}
+
+void
+InstallSoftwareFromFile() noexcept
+{
+  if (RefuseSoftwareInstallInFlight())
+    return;
+
+  try {
+    ChooseSoftwarePackage();
+  } catch (...) {
+    ShowError(std::current_exception(), _("Software Update"));
+  }
+}
+
+namespace {
+
 /** A package in the top-level folder of a storage device. */
 struct StoragePackage {
   std::shared_ptr<StorageDevice> device;
@@ -593,7 +698,8 @@ private:
 
     for (const auto &device : info.devices)
       if (device->GetKind() == StorageDevice::Kind::Removable)
-        pending.push_back(device);
+        if (auto folder = GetStoragePackageFolder(device))
+          pending.push_back(std::move(folder));
 
     StartScan();
   }

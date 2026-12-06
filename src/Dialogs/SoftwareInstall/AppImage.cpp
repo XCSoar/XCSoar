@@ -7,12 +7,17 @@
 
 #include "Dialogs/SoftwareInstall.hpp"
 #include "Dialogs/SoftwareUpdate.hpp"
+#include "Dialogs/ComboPicker.hpp"
 #include "Dialogs/JobDialog.hpp"
 #include "Dialogs/Message.hpp"
 #include "Job/Job.hpp"
 #include "Language/Language.hpp"
 #include "Repository/FileRepository.hpp"
 #include "Storage/StorageDevice.hpp"
+#include "Storage/StorageManager.hpp"
+#include "Form/DataField/ComboList.hpp"
+#include "BackendComponents.hpp"
+#include "Components.hpp"
 #include "UIActions.hpp"
 #include "UIGlobals.hpp"
 #include "Update/AppImage/AppImage.hpp"
@@ -26,6 +31,7 @@
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 /**
  * Where to install the package of @a record, or nullptr if it cannot
@@ -114,10 +120,12 @@ InstallStagedAppImage(Path staged, Path target, bool require_signature,
                  _("Software Update"), version, true))
     return false;
 
-  if ((announced && version.result != announced) ||
-      !(VersionNumber(XCSoar_Version) < *version.result))
+  if (announced && version.result != announced)
     throw std::runtime_error{
       "The AppImage does not contain the announced version"};
+
+  if (!(VersionNumber(XCSoar_Version) < *version.result))
+    throw std::runtime_error{"The AppImage is not newer than XCSoar"};
 
   if (RefuseSoftwareInstallInFlight())
     return false;
@@ -216,6 +224,45 @@ std::optional<VersionNumber>
 MatchStoragePackage(std::string_view name) noexcept
 {
   return ParseAppImageFileName(name, UPDATE_ARCHITECTURE);
+}
+
+bool
+IsSoftwarePackageFile(std::string_view name) noexcept
+{
+  return name.ends_with(".AppImage");
+}
+
+std::shared_ptr<StorageDevice>
+GetStoragePackageFolder(std::shared_ptr<StorageDevice> device) noexcept
+{
+  return device;
+}
+
+void
+ChooseSoftwarePackage()
+{
+  /* not PickStorageLocation(): that one offers only writable devices
+     (no write-protected SD card) and becomes the default location of
+     Data Management */
+  std::vector<std::shared_ptr<StorageDevice>> devices;
+  ComboList combo;
+  for (auto &device : backend_components->storage_manager->GetDevices()) {
+    if (device->GetKind() != StorageDevice::Kind::Removable)
+      continue;
+
+    combo.Append(device->Label().c_str());
+    devices.push_back(std::move(device));
+  }
+
+  if (devices.empty()) {
+    ShowMessageBox(_("No USB stick or SD card found."),
+                   _("Software Update"), MB_OK | MB_ICONINFORMATION);
+    return;
+  }
+
+  const int i = ComboPicker(C_("Menu", "Choose location"), combo);
+  if (i >= 0)
+    ShowSoftwareFolder(*devices[i]);
 }
 
 bool

@@ -15,6 +15,7 @@
 #include "util/VersionNumber.hxx"
 
 #include <functional>
+#include <memory>
 #include <optional>
 #include <string_view>
 
@@ -83,7 +84,8 @@ InstallSoftware(const SoftwareRecord &record);
 
 /*
  * Optional: installing a package from the top-level folder of
- * removable storage (HAVE_STORAGE_SOFTWARE_INSTALL).
+ * removable storage, or from a folder the pilot chooses
+ * (HAVE_STORAGE_SOFTWARE_INSTALL).
  */
 
 /**
@@ -91,6 +93,41 @@ InstallSoftware(const SoftwareRecord &record);
  */
 bool
 CanInstallFromStorage() noexcept;
+
+/**
+ * Is a file of this name possibly a package for this build, e.g.
+ * "*.AppImage"?  For listing a folder the pilot chose.
+ */
+[[gnu::pure]]
+bool
+IsSoftwarePackageFile(std::string_view name) noexcept;
+
+/**
+ * Which folder of the inserted @a device is searched for packages?
+ * Called on the UI thread.
+ *
+ * @return @a device, another device for one of its folders, or
+ * nullptr if none may be searched
+ */
+std::shared_ptr<StorageDevice>
+GetStoragePackageFolder(std::shared_ptr<StorageDevice> device) noexcept;
+
+/**
+ * Let the pilot choose a package and install it, like
+ * InstallStoragePackage(); maybe only later, from an event.
+ *
+ * Throws on error.
+ */
+void
+ChooseSoftwarePackage();
+
+/**
+ * List the packages in @a folder and its sub-folders (see
+ * IsSoftwarePackageFile()) and install the one the pilot picks.
+ * Shows errors.  Implemented in SoftwareUpdate.cpp.
+ */
+void
+ShowSoftwareFolder(const StorageDevice &folder) noexcept;
 
 /**
  * Is a file of this name a package for this build?  Only the name is
@@ -117,8 +154,9 @@ bool
 CopyStoragePackage(const StorageDevice &device, Path name, Path path);
 
 /**
- * Copy, check and install the package @a name (as matched by
- * MatchStoragePackage()) from @a device, like InstallSoftware().
+ * Copy, check and install the package @a name from @a device, like
+ * InstallSoftware().  The version comes from the package, not from
+ * its name; it must be newer than the running version.
  *
  * Throws on error.
  *

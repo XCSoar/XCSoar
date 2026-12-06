@@ -97,6 +97,19 @@ CheckSoftwareUpdateModal() noexcept;
 
 #ifdef HAVE_STORAGE_SOFTWARE_INSTALL
 
+/**
+ * Can InstallSoftwareFromFile() install anything here?
+ */
+bool
+CanInstallSoftwareFromFile() noexcept;
+
+/**
+ * Let the pilot choose a package, and install it if it is newer than
+ * the running version.  Shows errors.
+ */
+void
+InstallSoftwareFromFile() noexcept;
+
 #include <memory>
 
 class StorageManager;
