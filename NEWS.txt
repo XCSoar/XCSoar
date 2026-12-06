@@ -87,6 +87,9 @@ Version 7.47 - not yet released
     A north or south pan zoomed out keeps the picture until the
     view leaves it. A pinch keeps it until the fingers lift
 * map
+  - draw ribbon snail trails on OpenGL as one triangle strip per
+    colour run, instead of one filled quad per segment and a
+    circle at every join #3128
   - show WeGlide Copilot thermals or vario on the map after signing
     in, with the colour legend. Info → Weather has a WeGlide page
     to sign in, disconnect, and apply the overlay. The cursor bar
