@@ -204,9 +204,11 @@ WaypointDisplayConfigPanel::Prepare(ContainerWindow &parent,
 void
 WaypointDisplayConfigPanel::Show(const PixelRect &rc) noexcept
 {
-  ConfigPanel::BorrowExtraButton(2, _("Filter"), [](){
-    dlgWaypointFilterShowModal();
-  });
+  ConfigPanel::BorrowExtraButton(
+    2,
+    _("Filter"),
+    []() { dlgWaypointFilterShowModal(); },
+    SymbolRenderer::Icon::FILTER);
 
   RowFormWidget::Show(rc);
 }

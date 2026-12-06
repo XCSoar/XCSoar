@@ -4,6 +4,7 @@
 #pragma once
 
 #include "Hardware/Vibrator.hpp"
+#include "Renderer/SymbolRenderer.hpp"
 #include "ui/window/PaintWindow.hpp"
 
 #include <functional>
@@ -100,7 +101,10 @@ public:
    * Update a menu bar button: symbol captions (+, -, arrows, …) use
    * #SymbolButtonRenderer; other captions use #TextButtonRenderer.
    */
-  void SetMenuCaption(const ButtonLook &look, const char *caption) noexcept;
+  void SetMenuCaption(
+    const ButtonLook &look,
+    const char *caption,
+    SymbolRenderer::Icon icon = SymbolRenderer::Icon::NONE) noexcept;
 
   void SetSelected(bool _selected);
 

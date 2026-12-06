@@ -272,12 +272,15 @@ public:
     return expert;
   }
 
-  void Borrow(unsigned number, const char *caption,
-              std::function<void()> callback) noexcept {
+  void Borrow(unsigned number,
+              const char *caption,
+              std::function<void()> callback,
+              SymbolRenderer::Icon icon) noexcept
+  {
     assert(number >= 1 && number <= MAX_EXTRA_BUTTONS);
     const unsigned i = number - 1;
     borrowed[i] = true;
-    buttons[i].SetMenuCaption(look.button, caption);
+    buttons[i].SetMenuCaption(look.button, caption, icon);
     buttons[i].SetCallback(std::move(callback));
     if (expert.IsDefined())
       Apply(position);
@@ -434,13 +437,15 @@ ConfigPanel::HasExtraButtons() noexcept
 }
 
 Button &
-ConfigPanel::BorrowExtraButton(unsigned i, const char *caption,
-                               std::function<void()> callback) noexcept
+ConfigPanel::BorrowExtraButton(unsigned i,
+                               const char *caption,
+                               std::function<void()> callback,
+                               SymbolRenderer::Icon icon) noexcept
 {
   assert(pager != nullptr);
 
   auto &extra = (ConfigurationExtraButtons &)pager->GetExtra();
-  extra.Borrow(i, caption, std::move(callback));
+  extra.Borrow(i, caption, std::move(callback), icon);
   return extra.GetButton(i);
 }
 

@@ -101,9 +101,12 @@ public:
     return buttons.Add(std::move(renderer), std::move(callback));
   }
 
-  Button *AddButton(const char *caption,
-                    Button::Callback callback) noexcept {
-    return buttons.Add(caption, std::move(callback));
+  Button *
+  AddButton(const char *caption,
+            Button::Callback callback,
+            SymbolRenderer::Icon icon = SymbolRenderer::Icon::NONE) noexcept
+  {
+    return buttons.Add(caption, std::move(callback), icon);
   }
 
   Button *AddButton(const char *caption, int modal_result) {
@@ -113,6 +116,12 @@ public:
   Button *AddSymbolButton(const char *caption,
                           Button::Callback callback) noexcept {
     return buttons.AddSymbol(caption, std::move(callback));
+  }
+
+  Button *AddSymbolButton(SymbolRenderer::Icon icon,
+                          Button::Callback callback) noexcept
+  {
+    return buttons.AddSymbol(icon, std::move(callback));
   }
 
   void AddButtonKey(unsigned key_code) {

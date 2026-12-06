@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include "Renderer/SymbolRenderer.hpp"
+
 #include <functional>
 
 class Button;
@@ -21,9 +23,11 @@ HasExtraButtons() noexcept;
  * @param i 1-based. Landscape stacks above Previous; portrait shows
  * only 1 and 2 beside Expert.
  */
-Button &
-BorrowExtraButton(unsigned i, const char *caption,
-                  std::function<void()> callback) noexcept;
+Button &BorrowExtraButton(
+  unsigned i,
+  const char *caption,
+  std::function<void()> callback,
+  SymbolRenderer::Icon icon = SymbolRenderer::Icon::NONE) noexcept;
 void ReturnExtraButton(unsigned i);
 
 CheckBoxControl &GetExpertCheckbox() noexcept;
