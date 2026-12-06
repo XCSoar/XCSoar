@@ -12997,3 +12997,19 @@ msgstr ""
 
 msgid "Skip this version"
 msgstr ""
+
+msgid "Install"
+msgstr ""
+
+msgid "The new version starts the next time you start XCSoar."
+msgstr ""
+
+msgid "This AppImage is not signed by the XCSoar project. Install it anyway?"
+msgstr ""
+
+#, c-format
+msgid "XCSoar %s was found on %s."
+msgstr ""
+
+msgid "Download and install"
+msgstr ""
