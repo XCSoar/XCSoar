@@ -202,8 +202,14 @@ field is ignored, and older XCSoar versions ignore all of them.
 
 Builds which can install a release (the Linux AppImage, the Kobo,
 Android) also need the package: the AppImage as signed by OBS, the
-``KoboRoot.tgz`` signed as described below, or the release APK.  Add
-these fields to the entry; a missing, malformed or larger than 512 MiB
+``KoboRoot.tgz`` signed as described below, or the release APK.  CI
+uploads the APK as ``XCSoar-<version>.apk``, with a symlink
+``XCSoar.apk`` for older links: the release APK offers an APK on a
+USB stick or SD card only if its name has the version.  Link the
+versioned name on the download page, so pilots get a file XCSoar
+recognises.
+
+Add these fields to the entry; a missing, malformed or larger than 512 MiB
 package makes XCSoar ignore the whole entry::
 
   architecture = x86_64
