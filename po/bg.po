@@ -3707,7 +3707,7 @@ msgid ""
 "In a climb the map follows the turn being flown. Zooming by hand holds "
 "until the climb ends. Cruise and final glide show two minutes at minimum "
 "speed."
-msgstr ""
+msgstr "При набор картата следва изпълнявания завой. Ръчното мащабиране остава до края на набора. При прелитане и на финалния глисайд се показват две минути при минимална скорост."
 
 msgid "Map shift reference"
 msgstr "Ориентир за изместване на картата"
@@ -12832,69 +12832,69 @@ msgstr ""
 #, no-c-format
 msgctxt "Observation"
 msgid "XCSoar"
-msgstr ""
+msgstr "XCSoar"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "Cloud"
-msgstr ""
+msgstr "Cloud"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "SkyLines"
-msgstr ""
+msgstr "SkyLines"
 
 #, c-format
 msgid "%s ago"
-msgstr ""
+msgstr "преди %s"
 
 msgid "At startup, download a newer copy of each file already on this device. The progress bar shows the download."
-msgstr ""
+msgstr "При стартиране изтегля по-ново копие на всеки файл, който вече е на това устройство. Лентата за напредък показва изтеглянето."
 
 msgid "Data files have been updated"
-msgstr ""
+msgstr "Файловете с данни са обновени"
 
 msgid "No current contest entry."
-msgstr ""
+msgstr "Няма текущо записване за състезание."
 
 
 msgid "Sign-in was denied."
-msgstr ""
+msgstr "Входът беше отказан."
 
 msgid "Unfinished flight detected. Restore flight settings?"
-msgstr ""
+msgstr "Открит е незавършен полет. Да се възстановят ли настройките на полета?"
 
 msgid "Sharing is not available."
-msgstr ""
+msgstr "Споделянето не е налично."
 
 #, no-c-format
 msgctxt "Button"
 msgid "Share"
-msgstr ""
+msgstr "Сподели"
 
 msgid "Source"
-msgstr ""
+msgstr "Източник"
 
 msgid "Starts"
-msgstr ""
+msgstr "Започва"
 
 msgid "undefined"
-msgstr ""
+msgstr "неопределено"
 
 msgid "Ends"
-msgstr ""
+msgstr "Свършва"
 
 msgid "active"
-msgstr ""
+msgstr "активен"
 
 msgid "inactive"
-msgstr ""
+msgstr "неактивен"
 
 msgid ", dismissed"
-msgstr ""
+msgstr ", потвърден"
 
 msgid ", enabled"
-msgstr ""
+msgstr ", включен"
 
 #, c-format
 msgid "Do you want to upload this flight to %s?"
@@ -12906,7 +12906,7 @@ msgstr "В %s могат да се качват само файлове .igc."
 
 #, c-format
 msgid "Sign in from Services, %s."
-msgstr ""
+msgstr "Влезте от Услуги, %s."
 
 #, c-format
 msgid "Asks whether to upload flight to %s, after flight is downloaded from external logger."
@@ -12914,10 +12914,10 @@ msgstr "Потвърждаване за качване на полет в %s с�
 
 #, no-c-format
 msgid "Altitude above mean sea level reported by the GPS. Tap to open the altitude panel. In simulation mode that panel can change this altitude."
-msgstr ""
+msgstr "Височина над средното морско равнище по GPS. Докосването отваря панела за височина. В симулация този панел може да промени тази височина."
 
 msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Hold Enter, or press it twice without moving, to choose a different InfoBox for that position."
-msgstr ""
+msgstr "Enter взима избрания InfoBox, курсорните клавиши го местят, а повторно Enter го оставя. Задръжте Enter или го натиснете два пъти без движение, за да изберете друг InfoBox за тази позиция."
 
 
 msgid "Point the camera at a task QR code"
@@ -12940,7 +12940,7 @@ msgstr "Камерата не може да се използва"
 
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
-msgstr ""
+msgstr "Показвай скоростта за полет като приборна скорост."
 
 msgid "wrong email or password"
 msgstr "грешен имейл или парола"
@@ -12955,67 +12955,67 @@ msgid "login rejected:"
 msgstr "входът отказан:"
 
 msgid "Deactivate"
-msgstr ""
+msgstr "Деактивирай"
 
 msgid "Deactivate the current plane?"
-msgstr ""
+msgstr "Да се деактивира ли текущият самолет?"
 
 msgid "Enter three to five ASCII letters or digits. Leave the code empty to clear it."
-msgstr ""
+msgstr "Въведете от три до пет ASCII букви или цифри. Оставете кода празен, за да го изтриете."
 
 msgid "[DEL]"
-msgstr ""
+msgstr "[ИЗТР]"
 
 msgid "Spoken climb rate"
-msgstr ""
+msgstr "Изговаряно изкачване"
 
 msgid "While circling, speak the average climb of the last 30 seconds every 30 seconds: \"one point five\"."
-msgstr ""
+msgstr "При кръжене на всеки 30 секунди изговаря средното изкачване за последните 30 секунди: \"one point five\"."
 
 msgid "Trail fade"
-msgstr ""
+msgstr "Избледняване на следата"
 
 msgid "Fades the snail trail with its age, a step every minute, so its most recent part stands out."
-msgstr ""
+msgstr "Следата избледнява с възрастта, по една стъпка на минута, за да изпъкне най-новата част."
 
 msgid "The whole trail is drawn at full strength."
-msgstr ""
+msgstr "Цялата следа се чертае с пълна сила."
 
 msgid "In circling mode, the trail fades with its age, so the last circles stand out."
-msgstr ""
+msgstr "При кръжене следата избледнява с възрастта, за да изпъкнат последните кръгове."
 
 msgid "Always"
-msgstr ""
+msgstr "Винаги"
 
 msgid "The trail fades with its age, also in cruise."
-msgstr ""
+msgstr "Следата избледнява с възрастта и при прелитане."
 
 msgid "Seek"
-msgstr ""
+msgstr "Отиди"
 
 msgid "Flight min"
-msgstr ""
+msgstr "Мин полет"
 
 msgid "Position in the flight to jump to, in minutes since the recording started."
-msgstr ""
+msgstr "Позиция в полета, към която да се премине, в минути от началото на записа."
 
 msgid "Replay is not active."
-msgstr ""
+msgstr "Възпроизвеждането не е активно."
 
 msgid "Could not seek replay."
-msgstr ""
+msgstr "Неуспешно преминаване към позицията във възпроизвеждането."
 
 msgid "No further circling phase found."
-msgstr ""
+msgstr "Няма друга фаза на кръжене."
 
 msgid "No further cruise phase found."
-msgstr ""
+msgstr "Няма друга фаза на прелитане."
 
 msgid "+10'"
-msgstr ""
+msgstr "+10'"
 
 msgid "Sim"
-msgstr ""
+msgstr "Сим"
 
 #, no-c-format
 msgid "Public"
@@ -13040,37 +13040,37 @@ msgstr "Вашият профил в LiveTrack24. Без профил не се 
 msgid "Who can see your track on LiveTrack24."
 msgstr "Кой може да вижда трасето ви в LiveTrack24."
 msgid "Everything OK"
-msgstr ""
+msgstr "Всичко е наред"
 msgid "Need retrieve"
-msgstr ""
+msgstr "Нужно е прибиране"
 msgid "HELP needed"
-msgstr ""
+msgstr "НУЖНА Е ПОМОЩ"
 msgid "HELP needed, maybe something broken"
-msgstr ""
+msgstr "НУЖНА Е ПОМОЩ, може нещо да е счупено"
 msgid "HELP, SERIOUS INJURY"
-msgstr ""
+msgstr "ПОМОЩ, ТЕЖКА ТРАВМА"
 msgid "How did the flight end?"
-msgstr ""
+msgstr "Как приключи полетът?"
 msgid "Ask for the end-of-flight status"
-msgstr ""
+msgstr "Питай за състоянието в края на полета"
 msgid "After landing, ask how the flight ended and report the answer to LiveTrack24 (as the LiveTracker24 trackers do with their buttons).  When disabled, \"Everything OK\" is reported without asking."
-msgstr ""
+msgstr "След кацане пита как е приключил полетът и изпраща отговора към LiveTrack24 (както бутоните на устройствата LiveTracker24). Ако е изключено, без въпрос се изпраща \"Всичко е наред\"."
 #, c-format
 msgid "When XCSoar starts, download the task declared on %s and set it as the active task. The task file stored on this device is kept."
-msgstr ""
+msgstr "Когато XCSoar стартира, изтегля задачата, декларирана в %s, и я задава като активна задача. Файлът на задачата на това устройство се запазва."
 
 #, c-format
 msgid "Downloaded the task declared on %s."
-msgstr ""
+msgstr "Задачата, декларирана в %s, е изтеглена."
 
 #, c-format
 msgid "Downloaded task \"%s\" declared on %s."
-msgstr ""
+msgstr "Задачата \"%s\", декларирана в %s, е изтеглена."
 
 msgid "Auto declare"
-msgstr ""
+msgstr "Декларирай автоматично"
 
 msgid "When XCSoar starts, declare the active task to each logger once that logger is connected and has a GPS fix. XCSoar waits until a Download Declaration has finished."
-msgstr ""
+msgstr "Когато XCSoar стартира, декларира активната задача към всеки логер, щом е свързан и има GPS фиксация. XCSoar изчаква да приключи „Изтегли декларация“."
 msgid "Could not activate the downloaded task."
-msgstr ""
+msgstr "Изтеглената задача не можа да бъде активирана."
