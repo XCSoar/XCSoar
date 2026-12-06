@@ -24,6 +24,9 @@
 #include "TextUtil.hpp"
 #include "TextEntryDialog.hpp"
 #include "CertificateUtil.hpp"
+#ifdef HAVE_UPDATE_CHECK
+#include "ApkInstaller.hpp"
+#endif
 #include "Product.hpp"
 #include "Language/Language.hpp"
 #include "Language/LanguageGlue.hpp"
@@ -135,6 +138,9 @@ InitNative(JNIEnv *env) noexcept
   VoltageDevice::Initialise(env);
   AndroidTextEntryDialog::Initialise(env);
   CertificateUtil::Initialise(env);
+#ifdef HAVE_UPDATE_CHECK
+  ApkInstaller::Initialise(env);
+#endif
 
   SAFHelper::Initialise(env);
   SAFOutputStream::Initialise(env);
@@ -157,6 +163,9 @@ Java_org_xcsoar_NativeView_deinitNative(JNIEnv *env,
   SAFHelper::Deinitialise(env);
   AndroidTextEntryDialog::Deinitialise(env);
   CertificateUtil::Deinitialise(env);
+#ifdef HAVE_UPDATE_CHECK
+  ApkInstaller::Deinitialise(env);
+#endif
   BMP085Device::Deinitialise(env);
   I2CbaroDevice::Deinitialise(env);
   NunchuckDevice::Deinitialise(env);

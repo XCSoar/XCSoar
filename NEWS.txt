@@ -2,7 +2,8 @@ Version 7.48 - not yet released
 * ui
   - tell you about a new XCSoar release and install it over the
     internet or from a USB stick or SD card; Linux AppImage and Kobo
-    (internet only), notice only on Windows and macOS
+    (internet only), notice only on Windows, macOS and the Android APK
+    from xcsoar.org
 
 Version 7.47 - 2026-12-06
 * highlights

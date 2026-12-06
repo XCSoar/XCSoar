@@ -35,7 +35,6 @@ constexpr std::string_view UPDATE_ARCHITECTURE{};
  * Can this installation be updated from xcsoar.org?  False e.g. for
  * a Linux distribution package, which its package manager updates.
  */
-[[gnu::pure]]
 bool
 IsSoftwareUpdateSupported() noexcept;
 

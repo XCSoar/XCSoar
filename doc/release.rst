@@ -176,8 +176,8 @@ Update ``BOOST_SHA256`` when accepting a new Boost archive.
 Announcing the release in XCSoar
 ================================
 
-Windows, macOS, Kobo and Linux AppImage builds tell the pilot about a
-new release (Config → Setup → Software Update).  They read
+Windows, macOS, Kobo, Linux AppImage and Android builds tell the pilot
+about a new release (Config → Setup → Software Update).  They read
 ``type = software-update`` entries from the main repository index,
 ``https://download.xcsoar.org/repository``.  After publishing the
 packages, add one entry per build target::
@@ -190,7 +190,12 @@ packages, add one entry per build target::
   channel = stable
 
 ``target`` is the build's ``TARGET`` (``UNIX``, ``KOBO``,
-``WIN32OPENGL``, ``WIN64OPENGL``, ``MACOS``).  ``version`` has two or
+``WIN32OPENGL``, ``WIN64OPENGL``, ``MACOS``, ``ANDROID``).  Android
+checks only in the APK from download.xcsoar.org: package
+``org.xcsoar.foss`` signed with the XCSoar release key.  The Play build
+has another package, and F-Droid's build is signed with F-Droid's key.
+If the release key changes, update ``RELEASE_CERTIFICATE_SHA256`` in
+``android/src/ApkInstaller.java``.  ``version`` has two or
 three numbers; ``uri`` must be an ``http://`` or ``https://`` link to
 the download page.  An entry with another ``channel`` or a malformed
 field is ignored, and older XCSoar versions ignore all of them.

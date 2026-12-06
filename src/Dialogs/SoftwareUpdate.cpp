@@ -48,6 +48,12 @@
 #include <vector>
 #endif
 
+#ifdef ANDROID
+#include "Android/ApkInstaller.hpp"
+#include "Android/Main.hpp"
+#include "java/Global.hxx"
+#endif
+
 #include <chrono>
 #include <cstdlib>
 #include <exception>
@@ -62,7 +68,17 @@
 bool
 IsSoftwareUpdateSupported() noexcept
 {
-#if defined(__linux__) && !defined(KOBO)
+#ifdef ANDROID
+  /* only the APK from xcsoar.org; Play and F-Droid update their
+     builds */
+  try {
+    return ApkInstaller::IsReleaseBuild(Java::GetEnv(), *context);
+  } catch (...) {
+    LogError(std::current_exception(),
+             "Failed to check the signature of XCSoar");
+    return false;
+  }
+#elif defined(__linux__) && !defined(KOBO)
   /* only the AppImage comes from xcsoar.org; a distribution package
      is updated by its package manager */
   return std::getenv("APPIMAGE") != nullptr;

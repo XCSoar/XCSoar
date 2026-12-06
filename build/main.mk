@@ -783,13 +783,20 @@ endif
 endif
 
 ifeq ($(HAVE_HTTP),y)
-# The builds which xcsoar.org publishes; store builds (Android, iOS)
-# are updated by their store
-ifneq ($(filter UNIX KOBO WIN32OPENGL WIN64OPENGL MACOS,$(TARGET_FLAVOR)),)
+# The builds which xcsoar.org publishes; store builds (iOS) are updated
+# by their store.  Android checks at runtime that it is the APK from
+# xcsoar.org, not the Play or the F-Droid build: CI packages the Play
+# build from the same native code.
+ifneq ($(filter UNIX KOBO WIN32OPENGL WIN64OPENGL MACOS ANDROID,\
+                $(TARGET_FLAVOR)),)
 XCSOAR_CPPFLAGS += -DHAVE_UPDATE_CHECK -DUPDATE_TARGET=\"$(TARGET_FLAVOR)\"
 XCSOAR_SOURCES += \
 	$(SRC)/Dialogs/SoftwareUpdate.cpp \
 	$(SRC)/Dialogs/Settings/Panels/UpdateConfigPanel.cpp
+
+ifeq ($(TARGET_FLAVOR),ANDROID)
+XCSOAR_SOURCES += $(SRC)/Android/ApkInstaller.cpp
+endif
 
 # the builds which install a release; one installer each, see
 # src/Dialogs/SoftwareInstall.hpp
