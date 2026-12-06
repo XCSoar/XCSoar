@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Copyright The XCSoar Project
 
-"""Check tools/software_update_entry.py."""
+"""Check tools/software_update_entry.py and tools/RunUpdateServer.py."""
 
 import hashlib
 from pathlib import Path
@@ -12,6 +12,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from software_update_entry import make_entry
+from RunUpdateServer import write_repository
 
 URL = "https://download.xcsoar.org/releases/7.48/"
 
@@ -63,6 +64,21 @@ class Test(unittest.TestCase):
         with self.assertRaises(ValueError):
             make_entry(self.package("KoboRoot.tgz"), "KOBO", "7.48",
                        URL + "KoboRoot.tgz")
+
+    def test_server_repository(self):
+        packages = [self.package("XCSoar-7.48-armhf.AppImage"),
+                    self.package("KoboRoot-7.48.tgz"),
+                    self.package("XCSoar.apk")]
+        with tempfile.TemporaryDirectory() as directory:
+            write_repository(directory, packages, "7.48", URL)
+            repository = (Path(directory) / "repository").read_text()
+            self.assertEqual((Path(directory) / "XCSoar.apk").read_bytes(),
+                             self.data)
+
+        self.assertIn("name = xcsoar-UNIX-armhf\n", repository)
+        self.assertIn("name = xcsoar-KOBO\n", repository)
+        self.assertIn(f"package = {URL}XCSoar.apk\n", repository)
+        self.assertEqual(repository.count("type = software-update"), 3)
 
 
 if __name__ == "__main__":

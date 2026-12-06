@@ -231,13 +231,14 @@ It does not look inside the package: XCSoar reads the version from the
 package before installing it and refuses one which is not the
 announced version.
 
-To test without touching the main index, serve such an index from any
-folder, e.g. with ``python3 -m http.server 8000``, and add
-``http://<this computer>:8000/repository`` under Config → Site Files →
-User repositories.  Use a version newer than the build under test;
-**Check now** shows the result, and the message names the user
-repository.  On Linux, start the build with ``APPIMAGE`` set, since
-other Linux installations do not check.
+To test without touching the main index, serve such an index with
+``tools/RunUpdateServer.py`` (see ``doc/test_debug_utilities.rst``,
+which also describes tests on a Kobo and on Android), and add the
+printed URL under Config → Site Files → User repositories.  Use a
+version newer than the build under test; **Check now** shows the
+result, and the message names the user repository.  On Linux, start
+the build with ``APPIMAGE`` set, since other Linux installations do
+not check.
 
 To test **Install**, point ``APPIMAGE`` at a writable dummy file and
 offer a published AppImage from the test index.  Build the XCSoar under
