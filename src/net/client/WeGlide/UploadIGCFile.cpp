@@ -10,14 +10,12 @@
 #include "UploadFlight.hpp"
 #include "AircraftList.hpp"
 #include "FlightData.hpp"
-#include "Settings.hpp"
 #include "Interface.hpp"
 #include "UIGlobals.hpp"
 #include "co/InvokeTask.hxx"
 #include "Dialogs/Error.hpp"
 #include "Dialogs/Message.hpp"
 #include "Dialogs/CoFunctionDialog.hpp"
-#include "Formatter/TimeFormatter.hpp"
 #include "json/ParserOutputStream.hxx"
 #include "Language/Language.hpp"
 #include "net/http/Init.hpp"
@@ -26,8 +24,6 @@
 #include "util/StaticString.hxx"
 
 #include <fmt/format.h>
-
-#include <cinttypes>
 
 namespace WeGlide {
 
@@ -58,7 +54,7 @@ UploadSuccessDialog(const FlightData &flight_data) noexcept
 }
 
 static Co::Task<boost::json::value>
-UploadAuthorised(CurlGlobal &curl, const WeGlideSettings &settings,
+UploadAuthorised(CurlGlobal &curl,
                  AccountToken &account, RefreshResult &refresh,
                  uint32_t glider_id, Path igc_path,
                  ProgressListener &progress)
@@ -71,7 +67,7 @@ UploadAuthorised(CurlGlobal &curl, const WeGlideSettings &settings,
     if (!AccessTokenUsable(account))
       throw;
   }
-  auto upload = UploadFlight(curl, settings, glider_id, igc_path, progress,
+  auto upload = UploadFlight(curl, glider_id, igc_path, progress,
                              account.access_token);
   co_return co_await upload;
 }
@@ -79,7 +75,6 @@ UploadAuthorised(CurlGlobal &curl, const WeGlideSettings &settings,
 static std::optional<FlightData>
 UploadFile(Path igc_path)
 {
-  WeGlideSettings settings = CommonInterface::GetComputerSettings().weglide;
   uint32_t glider_id = CommonInterface::GetComputerSettings().plane
     .weglide_glider_type;
 
@@ -105,7 +100,7 @@ UploadFile(Path igc_path)
 
   auto value = ShowCoFunctionDialog(UIGlobals::GetMainWindow(), UIGlobals::GetDialogLook(),
                                     _("Upload Flight"),
-                                    UploadAuthorised(*Net::curl, settings,
+                                    UploadAuthorised(*Net::curl,
                                                      account, refresh,
                                                      glider_id, igc_path, env),
                                     &env);

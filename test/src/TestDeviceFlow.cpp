@@ -167,9 +167,6 @@ TestAccountSavePolicy()
                                 true));
   ok1(!ShouldSaveRefreshedAccount(RefreshOutcome::UNCHANGED, "r2", "r1",
                                  true));
-  ok1(WeGlide::RequestUserId(5, 9) == 5u);
-  ok1(WeGlide::RequestUserId(0, 9) == 9u);
-  ok1(WeGlide::RequestUserId(0, 0) == 0u);
 
   AccountToken account;
   ok1(!AccessTokenUsableAt(account, 100));
@@ -193,7 +190,7 @@ TestAccountSavePolicy()
 int
 main()
 {
-  plan_tests(25 + 9 + 19 + 3 + 18);
+  plan_tests(25 + 9 + 19 + 18);
   TestAuthorizeAndPoll();
   TestDeniedAndExpired();
   TestRefresh();
