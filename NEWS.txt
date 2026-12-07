@@ -11,6 +11,12 @@ Version 7.48 - not yet released
     out optional fields; the flight was on WeGlide but XCSoar
     showed no confirmation #3598
 
+* weather
+  - fix the EUMETNET OPERA rain radar overlay showing nothing: the
+    old cloud endpoint stopped serving the bucket, so the new
+    primary endpoint is used and the backup is tried when it fails
+    #3593
+
 Version 7.47 - 2026-12-06
 * highlights
   - sign in to WeGlide with a QR code and approve it on your

@@ -19,9 +19,6 @@
 
 namespace {
 
-constexpr const char *BUCKET_URL =
-  "https://s3.waw3-1.cloudferro.com/openradar-24h";
-
 /* the Lambert azimuthal equal-area grid the composite is published
    on, read from the GeoTIFF's own keys */
 constexpr double EARTH_RADIUS = 6378140;
@@ -358,15 +355,15 @@ OPERA::CompositeTime(const BrokenDateTime &utc)
 }
 
 std::string
-OPERA::MakeCompositeURL(const BrokenDateTime &utc)
+OPERA::MakeCompositeURL(const BrokenDateTime &utc, unsigned bucket)
 {
   const auto t = CompositeTime(utc);
-  if (!t.IsPlausible())
+  if (!t.IsPlausible() || bucket >= BUCKET_URLS.size())
     return {};
 
   return fmt::format("{}/{:04}/{:02}/{:02}/OPERA/COMP/"
                      "OPERA@{:04}{:02}{:02}T{:02}{:02}@0@DBZH.tiff",
-                     BUCKET_URL, t.year, t.month, t.day,
+                     BUCKET_URLS[bucket], t.year, t.month, t.day,
                      t.year, t.month, t.day, t.hour, t.minute);
 }
 
