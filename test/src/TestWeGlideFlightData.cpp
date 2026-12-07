@@ -78,19 +78,27 @@ TestParse()
   ok1(!WeGlide::ParseFlightData(boost::json::parse(R"({"id":1})")));
   ok1(!WeGlide::ParseFlightData(boost::json::parse(R"(null)")));
 
-  /* No user and no aircraft object at all. */
+  /* No user and no aircraft object at all: the nested strings must
+     come out empty, not as indeterminate buffer contents. */
   const auto bare = WeGlide::ParseFlightData(boost::json::parse(
     R"([{"id":44}])"));
   ok1(bare.has_value());
   ok1(bare->flight_id == 44);
   ok1(bare->user.id == 0);
+  ok1(bare->user.name.empty());
   ok1(bare->aircraft.id == 0);
+  ok1(bare->aircraft.name.empty());
+  ok1(bare->aircraft.kind.empty());
+  ok1(bare->aircraft.sc_class.empty());
+  ok1(bare->scoring_date.empty());
+  ok1(bare->registration.empty());
+  ok1(bare->competition_id.empty());
 }
 
 int
 main()
 {
-  plan_tests(39);
+  plan_tests(46);
 
   TestParse();
 

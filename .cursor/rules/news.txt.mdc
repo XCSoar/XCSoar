@@ -202,7 +202,8 @@ The notes are written by a human for pilots. Dry and factual, like the
 # GOOD (split, each bullet one change)
 - sign in with a QR code from Connect under Services or from
   Info → Weather, and approve it on your phone; XCSoar stores
-  no password. Disconnect from the same weather page
+  no password
+- disconnect from the same weather page
 ```
 
 Translation catalog refresh: `update translations for N languages`
