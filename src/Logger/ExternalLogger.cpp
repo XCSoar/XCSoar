@@ -638,12 +638,11 @@ ExternalLogger::DownloadFlightFrom(DeviceDescriptor &device)
       CommonInterface::GetComputerSettings().weglide;
     // %s is the service name and is not translated.
     StaticString<256> question;
-    bool weglide_known = weglide_settings.pilot_id > 0;
 #ifdef HAVE_HTTP
-    if (!weglide_known) {
-      const auto account = WeGlide::LoadAccountToken();
-      weglide_known = WeGlide::HasLogin(account);
-    }
+    const bool weglide_known =
+      WeGlide::HasLogin(WeGlide::LoadAccountToken());
+#else
+    const bool weglide_known = false;
 #endif
     if (weglide_settings.enabled && weglide_settings.automatic_upload &&
         weglide_known) {

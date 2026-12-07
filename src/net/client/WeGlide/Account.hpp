@@ -107,13 +107,6 @@ ShouldSaveRefreshedAccount(RefreshOutcome outcome,
          (outcome != RefreshOutcome::UNCHANGED || learned_user_id);
 }
 
-/** Typed pilot id when it is set, otherwise the id from the token. */
-[[nodiscard]] constexpr uint32_t
-RequestUserId(uint32_t pilot_id, uint32_t account_user_id) noexcept
-{
-  return pilot_id != 0 ? pilot_id : account_user_id;
-}
-
 /** `id` from `GET /v1/user/me`. Zero and a missing id are rejected. */
 [[nodiscard]] std::optional<uint32_t>
 ParseUserId(std::string_view json) noexcept;
