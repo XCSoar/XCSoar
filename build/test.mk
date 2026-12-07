@@ -3589,6 +3589,7 @@ $(eval $(call link-program,TestScoring,TEST_SCORING))
 
 TEST_APPIMAGE_SOURCES = \
 	$(SRC)/Update/AppImage/AppImage.cpp \
+	$(SRC)/Update/ApkFileName.cpp \
 	$(TEST_SRC_DIR)/tap.c \
 	$(TEST_SRC_DIR)/TestAppImage.cpp
 TEST_APPIMAGE_DEPENDS = OS UTIL

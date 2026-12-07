@@ -2,6 +2,7 @@
 // Copyright The XCSoar Project
 
 #include "Update/AppImage/AppImage.hpp"
+#include "Update/ApkFileName.hpp"
 #include "TestUtil.hpp"
 
 static bool
@@ -20,7 +21,7 @@ IsNot(const char *name)
 int
 main()
 {
-  plan_tests(11);
+  plan_tests(11 + 5);
 
   ok1(Is("XCSoar-7.48-x86_64.AppImage", {7, 48}));
   ok1(Is("XCSoar-7.48.1-x86_64.AppImage", {7, 48, 1}));
@@ -34,6 +35,13 @@ main()
   ok1(IsNot("xcsoar-7.48-x86_64.AppImage"));
   ok1(IsNot("XCSoar-7.4a-x86_64.AppImage"));
   ok1(IsNot("XCSoar.AppImage"));
+
+  /* the Android APK has no architecture in its name */
+  ok1(ParseApkFileName("XCSoar-7.48.apk") == VersionNumber(7, 48));
+  ok1(ParseApkFileName("XCSoar-7.48.1.apk") == VersionNumber(7, 48, 1));
+  ok1(!ParseApkFileName("XCSoar.apk"));
+  ok1(!ParseApkFileName("XCSoar-7.48.apk.part"));
+  ok1(!ParseApkFileName("XCSoar-debug.apk"));
 
   return exit_status();
 }
