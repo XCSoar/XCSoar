@@ -3,6 +3,10 @@
 
 #pragma once
 
+#include <boost/json.hpp>
+
+#include <cmath>
+
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -108,8 +112,31 @@ ShouldSaveRefreshedAccount(RefreshOutcome outcome,
 }
 
 /** `id` from `GET /v1/user/me`. Zero and a missing id are rejected. */
-[[nodiscard]] std::optional<uint32_t>
-ParseUserId(std::string_view json) noexcept;
+[[nodiscard]] inline std::optional<uint32_t>
+ParseUserId(std::string_view json) noexcept
+{
+  try {
+    const auto body = boost::json::parse(json);
+    if (!body.is_object())
+      return std::nullopt;
+    const auto *id = body.as_object().if_contains("id");
+    if (id == nullptr)
+      return std::nullopt;
+
+    if (const auto u = id->if_uint64();
+        u && *u > 0 && *u <= 0xffffffffu)
+      return static_cast<uint32_t>(*u);
+    if (const auto i = id->if_int64();
+        i && *i >= 1 && static_cast<uint64_t>(*i) <= 0xffffffffu)
+      return static_cast<uint32_t>(*i);
+    if (const auto d = id->if_double();
+        d && *d >= 1 && *d <= 4294967295.0 && std::floor(*d) == *d)
+      return static_cast<uint32_t>(*d);
+    return std::nullopt;
+  } catch (...) {
+    return std::nullopt;
+  }
+}
 
 /**
  * The access token can still be sent. An unset expiry is treated as
