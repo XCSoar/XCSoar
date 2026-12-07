@@ -179,6 +179,7 @@ endif
 ifeq ($(HAVE_WIN32),n)
 TEST_NAMES += \
 	TestProcess \
+	TestAppImage \
 	TestDataLayoutMigration \
 	TestLocalPathResolve \
 	TestFileOutputStream \
@@ -3574,6 +3575,13 @@ TEST_SCORING_SOURCES = \
 	$(TEST_SRC_DIR)/TestScoring.cpp
 TEST_SCORING_DEPENDS = MATH
 $(eval $(call link-program,TestScoring,TEST_SCORING))
+
+TEST_APPIMAGE_SOURCES = \
+	$(SRC)/Update/AppImage/AppImage.cpp \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestAppImage.cpp
+TEST_APPIMAGE_DEPENDS = OS UTIL
+$(eval $(call link-program,TestAppImage,TEST_APPIMAGE))
 
 TEST_PROCESS_SOURCES = \
 	$(SRC)/Update/Version.cpp \

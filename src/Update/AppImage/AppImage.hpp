@@ -4,6 +4,10 @@
 #pragma once
 
 #include "system/Path.hpp"
+#include "util/VersionNumber.hxx"
+
+#include <optional>
+#include <string_view>
 
 /*
  * Replacing the running XCSoar AppImage with a new one.
@@ -19,3 +23,17 @@
  */
 AllocatedPath
 FindReplaceableAppImage() noexcept;
+
+/**
+ * Parse the name of a published AppImage,
+ * "XCSoar-<version>-<architecture>.AppImage".  It only decides which
+ * file on a storage device is worth offering; the version that counts
+ * is the one ReadXCSoarVersion() returns.
+ *
+ * @return the version, or std::nullopt if @a name is not an XCSoar
+ * AppImage for @a architecture
+ */
+[[gnu::pure]]
+std::optional<VersionNumber>
+ParseAppImageFileName(std::string_view name,
+                      std::string_view architecture) noexcept;

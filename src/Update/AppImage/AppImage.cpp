@@ -4,6 +4,7 @@
 #include "AppImage.hpp"
 
 #include <cstdlib>
+#include <string_view>
 
 #include <sys/stat.h>
 #include <unistd.h>
@@ -26,4 +27,24 @@ FindReplaceableAppImage() noexcept
     return nullptr;
 
   return AllocatedPath{path};
+}
+
+std::optional<VersionNumber>
+ParseAppImageFileName(std::string_view name,
+                      std::string_view architecture) noexcept
+{
+  constexpr std::string_view prefix = "XCSoar-", suffix = ".AppImage";
+  if (!name.starts_with(prefix) || !name.ends_with(suffix))
+    return std::nullopt;
+
+  name.remove_prefix(prefix.size());
+  name.remove_suffix(suffix.size());
+
+  if (!name.ends_with(architecture) ||
+      name.size() <= architecture.size() ||
+      name[name.size() - architecture.size() - 1] != '-')
+    return std::nullopt;
+
+  name.remove_suffix(architecture.size() + 1);
+  return VersionNumber::Parse(name);
 }
