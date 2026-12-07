@@ -228,10 +228,14 @@ SymbolRenderer::DrawIcon(Canvas &canvas, PixelRect rc, Icon icon) noexcept
 
   switch (icon) {
   case Icon::PLAY: {
+    /* Same box as the stop square, shifted right by a third of its
+       half width so the triangle looks centred. */
+    const int half = int(DrawSize(rc, 0));
+    const int left = x - half + half / 3;
     const BulkPixelPoint triangle[] = {
-      {x - s / 2, y - s},
-      {x + s, y},
-      {x - s / 2, y + s},
+      {left, y - half},
+      {left + 2 * half, y},
+      {left, y + half},
     };
     canvas.DrawTriangleFan(triangle, 3);
     break;
