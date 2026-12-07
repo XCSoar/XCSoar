@@ -30,7 +30,7 @@ static constexpr auto usage = R"usage(
   by_user USER_ID
   competitions
   scores
-  upload USER_ID BIRTHDAY GLIDER IGCFILE
+  upload ACCESS_TOKEN GLIDER IGCFILE
 )usage";
 
 struct Instance : CoInstance {
@@ -81,13 +81,13 @@ try {
     PrintTask(*task);
     return EXIT_SUCCESS;
   } else if (StringIsEqual(cmd, "declaration")) {
-    settings.pilot_id = ParseUint64(args.ExpectNext());
+    const uint32_t user_id = ParseUint64(args.ExpectNext());
     args.ExpectEnd();
 
     const auto task = instance.Run(
       WeGlide::DownloadDeclaredTask(*Net::curl, settings,
                                     task_behaviour, nullptr,
-                                    env));
+                                    env, {}, user_id));
     if (!task)
       throw "No task";
 
@@ -182,21 +182,15 @@ try {
 
     return EXIT_SUCCESS;
   } else if (StringIsEqual(cmd, "upload")) {
-    settings.pilot_id = atoi(args.ExpectNext());
-    const char *birthday_s = args.ExpectNext();
+    const char *access_token = args.ExpectNext();
     const unsigned glider = atoi(args.ExpectNext());
     const auto igc_path = args.ExpectNextPath();
     args.ExpectEnd();
 
-    unsigned year, month, day;
-    if (sscanf(birthday_s, "%04u-%02u-%02u", &year, &month, &day) != 3)
-      throw "Failed to parse date";
-
-    settings.pilot_birthdate = {year, month, day};
-
     const auto value =
-      instance.Run(WeGlide::UploadFlight(*Net::curl, settings, glider,
-                                         igc_path, env));
+      instance.Run(WeGlide::UploadFlight(*Net::curl, glider,
+                                         igc_path, env,
+                                         access_token));
 
     StdioOutputStream _stdout(stdout);
     Json::Serialize(_stdout, value);

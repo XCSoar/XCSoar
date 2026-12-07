@@ -272,12 +272,13 @@ static bool
 WeGlideIdentityReady() noexcept
 {
   const auto &settings = CommonInterface::GetComputerSettings().weglide;
-  if (settings.IsConfigured())
-    return true;
 #ifdef HAVE_HTTP
+  if (!settings.enabled)
+    return false;
   const auto account = WeGlide::LoadAccountToken();
-  return settings.enabled && WeGlide::HasLogin(account);
+  return WeGlide::HasLogin(account);
 #else
+  (void)settings;
   return false;
 #endif
 }
