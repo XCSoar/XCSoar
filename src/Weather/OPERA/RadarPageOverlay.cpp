@@ -342,7 +342,7 @@ RadarDownloadGlue::BeginShutdown() noexcept
 }
 
 void
-RadarDownloadGlue::Start(std::string _url, const GeoBitmap::TileData &_base,
+RadarDownloadGlue::Start(BrokenDateTime _now, const GeoBitmap::TileData &_base,
                          const GeoBitmap::TileData &_tile,
                          const BrokenDateTime &_frame_time,
                          unsigned _slot) noexcept
@@ -353,7 +353,7 @@ RadarDownloadGlue::Start(std::string _url, const GeoBitmap::TileData &_base,
   if (task.IsShuttingDown() || task.IsRunning())
     return;
 
-  if (_url.empty() || !_base.IsValid() || !_tile.IsValid() ||
+  if (!_now.IsPlausible() || !_base.IsValid() || !_tile.IsValid() ||
       !_frame_time.IsPlausible() || _slot >= slots.size())
     return;
 
@@ -372,7 +372,7 @@ RadarDownloadGlue::Start(std::string _url, const GeoBitmap::TileData &_base,
     return;
   }
 
-  url = std::move(_url);
+  request_time = _now;
   base_tile = _base;
   tile = _tile;
   frame_time = _frame_time;
@@ -396,7 +396,7 @@ RadarDownloadGlue::RunDownload()
 {
   /* one range request for the directory; a no-op once the frame is
      open, which is every tile after the first */
-  co_await composite.Open(url, curl);
+  co_await OPERA::OpenComposite(composite, request_time, curl);
 
   const auto bounds = GeoBitmap::GetBounds(tile);
   const auto &index = composite.GetIndex();
@@ -551,9 +551,8 @@ OPERA::ActivatePageOverlay() noexcept
     return;
 
   const auto now = BrokenDateTime::NowUTC();
-  auto url = MakeCompositeURL(now);
   const auto frame_time = CompositeTime(now);
-  if (url.empty() || !frame_time.IsPlausible())
+  if (!frame_time.IsPlausible())
     /* without a clock we cannot tell which composite is the current
        one, and guessing would show yesterday's weather */
     return;
@@ -610,7 +609,7 @@ OPERA::ActivatePageOverlay() noexcept
   if (slot < 0)
     return;
 
-  glue->Start(std::move(url), base, next, frame_time, unsigned(slot));
+  glue->Start(now, base, next, frame_time, unsigned(slot));
 }
 
 void

@@ -18,6 +18,7 @@
 
 #include <algorithm>
 #include <bit>
+#include <cassert>
 #include <cstring>
 #include <stdexcept>
 #include <utility>
@@ -328,6 +329,36 @@ OPERA::RadarComposite::Render(unsigned level_index, const GeoBounds &bounds,
   return any;
 }
 
+Co::Task<void>
+OPERA::OpenComposite(RadarComposite &composite, const BrokenDateTime &utc,
+                     CurlGlobal &curl)
+{
+  if (!CompositeTime(utc).IsPlausible())
+    throw std::runtime_error("The clock is not set");
+
+  /* already holding this frame, from whichever bucket served it */
+  if (composite.IsOpen())
+    for (unsigned b = 0; b < BUCKET_URLS.size(); ++b)
+      if (composite.GetURL() == MakeCompositeURL(utc, b))
+        co_return;
+
+  /* the primary endpoint lost its cloud provider, so walk the bucket
+     list until one answers; when they all fail, the last error is
+     the one worth reporting */
+  std::exception_ptr last_error;
+  for (unsigned b = 0; b < BUCKET_URLS.size(); ++b) {
+    try {
+      co_await composite.Open(MakeCompositeURL(utc, b), curl);
+      co_return;
+    } catch (...) {
+      last_error = std::current_exception();
+    }
+  }
+
+  assert(last_error != nullptr);
+  std::rethrow_exception(last_error);
+}
+
 Co::Task<AllocatedPath>
 OPERA::DownloadArea(const GeoBounds &bounds, unsigned width, unsigned height,
                     CurlGlobal &curl, ProgressListener &progress)
@@ -338,12 +369,12 @@ OPERA::DownloadArea(const GeoBounds &bounds, unsigned width, unsigned height,
   width = std::clamp(width, 1u, MAX_AREA_PIXELS);
   height = std::clamp(height, 1u, MAX_AREA_PIXELS);
 
-  const auto url = MakeCompositeURL(BrokenDateTime::NowUTC());
-  if (url.empty())
+  const auto now = BrokenDateTime::NowUTC();
+  if (!CompositeTime(now).IsPlausible())
     throw std::runtime_error("The clock is not set");
 
   RadarComposite composite;
-  co_await composite.Open(url, curl);
+  co_await OpenComposite(composite, now, curl);
 
   const auto &index = composite.GetIndex();
   const auto level = SelectLevel(index, TileMetresPerPixel(bounds, width));
