@@ -293,6 +293,9 @@ static std::optional<std::string> chosen_folder;
 
 static std::string chosen_file;
 
+/** Android's reason why a picker did not open */
+static std::string picker_error;
+
 static void
 ShowChosenSoftwareFolder(void *) noexcept
 {
@@ -374,6 +377,37 @@ Java_org_xcsoar_XCSoar_onSoftwareFileChosen(JNIEnv *env, jclass,
   }
 
   RunOnUIThread(InstallChosenSoftwareFile);
+}
+
+static void
+ShowSoftwarePickerError(void *) noexcept
+{
+  std::string message;
+  {
+    const std::lock_guard lock{chosen_mutex};
+    message = std::move(picker_error);
+  }
+
+  ShowError(std::make_exception_ptr(std::runtime_error{
+        "Android could not open the picker: " + message}),
+    _("Software Update"));
+}
+
+extern "C"
+gcc_visibility_default
+void
+Java_org_xcsoar_XCSoar_onSoftwarePickerFailed(JNIEnv *env, jclass,
+                                              jstring message) noexcept
+{
+  /* XCSoar.java passes Throwable.toString(), never null */
+  assert(message != nullptr);
+
+  {
+    const std::lock_guard lock{chosen_mutex};
+    picker_error = Java::String::ToString(env, message);
+  }
+
+  RunOnUIThread(ShowSoftwarePickerError);
 }
 
 bool

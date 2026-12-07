@@ -638,6 +638,7 @@ public class XCSoar extends Activity implements PermissionManager {
         startActivityForResult(intent, SAFHelper.REQUEST_CODE_UPDATE_TREE);
       } catch (Exception e) {
         Log.e(TAG, "Failed to launch SAF update folder picker", e);
+        onSoftwarePickerFailed(e.toString());
       }
     });
   }
@@ -664,6 +665,7 @@ public class XCSoar extends Activity implements PermissionManager {
         startActivityForResult(intent, REQUEST_CODE_PICK_PACKAGE);
       } catch (Exception e) {
         Log.e(TAG, "Failed to launch the file picker", e);
+        onSoftwarePickerFailed(e.toString());
       }
     });
   }
@@ -750,6 +752,12 @@ public class XCSoar extends Activity implements PermissionManager {
    * or report that Android refused it (null).
    */
   private static native void onSoftwareFolderChosen(String treeUri);
+
+  /**
+   * JNI callback: the folder or file picker of the software update
+   * did not open, e.g. because no app provides it.
+   */
+  private static native void onSoftwarePickerFailed(String message);
 
   /**
    * JNI callback: notify native StorageManager that a new SAF
