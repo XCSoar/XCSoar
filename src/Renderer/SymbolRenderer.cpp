@@ -240,10 +240,15 @@ SymbolRenderer::DrawIcon(Canvas &canvas, PixelRect rc, Icon icon) noexcept
     canvas.DrawTriangleFan(triangle, 3);
     break;
   }
-  case Icon::PAUSE:
-    canvas.DrawRectangle({x - s, y - s, x - stroke, y + s});
-    canvas.DrawRectangle({x + stroke, y - s, x + s, y + s});
+  case Icon::PAUSE: {
+    /* Same box as play and stop; keep the old bar proportions
+       (width 3/4, gap 1/2 of the half extent). */
+    const int half = int(DrawSize(rc, 0));
+    const int thick = std::max(1, half / 4);
+    canvas.DrawRectangle({x - half, y - half, x - thick, y + half});
+    canvas.DrawRectangle({x + thick, y - half, x + half, y + half});
     break;
+  }
   case Icon::STOP: {
     /* A filled square needs less height to match the play triangle. */
     const unsigned half = DrawSize(rc, 0);
