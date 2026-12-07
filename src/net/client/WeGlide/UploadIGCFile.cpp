@@ -98,7 +98,8 @@ UploadFile(Path igc_path)
     }
   } save_account{account, refresh_at_start, refresh};
 
-  auto value = ShowCoFunctionDialog(UIGlobals::GetMainWindow(), UIGlobals::GetDialogLook(),
+  auto value = ShowCoFunctionDialog(UIGlobals::GetMainWindow(),
+                                    UIGlobals::GetDialogLook(),
                                     _("Upload Flight"),
                                     UploadAuthorised(*Net::curl,
                                                      account, refresh,
