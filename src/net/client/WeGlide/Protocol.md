@@ -130,7 +130,12 @@ invalid; store only the new one.
 
 - `POST /v1/igcfile` without `user_id` and without `date_of_birth`.
   The question after a logger flight download uses this when an
-  access token is usable.
+  access token is usable. A 201 reply is an array whose first
+  element is the uploaded flight object. Only `id` is guaranteed;
+  the live server (checked 2026-12) omits `registration`,
+  `competition_id`, the aircraft `kind` and `sc_class`, and sends
+  null names, so read every other field tolerantly. The OpenAPI
+  document leaves the reply schema empty.
 - `GET /v1/user/me` returns the numeric `id`. Store it with the
   token (`WeGlideUserId`).
 - `GET /v1/task/declaration/{id}` and `GET /v1/task?user_id_in={id}`
