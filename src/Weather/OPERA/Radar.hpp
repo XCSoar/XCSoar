@@ -7,6 +7,7 @@
 #include "Math/Point2D.hpp"
 #include "system/Path.hpp"
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <span>
@@ -65,15 +66,34 @@ static constexpr unsigned LATENCY_MINUTES = 7;
 static constexpr unsigned MAX_AGE_MINUTES = 20;
 
 /**
- * Build the URL of the composite covering the given UTC time.  The
- * time is rounded down to #CADENCE_MINUTES.
+ * The root URLs of the 24-hour bucket the composites are published
+ * in, in the order they are tried.
  *
- * @return an empty string if the time is not plausible
+ * The first is the primary S3 endpoint of the Open Radar Data
+ * service after its migration to the new cloud infrastructure; the
+ * second is the dedicated backup environment.  The old Cloudferro
+ * endpoint stopped serving the bucket, so #OpenComposite() falls
+ * through this list until one answers.
+ *
+ * @see https://eumetnet.github.io/openradardata-documentation/
+ */
+inline constexpr std::array<const char *, 2> BUCKET_URLS{
+  "https://s3.r1.cloud.eumetsat.int/openradar-24h",
+  "https://object-store.os-api.cci1.ecmwf.int/openradar-24h-backup",
+};
+
+/**
+ * Build the URL of the composite covering the given UTC time, in
+ * bucket @p bucket.  The time is rounded down to #CADENCE_MINUTES.
+ *
+ * @return an empty string if the time is not plausible or @p bucket
+ * is out of range
  *
  * Exposed for the unit test.
  */
 [[gnu::pure]]
-std::string MakeCompositeURL(const BrokenDateTime &utc);
+std::string MakeCompositeURL(const BrokenDateTime &utc,
+                             unsigned bucket = 0);
 
 /**
  * The time the composite that #MakeCompositeURL() points at nominally
@@ -470,6 +490,18 @@ public:
   bool Render(unsigned level, const GeoBounds &bounds,
               unsigned width, unsigned height, Path path) const;
 };
+
+/**
+ * Open the newest composite, trying every URL in #BUCKET_URLS in
+ * order until one answers.
+ *
+ * A no-op when the composite for @p utc is already open, whichever
+ * bucket served it.  Throws the last bucket's error when they all
+ * fail.
+ */
+Co::Task<void> OpenComposite(RadarComposite &composite,
+                             const BrokenDateTime &utc,
+                             CurlGlobal &curl);
 
 /**
  * Download the newest composite and draw the part covering @p bounds
