@@ -11,6 +11,11 @@ Version 7.47.1 - not yet released
     primary endpoint is used and the backup is tried when it fails
     #3593
 
+* WeGlide
+  - fix Upload Flight failing with "Unreadable WeGlide server
+    reply" when the upload succeeded but the server reply left
+    out optional fields
+
 Version 7.47 - 2026-12-06
 * highlights
   - sign in to WeGlide with a QR code and approve it on your

@@ -9,6 +9,7 @@
 #include "Account.hpp"
 #include "UploadFlight.hpp"
 #include "AircraftList.hpp"
+#include "FlightData.hpp"
 #include "Settings.hpp"
 #include "Interface.hpp"
 #include "UIGlobals.hpp"
@@ -21,70 +22,16 @@
 #include "Language/Language.hpp"
 #include "net/http/Init.hpp"
 #include "Operation/PluggableOperationEnvironment.hpp"
+#include "lib/fmt/RuntimeError.hxx"
 #include "util/StaticString.hxx"
 
 #include <fmt/format.h>
 
 #include <cinttypes>
 
-// Wrapper for getting converted string values of a json string
-static std::string_view
-GetJsonString(const boost::json::object &json_object, std::string_view key)
-{
-  return json_object.at(key).as_string().c_str();
-}
-
 namespace WeGlide {
 
-struct User {
-  uint32_t id;
-  BrokenDate birthdate;
-  StaticString<0x80> name;
-};
-
-struct Aircraft {
-  uint32_t id;
-  StaticString<0x40> name;
-  StaticString<4> kind;  // 'MG' - motor aircraft,...
-  StaticString<10> sc_class;
-};
-
-struct FlightData {
-  uint64_t flight_id = 0;
-  User user;
-  Aircraft aircraft;
-  uint32_t uploaded_aircraft_id = 0;
-  StaticString<0x40> uploaded_aircraft_name;
-  StaticString<0x40> scoring_date;
-  StaticString<0x40> registration;
-  StaticString<0x40> competition_id;
-};
-
-static FlightData
-UploadJsonInterpreter(const boost::json::value &json)
-{
-  FlightData flight_data;
-  // flight is the 1st flight object in this array ('at(0)')
-  const auto &flight = json.as_array().at(0).as_object();
-  flight_data.scoring_date = GetJsonString(flight, "scoring_date").data();
-  flight_data.flight_id = flight.at("id").to_number<int64_t>();
-  flight_data.registration = GetJsonString(flight, "registration").data();
-  flight_data.competition_id = GetJsonString(flight, "competition_id").data();
-
-  const auto &user = flight.at("user").as_object();
-  flight_data.user.id = user.at("id").to_number<uint32_t>();
-  flight_data.user.name = GetJsonString(user, "name").data();
-
-  const auto &aircraft = flight.at("aircraft").as_object();
-  flight_data.aircraft.id = aircraft.at("id").to_number<uint32_t>();
-  flight_data.aircraft.name = GetJsonString(aircraft, "name").data();
-  flight_data.aircraft.kind = GetJsonString(aircraft, "kind").data();
-  flight_data.aircraft.sc_class = GetJsonString(aircraft, "sc_class").data();
-
-  return flight_data;
-}
-
-// UploadSuccessDialog is only a preliminary DialogBox to show the 
+// UploadSuccessDialog is only a preliminary DialogBox to show the
 // result of this upload
 static void
 UploadSuccessDialog(const FlightData &flight_data) noexcept
@@ -129,7 +76,7 @@ UploadAuthorised(CurlGlobal &curl, const WeGlideSettings &settings,
   co_return co_await upload;
 }
 
-static FlightData
+static std::optional<FlightData>
 UploadFile(Path igc_path)
 {
   WeGlideSettings settings = CommonInterface::GetComputerSettings().weglide;
@@ -140,7 +87,7 @@ UploadFile(Path igc_path)
     ShowMessageBox(_("Please set WeGlide Aircraft Type in Plane profile "
                      "before uploading."),
                    _("WeGlide Upload"), MB_OK | MB_ICONINFORMATION);
-    return {};
+    return std::nullopt;
   }
 
   PluggableOperationEnvironment env;
@@ -163,16 +110,19 @@ UploadFile(Path igc_path)
                                                      glider_id, igc_path, env),
                                     &env);
   if (!value)
-    return {};
+    return std::nullopt;
 
   // read the important data from json in a structure
-  auto flight_data = UploadJsonInterpreter(*value);
-  flight_data.uploaded_aircraft_id = glider_id;
+  auto flight_data = ParseFlightData(*value);
+  if (!flight_data)
+    throw FmtRuntimeError("Unreadable WeGlide server reply");
+
+  flight_data->uploaded_aircraft_id = glider_id;
   StaticString<96> long_name;
   if (LookupAircraftTypeName(glider_id, long_name))
-    flight_data.uploaded_aircraft_name = long_name.c_str();
+    flight_data->uploaded_aircraft_name = long_name.c_str();
   else
-    flight_data.uploaded_aircraft_name.clear();
+    flight_data->uploaded_aircraft_name.clear();
 
   return flight_data;
 }
@@ -181,11 +131,11 @@ bool
 UploadIGCFile(Path igc_path) noexcept
 try {
   auto flight_data = UploadFile(igc_path);
-  if (flight_data.flight_id == 0)
+  if (!flight_data)
     /* cancelled by the user */
     return false;
 
-  UploadSuccessDialog(flight_data);
+  UploadSuccessDialog(*flight_data);
   return true;
 } catch (...) {
   ShowError(std::current_exception(), _("Error"));
