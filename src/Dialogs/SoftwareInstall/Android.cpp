@@ -350,7 +350,7 @@ gcc_visibility_default
 void
 Java_org_xcsoar_XCSoar_onSoftwareFolderChosen(JNIEnv *env, jclass,
                                               jstring tree_uri) noexcept
-{
+try {
   {
     const std::lock_guard lock{chosen_mutex};
     /* null: Android refused the grant */
@@ -360,6 +360,9 @@ Java_org_xcsoar_XCSoar_onSoftwareFolderChosen(JNIEnv *env, jclass,
   }
 
   RunOnUIThread(ShowChosenSoftwareFolder);
+} catch (...) {
+  /* e.g. std::bad_alloc, which would terminate XCSoar here */
+  LogError(std::current_exception(), "Failed to receive the update folder");
 }
 
 extern "C"
@@ -367,7 +370,7 @@ gcc_visibility_default
 void
 Java_org_xcsoar_XCSoar_onSoftwareFileChosen(JNIEnv *env, jclass,
                                             jstring uri) noexcept
-{
+try {
   /* XCSoar.onActivityResult() passes only a picked document */
   assert(uri != nullptr);
 
@@ -377,6 +380,9 @@ Java_org_xcsoar_XCSoar_onSoftwareFileChosen(JNIEnv *env, jclass,
   }
 
   RunOnUIThread(InstallChosenSoftwareFile);
+} catch (...) {
+  /* e.g. std::bad_alloc, which would terminate XCSoar here */
+  LogError(std::current_exception(), "Failed to receive the chosen file");
 }
 
 static void
@@ -398,7 +404,7 @@ gcc_visibility_default
 void
 Java_org_xcsoar_XCSoar_onSoftwarePickerFailed(JNIEnv *env, jclass,
                                               jstring message) noexcept
-{
+try {
   /* XCSoar.java passes Throwable.toString(), never null */
   assert(message != nullptr);
 
@@ -408,6 +414,9 @@ Java_org_xcsoar_XCSoar_onSoftwarePickerFailed(JNIEnv *env, jclass,
   }
 
   RunOnUIThread(ShowSoftwarePickerError);
+} catch (...) {
+  /* e.g. std::bad_alloc, which would terminate XCSoar here */
+  LogError(std::current_exception(), "Failed to receive the picker error");
 }
 
 bool
