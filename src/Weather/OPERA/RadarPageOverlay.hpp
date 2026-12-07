@@ -12,7 +12,6 @@
 #include "ui/event/PeriodicTimer.hpp"
 
 #include <exception>
-#include <string>
 
 class CurlGlobal;
 
@@ -45,8 +44,10 @@ class RadarDownloadGlue final {
   OPERA::RadarComposite composite;
 
   /* what the running download is for; written by the UI thread before
-     the task starts, read by the network thread while it runs */
-  std::string url;
+     the task starts, read by the network thread while it runs.  The
+     wall clock the frame URL is built from, not the frame time: the
+     URL builder applies the dissemination margin itself. */
+  BrokenDateTime request_time = BrokenDateTime::Invalid();
 
   /**
    * The tile the block is centred on, which is what the pyramid level
@@ -97,8 +98,10 @@ public:
 
   /**
    * Fetch one display tile, unless a download is already in flight.
+   *
+   * @param _now the wall clock the composite URL is built from
    */
-  void Start(std::string _url, const GeoBitmap::TileData &_base,
+  void Start(BrokenDateTime _now, const GeoBitmap::TileData &_base,
              const GeoBitmap::TileData &_tile,
              const BrokenDateTime &_frame_time, unsigned _slot) noexcept;
 

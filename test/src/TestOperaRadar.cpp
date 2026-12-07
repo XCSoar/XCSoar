@@ -169,16 +169,23 @@ Contains(const std::string &haystack, const char *needle) noexcept
 
 int main()
 {
-  plan_tests(83);
+  plan_tests(86);
 
   /* 12:07:30 minus the seven minute dissemination margin is 12:00:30,
      which rounds down to the 12:00 composite */
   const BrokenDateTime noon{BrokenDate{2026, 8, 28}, BrokenTime{12, 7, 30}};
   const auto url = OPERA::MakeCompositeURL(noon);
 
-  ok1(Contains(url, "https://s3.waw3-1.cloudferro.com/openradar-24h/"));
+  /* bucket 0 is the primary endpoint of the migrated ORD service,
+     bucket 1 its backup */
+  ok1(Contains(url, "https://s3.r1.cloud.eumetsat.int/openradar-24h/"));
   ok1(Contains(url, "/2026/08/28/OPERA/COMP/"));
   ok1(Contains(url, "OPERA@20260828T1200@0@DBZH.tiff"));
+
+  const auto backup = OPERA::MakeCompositeURL(noon, 1);
+  ok1(Contains(backup,
+               "object-store.os-api.cci1.ecmwf.int/openradar-24h-backup/"));
+  ok1(Contains(backup, "OPERA@20260828T1200@0@DBZH.tiff"));
 
   /* the margin may cross midnight, and then the date has to follow */
   const BrokenDateTime after_midnight{BrokenDate{2026, 8, 28},
@@ -187,8 +194,10 @@ int main()
   ok1(Contains(wrapped, "/2026/08/27/OPERA/COMP/"));
   ok1(Contains(wrapped, "OPERA@20260827T2355@0@DBZH.tiff"));
 
-  /* without a clock we must not guess */
+  /* without a clock we must not guess, and neither may a bucket
+     outside the list */
   ok1(OPERA::MakeCompositeURL(BrokenDateTime::Invalid()).empty());
+  ok1(OPERA::MakeCompositeURL(noon, OPERA::BUCKET_URLS.size()).empty());
 
   /* CompositeTime() must name the very frame the URL points at, or
      the age of the picture on the map would be computed against the
