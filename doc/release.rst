@@ -173,6 +173,109 @@ example ``7.47``) and refresh the date of its existing entry.
 Renovate updates the OBS Boost and ZXing source URLs with the build pins.
 Update ``BOOST_SHA256`` when accepting a new Boost archive.
 
+Announcing the release in XCSoar
+================================
+
+Windows, macOS, Kobo, Linux AppImage and Android builds tell the pilot
+about a new release (Config → Setup → Software Update).  They read
+``type = software-update`` entries from the main repository index,
+``https://download.xcsoar.org/repository``.  After publishing the
+packages, add one entry per build target::
+
+  name = xcsoar-WIN64OPENGL
+  uri = https://xcsoar.org/download/
+  type = software-update
+  target = WIN64OPENGL
+  version = 7.48
+  channel = stable
+
+``target`` is the build's ``TARGET`` (``UNIX``, ``KOBO``,
+``WIN32OPENGL``, ``WIN64OPENGL``, ``MACOS``, ``ANDROID``).  Android
+checks only in the APK from download.xcsoar.org: package
+``org.xcsoar.foss`` signed with the XCSoar release key.  The Play build
+has another package, and F-Droid's build is signed with F-Droid's key.
+If the release key changes, update ``RELEASE_CERTIFICATE_SHA256`` in
+``android/src/ApkInstaller.java``.  ``version`` has two or
+three numbers; ``uri`` must be an ``http://`` or ``https://`` link to
+the download page.  An entry with another ``channel`` or a malformed
+field is ignored, and older XCSoar versions ignore all of them.
+
+Builds which can install a release (the Linux AppImage, the Kobo,
+Android) also need the package: the AppImage as signed by OBS, the
+``KoboRoot.tgz`` signed as described below, or the release APK.  CI
+uploads the APK as ``XCSoar-<version>.apk``, with a symlink
+``XCSoar.apk`` for older links: the release APK offers an APK on a
+USB stick or SD card only if its name has the version.  Link the
+versioned name on the download page, so pilots get a file XCSoar
+recognises.
+
+Add these fields to the entry; a missing, malformed or larger than 512 MiB
+package makes XCSoar ignore the whole entry::
+
+  architecture = x86_64
+  package = https://download.xcsoar.org/releases/7.48/XCSoar-7.48-x86_64.AppImage
+  package-size = 98765432
+  sha256 = <SHA-256 of the package, 64 hex digits>
+
+``architecture`` (``x86_64``, ``aarch64``, ``armhf``) is needed where
+one target has packages for several CPUs, i.e. the Linux AppImages;
+publish one entry per CPU.  An entry without ``architecture`` applies
+to every build of its target, but the AppImage installs only from an
+entry naming its architecture.
+
+``tools/software_update_entry.py`` prints such an entry, with the size
+and the SHA-256 read from the package::
+
+  tools/software_update_entry.py --target UNIX --version 7.48 \
+      --architecture x86_64 \
+      --package-url https://download.xcsoar.org/releases/7.48/XCSoar-7.48-x86_64.AppImage \
+      XCSoar-7.48-x86_64.AppImage
+
+It refuses a package URL which does not end in the file's name, and an
+AppImage whose name does not contain the version and the architecture.
+It does not look inside the package: XCSoar reads the version from the
+package before installing it and refuses one which is not the
+announced version.
+
+To test without touching the main index, serve such an index with
+``tools/RunUpdateServer.py`` (see ``doc/test_debug_utilities.rst``,
+which also describes tests on a Kobo and on Android), and add the
+printed URL under Config → Site Files → User repositories.  Use a
+version newer than the build under test; **Check now** shows the
+result, and the message names the user repository.  On Linux, start
+the build with ``APPIMAGE`` set, since other Linux installations do
+not check.
+
+To test **Install**, point ``APPIMAGE`` at a writable dummy file and
+offer a published AppImage from the test index.  Build the XCSoar under
+test as an older version, e.g. ``touch src/Version.cpp`` and
+``make VERSION=7.46``; the installer refuses images which are not
+newer than the running build.
+
+Signing Kobo packages
+---------------------
+
+The Kobo checks an Ed25519 signature in the gzip header of
+``KoboRoot.tgz``, because it cannot check TLS certificates.  The
+maintainers keep the private key; CI holds it as a secret.  Create it
+once::
+
+  openssl genpkey -algorithm ed25519 -out kobo-signing-key.pem
+  tools/sign_kobo_package.py --public-key kobo-signing-key.pem
+
+Build the Kobo release with the printed public key, and sign the
+package before publishing it::
+
+  make TARGET=KOBO KOBO_SIGNING_KEY=<public key> output/KOBO/KoboRoot.tgz
+  tools/sign_kobo_package.py kobo-signing-key.pem \
+      output/KOBO/KoboRoot.tgz KoboRoot-7.48.tgz
+
+A build without the key cannot install official packages
+(**Install** is missing), only packages from user repositories, after
+a warning.  Check a package with ``RunKoboPackage`` (see
+``doc/test_debug_utilities.rst``).  A Kobo entry needs no
+``architecture``.
+
 Play Store
 ==========
 

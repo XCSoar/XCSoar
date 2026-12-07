@@ -52,6 +52,9 @@ static jmethodID getSpace_method;
 static jmethodID listChildren_method;
 static jmethodID isDirectory_method;
 static jmethodID deleteDocument_method;
+static jmethodID getUpdateTree_method;
+static jmethodID openDocument_method;
+static jmethodID getDocumentSize_method;
 
 // VolumeInfo inner class
 static Java::TrivialClass volumeInfoCls;
@@ -118,6 +121,17 @@ SAFHelper::Initialise(JNIEnv *env) noexcept
   deleteDocument_method = env->GetMethodID(
       cls, "deleteDocument",
       "(Ljava/lang/String;Ljava/lang/String;)Z");
+
+  getUpdateTree_method = env->GetMethodID(
+      cls, "getUpdateTree",
+      "(Ljava/lang/String;)Ljava/lang/String;");
+
+  openDocument_method = env->GetMethodID(
+      cls, "openDocument",
+      "(Ljava/lang/String;)Ljava/io/InputStream;");
+
+  getDocumentSize_method = env->GetMethodID(
+      cls, "getDocumentSize", "(Ljava/lang/String;)J");
 
   // VolumeInfo inner class
   volumeInfoCls.Find(env, "org/xcsoar/SAFHelper$VolumeInfo");
@@ -335,4 +349,41 @@ SAFHelper::BuildOpenTreeIntent(JNIEnv *env,
   Java::RethrowException(env);
 
   return {env, intent};
+}
+
+std::string
+SAFHelper::GetUpdateTree(JNIEnv *env, const char *volume_uuid) const
+{
+  Java::String uuid{env, volume_uuid};
+  Java::LocalRef<jstring> uri{env, static_cast<jstring>(
+      env->CallObjectMethod(Get(), getUpdateTree_method, uuid.Get()))};
+  Java::RethrowException(env);
+
+  return uri ? Java::String::ToString(env, uri.Get()) : std::string{};
+}
+
+Java::LocalRef<jobject>
+SAFHelper::OpenDocument(JNIEnv *env, const char *uri) const
+{
+  Java::String uri_string{env, uri};
+  jobject is = env->CallObjectMethod(Get(), openDocument_method,
+                                     uri_string.Get());
+  Java::RethrowException(env);
+
+  return {env, is};
+}
+
+std::optional<uint_least64_t>
+SAFHelper::GetDocumentSize(JNIEnv *env, const char *uri) const
+{
+  Java::String uri_string{env, uri};
+  const jlong size = env->CallLongMethod(Get(), getDocumentSize_method,
+                                         uri_string.Get());
+  Java::RethrowException(env);
+
+  /* the Java method returns -1 if the provider does not know it */
+  if (size < 0)
+    return std::nullopt;
+
+  return static_cast<uint_least64_t>(size);
 }

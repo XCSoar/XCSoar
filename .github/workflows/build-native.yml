@@ -926,6 +926,15 @@ jobs:
           asset_name: ${{ matrix.target_final }}-${{ matrix.target }}-Installer.exe
           asset_content_type: application/vnd.microsoft.portable-executable
 
+      - name: Name the release APK after its version
+        # XCSoar offers an APK on a USB stick only if its name has the
+        # version, e.g. XCSoar-7.48.apk (doc/release.rst)
+        if: ${{ matrix.target == 'ANDROID' && startsWith(github.ref, 'refs/tags/v') }}
+        run: |
+          APK="output/ANDROID/bin/XCSoar-${{ needs.release.outputs.version }}.apk"
+          cp output/ANDROID/bin/XCSoar.apk "$APK"
+          echo "DEPLOY_SOURCE=$APK" >> $GITHUB_ENV
+
       - name: Choose iOS deploy artifact
         if: ${{ matrix.target == 'IOS64' }}
         run: |
@@ -980,7 +989,14 @@ jobs:
           REMOTE_USER: ${{ secrets.REPOSITORY_SSH_USER }}
           TARGET: ${{ secrets.REPOSITORY_REMOTE_PATH }}/releases/${{ needs.release.outputs.version }}/${{ matrix.target }}/
           SCRIPT_BEFORE: mkdir -p ${{ secrets.REPOSITORY_REMOTE_PATH }}/releases/${{ needs.release.outputs.version }}/${{ matrix.target }}/
-          SCRIPT_AFTER: find "${{ secrets.REPOSITORY_REMOTE_PATH }}/releases/${{ needs.release.outputs.version }}/${{ matrix.target }}" -type f -exec chmod 644 {} +
+          # XCSoar.apk: the old name, for links which do not name the
+          # version
+          SCRIPT_AFTER: |
+            DIR="${{ secrets.REPOSITORY_REMOTE_PATH }}/releases/${{ needs.release.outputs.version }}/${{ matrix.target }}"
+            find "$DIR" -type f -exec chmod 644 {} +
+            if [ -f "$DIR/XCSoar-${{ needs.release.outputs.version }}.apk" ]; then
+              ln -sfn "XCSoar-${{ needs.release.outputs.version }}.apk" "$DIR/XCSoar.apk"
+            fi
           SCRIPT_AFTER_REQUIRED: "true"
 
       - name: Deploy installer to Download server - release

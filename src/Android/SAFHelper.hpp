@@ -111,4 +111,34 @@ public:
    */
   Java::LocalRef<jobject> BuildOpenTreeIntent(JNIEnv *env,
                                               const char *volume_uuid) const;
+
+  /**
+   * The read-only tree the pilot chose to install updates from on
+   * this volume, kept apart from the file management grant.
+   *
+   * Throws on error.
+   *
+   * @return its URI, or an empty string if there is none
+   */
+  std::string GetUpdateTree(JNIEnv *env, const char *volume_uuid) const;
+
+  /**
+   * Open a single document (not inside a tree), e.g. one the pilot
+   * picked, for reading.
+   *
+   * Throws on JNI error.
+   *
+   * @return a Java InputStream local ref, or nullptr on failure.
+   *         The caller must close it.
+   */
+  Java::LocalRef<jobject> OpenDocument(JNIEnv *env, const char *uri) const;
+
+  /**
+   * Throws on JNI error.
+   *
+   * @return the size of a single document in bytes, or std::nullopt
+   * if its provider does not know it
+   */
+  std::optional<uint_least64_t> GetDocumentSize(JNIEnv *env,
+                                                const char *uri) const;
 };

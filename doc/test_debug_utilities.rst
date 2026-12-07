@@ -586,6 +586,124 @@ actual hardware. Supports Vega, FLARM, and ATR833 devices.
    # Terminal 2: Connect XCSoar to /tmp/flarm and test FLARM features
    # XCSoar will send commands, emulator will respond appropriately
 
+RunAppImageSignature
+~~~~~~~~~~~~~~~~~~~~
+
+Checks the OBS signature embedded in an AppImage, as the updater does,
+and prints ``valid``, ``missing`` or ``invalid``.  Linux (``UNIX``)
+only.
+
+**Usage**:
+
+.. code-block:: bash
+
+   ./output/UNIX/bin/RunAppImageSignature XCSoar-7.47-x86_64.AppImage
+   ./output/UNIX/bin/RunAppImageSignature IMAGE public.pem
+
+Without a key file, the XCSoar OBS key compiled into XCSoar is used.
+``test/test_appimage_signature.py`` signs disposable images with a
+throw-away key the way OBS does and checks the results; set
+``XCSOAR_OBS_APPIMAGE`` to a published AppImage to check the real key
+as well.  ``FuzzAppImageSignature`` (``TARGET=FUZZER``) fuzzes the same
+code.
+
+RunKoboPackage
+~~~~~~~~~~~~~~
+
+Checks the signature of a ``KoboRoot.tgz``, as the Kobo updater does,
+and prints ``valid``, ``missing`` or ``invalid``.  With a third
+argument, it also unpacks ``opt/xcsoar/bin/xcsoar`` to that file, as
+the updater does before running it.  Linux (``UNIX``) only.
+
+**Usage**:
+
+.. code-block:: bash
+
+   ./output/UNIX/bin/RunKoboPackage KoboRoot.tgz PUBLIC_KEY
+   ./output/UNIX/bin/RunKoboPackage KoboRoot.tgz PUBLIC_KEY xcsoar
+
+``PUBLIC_KEY`` is the Ed25519 key in hex, as
+``tools/sign_kobo_package.py --public-key KEY.pem`` prints it.
+``test/test_kobo_package_signature.py`` signs disposable packages with
+a throw-away key and checks them with ``RunKoboPackage``, GNU tar and
+busybox tar; set ``XCSOAR_KOBO_PACKAGE`` to a built ``KoboRoot.tgz`` to
+sign and unpack that one as well.
+
+RunUpdateServer
+~~~~~~~~~~~~~~~
+
+Serves release packages over HTTP, with a repository index announcing
+them, as the software update reads it.  It names the target and the
+architecture after the file name (``XCSoar-VERSION-ARCH.AppImage``,
+``*.tgz`` for the Kobo, ``*.apk``) and writes the entries with
+``tools/software_update_entry.py``.  Stop it with Ctrl-C.
+
+**Usage**:
+
+.. code-block:: bash
+
+   tools/RunUpdateServer.py --version 7.48 [--port 8000] [--host ADDRESS] \
+       [--rate KIB] PACKAGE...
+
+``--version`` is the version the packages contain; XCSoar refuses a
+package which contains another one.  ``--host`` overrides the address
+devices reach this computer at.  ``--rate`` limits downloads to that
+many KiB/s, so there is time to cancel one.  Add the printed URL under Config →
+Site Files → User repositories, then use **Check now** in Config →
+Setup → Software Update.  The XCSoar under test must be older: build
+it with ``make VERSION=7.46`` after ``touch src/Version.cpp``.
+
+**Kobo**: build both versions with the same throw-away key:
+
+.. code-block:: bash
+
+   openssl genpkey -algorithm ed25519 -out test-key.pem
+   KEY=$(tools/sign_kobo_package.py --public-key test-key.pem)
+   touch src/Version.cpp
+   make TARGET=KOBO KOBO_SIGNING_KEY=$KEY VERSION=7.46 \
+       output/KOBO/KoboRoot.tgz
+   # install it the usual way: copy it to .kobo/ over USB, eject, wait
+   touch src/Version.cpp
+   make TARGET=KOBO KOBO_SIGNING_KEY=$KEY VERSION=7.48 \
+       output/KOBO/KoboRoot.tgz
+   tools/sign_kobo_package.py test-key.pem output/KOBO/KoboRoot.tgz \
+       KoboRoot-7.48.tgz
+   tools/RunUpdateServer.py --version 7.48 KoboRoot-7.48.tgz
+
+**Android**: only the APK from xcsoar.org checks for updates.  For a
+test, put the SHA-256 of your debug certificate into
+``RELEASE_CERTIFICATE_SHA256`` in ``android/src/ApkInstaller.java``,
+and for another package than ``org.xcsoar.foss``, e.g. one built with
+``TESTING=y``, its name into ``RELEASE_PACKAGE`` (do not commit this):
+
+.. code-block:: bash
+
+   keytool -list -v -keystore ~/.android/debug.keystore \
+       -storepass android | sed -n 's/.*SHA256: //p' | tr -d : |
+       tr A-F a-f
+   rm -f output/ANDROID/noarch/AndroidManifest.xml
+   touch src/Version.cpp
+   make TARGET=ANDROIDFAT VERSION=7.46
+   adb install -r output/ANDROID/bin/XCSoar-debug.apk
+   rm output/ANDROID/noarch/AndroidManifest.xml
+   touch src/Version.cpp
+   make TARGET=ANDROIDFAT VERSION=7.48
+   cp output/ANDROID/bin/XCSoar-debug.apk XCSoar-7.48.apk
+   tools/RunUpdateServer.py --version 7.48 XCSoar-7.48.apk
+
+The manifest carries the version and is not rebuilt when only
+``VERSION`` changes, hence the ``rm``.  ``ANDROIDFAT`` builds the library
+for every ABI: ``TARGET=ANDROID`` builds only one, but packs any
+other ABI's library left in ``output/ANDROID`` from an earlier build,
+and a device of that ABI then runs old code.  Android asks to allow XCSoar
+to install apps the first time.
+
+To test a USB stick or SD card instead, copy that ``XCSoar-7.48.apk``
+to it and pick it with **Install from file** (Config → Setup →
+Software Update).  For the automatic offer, choose the folder holding
+it with **Update folder** once; XCSoar offers the APK each time that
+stick or card is inserted.
+
 Data Conversion Utilities
 --------------------------
 

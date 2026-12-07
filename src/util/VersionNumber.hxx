@@ -4,8 +4,11 @@
 #pragma once
 
 #include "StaticString.hxx"
+#include "IterableSplitString.hxx"
+#include "NumberParser.hxx"
 
 #include <cstdlib>
+#include <optional>
 
 /**
  * @brief Convert a string to a version number and compare it to other version number
@@ -15,6 +18,35 @@ struct VersionNumber
   unsigned int major;
   unsigned int minor;
   unsigned int patch;
+
+  /**
+   * Parse a release version: two or three unsigned decimal
+   * components.  Unlike the constructor, which ignores anything it
+   * does not understand, this is meant for untrusted input such as a
+   * remote index.
+   *
+   * @return std::nullopt for anything else (suffixes, missing or
+   * extra components, overflow)
+   */
+  [[gnu::pure]]
+  static std::optional<VersionNumber>
+  Parse(std::string_view value) noexcept
+  {
+    unsigned parts[3]{};
+    std::size_t n = 0;
+
+    for (const std::string_view part : IterableSplitString(value, '.')) {
+      if (n == std::size(parts) || !ParseIntegerTo(part, parts[n]))
+        return std::nullopt;
+
+      ++n;
+    }
+
+    if (n < 2)
+      return std::nullopt;
+
+    return VersionNumber(parts[0], parts[1], parts[2]);
+  }
 
   VersionNumber(const std::string_view str)
   {
@@ -38,7 +70,9 @@ struct VersionNumber
 
   constexpr VersionNumber(unsigned int major, unsigned int minor,
                           unsigned int patch = 0)
-      : major(major), minor(minor), patch(patch)
+      /* braces: musl's <sys/sysmacros.h> defines major() and
+         minor() macros */
+      : major{major}, minor{minor}, patch{patch}
   {
   }
 

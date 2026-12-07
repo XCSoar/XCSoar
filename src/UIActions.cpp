@@ -15,6 +15,8 @@
 #include "HorizonWidget.hpp"
 #include "Hardware/SystemPower.hpp"
 
+#include <cassert>
+
 static bool force_shutdown = false;
 static UIActions::ExitAction exit_action = UIActions::ExitAction::NONE;
 
@@ -28,6 +30,17 @@ UIActions::SignalShutdown(bool force)
     CommonInterface::main_window->PostQuit();
   else
     CommonInterface::main_window->Close();
+}
+
+void
+UIActions::Exit(ExitAction action)
+{
+  /* a forced shutdown which does nothing afterwards is a quit */
+  assert(action != ExitAction::NONE);
+
+  force_shutdown = true;
+  exit_action = action;
+  CommonInterface::main_window->PostQuit();
 }
 
 #if defined(__linux__) && !defined(ANDROID)

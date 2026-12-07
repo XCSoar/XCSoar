@@ -59,6 +59,14 @@
 #include "ui/event/KeyCode.hpp"
 #include "ui/event/Queue.hpp"
 
+#ifdef HAVE_SOFTWARE_INSTALL
+#include "Dialogs/SoftwareInstall.hpp"
+#endif
+
+#ifdef HAVE_STORAGE_SOFTWARE_INSTALL
+#include "Dialogs/SoftwareUpdate.hpp"
+#endif
+
 #ifdef ANDROID
 #include "Android/Main.hpp"
 #include "Android/NativeView.hpp"
@@ -901,6 +909,10 @@ MainWindow::InitialiseStorage() noexcept
   backend_components->storage_manager->AddEventListener(
     *storage_event_adapter_);
 
+#ifdef HAVE_SOFTWARE_INSTALL
+  DeleteStagedSoftware();
+#endif
+
   /* this first layout may have been calculated before the system had
      applied the window flags we asked for at creation time */
   safe_area_timer.Schedule({});
@@ -909,6 +921,8 @@ MainWindow::InitialiseStorage() noexcept
 void
 MainWindow::DeinitialiseStorage() noexcept
 {
+  storage_software_update_.reset();
+
   if (storage_event_adapter_ &&
       backend_components != nullptr &&
       backend_components->storage_manager != nullptr)
@@ -1365,6 +1379,15 @@ MainWindow::FinishStartup() noexcept
   timer.Schedule(std::chrono::milliseconds(500)); // 2 times per second
 
   ResumeThreads();
+
+#ifdef HAVE_STORAGE_SOFTWARE_INSTALL
+  /* not in InitialiseStorage(): its offer would cover the Quick Guide
+     and the other startup dialogs; now the map is up */
+  if (backend_components != nullptr &&
+      backend_components->storage_manager != nullptr)
+    storage_software_update_ =
+      CreateStorageSoftwareUpdate(*backend_components->storage_manager);
+#endif
 }
 
 void

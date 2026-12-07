@@ -25,6 +25,7 @@ public:
   std::forward_list<AllocatedPath> GetExternalMediaDirs(JNIEnv *env) const noexcept;
 
   AllocatedPath GetExternalCacheDir(JNIEnv *env) noexcept;
+  AllocatedPath GetCacheDir(JNIEnv *env) noexcept;
 
   Java::LocalObject GetSystemService(JNIEnv *env, jstring name);
   Java::LocalObject GetSystemService(JNIEnv *env, const char *name);

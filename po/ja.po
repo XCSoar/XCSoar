@@ -12854,3 +12854,79 @@ msgid "When XCSoar starts, declare the active task to each logger once that logg
 msgstr ""
 msgid "Could not activate the downloaded task."
 msgstr ""
+
+#, no-c-format
+msgid "Software Update"
+msgstr ""
+
+msgid "Version"
+msgstr ""
+
+msgid "Available"
+msgstr ""
+
+msgid "Check automatically"
+msgstr ""
+
+msgid "At startup, download the list of XCSoar releases at most once a day, and tell you when a new one is available."
+msgstr ""
+
+msgid "The newest release, as of the last check."
+msgstr ""
+
+msgid "Check now"
+msgstr ""
+
+msgid "XCSoar is up to date."
+msgstr ""
+
+#, c-format
+msgid "XCSoar %s is available: %s"
+msgstr ""
+
+#, c-format
+msgid "XCSoar %s is announced by the user repository %s: %s"
+msgstr ""
+
+msgid "Open download page"
+msgstr ""
+
+msgid "Skip this version"
+msgstr ""
+
+msgid "Install"
+msgstr ""
+
+msgid "This AppImage is not signed by the XCSoar project. Install it anyway?"
+msgstr ""
+
+#, c-format
+msgid "XCSoar %s was found on %s."
+msgstr ""
+
+msgid "Download and install"
+msgstr ""
+
+msgid "The new version starts after a restart."
+msgstr ""
+
+msgid "This package is not signed by the XCSoar project, and the Kobo cannot verify the server it came from. It gets full access to the device. Install it anyway?"
+msgstr ""
+
+msgid "XCSoar closes to install the update. Tap the notification to start the new version."
+msgstr ""
+
+msgid "An update is waiting for the Kobo to restart. Restart before installing another one."
+msgstr ""
+
+msgid "Install from file"
+msgstr ""
+
+msgid "No XCSoar package was found in this folder."
+msgstr ""
+
+msgid "No USB stick or SD card found."
+msgstr ""
+
+msgid "Update folder"
+msgstr ""

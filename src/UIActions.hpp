@@ -15,9 +15,19 @@ namespace UIActions {
     QUIT,
     REBOOT,
     POWER_OFF,
+    /** start the replaced AppImage ($APPIMAGE) again, with the same
+        options */
+    RESTART_APPIMAGE,
   };
 
   void SignalShutdown(bool force);
+
+  /**
+   * Shut down without asking, like SignalShutdown(true), and then do
+   * @a action, e.g. reboot after an update.  REBOOT and POWER_OFF
+   * only where SystemPower::GetCapabilities() allows them.
+   */
+  void Exit(ExitAction action);
 
   bool CheckShutdown() noexcept;
 

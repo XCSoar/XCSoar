@@ -116,6 +116,26 @@ class NativeView extends SurfaceView
   }
 
   /**
+   * Let the pilot choose the folder XCSoar installs updates from.
+   */
+  void launchSAFUpdatePicker() {
+    final Context ctx = getContext();
+    if (ctx instanceof XCSoar) {
+      ((XCSoar) ctx).launchSAFUpdatePicker();
+    }
+  }
+
+  /**
+   * Let the pilot pick an APK to install.
+   */
+  void launchSoftwareFilePicker() {
+    final Context ctx = getContext();
+    if (ctx instanceof XCSoar) {
+      ((XCSoar) ctx).launchSoftwareFilePicker();
+    }
+  }
+
+  /**
    * Start the foreground service.  Called from native code after the
    * user chooses Fly mode (not called in Simulator mode because
    * IGC logging and safety warnings are not needed in simulation).

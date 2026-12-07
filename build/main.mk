@@ -783,6 +783,70 @@ endif
 endif
 
 ifeq ($(HAVE_HTTP),y)
+# The builds which xcsoar.org publishes; store builds (iOS) are updated
+# by their store.  Android checks at runtime that it is the APK from
+# xcsoar.org, not the Play or the F-Droid build: CI packages the Play
+# build from the same native code.
+ifneq ($(filter UNIX KOBO WIN32OPENGL WIN64OPENGL MACOS ANDROID,\
+                $(TARGET_FLAVOR)),)
+XCSOAR_CPPFLAGS += -DHAVE_UPDATE_CHECK -DUPDATE_TARGET=\"$(TARGET_FLAVOR)\"
+XCSOAR_SOURCES += \
+	$(SRC)/Dialogs/SoftwareUpdate.cpp \
+	$(SRC)/Dialogs/Settings/Panels/UpdateConfigPanel.cpp
+
+ifeq ($(TARGET_FLAVOR),ANDROID)
+XCSOAR_SOURCES += $(SRC)/Android/ApkInstaller.cpp
+endif
+
+# the builds which install a release; one installer each, see
+# src/Dialogs/SoftwareInstall.hpp
+ifeq ($(TARGET_FLAVOR),UNIX)
+HAVE_APPIMAGE_INSTALL = y
+XCSOAR_CPPFLAGS += -DHAVE_SOFTWARE_INSTALL -DHAVE_STORAGE_SOFTWARE_INSTALL
+XCSOAR_SOURCES += \
+	$(SRC)/Dialogs/SoftwareInstall/AppImage.cpp \
+	$(SRC)/Update/AppImage/AppImage.cpp \
+	$(SRC)/Update/AppImage/Signature.cpp \
+	$(SRC)/Update/Version.cpp
+endif
+
+ifeq ($(TARGET_FLAVOR),KOBO)
+XCSOAR_CPPFLAGS += -DHAVE_SOFTWARE_INSTALL
+# the Ed25519 public key which signs official packages, in hex (see
+# doc/release.rst); without it, only user repositories can update
+ifneq ($(KOBO_SIGNING_KEY),)
+KOBO_SIGNING_KEY_BYTES = \
+	$(shell echo '$(KOBO_SIGNING_KEY)' | sed 's/../std::byte{0x&},/g')
+XCSOAR_CPPFLAGS += -DXCSOAR_KOBO_SIGNING_KEY="$(KOBO_SIGNING_KEY_BYTES)"
+endif
+XCSOAR_SOURCES += \
+	$(SRC)/Dialogs/SoftwareInstall/Kobo.cpp \
+	$(SRC)/Update/Kobo/Package.cpp \
+	$(SRC)/Update/Kobo/RamDisk.cpp \
+	$(SRC)/Update/Version.cpp
+
+# Rebuild Kobo.cpp when KOBO_SIGNING_KEY changes; make does not track
+# preprocessor flag changes, and a stale key would refuse every
+# official package
+KOBO_SIGNING_KEY_STAMP = $(ABI_OUTPUT_DIR)/.kobo_signing_key.stamp
+$(KOBO_SIGNING_KEY_STAMP): FORCE | $(ABI_OUTPUT_DIR)/dirstamp
+	@value=$(KOBO_SIGNING_KEY); \
+	if [ ! -f $@ ] || [ "$$(cat $@ 2>/dev/null)" != "$$value" ]; then \
+		echo "$$value" > $@.$(RANDOM_NUMBER).tmp && \
+			mv $@.$(RANDOM_NUMBER).tmp $@; \
+	fi
+$(call SRC_TO_OBJ,$(SRC)/Dialogs/SoftwareInstall/Kobo.cpp): \
+	$(KOBO_SIGNING_KEY_STAMP)
+endif
+
+ifeq ($(TARGET_FLAVOR),ANDROID)
+XCSOAR_CPPFLAGS += -DHAVE_SOFTWARE_INSTALL -DHAVE_STORAGE_SOFTWARE_INSTALL
+XCSOAR_SOURCES += \
+	$(SRC)/Dialogs/SoftwareInstall/Android.cpp \
+	$(SRC)/Update/ApkFileName.cpp
+endif
+endif
+
 XCSOAR_SOURCES += \
 	$(SRC)/net/client/WeGlide/Account.cpp \
 	$(SRC)/Weather/WeGlide/DeclaredStartup.cpp \
@@ -918,6 +982,10 @@ XCSOAR_DEPENDS += \
 ifeq ($(OPENGL),y)
 XCSOAR_DEPENDS += SQLITE
 endif
+endif
+
+ifeq ($(HAVE_APPIMAGE_INSTALL),y)
+XCSOAR_DEPENDS += LIBCRYPTO
 endif
 
 ifeq ($(TARGET_IS_DARWIN),y)

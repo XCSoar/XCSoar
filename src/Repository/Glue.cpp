@@ -28,7 +28,13 @@
 #include "util/StringCompare.hxx"
 #include "util/IterableSplitString.hxx"
 
+#ifdef HAVE_UPDATE_CHECK
+#include "Dialogs/SoftwareUpdate.hpp"
+#endif
+
 #ifdef HAVE_DOWNLOAD_MANAGER
+#include "net/http/CoDownloadToFile.hpp"
+#include "util/Exception.hxx"
 #include "Dialogs/DownloadFileModal.hpp"
 #include "Dialogs/Error.hpp"
 #include "Language/Language.hpp"
@@ -292,17 +298,60 @@ EnqueueConfiguredRaspDownload(const FileRepository &repository) noexcept
 
 #ifdef HAVE_DOWNLOAD_MANAGER
 
-void
+/**
+ * Did the server answer that the file is gone (404 Not Found, 410
+ * Gone)?  Then it is reachable but no longer publishes the file.
+ * Other statuses, e.g. 503 of a busy server, may be temporary.
+ *
+ * @param error the error of Net::DownloadListener::OnDownloadError();
+ * empty if the download was cancelled
+ */
+static bool
+IsFileGoneError(std::exception_ptr error) noexcept
+{
+  /* FindNested() would rethrow an empty one: std::terminate() */
+  if (!error)
+    return false;
+
+  const auto *e = FindNested<Net::HttpStatusError>(error);
+  return e != nullptr &&
+    (e->GetStatus() == 404 || e->GetStatus() == 410);
+}
+
+/**
+ * Delete the cached index of a user repository whose server says it
+ * is gone (404, 410), e.g. after it moved: otherwise its last
+ * releases would still be offered.  A network error or another
+ * status keeps the index; the server may be back later.
+ */
+static void
+ForgetFailedUserRepository(Path path_relative,
+                           std::exception_ptr error) noexcept
+{
+  const Path name = path_relative.GetBase();
+  if (name == nullptr || !IsUserRepositoryFile(name.c_str()) ||
+      !IsFileGoneError(error))
+    return;
+
+  /* both the modal and the background download report the error */
+  if (File::Delete(LocalPath(path_relative)))
+    LogFormat("Deleted the index of user repository %s", name.c_str());
+}
+
+bool
 DownloadRepositoriesModal(bool main_repo, bool user_repo)
 {
+  bool success = true;
+
   if (main_repo) {
     try {
       const auto path = RepositoryDownloadRelativePath("repository");
       if (DownloadFileModal(_("Updating repository"), REPOSITORY_URI,
                             path.c_str()) == nullptr)
-        return; /* cancelled */
+        return false; /* cancelled */
       repository_downloaded = true;
     } catch (...) {
+      success = false;
       ShowError(std::current_exception(), _("Updating repository"));
     }
   }
@@ -310,20 +359,25 @@ DownloadRepositoriesModal(bool main_repo, bool user_repo)
   if (user_repo) {
     bool user_repo_download_success = true;
     for (const auto &repo : GetUserRepositories()) {
+      const auto path =
+        RepositoryDownloadRelativePath(repo.filename.c_str());
       try {
-        const auto path =
-          RepositoryDownloadRelativePath(repo.filename.c_str());
         if (DownloadFileModal(_("Updating repository"),
                               repo.uri.c_str(), path.c_str()) == nullptr)
-          return; /* cancelled */
+          return false; /* cancelled */
       } catch (...) {
         user_repo_download_success = false;
+        ForgetFailedUserRepository(path, std::current_exception());
         ShowError(std::current_exception(), _("Updating repository"));
       }
     }
     if (user_repo_download_success)
       user_repository_downloaded = true;
+    else
+      success = false;
   }
+
+  return success;
 }
 
 bool
@@ -335,7 +389,9 @@ FileTypeSupportsDownload(FileType type) noexcept
 
 /**
  * After a repository index arrives, queue newer copies of files
- * already on disk. Missing files stay missing.
+ * already on disk (if "Auto update" is enabled), and look for a new
+ * XCSoar release (if the update check is enabled).  Missing files stay
+ * missing.
  * shortcut: listener stays up all session, so a later index refresh
  * updates too. Split it from File Manager if that double-reloads.
  */
@@ -355,6 +411,36 @@ class RepositoryAutoUpdate final : public Net::DownloadListener {
   bool terrain_idle = false;
   bool stop = false;
   bool updated = false;
+
+  /** Is the data file "Auto update" enabled? */
+  bool update_files = false;
+
+#ifdef HAVE_UPDATE_CHECK
+  bool check_software = false;
+
+  /** The index is ready; look for a new release. */
+  bool software_pending = false;
+
+  /** Was a release offered in this session?  At most once. */
+  bool software_offered = false;
+
+  void OfferSoftwareOnce() noexcept {
+    software_pending = false;
+
+    /* a modal dialog would distract the pilot; offer it at the next
+       start */
+    if (software_offered || CommonInterface::Calculated().flight.flying)
+      return;
+
+    /* switched off in this session */
+    if (!IsSoftwareUpdateCheckEnabled())
+      return;
+
+    /* each index download runs this again, so an index that arrives
+       later in the session still gets its offer shown */
+    software_offered = OfferSoftwareUpdate();
+  }
+#endif
 
   void Push(bool error, Path path) noexcept {
     if (path == nullptr || path.empty())
@@ -441,8 +527,16 @@ class RepositoryAutoUpdate final : public Net::DownloadListener {
       }
     }
 
-    if (index)
+    if (index && update_files)
       EnqueueOutOfDate();
+
+#ifdef HAVE_UPDATE_CHECK
+    if (index && check_software)
+      software_pending = true;
+
+    if (software_pending)
+      OfferSoftwareOnce();
+#endif
 
     /* A map or airspace reload suspends threads and drops warnings.
        While flying, leave the new file on disk until the next start. */
@@ -474,14 +568,30 @@ public:
     if (registered || stop || !Net::DownloadManager::IsAvailable())
       return;
 
-    bool enabled = false;
-    Profile::Get(ProfileKeys::RepositoryAutoUpdate, enabled);
-    if (!enabled)
+    Profile::Get(ProfileKeys::RepositoryAutoUpdate, update_files);
+#ifdef HAVE_UPDATE_CHECK
+    check_software = IsSoftwareUpdateCheckEnabled();
+#else
+    constexpr bool check_software = false;
+#endif
+    if (!update_files && !check_software)
       return;
 
     Net::DownloadManager::AddListener(*this);
     registered = true;
-    EnqueueRepositoryDownload(true);
+
+    if (update_files)
+      EnqueueRepositoryDownload(true);
+#ifdef HAVE_UPDATE_CHECK
+    else if (!IsRepositoryIndexFresh())
+      EnqueueRepositoryDownload(true);
+    else {
+      /* not from here: Start() runs inside the startup code, and
+         this may open a dialog */
+      software_pending = true;
+      notify.SendNotification();
+    }
+#endif
   }
 
   void TerrainIdle() noexcept {
@@ -513,7 +623,10 @@ public:
   }
 
   void OnDownloadError(Path path_relative,
-                       std::exception_ptr) noexcept override {
+                       std::exception_ptr error) noexcept override {
+    /* here, in the download thread which writes the indexes, so the
+       offer which Push() may trigger does not see it any more */
+    ForgetFailedUserRepository(path_relative, error);
     Push(true, path_relative);
   }
 };

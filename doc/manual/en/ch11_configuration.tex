@@ -1326,6 +1326,111 @@ Set the local time offset with respect to UTC.
 
 
 %%%%%%%%%%%%%%%%%%
+\section{Setup / Software Update}\label{sec:software-update}
+
+XCSoar can tell you when a new release is available.  This page exists
+in the versions published on xcsoar.org: Windows, macOS, Kobo, the
+Linux AppImage and the Android APK.  Versions installed from an app
+store (Google Play, F-Droid) or a Linux distribution are updated by
+that store or package manager.
+
+\begin{description}
+\item[Version]  The version you are running.
+\item[Available]  The newest release, as of the last check, or that
+  XCSoar is up to date.  `Unknown' means XCSoar has not checked yet.
+\item[Check automatically]  At startup, XCSoar downloads the list of
+  releases at most once a day.  With \emph{Auto update} of the data
+  files (Site Files) on, it uses the list that downloads at every
+  start.  When a newer release is available, a message offers to open
+  its download page.  \button{Skip this version} stops the message
+  until the next release; \button{Not Now} shows it again at the next
+  start.  The message never appears while flying.  This setting is on
+  by default.
+\item[\button{Check now}]  Downloads the list now and updates
+  \emph{Available}.  When XCSoar cannot install that release itself, a
+  message offers its download page.
+\item[\button{Download and install}]  Installs the release shown under
+  \emph{Available}, as \button{Install} in the message does (see
+  below).  Greyed out when there is none, or when XCSoar cannot install
+  it.  Linux AppImage, Kobo and Android APK only.
+\end{description}
+
+A user repository (see Site Files) may announce releases too, for
+example a club's or a tester's.  The message then names that
+repository, so it cannot be mistaken for an official release.  Only
+add repositories you trust.
+
+The Linux AppImage can install the release itself:
+\button{Install} downloads it next to the running AppImage, checks it
+and replaces the old file.  \button{Restart} then closes XCSoar and
+starts the new version; with \button{Not Now}, it starts the next time
+you start XCSoar.  XCSoar refuses a download which does not match the
+announced checksum or version, and an official release which is not
+signed by the XCSoar project.  When a user repository offers an
+unsigned AppImage, XCSoar asks before installing it.  \button{Install}
+is missing when XCSoar may not replace the AppImage file, for example
+because its folder is not writable.  It is not available while flying.
+
+The AppImage also looks at USB sticks and SD cards when they are
+inserted.  When the top folder (not a sub-folder) holds a newer
+\texttt{XCSoar-\textit{version}-\textit{architecture}.AppImage} for this computer,
+for example \texttt{XCSoar-7.48-x86\_64.AppImage}, the same message
+offers to install it.  It is checked the same way; an unsigned
+AppImage, such as a developer's build, is installed only after you
+confirm.  This happens only on the ground and only while
+\emph{Check automatically} is on.
+
+\button{Install from file} installs an AppImage with any name: choose
+the USB stick or SD card, then the AppImage in it or in a sub-folder
+(three levels deep at most).  XCSoar reads the version from the file
+itself and installs only a version newer than the running one,
+checked the same way.
+
+The Kobo can install the release itself too: \button{Install}
+downloads it to the Kobo's memory and checks it the same way.  The Kobo
+installs it while it restarts; \button{Restart} does that right away,
+\button{Not Now} at the next restart.  While an update waits for the
+restart, XCSoar installs no other one and offers to restart first.
+Because the Kobo cannot verify the server it downloads from, the
+warning before installing an unsigned package from a user repository
+is stronger: such a package gets full access to the Kobo.
+
+The Android APK from xcsoar.org can install the release too:
+\button{Install} downloads it, checks the checksum and the version,
+and that it is signed with the same key as the installed XCSoar.
+XCSoar says that it closes for the installation; after
+\button{OK}, Android asks you to confirm and replaces XCSoar.  Android
+does not let XCSoar start itself again; tap the notification `XCSoar
+update installed', or start XCSoar as usual.  The notification appears
+only if you allowed XCSoar to show notifications.
+The first time, Android may ask
+you to allow XCSoar to install apps.  An APK from a user repository
+must be signed with the same key too, because Android refuses
+anything else.
+
+On Android, \button{Install from file} opens Android's file picker:
+pick the APK, for example in the downloads, on a USB stick or on an
+SD card.  XCSoar copies it, reads its version and checks it the same
+way; it installs only a version newer than the running one.
+
+Android lets XCSoar look at a USB stick or SD card on its own only in
+a folder you chose for that: \button{Update folder} opens Android's
+folder picker, and XCSoar lists the APKs in that folder and its
+sub-folders.  When that stick or card is inserted again, XCSoar
+offers an APK named \texttt{XCSoar-\textit{version}.apk} found in
+that folder (not in a sub-folder), for example
+\texttt{XCSoar-7.48.apk}.  XCSoar may only read this folder, and it
+is kept apart from the location \emph{Data Management} uses.  Since
+Android 11, the folder picker refuses the downloads and the top
+folder of some SD cards; choose a folder in them instead.  This needs
+Android 7 or newer.
+
+On the other versions, download the release from the page, then
+install it like the version you are running.  The Kobo has no web
+browser, so the message shows the address of the page instead; open it
+on another computer.
+
+%%%%%%%%%%%%%%%%%%
 \section{Setup / System Tools}
 
 On supported Linux versions, this page shows installed maintenance tools,

@@ -23,3 +23,20 @@ FileRepository::FindByName(const char *name) const
     ? &*i
     : NULL;
 }
+
+const SoftwareRecord *
+FileRepository::FindSoftwareUpdate(std::string_view target,
+                                   std::string_view architecture,
+                                   VersionNumber running) const noexcept
+{
+  const SoftwareRecord *best = nullptr;
+  for (const auto &record : software)
+    if (record.target == target &&
+        (record.architecture.empty() ||
+         record.architecture == architecture) &&
+        record.version > running &&
+        (best == nullptr || record.version > best->version))
+      best = &record;
+
+  return best;
+}

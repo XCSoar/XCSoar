@@ -35,6 +35,8 @@ jmethodID NativeView::getPhysicalOrientation_method;
 jmethodID NativeView::getTopGestureClearance_method;
 jmethodID NativeView::startMyService_method;
 jmethodID NativeView::launchSAFTreePicker_method;
+jmethodID NativeView::launchSAFUpdatePicker_method;
+jmethodID NativeView::launchSoftwareFilePicker_method;
 jmethodID NativeView::reportSize_method;
 jmethodID NativeView::scanQRCode_method;
 
@@ -104,6 +106,12 @@ NativeView::Initialise(JNIEnv *env)
   launchSAFTreePicker_method =
     env->GetMethodID(cls, "launchSAFTreePicker",
                      "(Ljava/lang/String;)V");
+
+  launchSAFUpdatePicker_method =
+    env->GetMethodID(cls, "launchSAFUpdatePicker", "()V");
+
+  launchSoftwareFilePicker_method =
+    env->GetMethodID(cls, "launchSoftwareFilePicker", "()V");
 
   reportSize_method = env->GetMethodID(cls, "reportSize", "(II)V");
 
