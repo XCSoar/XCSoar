@@ -197,14 +197,12 @@ LoadUserTasks(const WeGlideSettings &settings,
 {
   auto request = WeGlide::RefreshAccount(*Net::curl, account);
   refresh = co_await request;
-  if (WeGlide::RequestUserId(settings.pilot_id, account.user_id) == 0)
+  if (account.user_id == 0)
     co_await WeGlide::EnsureUserId(*Net::curl, account);
-  const auto user_id =
-    WeGlide::RequestUserId(settings.pilot_id, account.user_id);
-  if (user_id == 0)
+  if (account.user_id == 0)
     throw std::runtime_error{_("Failed")};
   auto tasks = WeGlide::ListTasksByUser(*Net::curl, settings,
-                                        user_id, progress,
+                                        account.user_id, progress,
                                         account.access_token);
   co_return co_await tasks;
 }
