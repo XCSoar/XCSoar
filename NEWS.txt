@@ -20,6 +20,9 @@ Version 7.47.1 - not yet released
     reply" when the upload succeeded but the server reply left
     out optional fields; the flight was on WeGlide but XCSoar
     showed no confirmation #3598
+  - show straight line, quadrilateral, out and return, and the
+    multi-round task kinds in the WeGlide task list instead of a
+    blank kind
   - let an account that still has a refresh token refresh again
     from the WeGlide task download and weather panels
 
