@@ -6,12 +6,14 @@
 #include "Geo/GeoPoint.hpp"
 #include "time/BrokenDateTime.hpp"
 #include "Math/Constants.hpp"
+#include "co/Task.hxx"
 
 #include <fmt/format.h>
 
 #include <algorithm>
 #include <array>
 #include <bit>
+#include <cassert>
 #include <cmath>
 #include <cstring>
 #include <functional>
@@ -578,4 +580,34 @@ OPERA::CoveringSourceTiles(const CompositeLevel &level,
     }
 
   return result;
+}
+
+Co::Task<void>
+OPERA::OpenCompositeWith(const BrokenDateTime &utc, std::string current_url,
+                         std::function<Co::Task<void>(const std::string &url)> open_url)
+{
+  if (!CompositeTime(utc).IsPlausible())
+    throw std::runtime_error("The clock is not set");
+
+  /* already holding this frame, from whichever bucket served it */
+  if (!current_url.empty())
+    for (unsigned b = 0; b < BUCKET_URLS.size(); ++b)
+      if (current_url == MakeCompositeURL(utc, b))
+        co_return;
+
+  /* the primary endpoint lost its cloud provider, so walk the bucket
+     list until one answers; when they all fail, the last error is
+     the one worth reporting */
+  std::exception_ptr last_error;
+  for (unsigned b = 0; b < BUCKET_URLS.size(); ++b) {
+    try {
+      co_await open_url(MakeCompositeURL(utc, b));
+      co_return;
+    } catch (...) {
+      last_error = std::current_exception();
+    }
+  }
+
+  assert(last_error != nullptr);
+  std::rethrow_exception(last_error);
 }

@@ -333,30 +333,11 @@ Co::Task<void>
 OPERA::OpenComposite(RadarComposite &composite, const BrokenDateTime &utc,
                      CurlGlobal &curl)
 {
-  if (!CompositeTime(utc).IsPlausible())
-    throw std::runtime_error("The clock is not set");
-
-  /* already holding this frame, from whichever bucket served it */
-  if (composite.IsOpen())
-    for (unsigned b = 0; b < BUCKET_URLS.size(); ++b)
-      if (composite.GetURL() == MakeCompositeURL(utc, b))
-        co_return;
-
-  /* the primary endpoint lost its cloud provider, so walk the bucket
-     list until one answers; when they all fail, the last error is
-     the one worth reporting */
-  std::exception_ptr last_error;
-  for (unsigned b = 0; b < BUCKET_URLS.size(); ++b) {
-    try {
-      co_await composite.Open(MakeCompositeURL(utc, b), curl);
-      co_return;
-    } catch (...) {
-      last_error = std::current_exception();
-    }
-  }
-
-  assert(last_error != nullptr);
-  std::rethrow_exception(last_error);
+  co_await OpenCompositeWith(utc,
+                             composite.IsOpen() ? composite.GetURL() : "",
+                             [&composite, &curl](const std::string &url) {
+                               return composite.Open(url, curl);
+                             });
 }
 
 Co::Task<AllocatedPath>

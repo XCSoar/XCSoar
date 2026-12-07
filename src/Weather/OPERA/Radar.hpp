@@ -10,6 +10,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <span>
 #include <string>
 #include <vector>
@@ -490,6 +491,24 @@ public:
   bool Render(unsigned level, const GeoBounds &bounds,
               unsigned width, unsigned height, Path path) const;
 };
+
+/**
+ * The bucket fallback policy of #OpenComposite(), with the network
+ * call injected, so that the unit test can drive it without a server.
+ *
+ * @param current_url the URL the composite is already open from, or
+ * an empty string when it is not open
+ * @param open_url opens one bucket URL; throws on error
+ *
+ * A no-op when @p current_url already names the composite for @p utc,
+ * whichever bucket served it.  Throws the last bucket's error when
+ * they all fail.
+ *
+ * Exposed for the unit test.
+ */
+Co::Task<void> OpenCompositeWith(const BrokenDateTime &utc,
+                                 std::string current_url,
+                                 std::function<Co::Task<void>(const std::string &url)> open_url);
 
 /**
  * Open the newest composite, trying every URL in #BUCKET_URLS in
