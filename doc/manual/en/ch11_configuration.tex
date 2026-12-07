@@ -1369,6 +1369,15 @@ unsigned AppImage, XCSoar asks before installing it.  \button{Install}
 is missing when XCSoar may not replace the AppImage file, for example
 because its folder is not writable.  It is not available while flying.
 
+The AppImage also looks at USB sticks and SD cards when they are
+inserted.  When the top folder (not a sub-folder) holds a newer
+\texttt{XCSoar-\textit{version}-\textit{architecture}.AppImage} for this computer,
+for example \texttt{XCSoar-7.48-x86\_64.AppImage}, the same message
+offers to install it.  It is checked the same way; an unsigned
+AppImage, such as a developer's build, is installed only after you
+confirm.  This happens only on the ground and only while
+\emph{Check automatically} is on.
+
 On the other versions, download the release from the page, then
 install it like the version you are running.  The Kobo has no web
 browser, so the message shows the address of the page instead; open it

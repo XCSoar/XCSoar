@@ -4,17 +4,23 @@
 #pragma once
 
 /*
- * Installing a release.  Each platform which can (HAVE_SOFTWARE_INSTALL)
- * implements these functions in its own file, which build/main.mk
- * picks: SoftwareInstall/AppImage.cpp.  The check and the message box in
+ * Installing a release.  Each platform which can
+ * (HAVE_SOFTWARE_INSTALL) implements these functions in its own file,
+ * which build/main.mk picks: SoftwareInstall/AppImage.cpp.  Installing
+ * from storage is optional.  The check and the message box in
  * SoftwareUpdate.cpp are shared.
  */
 
+#include "util/VersionNumber.hxx"
+
 #include <functional>
+#include <optional>
+#include <string_view>
 
 struct SoftwareRecord;
 struct SoftwarePackage;
 class Path;
+class StorageDevice;
 
 /**
  * Is the aircraft flying?  Then tell the pilot and return true.  An
@@ -25,11 +31,21 @@ bool
 RefuseSoftwareInstallInFlight() noexcept;
 
 /**
- * Run @a install and show its error, unless the aircraft is flying.
+ * Run @a install and show its error, unless the aircraft is flying
+ * or another installation is running: all of them stage the package
+ * in the same file, and a dialog of one does not stop a storage
+ * event or Android's file picker from starting another.
  * Implemented in SoftwareUpdate.cpp.
  */
 void
 RunSoftwareInstall(const std::function<void()> &install) noexcept;
+
+/**
+ * Is RunSoftwareInstall() running?  Implemented in SoftwareUpdate.cpp.
+ */
+[[gnu::pure]]
+bool
+IsSoftwareInstallRunning() noexcept;
 
 /**
  * Download @a package to @a path, showing the progress, and check its
@@ -61,3 +77,40 @@ CanInstallSoftware(const SoftwareRecord &record) noexcept;
  */
 bool
 InstallSoftware(const SoftwareRecord &record);
+
+#ifdef HAVE_STORAGE_SOFTWARE_INSTALL
+
+/*
+ * Optional: installing a package from the top-level folder of
+ * removable storage (HAVE_STORAGE_SOFTWARE_INSTALL).
+ */
+
+/**
+ * Can this installation install a package from storage at all?
+ */
+bool
+CanInstallFromStorage() noexcept;
+
+/**
+ * Is a file of this name a package for this build?  Only the name is
+ * known; installing checks what the file really is.  Called in a
+ * thread.
+ *
+ * @return the version its name announces
+ */
+[[gnu::pure]]
+std::optional<VersionNumber>
+MatchStoragePackage(std::string_view name) noexcept;
+
+/**
+ * Copy, check and install the package @a name (as matched by
+ * MatchStoragePackage()) from @a device, like InstallSoftware().
+ *
+ * Throws on error.
+ *
+ * @return false if the pilot cancelled or refused
+ */
+bool
+InstallStoragePackage(const StorageDevice &device, std::string_view name);
+
+#endif

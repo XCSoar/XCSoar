@@ -5,15 +5,31 @@
 
 /*
  * Tells the pilot about a new XCSoar release announced in a
- * repository index (the main one, or a user repository).  Only
- * builds which xcsoar.org publishes have this (HAVE_UPDATE_CHECK);
- * store builds are updated by their store.
+ * repository index (the main one, or a user repository), and on the
+ * AppImage about one found on removable storage.  Only builds which
+ * xcsoar.org publishes have this (HAVE_UPDATE_CHECK); store builds
+ * are updated by their store.
  */
 
 #include "Repository/FileRepository.hpp"
 #include "util/StaticString.hxx"
 
 #include <optional>
+#include <string_view>
+
+/**
+ * This CPU, as the repository "architecture" field and the AppImage
+ * file names call it; empty where no package names one.
+ */
+#ifdef __x86_64__
+constexpr std::string_view UPDATE_ARCHITECTURE = "x86_64";
+#elif defined(__aarch64__)
+constexpr std::string_view UPDATE_ARCHITECTURE = "aarch64";
+#elif defined(__arm__)
+constexpr std::string_view UPDATE_ARCHITECTURE = "armhf";
+#else
+constexpr std::string_view UPDATE_ARCHITECTURE{};
+#endif
 
 /**
  * Can this installation be updated from xcsoar.org?  False e.g. for
@@ -79,3 +95,22 @@ OfferSoftwareUpdate() noexcept;
  */
 void
 CheckSoftwareUpdateModal() noexcept;
+
+#ifdef HAVE_STORAGE_SOFTWARE_INSTALL
+
+#include <memory>
+
+class StorageManager;
+class StorageEventListener;
+
+/**
+ * Create a listener which looks for a newer AppImage on removable
+ * storage when it is inserted, and offers to install it.  Not while
+ * flying, and not if the update check is disabled.  It registers
+ * itself with @a manager until it is destroyed; destroy it on the UI
+ * thread, before @a manager.
+ */
+std::unique_ptr<StorageEventListener>
+CreateStorageSoftwareUpdate(StorageManager &manager) noexcept;
+
+#endif

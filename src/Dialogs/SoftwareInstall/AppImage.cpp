@@ -6,11 +6,13 @@
  */
 
 #include "Dialogs/SoftwareInstall.hpp"
+#include "Dialogs/SoftwareUpdate.hpp"
 #include "Dialogs/JobDialog.hpp"
 #include "Dialogs/Message.hpp"
 #include "Job/Job.hpp"
 #include "Language/Language.hpp"
 #include "Repository/FileRepository.hpp"
+#include "Storage/StorageDevice.hpp"
 #include "UIGlobals.hpp"
 #include "Update/AppImage/AppImage.hpp"
 #include "Update/AppImage/Signature.hpp"
@@ -22,6 +24,7 @@
 
 #include <optional>
 #include <stdexcept>
+#include <string>
 
 /**
  * Where to install the package of @a record, or nullptr if it cannot
@@ -145,6 +148,14 @@ InstallAppImage(const SoftwareRecord &record, Path target)
                                record.version);
 }
 
+static void
+ShowInstalled() noexcept
+{
+  ShowMessageBox(_("The new version starts the next time you "
+                   "start XCSoar."),
+                 _("Software Update"), MB_OK | MB_ICONINFORMATION);
+}
+
 bool
 CanInstallSoftware(const SoftwareRecord &record) noexcept
 {
@@ -161,8 +172,74 @@ InstallSoftware(const SoftwareRecord &record)
   if (!InstallAppImage(record, target))
     return false;
 
-  ShowMessageBox(_("The new version starts the next time you "
-                   "start XCSoar."),
-                 _("Software Update"), MB_OK | MB_ICONINFORMATION);
+  ShowInstalled();
+  return true;
+}
+
+struct CopyFromStorageJob final : Job {
+  const StorageDevice &device;
+  const Path source, destination;
+
+  CopyFromStorageJob(const StorageDevice &_device, Path _source,
+                     Path _destination) noexcept
+    :device(_device), source(_source), destination(_destination) {}
+
+  void Run(OperationEnvironment &env) override {
+    device.CopyToLocal(source, destination, &env);
+  }
+};
+
+/**
+ * Copy, check and install @a name from @a device over @a target.
+ * Throws on error.
+ *
+ * @return false if cancelled or refused
+ */
+static bool
+InstallStorageAppImage(const StorageDevice &device, Path name,
+                       Path target)
+{
+  const auto staged = target + ".new";
+  AtScopeExit(&staged) { File::Delete(staged); };
+
+  CopyFromStorageJob copy{device, name, staged};
+  if (!JobDialog(UIGlobals::GetMainWindow(), UIGlobals::GetDialogLook(),
+                 _("Software Update"), copy, true))
+    return false;
+
+  /* the file may have changed since it was listed */
+  if (File::GetSize(staged) > MAX_SOFTWARE_PACKAGE_SIZE)
+    throw std::runtime_error{"The AppImage is too large"};
+
+  /* nothing vouches for a file on storage but its signature; an
+     unsigned image, e.g. a developer's build, needs the pilot's
+     consent */
+  return InstallStagedAppImage(staged, target, false, std::nullopt);
+}
+
+bool
+CanInstallFromStorage() noexcept
+{
+  return FindReplaceableAppImage() != nullptr;
+}
+
+std::optional<VersionNumber>
+MatchStoragePackage(std::string_view name) noexcept
+{
+  return ParseAppImageFileName(name, UPDATE_ARCHITECTURE);
+}
+
+bool
+InstallStoragePackage(const StorageDevice &device, std::string_view name)
+{
+  const auto target = FindReplaceableAppImage();
+  if (target == nullptr)
+    throw std::runtime_error{"XCSoar cannot replace its AppImage"};
+
+  if (!InstallStorageAppImage(device, Path{std::string{name}.c_str()},
+                              target))
+    return false;
+
+  ShowInstalled();
   return true;
 }

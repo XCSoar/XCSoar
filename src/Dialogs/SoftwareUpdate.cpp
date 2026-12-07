@@ -31,8 +31,21 @@
 #include "co/InvokeTask.hxx"
 #include "net/http/CoDownloadToFile.hpp"
 #include "net/http/Init.hpp"
+#include "util/ScopeExit.hxx"
 
 #include <array>
+#endif
+
+#ifdef HAVE_STORAGE_SOFTWARE_INSTALL
+#include "Job/Async.hpp"
+#include "Job/Job.hpp"
+#include "Operation/Operation.hpp"
+#include "Storage/StorageEvents.hpp"
+#include "Storage/StorageManager.hpp"
+#include "ui/event/Notify.hpp"
+
+#include <memory>
+#include <vector>
 #endif
 
 #include <chrono>
@@ -44,17 +57,6 @@
 
 #ifndef UPDATE_TARGET
 #error UPDATE_TARGET is not defined, check build/main.mk
-#endif
-
-/* the names of the AppImage and the repository "architecture" field */
-#ifdef __x86_64__
-static constexpr std::string_view UPDATE_ARCHITECTURE = "x86_64";
-#elif defined(__aarch64__)
-static constexpr std::string_view UPDATE_ARCHITECTURE = "aarch64";
-#elif defined(__arm__)
-static constexpr std::string_view UPDATE_ARCHITECTURE = "armhf";
-#else
-static constexpr std::string_view UPDATE_ARCHITECTURE{};
 #endif
 
 bool
@@ -167,14 +169,22 @@ FormatSoftwareVersion(VersionNumber version) noexcept
 
 [[gnu::pure]]
 static bool
-IsSkipped(const SoftwareRecord &record) noexcept
+IsSkipped(VersionNumber version) noexcept
 {
   const char *skipped = Profile::Get(ProfileKeys::UpdateSkippedVersion);
   if (skipped == nullptr)
     return false;
 
-  const auto version = VersionNumber::Parse(skipped);
-  return version && *version == record.version;
+  const auto parsed = VersionNumber::Parse(skipped);
+  return parsed && *parsed == version;
+}
+
+static void
+SkipVersion(VersionNumber version) noexcept
+{
+  Profile::Set(ProfileKeys::UpdateSkippedVersion,
+               FormatSoftwareVersion(version).c_str());
+  Profile::Save();
 }
 
 #ifdef HAVE_SOFTWARE_INSTALL
@@ -222,6 +232,14 @@ DownloadSoftwarePackage(const SoftwarePackage &package, Path path)
   return true;
 }
 
+static bool software_install_running = false;
+
+bool
+IsSoftwareInstallRunning() noexcept
+{
+  return software_install_running;
+}
+
 void
 RunSoftwareInstall(const std::function<void()> &install) noexcept
 {
@@ -229,6 +247,12 @@ RunSoftwareInstall(const std::function<void()> &install) noexcept
     return;
 
   try {
+    if (software_install_running)
+      throw std::runtime_error{"Another software installation is running"};
+
+    software_install_running = true;
+    AtScopeExit() { software_install_running = false; };
+
     install();
   } catch (const OperationCancelled &) {
     /* the pilot cancelled a copy or a check: not an error */
@@ -291,8 +315,7 @@ ShowSoftwareUpdate(const SoftwareRecord &record) noexcept
     break;
 
   case IDNO:
-    Profile::Set(ProfileKeys::UpdateSkippedVersion, version.c_str());
-    Profile::Save();
+    SkipVersion(record.version);
     break;
   }
 }
@@ -311,7 +334,7 @@ try {
     return true;
 
   const auto record = FindCachedSoftwareUpdate();
-  if (!record || IsSkipped(*record))
+  if (!record || IsSkipped(record->version))
     return false;
 
   ShowSoftwareUpdate(*record);
@@ -348,3 +371,191 @@ CheckSoftwareUpdateModal() noexcept
   }
 }
 
+#ifdef HAVE_STORAGE_SOFTWARE_INSTALL
+
+namespace {
+
+/** A package in the top-level folder of a storage device. */
+struct StoragePackage {
+  std::shared_ptr<StorageDevice> device;
+  std::string name;
+
+  /** from the file name; only decides what is offered */
+  VersionNumber version;
+};
+
+/**
+ * Lists the top-level folder of storage devices and finds the newest
+ * package for this build.  Sub-folders are not searched.
+ */
+struct ScanStorageJob final : Job {
+  std::vector<std::shared_ptr<StorageDevice>> devices;
+  std::optional<StoragePackage> result;
+
+  void Run(OperationEnvironment &env) override {
+    for (const auto &device : devices) {
+      if (env.IsCancelled())
+        return;
+
+      try {
+        for (const auto &entry : device->ListEntries(Path{""})) {
+          if (entry.is_directory || !entry.size ||
+              *entry.size > MAX_SOFTWARE_PACKAGE_SIZE)
+            continue;
+
+          const auto version = MatchStoragePackage(entry.name);
+          if (version && (!result || result->version < *version))
+            result = StoragePackage{device, entry.name, *version};
+        }
+      } catch (...) {
+        /* e.g. removed again; nothing to offer from it */
+        LogError(std::current_exception(), device->Name().c_str());
+      }
+    }
+  }
+};
+
+void
+ShowStorageSoftwareUpdate(const StoragePackage &package) noexcept
+{
+  StaticString<256> text;
+  /* first %s: the version number, e.g. "7.50"; second %s: the name
+     of a USB stick or SD card */
+  text.Format(_("XCSoar %s was found on %s."),
+              FormatSoftwareVersion(package.version).c_str(),
+              package.device->Label().c_str());
+  CropIncompleteUTF8(text.buffer());
+
+  const MessageBoxButton buttons[]{
+    {_("Install"), IDYES},
+    {_("Skip this version"), IDNO},
+    {_("Not Now"), IDCANCEL},
+  };
+
+  switch (ShowMessageBox(text, _("Software Update"), buttons)) {
+  case IDYES:
+    RunSoftwareInstall([&]{
+      InstallStoragePackage(*package.device, package.name);
+    });
+    break;
+
+  case IDNO:
+    SkipVersion(package.version);
+    break;
+  }
+}
+
+/**
+ * Scans inserted removable storage in a thread and offers a newer
+ * package found there.
+ */
+class StorageSoftwareUpdate final : public StorageEventListener {
+  StorageManager &manager;
+
+  UI::Notify notify{[this]{ OnScanFinished(); }};
+  AsyncJobRunner runner;
+  QuietOperationEnvironment env;
+  ScanStorageJob job;
+
+  /** inserted while a scan was running; scanned next */
+  std::vector<std::shared_ptr<StorageDevice>> pending;
+
+  /** is a message box of ours open?  Offer one at a time. */
+  bool offering = false;
+
+public:
+  explicit StorageSoftwareUpdate(StorageManager &_manager) noexcept
+    :manager(_manager) {
+    manager.AddEventListener(*this);
+
+    /* a device inserted before XCSoar started sends no event */
+    OnStorageEvent({StorageEvent::Available, manager.GetDevices()});
+  }
+
+  ~StorageSoftwareUpdate() noexcept {
+    manager.RemoveEventListener(*this);
+
+    if (runner.IsBusy()) {
+      runner.Cancel();
+      try {
+        runner.Wait();
+      } catch (...) {
+        /* shutting down: nobody to offer anything to */
+        LogError(std::current_exception(), "Storage update scan failed");
+      }
+    }
+  }
+
+private:
+  void StartScan() noexcept {
+    if (runner.IsBusy() || pending.empty())
+      return;
+
+    job.devices = std::move(pending);
+    pending.clear();
+    job.result.reset();
+
+    try {
+      runner.Start(&job, env, &notify);
+    } catch (...) {
+      /* e.g. no thread: try again at the next storage event */
+      LogError(std::current_exception(), "Storage update scan failed");
+      pending = std::move(job.devices);
+      job.devices.clear();
+    }
+  }
+
+  void OnScanFinished() noexcept {
+    try {
+      runner.Wait();
+    } catch (...) {
+      LogError(std::current_exception(), "Storage update scan failed");
+    }
+
+    auto found = std::move(job.result);
+    job.result.reset();
+    job.devices.clear();
+    StartScan();
+
+    if (found)
+      Offer(*found);
+  }
+
+  void Offer(const StoragePackage &package) noexcept {
+    /* a modal dialog would distract the pilot; insert it again on
+       the ground */
+    if (offering || IsSoftwareInstallRunning() ||
+        CommonInterface::Calculated().flight.flying ||
+        !(VersionNumber(XCSoar_Version) < package.version) ||
+        IsSkipped(package.version) || !CanInstallFromStorage())
+      return;
+
+    offering = true;
+    ShowStorageSoftwareUpdate(package);
+    offering = false;
+  }
+
+  /* virtual methods from class StorageEventListener */
+  void OnStorageEvent(const StorageEventInfo &info) noexcept override {
+    if (info.type != StorageEvent::Available ||
+        CommonInterface::Calculated().flight.flying ||
+        !IsSoftwareUpdateCheckEnabled() || !CanInstallFromStorage())
+      return;
+
+    for (const auto &device : info.devices)
+      if (device->GetKind() == StorageDevice::Kind::Removable)
+        pending.push_back(device);
+
+    StartScan();
+  }
+};
+
+} // anonymous namespace
+
+std::unique_ptr<StorageEventListener>
+CreateStorageSoftwareUpdate(StorageManager &manager) noexcept
+{
+  return std::make_unique<StorageSoftwareUpdate>(manager);
+}
+
+#endif

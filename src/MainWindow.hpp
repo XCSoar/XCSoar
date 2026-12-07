@@ -124,6 +124,9 @@ public:
 private:
   std::unique_ptr<StorageEventListener> storage_event_adapter_;
 
+  /** offers an AppImage found on inserted storage; may be nullptr */
+  std::unique_ptr<StorageEventListener> storage_software_update_;
+
   /**
    * Called by #StorageManager from a background thread when the
    * device list may have changed.  Marshals to the UI thread.
