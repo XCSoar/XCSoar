@@ -788,7 +788,8 @@ ifeq ($(HAVE_HTTP),y)
 ifneq ($(filter UNIX KOBO WIN32OPENGL WIN64OPENGL MACOS,$(TARGET_FLAVOR)),)
 XCSOAR_CPPFLAGS += -DHAVE_UPDATE_CHECK -DUPDATE_TARGET=\"$(TARGET_FLAVOR)\"
 XCSOAR_SOURCES += \
-	$(SRC)/Dialogs/SoftwareUpdate.cpp
+	$(SRC)/Dialogs/SoftwareUpdate.cpp \
+	$(SRC)/Dialogs/Settings/Panels/UpdateConfigPanel.cpp
 endif
 
 XCSOAR_SOURCES += \

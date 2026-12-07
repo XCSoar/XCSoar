@@ -347,7 +347,7 @@ FileTypeSupportsDownload(FileType type) noexcept
 /**
  * After a repository index arrives, queue newer copies of files
  * already on disk (if "Auto update" is enabled), and look for a new
- * XCSoar release (if this build supports it).  Missing files stay
+ * XCSoar release (if the update check is enabled).  Missing files stay
  * missing.
  * shortcut: listener stays up all session, so a later index refresh
  * updates too. Split it from File Manager if that double-reloads.
@@ -387,6 +387,10 @@ class RepositoryAutoUpdate final : public Net::DownloadListener {
     /* a modal dialog would distract the pilot; offer it at the next
        start */
     if (software_offered || CommonInterface::Calculated().flight.flying)
+      return;
+
+    /* switched off in this session */
+    if (!IsSoftwareUpdateCheckEnabled())
       return;
 
     /* each index download runs this again, so an index that arrives
@@ -523,7 +527,7 @@ public:
 
     Profile::Get(ProfileKeys::RepositoryAutoUpdate, update_files);
 #ifdef HAVE_UPDATE_CHECK
-    check_software = IsSoftwareUpdateSupported();
+    check_software = IsSoftwareUpdateCheckEnabled();
 #else
     constexpr bool check_software = false;
 #endif

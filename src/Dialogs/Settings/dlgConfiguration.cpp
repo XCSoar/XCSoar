@@ -87,6 +87,10 @@
 #include "Panels/SoaringScoringConfigPanel.hpp"
 #endif
 #include "Panels/NetworkConfigPanel.hpp"
+#ifdef HAVE_UPDATE_CHECK
+#include "Dialogs/SoftwareUpdate.hpp"
+#include "Panels/UpdateConfigPanel.hpp"
+#endif
 
 #if defined(__linux__) && !defined(__ANDROID__) && !defined(KOBO)
 #include "Panels/SystemdConfigPanel.hpp"
@@ -203,6 +207,10 @@ static constexpr TabMenuPage setup_pages[] = {
 #endif
 #endif
   { NC_("Setting", "Time"), CreateTimeConfigPanel },
+#ifdef HAVE_UPDATE_CHECK
+  { N_("Software Update"), CreateUpdateConfigPanel,
+    IsSoftwareUpdateSupported },
+#endif
   { nullptr, nullptr }
 };
 

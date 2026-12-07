@@ -2,8 +2,10 @@
 // Copyright The XCSoar Project
 
 #include "SoftwareUpdate.hpp"
+#include "Dialogs/Error.hpp"
 #include "Dialogs/Message.hpp"
 #include "Repository/FileRepository.hpp"
+#include "Repository/Glue.hpp"
 #include "Repository/Parser.hpp"
 #include "DataFilePath.hpp"
 #include "Language/Language.hpp"
@@ -18,7 +20,6 @@
 
 #include <chrono>
 #include <cstdlib>
-#include <optional>
 #include <stdexcept>
 
 #ifndef UPDATE_TARGET
@@ -38,6 +39,14 @@ IsSoftwareUpdateSupported() noexcept
 }
 
 bool
+IsSoftwareUpdateCheckEnabled() noexcept
+{
+  bool enabled = true;
+  Profile::Get(ProfileKeys::UpdateCheck, enabled);
+  return enabled && IsSoftwareUpdateSupported();
+}
+
+bool
 IsRepositoryIndexFresh() noexcept
 {
   const auto path = ResolveRepositoryDataPath("repository");
@@ -49,16 +58,7 @@ IsRepositoryIndexFresh() noexcept
   return modified <= now && now - modified < std::chrono::hours{24};
 }
 
-/**
- * Read the cached main repository index.
- *
- * Throws if it cannot be read (e.g. not downloaded yet) or is
- * malformed.
- *
- * @return the newest release for this build, or std::nullopt if
- * there is no newer one
- */
-static std::optional<SoftwareRecord>
+std::optional<SoftwareRecord>
 FindCachedSoftwareUpdate()
 {
   const auto path = ResolveRepositoryDataPath("repository");
@@ -79,11 +79,7 @@ FindCachedSoftwareUpdate()
   return *record;
 }
 
-/**
- * Format a version like the release names: "7.50", or "7.50.1".
- */
-[[gnu::pure]]
-static StaticString<16>
+StaticString<16>
 FormatSoftwareVersion(VersionNumber version) noexcept
 {
   return version.toString(version.getPatch() != 0);
@@ -133,9 +129,19 @@ ShowSoftwareUpdate(const SoftwareRecord &record) noexcept
   }
 }
 
+/**
+ * Has the pilot checked by hand in this session?  Then the result
+ * was shown, and the automatic offer, which may arrive with the
+ * same index download, must not show it again.
+ */
+static bool checked_manually = false;
+
 bool
 OfferSoftwareUpdate() noexcept
 try {
+  if (checked_manually)
+    return true;
+
   const auto record = FindCachedSoftwareUpdate();
   if (!record || IsSkipped(*record))
     return false;
@@ -145,4 +151,20 @@ try {
 } catch (...) {
   LogError(std::current_exception(), "Software update check failed");
   return false;
+}
+
+void
+CheckSoftwareUpdateModal() noexcept
+{
+  checked_manually = true;
+
+  if (!DownloadRepositoriesModal(true, false))
+    return;
+
+  try {
+    if (const auto record = FindCachedSoftwareUpdate())
+      ShowSoftwareUpdate(*record);
+  } catch (...) {
+    ShowError(std::current_exception(), _("Software Update"));
+  }
 }

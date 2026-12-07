@@ -88,6 +88,7 @@ constexpr std::string_view InputFile = "InputFile"; // pL
 constexpr std::string_view ChecklistFile = "ChecklistFile"; // pL
 constexpr std::string_view UserRepositoriesList = "UserRepositoriesList";
 constexpr std::string_view RepositoryAutoUpdate = "RepositoryAutoUpdate";
+constexpr std::string_view UpdateCheck = "UpdateCheck";
 constexpr std::string_view UpdateSkippedVersion = "UpdateSkippedVersion";
 constexpr std::string_view PilotName = "PilotName";
 constexpr std::string_view WeGlideEnabled = "WeGlideEnabled";
