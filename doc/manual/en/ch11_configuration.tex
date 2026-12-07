@@ -1355,10 +1355,20 @@ example a club's or a tester's.  The message then names that
 repository, so it cannot be mistaken for an official release.  Only
 add repositories you trust.
 
-XCSoar does not install the release itself.  Download it from the
-page, then install it like the version you are running.  The Kobo has
-no web browser, so the message shows the address of the page instead;
-open it on another computer.
+The Linux AppImage can install the release itself:
+\button{Install} downloads it next to the running AppImage, checks it
+and replaces the old file.  The new version starts the next time you
+start XCSoar.  XCSoar refuses a download which does not match the
+announced checksum or version, and an official release which is not
+signed by the XCSoar project.  When a user repository offers an
+unsigned AppImage, XCSoar asks before installing it.  \button{Install}
+is missing when XCSoar may not replace the AppImage file, for example
+because its folder is not writable.  It is not available while flying.
+
+On the other versions, download the release from the page, then
+install it like the version you are running.  The Kobo has no web
+browser, so the message shows the address of the page instead; open it
+on another computer.
 
 %%%%%%%%%%%%%%%%%%
 \section{Setup / System Tools}

@@ -790,6 +790,18 @@ XCSOAR_CPPFLAGS += -DHAVE_UPDATE_CHECK -DUPDATE_TARGET=\"$(TARGET_FLAVOR)\"
 XCSOAR_SOURCES += \
 	$(SRC)/Dialogs/SoftwareUpdate.cpp \
 	$(SRC)/Dialogs/Settings/Panels/UpdateConfigPanel.cpp
+
+# the builds which install a release; one installer each, see
+# src/Dialogs/SoftwareInstall.hpp
+ifeq ($(TARGET_FLAVOR),UNIX)
+HAVE_APPIMAGE_INSTALL = y
+XCSOAR_CPPFLAGS += -DHAVE_SOFTWARE_INSTALL
+XCSOAR_SOURCES += \
+	$(SRC)/Dialogs/SoftwareInstall/AppImage.cpp \
+	$(SRC)/Update/AppImage/AppImage.cpp \
+	$(SRC)/Update/AppImage/Signature.cpp \
+	$(SRC)/Update/Version.cpp
+endif
 endif
 
 XCSOAR_SOURCES += \
@@ -927,6 +939,10 @@ XCSOAR_DEPENDS += \
 ifeq ($(OPENGL),y)
 XCSOAR_DEPENDS += SQLITE
 endif
+endif
+
+ifeq ($(HAVE_APPIMAGE_INSTALL),y)
+XCSOAR_DEPENDS += LIBCRYPTO
 endif
 
 ifeq ($(TARGET_IS_DARWIN),y)

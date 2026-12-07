@@ -21,6 +21,20 @@
 #include "util/StaticString.hxx"
 #include "util/UTF8.hpp"
 
+#ifdef HAVE_SOFTWARE_INSTALL
+#include "SoftwareInstall.hpp"
+#include "Dialogs/CoDialog.hpp"
+#include "Interface.hpp"
+#include "Operation/Cancelled.hpp"
+#include "Operation/PluggableOperationEnvironment.hpp"
+#include "UIGlobals.hpp"
+#include "co/InvokeTask.hxx"
+#include "net/http/CoDownloadToFile.hpp"
+#include "net/http/Init.hpp"
+
+#include <array>
+#endif
+
 #include <chrono>
 #include <cstdlib>
 #include <exception>
@@ -163,6 +177,68 @@ IsSkipped(const SoftwareRecord &record) noexcept
   return version && *version == record.version;
 }
 
+#ifdef HAVE_SOFTWARE_INSTALL
+
+bool
+RefuseSoftwareInstallInFlight() noexcept
+{
+  if (!CommonInterface::Calculated().flight.flying)
+    return false;
+
+  ShowMessageBox(_("Not available while flying."), _("Software Update"),
+                 MB_OK | MB_ICONWARNING);
+  return true;
+}
+
+static Co::InvokeTask
+CoDownloadPackage(const SoftwarePackage &package, Path path,
+                  std::array<std::byte, 32> &sha256,
+                  ProgressListener &progress)
+{
+  const auto ignored_response =
+    co_await Net::CoDownloadToFile(*Net::curl, package.uri.c_str(),
+                                   nullptr, nullptr, path, &sha256,
+                                   progress, package.size);
+}
+
+bool
+DownloadSoftwarePackage(const SoftwarePackage &package, Path path)
+{
+  std::array<std::byte, 32> sha256;
+  PluggableOperationEnvironment env;
+  if (!ShowCoDialog(UIGlobals::GetMainWindow(), UIGlobals::GetDialogLook(),
+                    _("Download"),
+                    CoDownloadPackage(package, path, sha256, env), &env))
+    return false;
+
+  /* the download stops at the size, but may be shorter */
+  if (File::GetSize(path) != package.size)
+    throw std::runtime_error{"The download does not have the announced size"};
+
+  if (sha256 != package.sha256)
+    throw std::runtime_error{
+      "The download does not match its SHA-256 checksum"};
+
+  return true;
+}
+
+void
+RunSoftwareInstall(const std::function<void()> &install) noexcept
+{
+  if (RefuseSoftwareInstallInFlight())
+    return;
+
+  try {
+    install();
+  } catch (const OperationCancelled &) {
+    /* the pilot cancelled a copy or a check: not an error */
+  } catch (...) {
+    ShowError(std::current_exception(), _("Software Update"));
+  }
+}
+
+#endif
+
 static void
 ShowSoftwareUpdate(const SoftwareRecord &record) noexcept
 {
@@ -186,6 +262,9 @@ ShowSoftwareUpdate(const SoftwareRecord &record) noexcept
   CropIncompleteUTF8(text.buffer());
 
   const MessageBoxButton buttons[]{
+#ifdef HAVE_SOFTWARE_INSTALL
+    {_("Install"), IDYES},
+#endif
 #ifndef KOBO
     /* the Kobo has no web browser */
     {_("Open download page"), IDOK},
@@ -194,7 +273,19 @@ ShowSoftwareUpdate(const SoftwareRecord &record) noexcept
     {_("Not Now"), IDCANCEL},
   };
 
-  switch (ShowMessageBox(text, _("Software Update"), buttons)) {
+  std::span<const MessageBoxButton> shown{buttons};
+#ifdef HAVE_SOFTWARE_INSTALL
+  if (!CanInstallSoftware(record))
+    shown = shown.subspan(1);
+#endif
+
+  switch (ShowMessageBox(text, _("Software Update"), shown)) {
+#ifdef HAVE_SOFTWARE_INSTALL
+  case IDYES:
+    RunSoftwareInstall([&]{ InstallSoftware(record); });
+    break;
+#endif
+
   case IDOK:
     OpenLink(record.uri.c_str());
     break;
@@ -246,3 +337,4 @@ CheckSoftwareUpdateModal() noexcept
     ShowError(std::current_exception(), _("Software Update"));
   }
 }
+
