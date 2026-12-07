@@ -395,6 +395,15 @@ TEST_WEGLIDE_TILES_SOURCES = \
 TEST_WEGLIDE_TILES_DEPENDS = JSON FMT UTIL
 $(eval $(call link-program,TestWeGlideTiles,TEST_WEGLIDE_TILES))
 
+TEST_NAMES += TestWeGlideFlightData
+
+TEST_WEGLIDE_FLIGHT_DATA_SOURCES = \
+	$(SRC)/net/client/WeGlide/FlightData.cpp \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestWeGlideFlightData.cpp
+TEST_WEGLIDE_FLIGHT_DATA_DEPENDS = JSON UTIL
+$(eval $(call link-program,TestWeGlideFlightData,TEST_WEGLIDE_FLIGHT_DATA))
+
 TEST_NAMES += TestWeatherUIState
 
 TEST_WEATHER_UI_STATE_SOURCES = \
