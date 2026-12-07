@@ -236,7 +236,7 @@ PNG_LAUNCH_SIM_640_RGBA = $(patsubst $(DATA)/graphics/%.png,$(DATA)/graphics2/%_
 $(PNG_LAUNCH_FLY_640_RGBA): $(DATA)/graphics2/%_rgba_1.png: $(DATA)/graphics/%.png | $(DATA)/graphics2/dirstamp
 	@$(NQ)echo "  CROP    $@"
 	@$(NQ)echo "  CROP    $(@:_rgba_1.png=_rgba_2.png)"
-	$(Q)$(IM_CONVERT) $< -crop '50%x100%' +repage -scene 1 $(@:_rgba_1.png=_rgba_%d.png)
+	$(Q)$(IM_CONVERT) $< -crop '50%x100%' +repage \( -clone 0 -write $@ +delete \) -delete 0 $(@:_rgba_1.png=_rgba_2.png)
 $(PNG_LAUNCH_SIM_640_RGBA): $(PNG_LAUNCH_FLY_640_RGBA)
 
 ####### sounds

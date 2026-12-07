@@ -53,6 +53,6 @@ define convert-to-bmp-half
 $(1): $(2): $(3) | $$(dir $$(firstword $(1)))/dirstamp
 	@$$(NQ)echo "  BMP     $$@"
 	@$$(NQ)echo "  BMP     $$(@:1.bmp=2.bmp)"
-	$$(Q)$$(IM_CONVERT) $$< $(4) -layers flatten $(IM_DISABLE_ALPHA) +dither -compress none -type optimize -colors 256 -crop '50%x100%' -scene 1 bmp3:$$(@:1.bmp=%d.bmp)
+	$$(Q)$$(IM_CONVERT) $$< $(4) -layers flatten $(IM_DISABLE_ALPHA) +dither -compress none -type optimize -colors 256 -crop '50%x100%' \( -clone 0 -write bmp3:$$@ +delete \) -delete 0 bmp3:$$(@:1.bmp=2.bmp)
 
 endef
