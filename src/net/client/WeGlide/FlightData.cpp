@@ -65,7 +65,9 @@ try {
 
   const auto &flight = first.as_object();
 
-  FlightData flight_data;
+  /* value-initialised: StaticString buffers must start out empty
+     when the reply omits the user and aircraft objects */
+  FlightData flight_data{};
   if (!GetInteger(flight, "id", flight_data.flight_id) ||
       /* zero is not a flight id; treat the upload as failed */
       flight_data.flight_id == 0)
