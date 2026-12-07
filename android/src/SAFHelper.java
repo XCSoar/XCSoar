@@ -14,6 +14,7 @@ import android.os.Build;
 import android.os.storage.StorageManager;
 import android.os.storage.StorageVolume;
 import android.provider.DocumentsContract;
+import android.provider.OpenableColumns;
 import android.util.Log;
 
 import java.io.File;
@@ -45,6 +46,16 @@ public class SAFHelper {
 
   /** Request code used for {@code ACTION_OPEN_DOCUMENT_TREE} intents. */
   public static final int REQUEST_CODE_OPEN_TREE = 0x5AF0;
+
+  /**
+   * Request code for choosing the folder XCSoar installs updates
+   * from.  That read-only grant is kept apart from the read/write one
+   * of file management: choosing one never releases the other.
+   */
+  public static final int REQUEST_CODE_UPDATE_TREE = 0x5AF1;
+
+  /** SharedPreferences which map a volume UUID to its update tree. */
+  private static final String UPDATE_TREES = "update_trees";
 
   private final Context context;
 
@@ -232,8 +243,7 @@ public class SAFHelper {
        URI per volume is persisted at any time. */
     String docId = DocumentsContract.getTreeDocumentId(treeUri);
     if (docId != null) {
-      int colonIdx = docId.indexOf(':');
-      String uuid = colonIdx > 0 ? docId.substring(0, colonIdx) : docId;
+      String uuid = getVolumeUuid(docId);
 
       List<UriPermission> perms =
           context.getContentResolver().getPersistedUriPermissions();
@@ -241,11 +251,85 @@ public class SAFHelper {
       if (oldUri != null && !oldUri.equals(treeUri.toString())) {
         Log.i(TAG, "Releasing old permission for volume " + uuid
                    + ": " + oldUri);
-        releaseTreePermission(Uri.parse(oldUri));
+        if (oldUri.equals(getUpdateTree(uuid))) {
+          /* still the update folder: keep reading it, but
+             matchPersistedUri() must not find it any more */
+          try {
+            context.getContentResolver().releasePersistableUriPermission(
+                Uri.parse(oldUri), Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+          } catch (SecurityException e) {
+            Log.w(TAG, "Failed to release write permission", e);
+          }
+        } else
+          releaseTreePermission(Uri.parse(oldUri));
       }
     }
 
     return true;
+  }
+
+  private static String getVolumeUuid(String docId) {
+    int colonIdx = docId.indexOf(':');
+    return colonIdx > 0 ? docId.substring(0, colonIdx) : docId;
+  }
+
+  /**
+   * Persist a read-only grant for the folder XCSoar installs updates
+   * from, replacing the previous one of that volume.  The grant of
+   * file management stays.
+   *
+   * @return true if the permission was successfully persisted
+   */
+  public boolean persistUpdateTree(Uri treeUri) {
+    try {
+      context.getContentResolver()
+          .takePersistableUriPermission(treeUri,
+                                        Intent.FLAG_GRANT_READ_URI_PERMISSION);
+    } catch (SecurityException e) {
+      Log.e(TAG, "Failed to persist update tree URI", e);
+      return false;
+    }
+
+    String uuid = getVolumeUuid(DocumentsContract.getTreeDocumentId(treeUri));
+    String oldUri = getUpdateTree(uuid);
+    context.getSharedPreferences(UPDATE_TREES, Context.MODE_PRIVATE)
+        .edit().putString(uuid, treeUri.toString()).apply();
+
+    /* a read/write grant belongs to file management; keep it */
+    if (oldUri != null && !oldUri.equals(treeUri.toString())) {
+      for (UriPermission p :
+             context.getContentResolver().getPersistedUriPermissions()) {
+        if (p.getUri().toString().equals(oldUri) && !p.isWritePermission()) {
+          try {
+            context.getContentResolver().releasePersistableUriPermission(
+                p.getUri(), Intent.FLAG_GRANT_READ_URI_PERMISSION);
+          } catch (SecurityException e) {
+            Log.w(TAG, "Failed to release old update tree URI", e);
+          }
+        }
+      }
+    }
+
+    return true;
+  }
+
+  /**
+   * @return the update folder of the given volume, or null if none
+   * was chosen or its grant is gone
+   */
+  public String getUpdateTree(String volumeUuid) {
+    String uri = context.getSharedPreferences(UPDATE_TREES,
+                                              Context.MODE_PRIVATE)
+        .getString(volumeUuid, null);
+    if (uri == null)
+      return null;
+
+    for (UriPermission p :
+           context.getContentResolver().getPersistedUriPermissions())
+      if (p.isReadPermission() && p.getUri().toString().equals(uri))
+        return uri;
+
+    return null;
   }
 
   private void releaseTreePermission(Uri treeUri) {
@@ -262,6 +346,33 @@ public class SAFHelper {
   // ---------------------------------------------------------------
   //  File I/O through content URIs
   // ---------------------------------------------------------------
+
+  /**
+   * Open a single document, e.g. one the pilot picked with
+   * ACTION_OPEN_DOCUMENT, for reading.  Its exceptions reach the
+   * caller, so the pilot sees Android's reason.
+   *
+   * @return an InputStream, or null if the provider has crashed
+   */
+  public InputStream openDocument(String uri)
+    throws FileNotFoundException {
+    return context.getContentResolver().openInputStream(Uri.parse(uri));
+  }
+
+  /**
+   * @return the size of a single document in bytes, or -1 if its
+   * provider does not know it
+   */
+  public long getDocumentSize(String uri) {
+    /* an exception, e.g. a lost permission, reaches the caller */
+    try (Cursor c = context.getContentResolver().query(
+           Uri.parse(uri), new String[]{OpenableColumns.SIZE},
+           null, null, null)) {
+      if (c != null && c.moveToFirst() && !c.isNull(0))
+        return c.getLong(0);
+    }
+    return -1;
+  }
 
   /**
    * Open a file inside a SAF tree for reading.
@@ -600,7 +711,9 @@ public class SAFHelper {
     final String sep2 = "/" + volumeUuid + ":";
 
     for (UriPermission p : perms) {
-      if (!p.isReadPermission())
+      /* file management takes read/write grants; a read-only one is
+         an update folder (see persistUpdateTree()) */
+      if (!p.isReadPermission() || !p.isWritePermission())
         continue;
       String uriStr = p.getUri().toString();
       if (uriStr.contains(sep1) || uriStr.contains(sep2))

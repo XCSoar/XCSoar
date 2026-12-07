@@ -620,6 +620,54 @@ public class XCSoar extends Activity implements PermissionManager {
     }
   }
 
+  /**
+   * Called from native code to let the pilot choose the folder XCSoar
+   * installs updates from, on any volume.  XCSoar asks only for read
+   * access; see SAFHelper.persistUpdateTree().
+   */
+  public void launchSAFUpdatePicker() {
+    runOnUiThread(() -> {
+      try {
+        if (safHelper == null)
+          safHelper = new SAFHelper(this);
+
+        Intent intent = safHelper.buildOpenTreeIntent(null);
+        /* Intent.removeFlags() needs API 26 */
+        intent.setFlags(intent.getFlags() &
+                        ~Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+        startActivityForResult(intent, SAFHelper.REQUEST_CODE_UPDATE_TREE);
+      } catch (Exception e) {
+        Log.e(TAG, "Failed to launch SAF update folder picker", e);
+      }
+    });
+  }
+
+  private static final int REQUEST_CODE_PICK_PACKAGE = 0x5AF2;
+
+  /**
+   * Called from native code to let the pilot pick an APK to install,
+   * anywhere Android's file picker reaches (also the downloads, which
+   * the folder picker refuses since Android 11).
+   */
+  public void launchSoftwareFilePicker() {
+    runOnUiThread(() -> {
+      try {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("*/*");
+        /* some providers, e.g. of USB sticks, do not know the APK
+           type */
+        intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{
+            "application/vnd.android.package-archive",
+            "application/octet-stream",
+          });
+        startActivityForResult(intent, REQUEST_CODE_PICK_PACKAGE);
+      } catch (Exception e) {
+        Log.e(TAG, "Failed to launch the file picker", e);
+      }
+    });
+  }
+
   // ---- Task QR code scanner ----
 
   /**
@@ -675,8 +723,33 @@ public class XCSoar extends Activity implements PermissionManager {
         }
       }
 
+    } else if (requestCode == SAFHelper.REQUEST_CODE_UPDATE_TREE) {
+      if (resultCode == RESULT_OK && data != null &&
+          data.getData() != null) {
+        if (safHelper == null)
+          safHelper = new SAFHelper(this);
+        /* null: Android refused the grant */
+        onSoftwareFolderChosen(safHelper.persistUpdateTree(data.getData())
+                               ? data.getData().toString()
+                               : null);
+      }
+    } else if (requestCode == REQUEST_CODE_PICK_PACKAGE) {
+      if (resultCode == RESULT_OK && data != null &&
+          data.getData() != null)
+        onSoftwareFileChosen(data.getData().toString());
     }
   }
+
+  /**
+   * JNI callback: install the APK the pilot has just picked.
+   */
+  private static native void onSoftwareFileChosen(String uri);
+
+  /**
+   * JNI callback: list the update folder the pilot has just chosen,
+   * or report that Android refused it (null).
+   */
+  private static native void onSoftwareFolderChosen(String treeUri);
 
   /**
    * JNI callback: notify native StorageManager that a new SAF

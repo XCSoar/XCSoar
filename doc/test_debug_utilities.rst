@@ -698,6 +698,12 @@ other ABI's library left in ``output/ANDROID`` from an earlier build,
 and a device of that ABI then runs old code.  Android asks to allow XCSoar
 to install apps the first time.
 
+To test a USB stick or SD card instead, copy that ``XCSoar-7.48.apk``
+to it and pick it with **Install from file** (Config → Setup →
+Software Update).  For the automatic offer, choose the folder holding
+it with **Update folder** once; XCSoar offers the APK each time that
+stick or card is inserted.
+
 Data Conversion Utilities
 --------------------------
 

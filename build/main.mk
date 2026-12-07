@@ -840,8 +840,10 @@ $(call SRC_TO_OBJ,$(SRC)/Dialogs/SoftwareInstall/Kobo.cpp): \
 endif
 
 ifeq ($(TARGET_FLAVOR),ANDROID)
-XCSOAR_CPPFLAGS += -DHAVE_SOFTWARE_INSTALL
-XCSOAR_SOURCES += $(SRC)/Dialogs/SoftwareInstall/Android.cpp
+XCSOAR_CPPFLAGS += -DHAVE_SOFTWARE_INSTALL -DHAVE_STORAGE_SOFTWARE_INSTALL
+XCSOAR_SOURCES += \
+	$(SRC)/Dialogs/SoftwareInstall/Android.cpp \
+	$(SRC)/Update/ApkFileName.cpp
 endif
 endif
 

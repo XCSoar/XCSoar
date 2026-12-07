@@ -1408,6 +1408,23 @@ you to allow XCSoar to install apps.  An APK from a user repository
 must be signed with the same key too, because Android refuses
 anything else.
 
+On Android, \button{Install from file} opens Android's file picker:
+pick the APK, for example in the downloads, on a USB stick or on an
+SD card.  XCSoar copies it, reads its version and checks it the same
+way; it installs only a version newer than the running one.
+
+Android lets XCSoar look at a USB stick or SD card on its own only in
+a folder you chose for that: \button{Update folder} opens Android's
+folder picker, and XCSoar lists the APKs in that folder and its
+sub-folders.  When that stick or card is inserted again, XCSoar
+offers an APK named \texttt{XCSoar-\textit{version}.apk} found in
+that folder (not in a sub-folder), for example
+\texttt{XCSoar-7.48.apk}.  XCSoar may only read this folder, and it
+is kept apart from the location \emph{Data Management} uses.  Since
+Android 11, the folder picker refuses the downloads and the top
+folder of some SD cards; choose a folder in them instead.  This needs
+Android 7 or newer.
+
 On the other versions, download the release from the page, then
 install it like the version you are running.  The Kobo has no web
 browser, so the message shows the address of the page instead; open it

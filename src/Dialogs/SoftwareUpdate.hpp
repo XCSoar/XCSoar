@@ -110,6 +110,17 @@ CanInstallSoftwareFromFile() noexcept;
 void
 InstallSoftwareFromFile() noexcept;
 
+#ifdef ANDROID
+/**
+ * Let the pilot choose the folder on a USB stick or SD card which
+ * XCSoar searches for a new APK when it is inserted (Android lets
+ * XCSoar read only folders the pilot chose), and list the packages in
+ * it.  Shows errors.  Implemented in SoftwareInstall/Android.cpp.
+ */
+void
+ChooseSoftwareUpdateFolder() noexcept;
+#endif
+
 #include <memory>
 
 class StorageManager;

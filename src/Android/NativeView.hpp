@@ -45,6 +45,8 @@ class NativeView {
   static jmethodID getTopGestureClearance_method;
   static jmethodID startMyService_method;
   static jmethodID launchSAFTreePicker_method;
+  static jmethodID launchSAFUpdatePicker_method;
+  static jmethodID launchSoftwareFilePicker_method;
   static jmethodID reportSize_method;
   static jmethodID scanQRCode_method;
 
@@ -235,6 +237,24 @@ public:
    * Launch the SAF document-tree picker for a given volume UUID.
    */
   void LaunchSAFTreePicker(JNIEnv *env, const char *volume_uuid) const noexcept;
+
+  /**
+   * Let the pilot choose the folder XCSoar installs updates from.
+   * Returns at once; the activity calls onSoftwareFolderChosen()
+   * when the pilot has chosen one.
+   */
+  void LaunchSAFUpdatePicker(JNIEnv *env) const noexcept {
+    env->CallVoidMethod(obj, launchSAFUpdatePicker_method);
+  }
+
+  /**
+   * Let the pilot pick an APK to install.  Returns at once; the
+   * activity calls onSoftwareFileChosen() when the pilot has picked
+   * one.
+   */
+  void LaunchSoftwareFilePicker(JNIEnv *env) const noexcept {
+    env->CallVoidMethod(obj, launchSoftwareFilePicker_method);
+  }
 
   /**
    * Open the camera to scan a task QR code.  The scanner Activity

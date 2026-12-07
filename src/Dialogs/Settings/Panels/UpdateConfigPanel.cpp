@@ -114,10 +114,17 @@ UpdateConfigPanel::Prepare(ContainerWindow &parent,
   UpdateAvailable();
 
 #ifdef HAVE_STORAGE_SOFTWARE_INSTALL
-  if (CanInstallSoftwareFromFile())
+  if (CanInstallSoftwareFromFile()) {
     AddButton(_("Install from file"), []{
       InstallSoftwareFromFile();
     });
+
+#ifdef ANDROID
+    AddButton(_("Update folder"), []{
+      ChooseSoftwareUpdateFolder();
+    });
+#endif
+  }
 #endif
 }
 
