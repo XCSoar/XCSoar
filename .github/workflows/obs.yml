@@ -54,7 +54,7 @@ jobs:
             echo "::notice::No OBS token configured; skipping the OBS build."
             exit 0
           fi
-          curl -fsS -X POST -H "Authorization: Token $OBS_TOKEN" \
+          curl -sS --fail-with-body -X POST -H "Authorization: Token $OBS_TOKEN" \
             "https://api.opensuse.org/trigger/runservice?project=home:xcsoar&package=xcsoar"
         env:
           OBS_TOKEN: ${{ secrets.OBS_RELEASE_TOKEN }}
@@ -70,7 +70,7 @@ jobs:
             echo "::notice::No OBS token configured; skipping the OBS build."
             exit 0
           fi
-          curl -fsS -X POST -H "Authorization: Token $OBS_TOKEN" \
+          curl -sS --fail-with-body -X POST -H "Authorization: Token $OBS_TOKEN" \
             "https://api.opensuse.org/trigger/runservice?project=home:xcsoar&package=xcsoar-testing"
         env:
           OBS_TOKEN: ${{ secrets.OBS_TESTING_TOKEN }}
