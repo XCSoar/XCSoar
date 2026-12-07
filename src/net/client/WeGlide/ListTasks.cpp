@@ -12,8 +12,8 @@
 #include "lib/curl/Setup.hxx"
 #include "lib/curl/Slist.hxx"
 #include "lib/fmt/ToBuffer.hxx"
-#include "co/Task.hxx"
 #include "Language/Language.hpp"
+#include "co/Task.hxx"
 #include "util/Macros.hpp"
 
 #include <boost/json.hpp>
@@ -25,7 +25,9 @@ namespace WeGlide {
 const char *
 ToString(TaskKind kind) noexcept
 {
-  /* indexed by TaskKind; checked against COUNT below */
+  /* indexed by TaskKind; checked against COUNT below.  Untranslated
+     here: this library must not depend on gettext; the UI translates
+     the label. */
   static constexpr const char *const names[] = {
     "",
     N_("Free"),
@@ -42,7 +44,7 @@ ToString(TaskKind kind) noexcept
   static_assert(ARRAY_SIZE(names) == unsigned(TaskKind::COUNT));
 
   const auto i = unsigned(kind);
-  return i < ARRAY_SIZE(names) ? gettext(names[i]) : "";
+  return i < ARRAY_SIZE(names) ? names[i] : "";
 }
 
 TaskKind
