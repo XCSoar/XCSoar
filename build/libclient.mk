@@ -14,6 +14,7 @@ LIBCLIENT_SOURCES = \
 	$(SRC)/net/client/WeGlide/AircraftCache.cpp \
 	$(SRC)/net/client/WeGlide/AircraftList.cpp \
 	$(SRC)/net/client/WeGlide/Error.cpp \
+	$(SRC)/net/client/WeGlide/FlightData.cpp \
 	$(SRC)/net/client/WeGlide/Authorization.cpp \
 	$(SRC)/net/client/WeGlide/DownloadTask.cpp \
 	$(SRC)/net/client/WeGlide/ListTasks.cpp \
