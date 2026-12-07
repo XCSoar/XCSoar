@@ -50,10 +50,17 @@ namespace CommandLine {
   static constexpr bool full_screen = false;
 #endif
 
-#if (defined(__linux__) && !defined(ANDROID)) || \
-    (defined(__APPLE__) && !TARGET_OS_IPHONE)
-#define HAVE_CMDLINE_REPLAY
+/* Linux includes Android.  The -replay option itself stays off Android,
+   which has no command line; an opened IGC sets replay_path instead. */
+#if defined(__linux__) || (defined(__APPLE__) && !TARGET_OS_IPHONE)
+#define HAVE_REPLAY_PATH
   extern const char *replay_path;
+  /** Initial rate for a file replay. 6 unless @c -replay-speed= says otherwise. */
+  extern double replay_time_scale;
+  void StartReplay() noexcept;
+#ifndef ANDROID
+#define HAVE_CMDLINE_REPLAY
+#endif
 #endif
 
 /**

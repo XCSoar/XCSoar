@@ -402,7 +402,12 @@ MapItemListWidget::Prepare(ContainerWindow &parent,
     }
   }
 
-  // If no waypoint found, fall back to first item with details or can goto
+  /* Then the airspace drawn at the touched location: the smallest
+     of those that contain it */
+  if (selected_index >= list.size())
+    selected_index = list.FindSmallestAirspace();
+
+  // Otherwise, fall back to first item with details or can goto
   if (selected_index >= list.size()) {
     for (unsigned i = 0; i < list.size(); ++i) {
       const MapItem &item = *list[i];
@@ -453,8 +458,6 @@ MapItemListWidget::OnPaintItem(Canvas &canvas, const PixelRect rc,
         dialog_look.dark_mode, canvas.GetTextColor()));
   } else if (ack_day)
     canvas.SetTextColor(COLOR_GRAY);
-  else
-    canvas.SetTextColor(dialog_look.list.text_color);
 
   PixelRect draw_rc = rc;
   PixelRect status_rc{};

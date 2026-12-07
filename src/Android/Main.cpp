@@ -41,6 +41,9 @@
 #include "MainWindow.hpp"
 #include "Startup.hpp"
 #include "Interface.hpp"
+#include "CommandLine.hpp"
+#include "ui/event/Notify.hpp"
+#include "util/StringUtil.hpp"
 #include "java/Global.hxx"
 #include "java/File.hxx"
 #include "java/InputStream.hxx"
@@ -49,6 +52,7 @@
 #include "util/Compiler.h"
 #include "org_xcsoar_NativeView.h"
 #include "Simulator.hpp"
+#include "util/StringAPI.hxx"
 #include "io/async/GlobalAsioThread.hpp"
 #include "io/async/AsioThread.hpp"
 #include "net/http/Init.hpp"
@@ -227,6 +231,77 @@ try {
   return nullptr;
 } catch (...) {
   return env->NewStringUTF(GetFullMessage(std::current_exception()).c_str());
+}
+
+gcc_visibility_default
+void
+Java_org_xcsoar_NativeView_setStartupMode(JNIEnv *env,
+                                          [[maybe_unused]] jclass cls,
+                                          jstring mode)
+{
+#ifdef SIMULATOR_AVAILABLE
+  if (mode == nullptr)
+    return;
+
+  const char *value = env->GetStringUTFChars(mode, nullptr);
+  if (value == nullptr)
+    return;
+
+  /* Do not log here.  LogFile opens the data directory, and this
+     runs before InitialiseDataPath(). */
+  if (StringIsEqual(value, "simulator")) {
+    global_simulator_flag = true;
+    sim_set_in_cmd_line_flag = true;
+  } else if (StringIsEqual(value, "fly")) {
+    global_simulator_flag = false;
+    sim_set_in_cmd_line_flag = true;
+  }
+
+  env->ReleaseStringUTFChars(mode, value);
+#else
+  (void)env;
+  (void)mode;
+#endif
+}
+
+static char android_replay_path[512];
+
+/* CommandLine.cpp is not linked on Android. The opened IGC uses the
+   same slot as desktop -replay. */
+namespace CommandLine {
+const char *replay_path;
+double replay_time_scale = 6;
+}
+
+static UI::Notify replay_notify{[](){ CommandLine::StartReplay(); }};
+
+gcc_visibility_default
+void
+Java_org_xcsoar_NativeView_setReplayFile(JNIEnv *env,
+                                         [[maybe_unused]] jclass cls,
+                                         jstring path)
+{
+  CommandLine::replay_path = nullptr;
+
+  if (path == nullptr)
+    return;
+
+  const char *value = env->GetStringUTFChars(path, nullptr);
+  if (value == nullptr)
+    return;
+
+  /* Do not log here.  This can run before InitialiseDataPath(). */
+  const std::size_t length = StringLength(value);
+  if (length > 0 && length < sizeof(android_replay_path)) {
+    CopyString(android_replay_path, sizeof(android_replay_path), value);
+    CommandLine::replay_path = android_replay_path;
+    /* Cold start has no event queue yet.  Startup calls StartReplay().
+       Sending now would leave the notify pending forever. */
+    if (UI::event_queue != nullptr)
+      replay_notify.SendNotification();
+  }
+
+  env->ReleaseStringUTFChars(path, value);
 }
 
 gcc_visibility_default

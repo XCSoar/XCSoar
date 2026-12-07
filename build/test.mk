@@ -77,17 +77,18 @@ TEST_NAMES = \
 	TestWaypoints \
 	test_pressure \
 	test_task \
-	TestInputTransformMode \
+	test_mc test_modes test_automc test_acfilter test_vopt \
+	TestInputTransformMode TestTextInput \
 	TestOverwritingRingBuffer \
+	TestSkyLinesQueue \
 	TestDateTime TestISO8601 TestRoughTime TestRoughSpeed TestWrapClock \
 	TestPosixTimeZone \
 	TestPolylineDecoder \
 	TestTransponderCode \
 	TestMath \
-	TestMathTables \
 	TestAngle TestARange \
 	TestGrahamScan \
-	TestUnits TestEarth TestSunEphemeris \
+	TestUnits TestHorizonReadout TestEarth TestSunEphemeris \
 	TestValidity TestUTM TestSwitchState \
 	TestWaypointReachability TestWaypointElevation TestBackupPaths \
 	TestTarArchive \
@@ -95,20 +96,21 @@ TEST_NAMES = \
 	TestRadixTree TestGeoBounds TestGeoClip \
 	TestPCMetGeoreference \
 	TestOperaRadar \
-	TestEumetviewSatellite \
-	TestEumetviewEnhance \
-	TestLogger TestGPSDeviceName TestBlackboard TestGRecord TestClimbAvCalc TestCirclingWind \
+	TestEumetview \
+	TestLogger TestGPSDeviceName TestDeviceConfig TestGLoadSample TestBlackboard TestGRecord TestVolksloggerGRecord TestClimbAvCalc TestCirclingWind \
 	TestFilteredVarioComputer \
+	TestBasicComputer \
 	TestVarioSynthesiser TestAudioVario \
-	TestWaypointReader TestThermalBase \
+	TestWaypointReader TestWaypointDisplay TestThermalBase \
 	TestSpeedVector \
 	TestFlarmNet TestFlarmMessaging TestFlarmBinaryProtocol \
-	TestFlarmSpokenAlert \
-	TestSpokenAirspaceAlert \
+	TestSpokenClips \
+	TestSkyLinesFix \
 	TestColorRamp TestXCThermBandQuery TestGeoPoint TestDiffFilter \
 	TestFileUtil TestRepository TestFileType TestMarkdownCheckbox TestPath TestPolars TestCSVLine TestGlidePolar \
 	TestLXNAVPolarConversion \
-	test_replay_task TestProjection TestFlatPoint TestFlatLine TestFlatGeoPoint \
+	test_replay_task TestProjection TestFlat \
+	TestSlideGrid \
 	TestMacCready TestFinalGlide TestTerrainReach TestOrderedTask TestAATPoint TestTaskSave \
 	TestTaskFileSeeYouParsing \
 	TestPlanes \
@@ -120,10 +122,13 @@ TEST_NAMES = \
 	TestAirspaceParser \
 	TestAirspaceLabelPlacement \
 	TestOGNAprsParser \
+	TestTrafficCookie \
+	TestCloudTimeOfDay \
 	TestAirspaceIntervalMath \
 	TestObservationStore \
 	TestAirspaceClearance \
 	TestAirspaceBoundary \
+	TestMapItemList \
 	TestMETARParser \
 	TestIGCParser TestIGCFlightTimes \
 	TestNanoFileTransfer \
@@ -133,7 +138,7 @@ TEST_NAMES = \
 	TestDisplayDPI \
 	TestDisplayType \
 	TestInputConfig \
-	TestCRC16 TestCRC8 \
+	TestCRC \
 	TestUnitsFormatter \
 	TestGeoPointFormatter \
 	TestHexColorFormatter \
@@ -145,9 +150,7 @@ TEST_NAMES = \
 	TestNMEAChecksum \
 	TestDewPoint \
 	TestCuSonde \
-	TestMosmixStation \
-	TestMosmixForecast \
-	TestMosmixAutoUpdate \
+	TestMosmix \
 	TestGDL90 \
 	TestGDL90Driver \
 	TestLXNToIGC \
@@ -161,9 +164,7 @@ TEST_NAMES = \
 	TestVersionNumber \
 	TestSlowCPU \
 	TestSystemTools \
-	TestWeglideScoring \
-	TestNetCoupeScoring \
-	TestDMStScoring
+	TestScoring
 	# TestHttpsVerify — disabled: live HTTPS fetch to download.xcsoar.org
 	# is unreliable in CI (network/infrastructure flake)
 
@@ -171,6 +172,7 @@ ifeq ($(TARGET_IS_ANDROID),n)
 # These programs are broken on Android because they require Java code
 TEST_NAMES += \
 	TestProfile \
+	TestSession \
 	TestDriver
 endif
 
@@ -178,7 +180,8 @@ ifeq ($(HAVE_WIN32),n)
 TEST_NAMES += \
 	TestDataLayoutMigration \
 	TestLocalPathResolve \
-	TestFileOutputStream
+	TestFileOutputStream \
+	TestDeviceFile
 endif
 
 ifeq ($(HAVE_WIN32),y)
@@ -215,48 +218,38 @@ TEST_SYSTEM_TOOLS_SOURCES = \
 TEST_SYSTEM_TOOLS_DEPENDS = IO OS UTIL
 $(eval $(call link-program,TestSystemTools,TEST_SYSTEM_TOOLS))
 
-TEST_CRC16_SOURCES = \
+TEST_CRC_SOURCES = \
 	$(SRC)/util/CRC16CCITT.cpp \
 	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestCRC16.cpp
-$(eval $(call link-program,TestCRC16,TEST_CRC16))
+	$(TEST_SRC_DIR)/TestCRC.cpp
+$(eval $(call link-program,TestCRC,TEST_CRC))
 
 TEST_FLARM_BINARY_PROTOCOL_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \
 	$(TEST_SRC_DIR)/TestFlarmBinaryProtocol.cpp
 $(eval $(call link-program,TestFlarmBinaryProtocol,TEST_FLARM_BINARY_PROTOCOL))
 
-TEST_FLARM_SPOKEN_ALERT_SOURCES = \
+TEST_SPOKEN_CLIPS_SOURCES = \
 	$(SRC)/FLARM/SpokenAlert.cpp \
+	$(SRC)/Audio/SpokenVerticalSpeed.cpp \
 	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestFlarmSpokenAlert.cpp
-$(eval $(call link-program,TestFlarmSpokenAlert,TEST_FLARM_SPOKEN_ALERT))
+	$(TEST_SRC_DIR)/TestFlarmSpokenAlert.cpp \
+	$(TEST_SRC_DIR)/TestSpokenAirspaceAlert.cpp \
+	$(TEST_SRC_DIR)/TestSpokenVerticalSpeed.cpp \
+	$(TEST_SRC_DIR)/TestSpokenClips.cpp
+$(eval $(call link-program,TestSpokenClips,TEST_SPOKEN_CLIPS))
 
-TEST_SPOKEN_AIRSPACE_ALERT_SOURCES = \
-	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestSpokenAirspaceAlert.cpp
-$(eval $(call link-program,TestSpokenAirspaceAlert,TEST_SPOKEN_AIRSPACE_ALERT))
-
-TEST_MOSMIX_STATION_SOURCES = \
+TEST_MOSMIX_SOURCES = \
 	$(SRC)/Weather/MOSMIX/Station.cpp \
 	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestMosmixStation.cpp
-TEST_MOSMIX_STATION_DEPENDS = GEO MATH IO OS UTIL
-$(eval $(call link-program,TestMosmixStation,TEST_MOSMIX_STATION))
-
-TEST_MOSMIX_AUTO_UPDATE_SOURCES = \
-	$(SRC)/Weather/MOSMIX/AutoUpdate.cpp \
-	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestMosmixAutoUpdate.cpp
-TEST_MOSMIX_AUTO_UPDATE_DEPENDS = PROFILE TIME MATH IO OS UTIL
-$(eval $(call link-program,TestMosmixAutoUpdate,TEST_MOSMIX_AUTO_UPDATE))
-
-TEST_MOSMIX_FORECAST_SOURCES = \
 	$(SRC)/Weather/MOSMIX/Forecast.cpp \
-	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestMosmixForecast.cpp
-TEST_MOSMIX_FORECAST_DEPENDS = TIME IO OS UTIL FMT ZLIB
-$(eval $(call link-program,TestMosmixForecast,TEST_MOSMIX_FORECAST))
+	$(SRC)/Weather/MOSMIX/AutoUpdate.cpp \
+	$(TEST_SRC_DIR)/TestMosmixStation.cpp \
+	$(TEST_SRC_DIR)/TestMosmixForecast.cpp \
+	$(TEST_SRC_DIR)/TestMosmixAutoUpdate.cpp \
+	$(TEST_SRC_DIR)/TestMosmix.cpp
+TEST_MOSMIX_DEPENDS = GEO MATH IO OS UTIL TIME FMT ZLIB PROFILE
+$(eval $(call link-program,TestMosmix,TEST_MOSMIX))
 
 TEST_NMEA_CHECKSUM_SOURCES = \
 	$(SRC)/NMEA/Checksum.cpp \
@@ -276,11 +269,6 @@ TEST_CU_SONDE_SOURCES = \
 	$(TEST_SRC_DIR)/TestCuSonde.cpp
 TEST_CU_SONDE_DEPENDS = LIBNMEA GEO TIME MATH UTIL UNITS
 $(eval $(call link-program,TestCuSonde,TEST_CU_SONDE))
-
-TEST_CRC8_SOURCES = \
-	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestCRC8.cpp
-$(eval $(call link-program,TestCRC8,TEST_CRC8))
 
 TEST_GDL90_SOURCES = \
 	$(SRC)/util/CRC16CCITT.cpp \
@@ -321,6 +309,12 @@ TEST_OVERWRITING_RING_BUFFER_SOURCES = \
 	$(TEST_SRC_DIR)/TestOverwritingRingBuffer.cpp
 TEST_OVERWRITING_RING_BUFFER_DEPENDS = MATH
 $(eval $(call link-program,TestOverwritingRingBuffer,TEST_OVERWRITING_RING_BUFFER))
+
+TEST_SKYLINES_QUEUE_SOURCES = \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestSkyLinesQueue.cpp
+TEST_SKYLINES_QUEUE_DEPENDS = MATH
+$(eval $(call link-program,TestSkyLinesQueue,TEST_SKYLINES_QUEUE))
 
 TEST_IGC_PARSER_SOURCES = \
 	$(SRC)/IGC/IGCParser.cpp \
@@ -363,6 +357,44 @@ TEST_METAR_PARSER_SOURCES = \
 TEST_METAR_PARSER_DEPENDS = MATH UTIL UNITS
 $(eval $(call link-program,TestMETARParser,TEST_METAR_PARSER))
 
+TEST_NAMES += TestDeviceFlow
+
+TEST_DEVICE_FLOW_SOURCES = \
+	$(SRC)/net/client/auth/DeviceFlow.cpp \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestDeviceFlow.cpp
+TEST_DEVICE_FLOW_DEPENDS = JSON UTIL
+$(eval $(call link-program,TestDeviceFlow,TEST_DEVICE_FLOW))
+
+TEST_NAMES += TestSoaringScoring
+
+TEST_SOARING_SCORING_SOURCES = \
+	$(SRC)/net/client/auth/DeviceFlow.cpp \
+	$(SRC)/net/client/SoaringScoring/Parse.cpp \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestSoaringScoring.cpp
+TEST_SOARING_SCORING_DEPENDS = JSON UTIL
+$(eval $(call link-program,TestSoaringScoring,TEST_SOARING_SCORING))
+
+TEST_NAMES += TestLiveTrack24
+
+TEST_LIVETRACK24_SOURCES = \
+	$(SRC)/Tracking/LiveTrack24/Protocol.cpp \
+	$(SRC)/util/MD5.cpp \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestLiveTrack24.cpp
+TEST_LIVETRACK24_DEPENDS = FMT GEO MATH UTIL
+$(eval $(call link-program,TestLiveTrack24,TEST_LIVETRACK24))
+
+TEST_NAMES += TestWeGlideTiles
+
+TEST_WEGLIDE_TILES_SOURCES = \
+	$(SRC)/net/client/WeGlide/Tiles.cpp \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestWeGlideTiles.cpp
+TEST_WEGLIDE_TILES_DEPENDS = JSON FMT UTIL
+$(eval $(call link-program,TestWeGlideTiles,TEST_WEGLIDE_TILES))
+
 TEST_NAMES += TestWeatherUIState
 
 TEST_WEATHER_UI_STATE_SOURCES = \
@@ -371,13 +403,22 @@ TEST_WEATHER_UI_STATE_SOURCES = \
 TEST_WEATHER_UI_STATE_DEPENDS = TIME UTIL
 $(eval $(call link-program,TestWeatherUIState,TEST_WEATHER_UI_STATE))
 
-TEST_NAMES += TestSkySightForecastUtils
+TEST_NAMES += TestSkySight
 
-TEST_SKYSIGHT_FORECAST_UTILS_SOURCES = \
+TEST_SKYSIGHT_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestSkySightForecastUtils.cpp
-TEST_SKYSIGHT_FORECAST_UTILS_DEPENDS = TIME UTIL
-$(eval $(call link-program,TestSkySightForecastUtils,TEST_SKYSIGHT_FORECAST_UTILS))
+	$(SRC)/Weather/SkySight/ContourRaster.cpp \
+	$(SRC)/Weather/SkySight/FieldImage.cpp \
+	$(TEST_SRC_DIR)/FakeLogFile.cpp \
+	$(TEST_SRC_DIR)/TestSkySightForecastUtils.cpp \
+	$(TEST_SRC_DIR)/TestSkySightContourRaster.cpp \
+	$(TEST_SRC_DIR)/TestSkySightRegionTime.cpp \
+	$(TEST_SRC_DIR)/TestSkySightRequestPolicy.cpp \
+	$(TEST_SRC_DIR)/TestSkySightLiveTileUtils.cpp \
+	$(TEST_SRC_DIR)/TestSkySight.cpp
+TEST_SKYSIGHT_DEPENDS = TIME UTIL GEO MATH FMT
+TEST_SKYSIGHT_LDLIBS = $(LIBTIFF_LDLIBS)
+$(eval $(call link-program,TestSkySight,TEST_SKYSIGHT))
 
 TEST_NAMES += TestFlarmRangeEstimate
 
@@ -389,37 +430,13 @@ TEST_FLARM_RANGE_ESTIMATE_SOURCES = \
 TEST_FLARM_RANGE_ESTIMATE_DEPENDS = LIBNMEA GEO MATH IO OS TIME UTIL FMT
 $(eval $(call link-program,TestFlarmRangeEstimate,TEST_FLARM_RANGE_ESTIMATE))
 
-TEST_NAMES += TestSkySightLegendMapping
+TEST_NAMES += TestPhaseMapScale
 
-TEST_SKYSIGHT_LEGEND_MAPPING_SOURCES = \
+TEST_PHASE_MAP_SCALE_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestSkySightLegendMapping.cpp
-TEST_SKYSIGHT_LEGEND_MAPPING_DEPENDS = TIME UTIL
-$(eval $(call link-program,TestSkySightLegendMapping,TEST_SKYSIGHT_LEGEND_MAPPING))
-
-TEST_NAMES += TestSkySightRegionTime
-
-TEST_SKYSIGHT_REGION_TIME_SOURCES = \
-	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestSkySightRegionTime.cpp
-TEST_SKYSIGHT_REGION_TIME_DEPENDS = TIME UTIL
-$(eval $(call link-program,TestSkySightRegionTime,TEST_SKYSIGHT_REGION_TIME))
-
-TEST_NAMES += TestSkySightRequestPolicy
-
-TEST_SKYSIGHT_REQUEST_POLICY_SOURCES = \
-	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestSkySightRequestPolicy.cpp
-TEST_SKYSIGHT_REQUEST_POLICY_DEPENDS = TIME UTIL
-$(eval $(call link-program,TestSkySightRequestPolicy,TEST_SKYSIGHT_REQUEST_POLICY))
-
-TEST_NAMES += TestSkySightLiveTileUtils
-
-TEST_SKYSIGHT_LIVE_TILE_UTILS_SOURCES = \
-	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestSkySightLiveTileUtils.cpp
-TEST_SKYSIGHT_LIVE_TILE_UTILS_DEPENDS = TIME UTIL
-$(eval $(call link-program,TestSkySightLiveTileUtils,TEST_SKYSIGHT_LIVE_TILE_UTILS))
+	$(TEST_SRC_DIR)/TestPhaseMapScale.cpp
+TEST_PHASE_MAP_SCALE_DEPENDS = TIME UTIL
+$(eval $(call link-program,TestPhaseMapScale,TEST_PHASE_MAP_SCALE))
 
 TEST_NAMES += TestWeatherOverlayPagePlacement
 
@@ -469,10 +486,18 @@ $(eval $(call link-program,TestNOTAM,TEST_NOTAM))
 endif
 
 TEST_AIRSPACE_PARSER_SOURCES = \
+	$(SRC)/time/Convert.cxx \
+	$(SRC)/time/LocalTime.cpp \
+	$(SRC)/time/BrokenDate.cpp \
+	$(SRC)/time/BrokenDateTime.cpp \
+	$(SRC)/time/BrokenTime.cpp \
+	$(SRC)/Formatter/TimeFormatter.cpp \
+	$(SRC)/time/Zone.cxx \
 	$(SRC)/Airspace/AirspaceParser.cpp \
 	$(SRC)/Atmosphere/Pressure.cpp \
 	$(SRC)/Radio/RadioFrequency.cpp \
 	$(SRC)/Radio/TransponderCode.cpp \
+	$(TEST_SRC_DIR)/FakeLogFile.cpp \
 	$(TEST_SRC_DIR)/FakeDialogs.cpp \
 	$(TEST_SRC_DIR)/FakeTerrain.cpp \
 	$(TEST_SRC_DIR)/FakeLanguage.cpp \
@@ -501,13 +526,36 @@ TEST_AIRSPACE_WARNING_MANAGER_SOURCES = \
 TEST_AIRSPACE_WARNING_MANAGER_DEPENDS = $(TEST1_DEPENDS) UNITS
 $(eval $(call link-program,TestAirspaceWarningManager,TEST_AIRSPACE_WARNING_MANAGER))
 
+TEST_SKYLINES_FIX_SOURCES = \
+	$(SRC)/Tracking/SkyLines/Assemble.cpp \
+	$(SRC)/NMEA/MoreData.cpp \
+	$(SRC)/Atmosphere/AirDensity.cpp \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestSkyLinesFix.cpp
+TEST_SKYLINES_FIX_DEPENDS = LIBNMEA GEO MATH UTIL TIME
+$(eval $(call link-program,TestSkyLinesFix,TEST_SKYLINES_FIX))
+
 TEST_OGN_APRS_PARSER_SOURCES = \
 	$(SRC)/Cloud/OGNAprs.cpp \
 	$(SRC)/Cloud/OGNTraffic.cpp \
+	$(SRC)/Cloud/OGNDeviceDatabase.cpp \
 	$(TEST_SRC_DIR)/tap.c \
 	$(TEST_SRC_DIR)/TestOGNAprsParser.cpp
-TEST_OGN_APRS_PARSER_DEPENDS = GEO MATH UTIL UNITS
+TEST_OGN_APRS_PARSER_DEPENDS = IO OS GEO MATH UTIL UNITS
 $(eval $(call link-program,TestOGNAprsParser,TEST_OGN_APRS_PARSER))
+
+TEST_TRAFFIC_COOKIE_SOURCES = \
+	$(SRC)/Cloud/TrafficCookie.cpp \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestTrafficCookie.cpp
+TEST_TRAFFIC_COOKIE_DEPENDS = LIBSODIUM IO OS UTIL
+$(eval $(call link-program,TestTrafficCookie,TEST_TRAFFIC_COOKIE))
+
+TEST_CLOUD_TIME_OF_DAY_SOURCES = \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestCloudTimeOfDay.cpp
+TEST_CLOUD_TIME_OF_DAY_DEPENDS = MATH
+$(eval $(call link-program,TestCloudTimeOfDay,TEST_CLOUD_TIME_OF_DAY))
 
 TEST_OBSERVATION_STORE_SOURCES = \
 	$(SRC)/Engine/Observation/Store.cpp \
@@ -541,6 +589,17 @@ TEST_AIRSPACE_BOUNDARY_SOURCES = \
 	$(TEST_SRC_DIR)/TestAirspaceBoundary.cpp
 TEST_AIRSPACE_BOUNDARY_DEPENDS = AIRSPACE GLIDE TASK GEO MATH UTIL UNITS TIME FMT
 $(eval $(call link-program,TestAirspaceBoundary,TEST_AIRSPACE_BOUNDARY))
+
+TEST_MAP_ITEM_LIST_SOURCES = \
+	$(SRC)/MapWindow/Items/List.cpp \
+	$(SRC)/MapWindow/Items/MapItem.cpp \
+	$(SRC)/Radio/TransponderCode.cpp \
+	$(SRC)/Atmosphere/Pressure.cpp \
+	$(TEST_SRC_DIR)/FakeLogFile.cpp \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestMapItemList.cpp
+TEST_MAP_ITEM_LIST_DEPENDS = AIRSPACE TASK GEO MATH UTIL TIME FMT
+$(eval $(call link-program,TestMapItemList,TEST_MAP_ITEM_LIST))
 
 TEST_DATE_TIME_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \
@@ -629,6 +688,15 @@ TEST_PROFILE_SOURCES = \
 TEST_PROFILE_DEPENDS = PROFILE MATH IO OS UTIL
 $(eval $(call link-program,TestProfile,TEST_PROFILE))
 
+TEST_SESSION_SOURCES = \
+	$(SRC)/Session/SessionFile.cpp \
+	$(SRC)/LocalPath.cpp \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/FakeLogFile.cpp \
+	$(TEST_SRC_DIR)/TestSession.cpp
+TEST_SESSION_DEPENDS = PROFILE GEO MATH IO OS UTIL
+$(eval $(call link-program,TestSession,TEST_SESSION))
+
 TEST_MAC_CREADY_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \
 	$(TEST_SRC_DIR)/TestMacCready.cpp
@@ -705,12 +773,13 @@ TEST_PLANES_SOURCES = \
 	$(SRC)/Polar/Parser.cpp \
 	$(SRC)/Polar/Shape.cpp \
 	$(SRC)/Plane/PlaneFileGlue.cpp \
+	$(SRC)/Plane/PlaneGlue.cpp \
 	$(SRC)/Repository/FileType.cpp \
 	$(TEST_SRC_DIR)/FakeLocalPath.cpp \
 	$(TEST_SRC_DIR)/tap.c \
 	$(TEST_SRC_DIR)/FakeLogFile.cpp \
 	$(TEST_SRC_DIR)/TestPlanes.cpp
-TEST_PLANES_DEPENDS = UNITS IO OS MATH UTIL GLIDE
+TEST_PLANES_DEPENDS = PROFILE UNITS IO OS MATH UTIL GLIDE
 $(eval $(call link-program,TestPlanes,TEST_PLANES))
 
 TEST_ZEROFINDER_SOURCES = \
@@ -768,6 +837,7 @@ TEST_ROUTE_SOURCES = \
 	$(TEST_SRC_DIR)/AirspacePrinting.cpp \
 	$(TEST_SRC_DIR)/harness_airspace.cpp \
 	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/FakeLanguage.cpp \
 	$(TEST_SRC_DIR)/test_route.cpp
 TEST_ROUTE_DEPENDS = TERRAIN OPERATION IO ZZIP OS ROUTE AIRSPACE GLIDE GEO MATH UTIL
 $(eval $(call link-program,test_route,TEST_ROUTE))
@@ -793,12 +863,15 @@ TEST_REPLAY_TASK_SOURCES = \
 TEST_REPLAY_TASK_DEPENDS = TASKFILE ROUTE WAYPOINT GLIDE LIBNMEA GEO MATH IO OS UTIL TIME UNITS
 $(eval $(call link-program,test_replay_task,TEST_REPLAY_TASK))
 
-TEST_MATH_TABLES_SOURCES = \
-	$(SRC)/Computer/ThermalRecency.cpp \
+TEST_MATH_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \
+	$(SRC)/Computer/ThermalRecency.cpp \
+	$(TEST_SRC_DIR)/TestLine2D.cpp \
+	$(TEST_SRC_DIR)/TestQuadrilateral.cpp \
+	$(TEST_SRC_DIR)/TestMath.cpp \
 	$(TEST_SRC_DIR)/TestMathTables.cpp
-TEST_MATH_TABLES_DEPENDS = MATH
-$(eval $(call link-program,TestMathTables,TEST_MATH_TABLES))
+TEST_MATH_DEPENDS = MATH
+$(eval $(call link-program,TestMath,TEST_MATH))
 
 TEST_ANGLE_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \
@@ -814,35 +887,23 @@ TEST_OPERA_RADAR_SOURCES = \
 TEST_OPERA_RADAR_DEPENDS = GEO MATH TIME FMT UTIL
 $(eval $(call link-program,TestOperaRadar,TEST_OPERA_RADAR))
 
-TEST_EUMETVIEW_SATELLITE_SOURCES = \
+TEST_EUMETVIEW_SOURCES = \
 	$(SRC)/Weather/EUMETView/SatelliteData.cpp \
 	$(SRC)/ui/canvas/custom/GeoBitmapTile.cpp \
 	$(SRC)/Geo/Quadrilateral.cpp \
 	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestEumetviewSatellite.cpp
-TEST_EUMETVIEW_SATELLITE_DEPENDS = GEO MATH TIME FMT UTIL
-$(eval $(call link-program,TestEumetviewSatellite,TEST_EUMETVIEW_SATELLITE))
-
-TEST_EUMETVIEW_ENHANCE_SOURCES = \
 	$(SRC)/Weather/EUMETView/Enhance.cpp \
-	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestEumetviewEnhance.cpp
-TEST_EUMETVIEW_ENHANCE_DEPENDS = MATH UTIL
-$(eval $(call link-program,TestEumetviewEnhance,TEST_EUMETVIEW_ENHANCE))
+	$(TEST_SRC_DIR)/TestEumetviewSatellite.cpp \
+	$(TEST_SRC_DIR)/TestEumetviewEnhance.cpp \
+	$(TEST_SRC_DIR)/TestEumetview.cpp
+TEST_EUMETVIEW_DEPENDS = GEO MATH TIME FMT UTIL
+$(eval $(call link-program,TestEumetview,TEST_EUMETVIEW))
 
 TEST_ARANGE_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \
 	$(TEST_SRC_DIR)/TestARange.cpp
 TEST_ARANGE_DEPENDS = MATH
 $(eval $(call link-program,TestARange,TEST_ARANGE))
-
-TEST_MATH_SOURCES = \
-	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestLine2D.cpp \
-	$(TEST_SRC_DIR)/TestQuadrilateral.cpp \
-	$(TEST_SRC_DIR)/TestMath.cpp
-QUADRILATERAL_ARANGE_DEPENDS = MATH
-$(eval $(call link-program,TestMath,TEST_MATH))
 
 TEST_GRAHAM_SCAN_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \
@@ -920,6 +981,20 @@ TEST_CIRCLING_WIND_SOURCES = \
 TEST_CIRCLING_WIND_DEPENDS = LIBNMEA GEO MATH UTIL TIME FMT UNITS
 $(eval $(call link-program,TestCirclingWind,TEST_CIRCLING_WIND))
 
+TEST_BASIC_COMPUTER_SOURCES = \
+	$(SRC)/Atmosphere/AirDensity.cpp \
+	$(SRC)/Atmosphere/Pressure.cpp \
+	$(SRC)/Computer/BasicComputer.cpp \
+	$(SRC)/Computer/FilteredVarioComputer.cpp \
+	$(SRC)/Computer/GroundSpeedComputer.cpp \
+	$(ENGINE_SRC_DIR)/GlideSolvers/GlidePolar.cpp \
+	$(ENGINE_SRC_DIR)/GlideSolvers/GlideResult.cpp \
+	$(ENGINE_SRC_DIR)/Util/VarioOutputFilter.cpp \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestBasicComputer.cpp
+TEST_BASIC_COMPUTER_DEPENDS = LIBNMEA GEO MATH UTIL UNITS TIME
+$(eval $(call link-program,TestBasicComputer,TEST_BASIC_COMPUTER))
+
 TEST_FILTERED_VARIO_COMPUTER_SOURCES = \
 	$(SRC)/Atmosphere/AirDensity.cpp \
 	$(SRC)/Computer/FilteredVarioComputer.cpp \
@@ -945,6 +1020,14 @@ TEST_UNITS_SOURCES = \
 	$(TEST_SRC_DIR)/TestUnits.cpp
 TEST_UNITS_DEPENDS = MATH UNITS
 $(eval $(call link-program,TestUnits,TEST_UNITS))
+
+TEST_HORIZON_READOUT_SOURCES = \
+	$(SRC)/Units/Units.cpp \
+	$(SRC)/Units/Settings.cpp \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestHorizonReadout.cpp
+TEST_HORIZON_READOUT_DEPENDS = MATH UNITS
+$(eval $(call link-program,TestHorizonReadout,TEST_HORIZON_READOUT))
 
 TEST_UNITS_FORMATTER_SOURCES = \
 	$(SRC)/Formatter/Units.cpp \
@@ -1084,6 +1167,7 @@ endif
 TEST_INPUT_CONFIG_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \
 	$(SRC)/Input/InputConfig.cpp \
+	$(SRC)/Input/InputKeys.cpp \
 	$(SRC)/Menu/MenuData.cpp \
 	$(TEST_SRC_DIR)/FakeLogFile.cpp \
 	$(TEST_SRC_DIR)/TestInputConfig.cpp
@@ -1096,6 +1180,17 @@ TEST_INPUT_TRANSFORM_MODE_SOURCES = \
 	$(TEST_SRC_DIR)/TestInputTransformMode.cpp
 TEST_INPUT_TRANSFORM_MODE_DEPENDS = UTIL
 $(eval $(call link-program,TestInputTransformMode,TEST_INPUT_TRANSFORM_MODE))
+
+TEST_TEXT_INPUT_SOURCES = \
+	$(TEST_SRC_DIR)/tap.c \
+	$(SRC)/Form/TextEntryBuffer.cpp \
+	$(TEST_SRC_DIR)/TestTextInput.cpp
+TEST_TEXT_INPUT_DEPENDS = UTIL
+ifeq ($(TARGET_IS_LINUX),y)
+TEST_TEXT_INPUT_SOURCES += $(SRC)/ui/event/poll/linux/KeyboardState.cpp
+TEST_TEXT_INPUT_CPPFLAGS = -DTEST_LINUX_KEYBOARD_STATE
+endif
+$(eval $(call link-program,TestTextInput,TEST_TEXT_INPUT))
 
 TEST_POLARS_SOURCES = \
 	$(SRC)/Polar/Shape.cpp \
@@ -1200,6 +1295,19 @@ TEST_DATA_LAYOUT_MIGRATION_SOURCES = \
 TEST_DATA_LAYOUT_MIGRATION_DEPENDS = PROFILE IO OS UTIL
 $(eval $(call link-program,TestDataLayoutMigration,TEST_DATA_LAYOUT_MIGRATION))
 
+TEST_DEVICE_FILE_SOURCES = \
+	$(SRC)/LocalPath.cpp \
+	$(SRC)/DeviceFile.cpp \
+	$(SRC)/system/FileUtil.cpp \
+	$(SRC)/system/Path.cpp \
+	$(SRC)/io/FileOutputStream.cxx \
+	$(TEST_SRC_DIR)/FakeAsset.cpp \
+	$(TEST_SRC_DIR)/FakeLogFile.cpp \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestDeviceFile.cpp
+TEST_DEVICE_FILE_DEPENDS = PROFILE IO OS UTIL
+$(eval $(call link-program,TestDeviceFile,TEST_DEVICE_FILE))
+
 TEST_LOCAL_PATH_RESOLVE_SOURCES = \
 	$(SRC)/DataFileLayout.cpp \
 	$(SRC)/DataFilePath.cpp \
@@ -1249,23 +1357,19 @@ TEST_DIFF_FILTER_SOURCES = \
 TEST_DIFF_FILTER_DEPENDS = MATH
 $(eval $(call link-program,TestDiffFilter,TEST_DIFF_FILTER))
 
-TEST_FLAT_POINT_SOURCES = \
+TEST_FLAT_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestFlatPoint.cpp
-TEST_FLAT_POINT_DEPENDS = GEO MATH
-$(eval $(call link-program,TestFlatPoint,TEST_FLAT_POINT))
+	$(TEST_SRC_DIR)/TestFlatPoint.cpp \
+	$(TEST_SRC_DIR)/TestFlatGeoPoint.cpp \
+	$(TEST_SRC_DIR)/TestFlatLine.cpp \
+	$(TEST_SRC_DIR)/TestFlat.cpp
+TEST_FLAT_DEPENDS = GEO MATH
+$(eval $(call link-program,TestFlat,TEST_FLAT))
 
-TEST_FLAT_GEO_POINT_SOURCES = \
+TEST_SLIDE_GRID_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestFlatGeoPoint.cpp
-TEST_FLAT_GEO_POINT_DEPENDS = GEO MATH
-$(eval $(call link-program,TestFlatGeoPoint,TEST_FLAT_GEO_POINT))
-
-TEST_FLAT_LINE_SOURCES = \
-	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestFlatLine.cpp
-TEST_FLAT_LINE_DEPENDS = GEO MATH
-$(eval $(call link-program,TestFlatLine,TEST_FLAT_LINE))
+	$(TEST_SRC_DIR)/TestSlideGrid.cpp
+$(eval $(call link-program,TestSlideGrid,TEST_SLIDE_GRID))
 
 TEST_THERMALBASE_SOURCES = \
 	$(SRC)/Computer/ThermalBase.cpp \
@@ -1390,6 +1494,20 @@ TEST_GPS_DEVICE_NAME_SOURCES = \
 TEST_GPS_DEVICE_NAME_DEPENDS = LIBNMEA GEO TIME UNITS MATH UTIL
 $(eval $(call link-program,TestGPSDeviceName,TEST_GPS_DEVICE_NAME))
 
+TEST_DEVICE_CONFIG_SOURCES = \
+	$(SRC)/Device/Config.cpp \
+	$(TEST_SRC_DIR)/FakeLanguage.cpp \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestDeviceConfig.cpp
+TEST_DEVICE_CONFIG_DEPENDS = UTIL
+$(eval $(call link-program,TestDeviceConfig,TEST_DEVICE_CONFIG))
+
+TEST_GLOAD_SAMPLE_SOURCES = \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestGLoadSample.cpp
+TEST_GLOAD_SAMPLE_DEPENDS = MATH
+$(eval $(call link-program,TestGLoadSample,TEST_GLOAD_SAMPLE))
+
 TEST_BLACKBOARD_SOURCES = \
 	$(SRC)/Atmosphere/AirDensity.cpp \
 	$(SRC)/Blackboard/DeviceBlackboard.cpp \
@@ -1417,6 +1535,13 @@ TEST_GRECORD_SOURCES = \
 	$(TEST_SRC_DIR)/TestGRecord.cpp
 TEST_GRECORD_DEPENDS = IO OS UTIL
 $(eval $(call link-program,TestGRecord,TEST_GRECORD))
+
+TEST_VOLKSLOGGER_GRECORD_SOURCES = \
+	$(SRC)/Device/Driver/Volkslogger/grecord.cpp \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestVolksloggerGRecord.cpp
+TEST_VOLKSLOGGER_GRECORD_DEPENDS =
+$(eval $(call link-program,TestVolksloggerGRecord,TEST_VOLKSLOGGER_GRECORD))
 
 TEST_DRIVER_SOURCES = \
 	$(SRC)/Device/Port/NullPort.cpp \
@@ -1477,6 +1602,14 @@ TEST_WAY_POINT_FILE_SOURCES = \
 TEST_WAY_POINT_FILE_DEPENDS = WAYPOINTFILE PROFILE OPERATION GEO MATH IO ZZIP OS THREAD UTIL
 $(eval $(call link-program,TestWaypointReader,TEST_WAY_POINT_FILE))
 
+TEST_WAYPOINT_DISPLAY_SOURCES = \
+	$(SRC)/Renderer/WaypointRendererSettings.cpp \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/FakeLogFile.cpp \
+	$(TEST_SRC_DIR)/TestWaypointDisplay.cpp
+TEST_WAYPOINT_DISPLAY_DEPENDS = PROFILE UTIL
+$(eval $(call link-program,TestWaypointDisplay,TEST_WAYPOINT_DISPLAY))
+
 TEST_TRACE_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \
 	$(SRC)/Engine/Trace/Point.cpp \
@@ -1493,6 +1626,7 @@ TEST_TRACE_BOUNDS_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \
 	$(SRC)/Engine/Trace/Point.cpp \
 	$(SRC)/Engine/Trace/Trace.cpp \
+	$(SRC)/Engine/Trace/Vector.cpp \
 	$(TEST_SRC_DIR)/TestTraceBounds.cpp
 TEST_TRACE_BOUNDS_DEPENDS = GEO MATH UTIL
 $(eval $(call link-program,TestTraceBounds,TEST_TRACE_BOUNDS))
@@ -1506,6 +1640,19 @@ FLIGHT_TABLE_DEPENDS = GEO MATH IO OS UTIL
 $(eval $(call link-program,FlightTable,FLIGHT_TABLE))
 
 build-check: $(TESTS)
+
+# qemu-user opens the ELF interpreter on the host.  The armhf loader
+# lives in the sysroot, so point QEMU_LD_PREFIX at it for these runs.
+# An already-set prefix is left alone.  Needs qemu-user binfmt.
+ifeq ($(DO_CROSS_COMPILE),y)
+  ifneq ($(SYSROOT),)
+    QEMU_LD_PREFIX ?= $(SYSROOT)
+  endif
+endif
+ifneq ($(QEMU_LD_PREFIX),)
+check check-no-build: export QEMU_LD_PREFIX := $(QEMU_LD_PREFIX)
+testfast testslow: export QEMU_LD_PREFIX := $(QEMU_LD_PREFIX)
+endif
 
 check: $(TESTS) | $(OUT)/test/dirstamp
 	@$(NQ)echo "  TEST    $(notdir $(patsubst %$(TARGET_EXEEXT),%,$^))"
@@ -1814,7 +1961,10 @@ RUN_LIVETRACK24_SOURCES = \
 	$(DEBUG_REPLAY_SOURCES) \
 	$(SRC)/net/SocketError.cxx \
 	$(SRC)/Tracking/LiveTrack24/SessionID.cpp \
+	$(SRC)/Tracking/LiveTrack24/AppKey.cpp \
+	$(SRC)/Tracking/LiveTrack24/Protocol.cpp \
 	$(SRC)/Tracking/LiveTrack24/Client.cpp \
+	$(SRC)/util/MD5.cpp \
 	$(SRC)/Version.cpp \
 	$(SRC)/Units/Units.cpp \
 	$(SRC)/Units/Settings.cpp \
@@ -1989,10 +2139,18 @@ RUN_FLIGHT_PARSER_DEPENDS = IO OS TIME UTIL
 $(eval $(call link-program,RunFlightParser,RUN_FLIGHT_PARSER))
 
 RUN_AIRSPACE_PARSER_SOURCES = \
+	$(SRC)/time/Convert.cxx \
+	$(SRC)/time/LocalTime.cpp \
+	$(SRC)/time/BrokenDate.cpp \
+	$(SRC)/time/BrokenDateTime.cpp \
+	$(SRC)/time/BrokenTime.cpp \
+	$(SRC)/time/Zone.cxx \
+	$(SRC)/Formatter/TimeFormatter.cpp \
 	$(SRC)/Airspace/AirspaceParser.cpp \
 	$(SRC)/Atmosphere/Pressure.cpp \
 	$(SRC)/Radio/RadioFrequency.cpp \
 	$(SRC)/Radio/TransponderCode.cpp \
+	$(TEST_SRC_DIR)/FakeLogFile.cpp \
 	$(TEST_SRC_DIR)/FakeTerrain.cpp \
 	$(TEST_SRC_DIR)/FakeLanguage.cpp \
 	$(TEST_SRC_DIR)/RunAirspaceParser.cpp
@@ -2478,7 +2636,7 @@ ANALYSE_FLIGHT_SOURCES = \
 	$(ENGINE_SRC_DIR)/Trace/Point.cpp \
 	$(ENGINE_SRC_DIR)/Trace/Trace.cpp \
 	$(ENGINE_SRC_DIR)/ThermalBand/ThermalBand.cpp \
-    $(ENGINE_SRC_DIR)/ThermalBand/ThermalSlice.cpp \
+	$(ENGINE_SRC_DIR)/ThermalBand/ThermalSlice.cpp \
 	$(ENGINE_SRC_DIR)/ThermalBand/ThermalEncounterBand.cpp \
 	$(ENGINE_SRC_DIR)/ThermalBand/ThermalEncounterCollection.cpp \
 	$(TEST_SRC_DIR)/FakeTerrain.cpp \
@@ -2916,8 +3074,11 @@ RUN_HORIZON_RENDERER_SOURCES = \
 	$(SRC)/Math/Screen.cpp \
 	$(MORE_SCREEN_SOURCES) \
 	$(SRC)/Look/HorizonLook.cpp \
+	$(SRC)/Look/AutoFont.cpp \
 	$(SRC)/Look/ButtonLook.cpp \
 	$(SRC)/Renderer/HorizonRenderer.cpp \
+	$(SRC)/Formatter/AngleFormatter.cpp \
+	$(SRC)/Renderer/WarningRibbonRenderer.cpp \
 	$(SRC)/Renderer/RadarRenderer.cpp \
 	$(TEST_SRC_DIR)/Fonts.cpp \
 	$(TEST_SRC_DIR)/FakeAsset.cpp \
@@ -2982,6 +3143,7 @@ RUN_PROGRESS_WINDOW_SOURCES = \
 	$(SRC)/Formatter/ByteSizeFormatter.cpp \
 	$(SRC)/ProgressWindow.cpp \
 	$(SRC)/Gauge/LogoView.cpp \
+	$(SRC)/Renderer/WarningRibbonRenderer.cpp \
 	$(TEST_SRC_DIR)/FakeAsset.cpp \
 	$(TEST_SRC_DIR)/Fonts.cpp \
 	$(TEST_SRC_DIR)/RunProgressWindow.cpp
@@ -2998,6 +3160,7 @@ RUN_JOB_DIALOG_SOURCES = \
 	$(SRC)/Look/ButtonLook.cpp \
 	$(SRC)/Look/CheckBoxLook.cpp \
 	$(SRC)/Gauge/LogoView.cpp \
+	$(SRC)/Renderer/WarningRibbonRenderer.cpp \
 	$(SRC)/Dialogs/ProgressDialog.cpp \
 	$(SRC)/Dialogs/JobDialog.cpp \
 	$(SRC)/Dialogs/DialogSettings.cpp \
@@ -3087,6 +3250,8 @@ RUN_ANALYSIS_SOURCES = \
 	$(SRC)/Renderer/WindChartRenderer.cpp \
 	$(SRC)/Renderer/CuRenderer.cpp \
 	$(SRC)/Renderer/MapScaleRenderer.cpp \
+	$(SRC)/Renderer/LabelBlock.cpp \
+	$(SRC)/Renderer/TextInBox.cpp \
 	$(SRC)/Audio/Settings.cpp \
 	$(SRC)/Audio/VarioSettings.cpp \
 	$(SRC)/UISettings.cpp \
@@ -3233,6 +3398,7 @@ $(eval $(call link-program,RunProfileListDialog,RUN_PROFILE_LIST_DIALOG))
 
 PLAY_TONE_SOURCES = \
 	$(MORE_SCREEN_SOURCES) \
+	$(TEST_SRC_DIR)/FakeAsset.cpp \
 	$(TEST_SRC_DIR)/PlayTone.cpp
 PLAY_TONE_DEPENDS = AUDIO MATH SCREEN EVENT ASYNC THREAD OS IO UTIL
 $(eval $(call link-program,PlayTone,PLAY_TONE))
@@ -3242,6 +3408,7 @@ PLAY_VARIO_SOURCES = \
 	$(SRC)/Formatter/NMEAFormatter.cpp \
 	$(SRC)/Radio/TransponderCode.cpp \
 	$(DEBUG_REPLAY_SOURCES) \
+	$(TEST_SRC_DIR)/FakeAsset.cpp \
 	$(TEST_SRC_DIR)/PlayVario.cpp
 PLAY_VARIO_LDADD = $(AUDIO_LDADD) $(SCREEN_LDADD) $(EVENT_LDADD)
 PLAY_VARIO_DEPENDS = $(DEBUG_REPLAY_DEPENDS) AUDIO GEO MATH SCREEN EVENT ASYNC THREAD OS TIME UTIL
@@ -3388,23 +3555,14 @@ TEST_WAYLAND_SCALE_SOURCES = \
 TEST_WAYLAND_SCALE_DEPENDS = MATH
 $(eval $(call link-program,TestWaylandScale,TEST_WAYLAND_SCALE))
 
-TEST_WEGLIDE_SCORING_SOURCES = \
+TEST_SCORING_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestWeglideScoring.cpp
-TEST_WEGLIDE_SCORING_DEPENDS = MATH
-$(eval $(call link-program,TestWeglideScoring,TEST_WEGLIDE_SCORING))
-
-TEST_NETCOUPE_SCORING_SOURCES = \
-	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestNetCoupeScoring.cpp
-TEST_NETCOUPE_SCORING_DEPENDS = MATH
-$(eval $(call link-program,TestNetCoupeScoring,TEST_NETCOUPE_SCORING))
-
-TEST_DMST_SCORING_SOURCES = \
-	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestDMStScoring.cpp
-TEST_DMST_SCORING_DEPENDS = MATH
-$(eval $(call link-program,TestDMStScoring,TEST_DMST_SCORING))
+	$(TEST_SRC_DIR)/TestWeglideScoring.cpp \
+	$(TEST_SRC_DIR)/TestNetCoupeScoring.cpp \
+	$(TEST_SRC_DIR)/TestDMStScoring.cpp \
+	$(TEST_SRC_DIR)/TestScoring.cpp
+TEST_SCORING_DEPENDS = MATH
+$(eval $(call link-program,TestScoring,TEST_SCORING))
 
 TEST_VERSION_NUMBER_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \

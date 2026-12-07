@@ -17,6 +17,8 @@
 #include "ui/canvas/AnyCanvas.hpp"
 #include "ui/canvas/Font.hpp"
 #include "Widget/QuestionWidget.hpp"
+#include "Widget/TextWidget.hpp"
+#include "Form/Frame.hpp"
 #include "Widget/ButtonPanelWidget.hpp"
 #include "Form/ButtonPanel.hpp"
 #include "Language/Language.hpp"
@@ -144,7 +146,7 @@ class AirspaceWarningWidget final
     }
 
     AnyCanvas canvas;
-    canvas.Select(UIGlobals::GetDialogLook().text_font);
+    canvas.Select(UIGlobals::GetDialogLook().bold_font);
 
     StaticString<256> one_line;
     one_line.Format("%s  %s", name_text.c_str(), details_text.c_str());
@@ -160,6 +162,14 @@ class AirspaceWarningWidget final
       buffer.Format("%s  %s", name_text.c_str(), details_text.c_str());
   }
 
+  /** The banner is a warning; the same bold face as the airspace rows. */
+  void SetMessageFont() noexcept {
+    auto &bpw = static_cast<ButtonPanelWidget &>(GetWidget());
+    auto &tw = static_cast<TextWidget &>(bpw.GetWidget());
+    static_cast<WndFrame &>(tw.GetWindow()).SetFont(
+        UIGlobals::GetDialogLook().bold_font);
+  }
+
   /**
    * Mark the message with the same colours the airspace warning list
    * uses for its Inside / Near badge.
@@ -170,12 +180,12 @@ class AirspaceWarningWidget final
          contrast than a dithered fill */
       return;
 
-    /* Black on both fills: 5.7:1 on Inside red and 19.4:1 on Near
-       yellow, whereas white would only reach 3.7:1 on the red. */
-    SetMessageColors(state == AirspaceWarning::WARNING_INSIDE
+    /* White on the Inside red, black on the Near yellow. */
+    const bool inside = state == AirspaceWarning::WARNING_INSIDE;
+    SetMessageColors(inside
                      ? COLOR_AIRSPACE_WARNING_INSIDE
                      : COLOR_AIRSPACE_WARNING_NEAR,
-                     COLOR_BLACK);
+                     inside ? COLOR_WHITE : COLOR_BLACK);
   }
 
 public:
@@ -252,6 +262,7 @@ public:
 
     QuestionWidget::Prepare(parent, rc);
     SetMessage(buffer);
+    SetMessageFont();
     UpdateButtonRows();
   }
 
@@ -262,6 +273,7 @@ public:
 
     QuestionWidget::Move(rc);
     SetMessage(buffer);
+    SetMessageFont();
     UpdateButtonRows();
   }
 
@@ -271,8 +283,15 @@ public:
        that height has to be in the banner or the row covers the
        text. */
     PixelSize size = QuestionWidget::GetMinimumSize();
+    const DialogLook &dialog_look = UIGlobals::GetDialogLook();
     if (two_lines)
-      size.height += UIGlobals::GetDialogLook().text_font.GetHeight();
+      size.height += dialog_look.bold_font.GetHeight();
+
+    /* the reserved line is the regular face; bold can be taller */
+    const int bold_extra = int(dialog_look.bold_font.GetHeight()) -
+      int(dialog_look.text_font.GetHeight());
+    if (bold_extra > 0)
+      size.height += bold_extra;
 
     if (button_rows > 1) {
       const unsigned rows_height =
@@ -284,10 +303,14 @@ public:
     return size;
   }
 
+  bool IsAirspace(const AbstractAirspace &_airspace) const noexcept {
+    return &_airspace == airspace.get();
+  }
+
   bool Update(const AbstractAirspace &_airspace,
               AirspaceWarning::State _state,
               const AirspaceInterceptSolution &solution) noexcept {
-    if (&_airspace != airspace.get())
+    if (!IsAirspace(_airspace))
       return false;
 
     const bool had_details = !details_text.empty();
@@ -428,10 +451,20 @@ AirspaceWarningMonitor::Check() noexcept
     }
 
     if (CommonInterface::GetUISettings().enable_airspace_warning_dialog) {
+      /* the button highlighted with the cursor keys, kept when the
+         banner is recreated for the same airspace (e.g. Near
+         becomes Inside); a different airspace starts without one,
+         so ENTER cannot answer a warning the pilot has not read */
+      int focused_button = -1;
+
       if (warning_widget != nullptr) {
         if (warning_widget->Update(w->GetAirspace(), w->GetWarningState(),
                                    w->GetSolution()))
           return;
+
+        focused_button = warning_widget->IsAirspace(w->GetAirspace())
+          ? warning_widget->GetFocusedButton()
+          : -1;
 
         HideWidget();
         assert(warning_widget == nullptr);
@@ -442,6 +475,11 @@ AirspaceWarningMonitor::Check() noexcept
                                                  w->GetWarningState(),
                                                  w->GetSolution());
       CommonInterface::main_window->SetBottomBannerWidget(warning_widget);
+
+      /* without a map, MainWindow has deleted the widget, and its
+         destructor has cleared #warning_widget */
+      if (focused_button >= 0 && warning_widget != nullptr)
+        warning_widget->FocusButton(focused_button);
     }
 
     // un-blank the display, speak the warning

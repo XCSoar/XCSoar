@@ -19,10 +19,11 @@
 #
 #   ENABLE_SDL  If set to "y", the UI is drawn with libSDL.
 #
-#   ENABLE_MESA_KMS If set to "y", the program uses KMS to switch to graphics mode.
+#   ENABLE_MESA_KMS If set to "y", the program uses DRM/KMS to switch to
+#               graphics mode.
 #               Use this option when the program runs on a text-mode system
 #               without graphics and window system like X11 or Wayland.
-#               Default for Raspberry Pi 4, optional for Cubieboard.
+#               Default for Raspberry PIs and Cubieboards.
 #
 #   OPENGL      "y" means render with OpenGL.
 #
@@ -62,6 +63,11 @@
 #
 #   USE_CCACHE  "y" to build with ccache
 #
+#   SYSROOT     Set to the root directory of the target file system when
+#               cross-compiling for targets CUBIE, PI, PI2, PI3, PI4 or PI5.
+#				When no set target dependend defaults are applied. See
+#               build/targets.mk for default values.
+#
 #   TARGET_DIR  "<path>" to build into output/<path> instead of output/<target>
 #
 #   TARGET_OUTPUT_DIR "<path>" to build into arbitrary directory
@@ -82,15 +88,34 @@ include $(topdir)/build/make.mk
 include $(topdir)/build/thunk.mk
 include $(topdir)/build/bool.mk
 include $(topdir)/build/string.mk
-include $(topdir)/build/dirs.mk
 include $(topdir)/build/verbose.mk
 include $(topdir)/build/util.mk
 include $(topdir)/build/detect.mk
+
+ifneq ($(filter appimage,$(MAKECMDGOALS)),)
+  ifeq ($(filter $(UNAME_S):$(UNAME_M),Linux:x86_64 Linux:aarch64 \
+                  Linux:armv7l Linux:armv8l),)
+    $(error AppImage packaging requires native x86_64, aarch64 or armhf Linux)
+  endif
+  TARGET ?= UNIX
+  ifneq ($(TARGET),UNIX)
+    $(error The appimage goal requires TARGET=UNIX)
+  endif
+  # Use the desktop variant on boards that normally default to KMS.
+  override HOST_IS_PI := n
+  override HOST_IS_CUBIE := n
+  DEBUG ?= n
+  ICF ?= n
+  TARGET_DIR ?= appimage/build
+endif
+
+include $(topdir)/build/dirs.mk
 include $(topdir)/build/targets.mk
 include $(topdir)/build/thirdparty.mk
-include $(topdir)/build/pkgconfig.mk
 include $(topdir)/build/languages.mk
 include $(topdir)/build/options.mk
+include $(topdir)/build/set_compiler.mk
+include $(topdir)/build/pkgconfig.mk
 include $(topdir)/build/debug.mk
 include $(topdir)/build/abi.mk
 include $(topdir)/build/coverage.mk

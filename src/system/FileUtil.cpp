@@ -145,13 +145,11 @@ Directory::IsWritable(Path path) noexcept
  * @param str The string to check
  * @return True if string equals "." or ".."
  */
-#ifndef HAVE_POSIX
 static bool
 IsDots(const char *str) noexcept
 {
   return StringIsEqual(str, ".") || StringIsEqual(str, "..");
 }
-#endif
 
 #ifndef HAVE_POSIX /* we use fnmatch() on POSIX */
 
@@ -355,13 +353,14 @@ Directory::Remove(Path path) noexcept
 
   struct dirent *ent;
   while ((ent = readdir(dir)) != nullptr) {
-    if (*ent->d_name == '.')
+    if (IsDots(ent->d_name))
       continue;
 
     AllocatedPath child = AllocatedPath::Build(path, Path(ent->d_name));
 
+    // lstat: delete a symlink itself, never what it points to
     struct stat st;
-    if (stat(child.c_str(), &st) < 0) {
+    if (lstat(child.c_str(), &st) < 0) {
       ok = false;
       continue;
     }
@@ -398,6 +397,16 @@ Directory::Remove(Path path) noexcept
 
   return ok &&
     RemoveDirectoryW(UTF8ToWide(path.c_str()).c_str()) != 0;
+#endif
+}
+
+bool
+Directory::RemoveEmpty(Path path) noexcept
+{
+#ifdef HAVE_POSIX
+  return rmdir(path.c_str()) == 0;
+#else
+  return RemoveDirectoryW(UTF8ToWide(path.c_str()).c_str()) != 0;
 #endif
 }
 

@@ -22,9 +22,11 @@
 #ifdef HAVE_WEATHER_OVERLAY
 #include "Weather/OPERA/RadarPageOverlay.hpp"
 #include "Weather/EUMETView/SatellitePageOverlay.hpp"
+#include "Weather/WeGlide/PageOverlay.hpp"
 #endif
 #include "DataGlobals.hpp"
 #include "Weather/SkySight/SkySightClient.hpp"
+#include "Weather/WeGlide/DeclaredStartup.hpp"
 #endif
 
 NetComponents::NetComponents(EventLoop &event_loop, CurlGlobal &curl,
@@ -48,6 +50,7 @@ NetComponents::NetComponents(EventLoop &event_loop, CurlGlobal &curl,
 # ifdef HAVE_WEATHER_OVERLAY
   ,opera_radar(new RadarDownloadGlue(curl))
   ,eumetview_satellite(new SatelliteDownloadGlue(curl))
+  ,weglide_copilot(new WeGlideDownloadGlue(curl))
 # endif
 #endif
 #ifdef HAVE_DOWNLOAD_MANAGER
@@ -63,6 +66,9 @@ NetComponents::NetComponents(EventLoop &event_loop, CurlGlobal &curl,
 #else
   (void)tracking_settings;
   (void)event_loop;
+#endif
+#ifdef HAVE_HTTP
+  weglide_declared = std::make_unique<WeGlide::DeclaredStartup>(curl);
 #endif
 #ifndef HAVE_HTTP
   (void)notam_settings;
@@ -88,6 +94,9 @@ NetComponents::BeginShutdown() noexcept
 #endif
 
 #ifdef HAVE_HTTP
+  if (weglide_declared != nullptr)
+    weglide_declared->BeginShutdown();
+
   if (tim != nullptr)
     tim->BeginShutdown();
 
@@ -105,6 +114,9 @@ NetComponents::BeginShutdown() noexcept
 
   if (eumetview_satellite != nullptr)
     eumetview_satellite->BeginShutdown();
+
+  if (weglide_copilot != nullptr)
+    weglide_copilot->BeginShutdown();
 # endif
 
 #ifdef HAVE_DOWNLOAD_MANAGER
@@ -120,3 +132,12 @@ NetComponents::BeginShutdown() noexcept
     skysight->BeginShutdown();
 #endif
 }
+
+#ifdef HAVE_HTTP
+void
+NetComponents::StartWeGlideDeclaredTask(unsigned commit_serial) noexcept
+{
+  if (weglide_declared != nullptr)
+    weglide_declared->Start(commit_serial);
+}
+#endif

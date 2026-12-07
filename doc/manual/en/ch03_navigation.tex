@@ -65,9 +65,16 @@ Up (see left) zooms in, Down zooms out.\gesturespec{up}
 \end{quote}
 \end{enumerate}
 
+Each step multiplies the distance across the map by the same factor,
+about 1.4. A double step multiplies it by two. Zooming in continues
+past the usual cruise distance, down to about 100\,m across the map.
+
 The map scale is displayed in the lower left corner of the moving map
-display. The indicated distance is measured from the left to the right border
-of the map display. The current InfoBox panel is named beside it:
+display, as black text with a white outline. The indicated distance is measured from
+the left to the right border of the map display. When contour lines
+are drawn, their spacing is a label of the same kind beside the
+scale. Above the scale, each part of the page is its own label of
+the same kind:
 Circling, Cruise or FinalGlide, or the name you gave that panel.
 A weather-overlay page shows its own title here instead.
 \marginpar{\includegraphics[angle=0,width=0.4\linewidth,keepaspectratio='true']{figures/zoom.png}}
@@ -76,21 +83,27 @@ Compaq Aero Users. If you enable the Compaq Aero Game Keys (On the
 Q-menu) the centre two front buttons become the up/down keys.
 
 \subsection*{Circling Zoom}
-There is a facility to have two zoom settings; one when the glider is
-in circling mode, and one in the cruise or final mode.  This is the `\emph{Circling zoom}' 
-option in the \config{circlingzoom} configuration settings.  
-By default, the circling zoom is set to about 2.5 km - 5.0 km, depending on the
-display size. When the user zooms in or out, it affects the current
-mode's zoom setting only, so when leaving the mode the previous mode's
-zoom setting is used.  If `\emph{Circling Zoom}' is not enabled,
-there is only a single zoom level.
-This leads to different zoom levels being preserved to be managed manually, 
-independent of the following Auto Zoom settings.
+When \emph{Circling zoom} is on, the map scale follows the phase of
+flight. Entering a climb shows about four diameters of the turn being
+flown, plus the distance the wind carries that circle during one
+turn. The bank is whatever the turn is, not a fixed 30~degrees. Until
+a turn rate is known, the circle is minimum speed at 30~degrees.
+During the climb the scale stays put until the circle roughly doubles
+or halves. Leaving the climb, whether into cruise or final glide,
+shows the distance covered in two minutes at minimum speed. Zooming
+in or out by hand holds until the climb ends, and it may go closer
+than that distance, down to about 100\,m on the short side of the map. With no polar, the last scale used in that
+phase is kept. If \emph{Circling zoom} is off, there is only a single
+zoom level.
+This is the `\emph{Circling zoom}' option in the \config{circlingzoom}
+configuration settings.
+This is independent of the following Auto Zoom settings.
 
 \subsection*{Auto Zoom}
 Auto Zoom automatically zooms in when approaching a waypoint to keep
 the waypoint at a reasonable screen distance. When \emph{Auto Zoom} is active,
-`AUTO' appears next to the map scale.
+`Auto', with a magnifying glass, appears on the map scale line, after
+the range and the contour spacing.
 \marginpar{\includegraphics[angle=0,width=0.4\linewidth,keepaspectratio='true']{figures/zoomauto.png}}
 
 To invoke Auto Zoom use the gesture \gesturespec{ud}
@@ -115,15 +128,15 @@ is particularly useful when task planning.
 \item Enable pan mode by button menu or by gesture.  The gesture for this is moving your fingertip up, right, down, left, supposed to form a ``P''.
 \gesturespec{urdl}
 \item The map can then be panned by dragging the screen or using the cursor
-  keys.
+  keys.  The cursor keys glide the map, the same way keyboard zoom does.
 \item When done, pan mode has to be disabled manually, by pressing `\emph{Pan Off}' 
   from the special sub-menu of buttons in pan mode.
 \end{enumerate} 
 
 \sketch{figures/pan.png}
-When pan is active, the letters `PAN' appears next to the map scale.  While
-panning the location of the focus stays in the middle of the display under the
-cross hairs. 
+When pan is active, `PAN' and a four-arrow mark appear on their own
+label above the map scale.  While panning, the location of the focus
+stays in the middle of the display under the cross hairs. 
 
 Despite the focus under the cross-hairs the map
 still offers the `\emph{What's here?}' feature just by touching any 
@@ -388,7 +401,10 @@ Note that in all cases, the label format is configurable in the
 
 An optional `snail trail' is drawn on the map showing the glider's
 path history.  The colour and thickness of the trail depends on the altitude or
-on the variometer value. 
+on the variometer value.  The vario colours span the trail's own range,
+from its sink to its lift without the 5\% strongest readings at
+either end, so a gust spike does not take the brightest colours away
+from the rest.
 
 \begin{center}
 \includegraphics[angle=0,width=0.5\linewidth,keepaspectratio='true']{figures/snail.pdf}
@@ -408,7 +424,9 @@ menu.
 \menulabel{\bmenug{Display 2}\blink\bmenut{Trail}{Full}}
 
 Note that for all of these modes, the snail trail is short in
-circling mode in order to reduce screen clutter.
+circling mode in order to reduce screen clutter.  The trail can also
+fade with its age \config{trailfade}, a step every minute down to 30\%
+opacity, so the last circles stand out.
 
 In order to assist centring thermals in the presence of wind, the
 snail trail can be artificially drifted with the wind as it is
@@ -589,8 +607,9 @@ location to others.
 
 \subsection*{Times}\label{sec:time-status}
 Select the tabular page `\emph{Times}'. 
-It shows the local time, UTC time and date, flight duration, takeoff and landing time, and
-the local sunrise and sunset times.
+It shows the local time, UTC time and date, whether the aircraft is
+in flight, flight duration, takeoff and landing time, and the local
+sunrise and sunset times.
 
 Note that the values in the Status dialogue 
 are static once the particular dialogue page is displayed. 

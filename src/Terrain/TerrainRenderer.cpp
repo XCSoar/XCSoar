@@ -8,6 +8,7 @@
 #include "Projection/WindowProjection.hpp"
 #include "util/Macros.hpp"
 #include "ui/event/Idle.hpp"
+#include "LogFile.hpp"
 
 #include <cassert>
 
@@ -285,7 +286,22 @@ static constexpr ColorRampEntry terrain_colors[][NUM_COLOR_RAMP_LEVELS] = {
     {115, { 186, 186, 17 }},
     {130, { 135, 134, 134 }},
     {145, { 232, 230, 230 }},
-   }
+   },
+  { // Imhof Atlas lite
+    {0, { 193, 217, 236 }},
+    {400, { 133, 160, 165 }},
+    {500, { 117, 148, 153 }},
+    {670, { 155, 178, 140 }},
+    {905, { 192, 190, 139 }},
+    {1222, { 215, 199, 137 }},
+    {1650, { 229, 203, 171 }},
+    {2227, { 246, 206, 171 }},
+    {3007, { 252, 246, 244 }},
+    {5001, { 252, 246, 244 }},
+    {7000, { 252, 246, 244 }},
+    {8000, { 252, 246, 244 }},
+    {9000, { 252, 246, 244 }}
+  },
 };
 static_assert(ARRAY_SIZE(terrain_colors) == TerrainRendererSettings::NUM_RAMPS,
               "mismatched size");
@@ -309,6 +325,7 @@ static constexpr ColorRamp terrain_ramps[] = {
   { false, NUM_COLOR_RAMP_LEVELS, terrain_colors[15], nullptr },
   { false, NUM_COLOR_RAMP_LEVELS, terrain_colors[16], nullptr },
   { false, NUM_COLOR_RAMP_LEVELS, terrain_colors[17], nullptr },
+  { false, NUM_COLOR_RAMP_LEVELS, terrain_colors[18], nullptr },
 };
 static_assert(ARRAY_SIZE(terrain_ramps) == TerrainRendererSettings::NUM_RAMPS,
               "mismatched size");
@@ -352,6 +369,16 @@ TerrainRenderer::Generate(const WindowProjection &map_projection,
                           const Angle sunazimuth)
 {
 #ifdef ENABLE_OPENGL
+  /* A pinch changes the scale every event.  Rescanning each one
+     is the hitch.  Draw the stored grid through the live
+     projection until the gesture ends. */
+  if (scale_in_flux && raster_renderer.HasGrid()) {
+#ifdef STOP_WATCH
+    LogFmt("Terrain hold");
+#endif
+    return true;
+  }
+
   /* Call once — the helper mutates quantisation_pixels. */
   const bool quantisation_improved = raster_renderer.UpdateQuantisation();
   raster_renderer.SetSunFromAzimuth(sunazimuth, settings.brightness,
@@ -396,9 +423,23 @@ TerrainRenderer::Generate(const WindowProjection &map_projection,
     settings.contours == Contours::OFF ||
 #ifdef ENABLE_OPENGL
     raster_renderer.IsShaderHillshade() ||
-    raster_renderer.GetQuantisationPixels() > 2 ||
 #endif
     map_projection.GetScale() == last_projection_scale;
+
+#ifdef ENABLE_OPENGL
+  /* Each finished tile used to rescan and reshade the whole grid
+     on the UI thread.  Keep the picture and catch up a few times
+     a second. */
+  if (!panning && !quantisation_improved && sun_ok && image_current &&
+      compare_projection.CompareExact(map_projection) &&
+      !tiles_current) {
+    const auto now = std::chrono::steady_clock::now();
+    if (now < tile_shade_not_before)
+      return true;
+    tile_shade_not_before = now + std::chrono::milliseconds(250);
+  }
+#endif
+
   if (!quantisation_improved &&
       compare_projection.CompareExact(map_projection) &&
       tiles_current &&
@@ -467,8 +508,12 @@ TerrainRenderer::Generate(const WindowProjection &map_projection,
     terrain_serial = terrain.GetSerial();
 
 #ifdef ENABLE_OPENGL
-  if (raster_renderer.IsShaderHillshade() &&
-      !raster_renderer.IsHeightMatrixChanged())
+  /* A finger move smaller than one sample used to rebuild the
+     whole slope bitmap.  The colours are already right. */
+  if (!raster_renderer.IsHeightMatrixChanged() &&
+      (raster_renderer.IsShaderHillshade() ||
+       (sun_ok &&
+        map_projection.GetScale() == last_projection_scale)))
     return true;
 #endif
 

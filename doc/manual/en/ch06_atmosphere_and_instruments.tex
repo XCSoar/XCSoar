@@ -84,7 +84,9 @@ in a separate InfoBox.  Key sensor measurements that XCSoar uses include:
 \item[Aircraft acceleration] (load factor)  Used for netto variometer
   calculations where an external netto variometer is not provided.
   On Android, XCSoar uses the phone's accelerometer when no external
-  G-sensor is connected.
+  G-sensor is connected.  With {\it Built-in IMU} set to
+  {\it Not aligned}, the sign is ignored, because a negative
+  value means the top of the phone points down.
 \item[Barometric altitude] Used for display
 \item[Indicated airspeed] Used for display, in compensating final glide
   calculations for aircraft kinetic energy, and in netto variometer
@@ -239,7 +241,8 @@ glider is above final glide.
 
 The thermal band meter shows a graph, where the vertical axis is
 height above the break-off height (Section~\ref{sec:safety-heights}), and is
-scaled according to the maximum altitude achieved.  The horizontal axis is the average climb
+scaled according to the maximum altitude achieved, extending down to
+the lowest recorded climb.  The horizontal axis is the average climb
 rate achieved at a particular altitude band.  The horizontal axis is
 scaled according to the MacCready setting, and an arrow indicating this
 setting, and the glider's current altitude is overlaid on the shaded
@@ -610,6 +613,35 @@ in the table below.
 \end{longtable}
 \end{maxipage}
 
+\section{Weather forecast, XC Therm}\label{sec:weather-xctherm}
+
+XC Therm provides vertical wind forecast layers for the Alpine region
+and the United Kingdom, downloaded from the XC Therm service and drawn
+as a colour-coded map overlay. The XC Therm tab in
+\menulabelr{\bmenug{Info}\blink\bmenug{Weather}}
+lists the altitude layers of the current region with their download
+and cache status.
+
+Check all layers you are interested in; the selection is remembered
+for each region separately and restored the next time you open the
+tab. Set the \emph{Span} to how far ahead of the current hour to
+download each selected layer --- a Span of six fetches the current
+hour plus the following six, so seven hourly slots per layer. Press
+\bmenuw{Preload Selected} to download the checked layers one after
+another for offline use. \bmenuw{Stop} cancels the running download
+and discards the queued layers that have not started yet.
+
+The \emph{Time} and \emph{Altitude} controls choose what the current
+map page shows. Use \bmenuw{Apply to page} to commit the choice to
+the current page, \bmenuw{Add page} to create a new page with this
+overlay, and \bmenuw{Pages setup} to open the page configuration
+(Section~\ref{conf:screenpages}).
+
+\bmenuw{Delete} removes \emph{all} cached XC Therm forecast data, for
+every altitude layer and both regions --- not just the selected
+layers. XCSoar asks for confirmation first, and warns if some files
+could not be deleted.
+
 \section{Weather forecast, EDL Soaring}\label{sec:weather-edl}
 
 XCSoar can display wave-oriented weather overlays provided by the
@@ -671,6 +703,38 @@ tiles rather than raw meteorological grids.  XCSoar therefore uses the
 EDL imagery as a map overlay and does not expose additional model
 parameters beyond the forecast hour and the fixed isobar levels
 published by the EDL service.
+
+\section{Weather forecast, SkySight}\label{sec:skysight}
+
+SkySight layers need a SkySight subscription.  Enter the e-mail
+address and password of the account under \emph{System setup /
+Weather / SkySight}.
+
+If the SkySight server rejects the login, XCSoar says why once on the
+map, and again in the \bmenuw{SkySight} tab of
+\menulabelr{\bmenug{Info}\blink\bmenug{Weather}} and in the page setup
+when SkySight is chosen as the map overlay:
+\begin{description}
+\item[wrong e-mail or password] The account details do not match.
+\item[the subscription is not active] The account has no active
+  subscription.
+\item[too many devices use this account] SkySight limits the number
+  of devices per account.
+\end{description}
+Any other rejection shows the HTTP status of the server's answer.
+XCSoar does not try to log in again until the e-mail address or
+password is changed or XCSoar is restarted.
+
+\section{WeGlide Copilot}\label{sec:weglide-copilot}
+
+WeGlide Copilot draws thermal and vario tiles on the map.  Open
+\menulabelr{\bmenug{Info}\blink\bmenug{Weather}} and the \emph{WeGlide}
+page.  Turn \emph{Enable} on, then \bmenuw{Connect} signs in.
+\bmenuw{Disconnect} forgets that sign-in.  Choose the layer, then
+\bmenuw{Apply to page} puts it on the current map page, or
+\bmenuw{Add page} adds a map page with that overlay.  The cursor bar
+steps back from the live frame by 15 minutes and switches the layer.
+Auto follows the current frame.
 
 \section{Rain radar}\label{sec:rain-radar}
 

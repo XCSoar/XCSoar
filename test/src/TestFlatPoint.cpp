@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright The XCSoar Project
 
+#include "TestFlat.hpp"
 #include "Geo/Flat/FlatPoint.hpp"
 #include "Math/Angle.hpp"
 #include "TestUtil.hpp"
 
-int main()
+void
+TestFlatPoint()
 {
-  plan_tests(41);
-
   FlatPoint p1(1, 1);
   FlatPoint p2(1, 2);
   FlatPoint p3(3, 10);
@@ -98,6 +98,4 @@ int main()
   p2 = p3 - p1;
   ok1(equals(p2.x, 2));
   ok1(equals(p2.y, 9));
-
-  return exit_status();
 }

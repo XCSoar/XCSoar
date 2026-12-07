@@ -8,6 +8,10 @@
 #include "NativeView.hpp"
 #include "Hardware/DisplayDPI.hpp"
 #include "LogFile.hpp"
+#include "LocalPath.hpp"
+#include "java/Class.hxx"
+
+#include <vector>
 
 Java::TrivialClass NativeView::cls;
 jfieldID NativeView::ptr_field;
@@ -20,6 +24,7 @@ jmethodID NativeView::loadResourceBitmap_method;
 jmethodID NativeView::loadFileBitmap_method;
 jmethodID NativeView::bitmapToTexture_method;
 jmethodID NativeView::shareText_method;
+jmethodID NativeView::shareFiles_method;
 jmethodID NativeView::openURL_method;
 jmethodID NativeView::openWifiSettings_method;
 jmethodID NativeView::openWaypointFile_method;
@@ -66,6 +71,8 @@ NativeView::Initialise(JNIEnv *env)
 
   shareText_method = env->GetMethodID(cls, "shareText",
                                           "(Ljava/lang/String;)V");
+  shareFiles_method = env->GetMethodID(cls, "shareFiles",
+                                       "([Ljava/lang/String;)V");
 
   openURL_method = env->GetMethodID(cls, "openURL",
                                     "(Ljava/lang/String;)Z");
@@ -133,18 +140,26 @@ NativeView::NativeView(JNIEnv *env, jobject _obj,
   /* xdpi/ydpi belong to the real display, not the surface.  A rotated
      or multi-window surface can disagree with that pixel grid. */
   const PixelSize display_size{_display_width, _display_height};
-  const auto dpi = Display::SanitizeDisplayDpi(display_size,
-                                               {_xdpi, _ydpi},
-                                               _density_dpi);
+  const auto sanitized = Display::SanitizeDisplayDpi(display_size,
+                                                     {_xdpi, _ydpi},
+                                                     _density_dpi);
+  const auto dpi = sanitized.dpi;
   if (dpi.x != _xdpi || dpi.y != _ydpi)
     LogFmt("Corrected display DPI {}x{} (density {}) -> {}x{}",
            _xdpi, _ydpi, _density_dpi, dpi.x, dpi.y);
+  else if (_density_dpi != 0 &&
+           (dpi.x != _density_dpi || dpi.y != _density_dpi))
+    /* A kept measurement still has to show up next to the density. */
+    LogFmt("Display DPI {}x{} (density {})",
+           dpi.x, dpi.y, _density_dpi);
 
   /* setTextSize() is already framebuffer pixels from this DPI.
      Scaling the em or adding letter-spacing from the OEM axes
      stretches the run and changes bold and regular by different
-     ratios. */
-  Display::ProvideDPI(dpi.x, dpi.y);
+     ratios.  Type uses the density when geometry kept the
+     measurement, so map labels stay the size they had. */
+  Display::ProvideDPI(dpi.x, dpi.y,
+                      sanitized.font.x, sanitized.font.y);
 }
 
 static void
@@ -199,6 +214,41 @@ NativeView::ShareText(JNIEnv *env, const char *text) noexcept
 {
   env->CallVoidMethod(obj, shareText_method,
                       Java::String{env, text}.Get());
+}
+
+void
+NativeView::ShareFiles(JNIEnv *env,
+                       std::span<const Path> absolute_paths) noexcept
+{
+  if (absolute_paths.empty())
+    return;
+
+  std::vector<const char *> relatives;
+  relatives.reserve(absolute_paths.size());
+  for (const Path path : absolute_paths) {
+    if (path == nullptr)
+      continue;
+    const Path relative = RelativePath(path);
+    if (relative == nullptr)
+      continue;
+    relatives.push_back(relative.c_str());
+  }
+
+  if (relatives.empty())
+    return;
+
+  const Java::Class string_class{env, "java/lang/String"};
+  const auto array =
+    env->NewObjectArray(jsize(relatives.size()), string_class, nullptr);
+  if (array == nullptr)
+    return;
+
+  for (jsize i = 0; i < jsize(relatives.size()); ++i) {
+    Java::String rel{env, relatives[std::size_t(i)]};
+    env->SetObjectArrayElement(array, i, rel.Get());
+  }
+
+  env->CallVoidMethod(obj, shareFiles_method, array);
 }
 
 bool

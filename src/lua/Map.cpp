@@ -7,12 +7,10 @@
 #include "Util.hxx"
 #include "util/StringAPI.hxx"
 #include "UIGlobals.hpp"
+#include "Input/InputEvents.hpp"
 #include "PageActions.hpp"
 #include "MapWindow/GlueMapWindow.hpp"
-#include "MapWindow/UserMapScale.hpp"
 #include "Pan.hpp"
-#include "Interface.hpp"
-#include "Math/Constants.hpp"
 
 extern "C" {
 #include <lauxlib.h>
@@ -128,42 +126,7 @@ l_map_zoom(lua_State *L)
   if (lua_gettop(L) != 1)
     return luaL_error(L, "Invalid parameters");
 
-  int factor = luaL_checknumber(L, 1);
-  GlueMapWindow *map_window = PageActions::ShowMap();
-  if (map_window == NULL)
-    return 0;
-
-  const MapWindowProjection &projection =
-      map_window->VisibleProjection();
-  if (!projection.IsValid())
-    return 0;
-
-  auto value = projection.GetMapScale();
-
-  if (projection.HaveScaleList()) {
-    value = projection.StepMapScale(value, -factor);
-  } else {
-    if (factor == 1)
-      // zoom in a little
-      value /= M_SQRT2;
-    else if (factor == -1)
-      // zoom out a little
-      value *= M_SQRT2;
-    else if (factor == 2)
-      // zoom in a lot
-      value /= 2;
-    else if (factor == -2)
-      // zoom out a lot
-      value *= 2;
-  }
-
-  if (!IsPanning())
-    DisableAutoZoomForManualScale();
-
-  value = ClampUserMapScale(value);
-  map_window->SetMapScale(value);
-  map_window->QuickRedraw();
-
+  InputEvents::sub_ScaleZoom((int)luaL_checknumber(L, 1));
   return 0;
 }
 

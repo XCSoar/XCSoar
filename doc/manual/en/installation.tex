@@ -239,24 +239,105 @@ The version is visible in Windows file properties of
 
 \subsection*{On Unix/Linux}
 
-The file downloaded is \verb|xcsoar_XXX.deb|, where \verb|XXX| includes
-the version number and platform, e.g. \verb|xcsoar_6.0.4_i386.deb|.
-This is a Debian package and can be installed using
-\begin{center}
-\verb|sudo dpkg -i xcsoar_XXX.deb|.
-\end{center}
-Use \verb|dpkg-query -L xcsoar| to see where the executable and
-other files are installed.
+Linux builds are published by the Open Build Service, in the project
+home:xcsoar. Open the directory for your system and download the file
+whose name starts with \texttt{XCSoar} or \texttt{xcsoar}. Leave the
+files whose names contain \texttt{debug} or \texttt{vali-xcs} unless
+you want those tools.
+
+\begin{itemize}
+\item AppImage:
+  \url{https://download.opensuse.org/repositories/home:/xcsoar/AppImage/}
+\item Debian 13, 64-bit PC:
+  \url{https://download.opensuse.org/repositories/home:/xcsoar/Debian_13/amd64/}
+\item Ubuntu 26.10, 64-bit PC:
+  \url{https://download.opensuse.org/repositories/home:/xcsoar/xUbuntu_26.10/amd64/}
+\item Raspberry Pi OS 13, 32-bit:
+  \url{https://download.opensuse.org/repositories/home:/xcsoar/Raspbian_13/armhf/}
+\item Fedora 45:
+  \url{https://download.opensuse.org/repositories/home:/xcsoar/Fedora_45/}
+\item openSUSE Tumbleweed:
+  \url{https://download.opensuse.org/repositories/home:/xcsoar/openSUSE_Tumbleweed/}
+\end{itemize}
+
+An AppImage is named \verb|XCSoar-<version>-<arch>.AppImage|.
+The \texttt{<arch>} is \texttt{x86\_64} (64-bit Intel or AMD),
+\texttt{aarch64} (64-bit ARM, including 64-bit Raspberry Pi OS),
+or \texttt{armhf} (Raspberry Pi 2 or newer with a 32-bit system).
+It needs the GNU C library of Debian 13 or newer, so it runs on
+Debian 13 or newer, Raspberry Pi OS based on Debian 13 or newer,
+or another distribution with that library or a newer one.
+Mark the file executable in the file manager or with
+\verb|chmod +x XCSoar-*.AppImage|, then open it to run XCSoar.
+To update, download a new AppImage and run it in place of the old one.
+
+The AppImage needs a desktop session with X11 or XWayland,
+OpenGL ES drivers, and a supported system font such
+as DejaVu Sans. If FUSE is unavailable, run the file from a terminal
+with the \verb|--appimage-extract-and-run| option.
+
+The AppImages are signed by the XCSoar build service. Tools that check
+AppImage signatures, such as \verb|validate| from AppImageUpdate, show
+the fingerprint of the signing key. It must be
+\verb|7F75A0977B6A0763FEDDAA0B2BEE75C8B33447C8|. A signature with any
+other key means the file does not come from XCSoar.
+
+To keep receiving new versions, add the repository for your
+distribution and install the \texttt{xcsoar} package. The package
+manager also installs the libraries the program is linked to, a
+font, and the certificate bundle. When it asks whether to trust the
+repository key, confirm that prompt.
+
+On Debian, Ubuntu, or Raspberry Pi OS, the repository directory in
+the commands below is \texttt{Debian\_13}, \texttt{xUbuntu\_26.10},
+or \texttt{Raspbian\_13}. This example is Debian 13. On a 64-bit
+Raspberry Pi, use the \texttt{aarch64} AppImage. The Raspberry Pi
+OS package is the 32-bit desktop build.
+
+\begin{verbatim}
+sudo apt install curl
+repo=https://download.opensuse.org/repositories/home:/xcsoar/Debian_13
+sudo install -d -m 0755 /etc/apt/keyrings
+sudo curl -fsSL -o /etc/apt/keyrings/xcsoar.asc $repo/Release.key
+echo "deb [signed-by=/etc/apt/keyrings/xcsoar.asc] $repo/ /" \
+  | sudo tee /etc/apt/sources.list.d/xcsoar.list
+sudo apt update
+sudo apt install xcsoar
+\end{verbatim}
+
+On Fedora 45:
+
+\begin{verbatim}
+sudo curl -fsSL -o /etc/yum.repos.d/xcsoar.repo \
+  https://download.opensuse.org/repositories/home:/xcsoar/Fedora_45/home:xcsoar.repo
+sudo dnf install xcsoar
+\end{verbatim}
+
+On openSUSE Tumbleweed:
+
+\begin{verbatim}
+sudo zypper addrepo \
+  https://download.opensuse.org/repositories/home:/xcsoar/openSUSE_Tumbleweed/home:xcsoar.repo
+sudo zypper refresh
+sudo zypper install xcsoar
+\end{verbatim}
+
+The Fedora and openSUSE packages use Wayland, so run them in a
+Wayland session. A single downloaded package, without adding the
+repository, can be installed with
+\verb|sudo apt install ./xcsoar_*.deb|,
+\verb|sudo dnf install ./xcsoar-*.rpm|, or
+\verb|sudo zypper install ./xcsoar-*.rpm|.
 The package adds an XCSoar entry to the desktop menu.
-Additional data files must be placed in the directory
-\verb|~/.xcsoar|.
-If \verb|~/.xcsoar| does not exist, it will be created the first time
+
+The program uses the data directory \verb|~/.xcsoar|.
+If that directory does not exist, it is created the first time
 that \verb|xcsoar| is run.
 
 \subsection*{On Raspberry Pi and Cubieboard}
 
-Install the Debian package as described above.  However, unlike on
-``regular'' Linux, XCSoar will not use X11.  Instead, it runs
+The package downloaded above uses the desktop session.  A build made
+on the Raspberry Pi or a Cubieboard does not use X11.  It runs
 full-screen on the Linux console.
 
 On the Raspberry Pi 4 and later, Raspberry Pi OS already enables the
@@ -342,6 +423,21 @@ Two modes are available inside the XCSoar application:
 \end{description}
 Quitting from this prompt leaves the profile file unchanged, including
 when XCSoar was started with \verb|-profile=...|.
+
+By default XCSoar asks which of the two modes to use every time it
+starts.  If you always want the same mode --- for example FLY, so the
+computer in the cockpit is ready without answering a question --- set
+{\bf Startup mode} to {\bf Fly} or {\bf Simulator} on the
+configuration page \emph{Setup / Language, Input}, see
+Section~\ref{sec:interface}.  The command line options \verb|-fly| and
+\verb|-simulator| still override this setting.  The choice is stored on
+the device itself, not in the profile, so it applies to all profiles.
+
+On Android, hold the XCSoar icon and choose {\it Fly} or
+{\it Simulator}. That choice is used when XCSoar is not already
+running. {\it Files} opens the data directory in the file manager.
+Opening an IGC file starts simulator mode and replays that flight
+at 6x.
 
 \subsection*{XCSoar PC version}
 The program can be run by opening the explorer window, finding the directory
@@ -443,18 +539,12 @@ The following may not be available in total on every hardware platform, but on
 any of the platforms XCSoar supports, a full set of inputs needed for 
 simulation purposes is possible.
 
-By pushing an InfoBox, you select a value to be altered by buttons, either
- hardware or menu buttons.
-The aircraft altitude can be adjusted by selecting the GPS altitude
-InfoBox \bmenuw{Alt GPS}, and touching the up or down key or buttons on the 
-touchscreen.
-The airspeed can be adjusted by selecting the InfoBox ground speed
-\bmenuw{V Gnd}, touching up or down key or menu buttons.
-The glider's track  can be adjusted by selecting the track InfoBox
-\bmenuw{Track}, and touching up/down buttons.
-
-With either of the \bmenuw{Alt GPS} or \bmenuw{V Gnd}
-selected, the glider's direction may be changed using the left/right keys.
+Select an InfoBox and press Enter, or tap it, to open its panel.
+The aircraft altitude can be adjusted by tapping the GPS altitude
+InfoBox \bmenuw{Alt GPS}.  That opens the altitude panel.
+The ground speed and the glider's track can be adjusted by tapping
+\bmenuw{V Gnd} or \bmenuw{Track}.  That opens a panel with controls
+for speed and direction.
 
 Other controls, buttons and menus work the same as in FLY mode.
 
@@ -467,9 +557,15 @@ activity, and a short line of text describing the action that is being performed
 
 This screen also displays the software version information.
 
+Some operations, such as a flight download from a logger, a backup,
+or a repository update, fill the screen with a similar progress view.
+Its text names the operation or the file being downloaded.  Downloads
+started in the File Manager show their progress in the file list
+instead.
+
 \subsection*{Exiting the program}
 XCSoar is shut down from the menu. The menu can be
-opened by double-clicking on the map or the \InfoBox es.
+opened by double-clicking on the map.
 \begin{quote}
 \bmenug{QUIT}
 \end{quote}

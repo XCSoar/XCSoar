@@ -88,6 +88,7 @@ GetDisplaySize([[maybe_unused]] const UI::Display &display,
 
 static void
 Apply(PixelSize new_size, UnsignedPoint2D dpi,
+      unsigned font_dpi_y, bool font_close_view,
       unsigned ui_scale, bool has_touch,
       bool is_small_screen) noexcept
 {
@@ -122,21 +123,19 @@ Apply(PixelSize new_size, UnsignedPoint2D dpi,
 
   pt_scale = 1024 * dpi.y / 72;
   vpt_scale = SmallScreenAdjust(pt_scale);
-  font_scale = SmallScreenAdjust(1024 * dpi.y * ui_scale / 72 / 100);
+  /* Type follows font_dpi_y.  On Android that is the density bucket
+     when geometry kept a close panel measurement. */
+  font_scale = 1024 * font_dpi_y * ui_scale / 72 / 100;
+  if (font_close_view)
+    font_scale = font_scale * 2 / 3;
 
   text_padding = VptScale(2);
 
   minimum_control_height = std::min(FontScale(23),
                                     min_screen_pixels / 12);
 
-  if (has_touch) {
-    /* larger rows for touch screens */
-    maximum_control_height = PtScale(30);
-    if (maximum_control_height < minimum_control_height)
-      maximum_control_height = minimum_control_height;
-  } else {
-    maximum_control_height = minimum_control_height;
-  }
+  /* 30 pt is the row height. Touch only changes the hit radius. */
+  maximum_control_height = std::max(PtScale(30), minimum_control_height);
 
   hit_radius = PtScale(has_touch ? 28 : 6);
 }
@@ -146,8 +145,8 @@ Initialise(PixelSize new_size, UnsignedPoint2D dpi,
            unsigned ui_scale, bool has_touch,
            ViewingDistance viewing_distance) noexcept
 {
-  Apply(new_size, dpi, ui_scale, has_touch,
-        UseCloseView(new_size, dpi, viewing_distance));
+  const bool close = UseCloseView(new_size, dpi, viewing_distance);
+  Apply(new_size, dpi, dpi.y, close, ui_scale, has_touch, close);
 }
 
 void
@@ -156,8 +155,11 @@ Initialise(const UI::Display &display, PixelSize new_size,
            ViewingDistance viewing_distance) noexcept
 {
   const auto dpi = Display::GetDPI(display, custom_dpi);
+  const auto font_dpi = Display::GetFontDPI(display, custom_dpi);
   const auto size = GetDisplaySize(display, new_size);
-  Apply(new_size, dpi, ui_scale, HasTouchScreen(),
+  Apply(new_size, dpi, font_dpi.y,
+        UseCloseView(size, font_dpi, viewing_distance),
+        ui_scale, HasTouchScreen(),
         UseCloseView(size, dpi, viewing_distance));
 }
 

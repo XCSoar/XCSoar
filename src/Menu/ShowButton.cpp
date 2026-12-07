@@ -4,9 +4,11 @@
 #include "ShowButton.hpp"
 #include "Renderer/ButtonRenderer.hpp"
 #include "Renderer/SymbolButtonRenderer.hpp"
+#include "Renderer/TextInBox.hpp"
 #include "Look/ButtonLook.hpp"
 #include "Input/InputEvents.hpp"
 #include "PageActions.hpp"
+#include "Asset.hpp"
 
 #include <memory>
 
@@ -15,7 +17,6 @@
 #include "DisplayOrientation.hpp"
 #include "Android/Main.hpp"
 #include "Android/NativeView.hpp"
-#include "Renderer/BitmapButtonRenderer.hpp"
 #include "java/Global.hxx"
 #endif
 
@@ -23,6 +24,22 @@
  * Map overlay buttons (menu, QuickMenu, zoom) are hidden on special
  * pages; see PageActions::AllowMapOverlayButtons().
  */
+static void
+DrawMapOverlayFrame(Canvas &canvas, const PixelRect &rc,
+                    ButtonState state) noexcept
+{
+  /* Pressed and focused become opaque so the click reads. On a
+     monochrome panel that is a black face; the symbol is drawn white. */
+  const bool pressed = state == ButtonState::PRESSED ||
+                       state == ButtonState::FOCUSED ||
+                       state == ButtonState::SELECTED;
+  if (IsDithered() || !HasColors())
+    DrawRoundedLabel(canvas, rc, 0xff,
+                     pressed ? COLOR_BLACK : COLOR_WHITE);
+  else
+    DrawRoundedLabel(canvas, rc, 0xff, COLOR_WHITE, pressed);
+}
+
 class ShowMapOverlayButtonRenderer : public ButtonRenderer {
   std::unique_ptr<ButtonRenderer> inner;
 
@@ -39,6 +56,7 @@ public:
     if (!PageActions::AllowMapOverlayButtons())
       return;
 
+    DrawMapOverlayFrame(canvas, rc, state);
     inner->DrawButton(canvas, rc, state);
   }
 };
@@ -48,7 +66,8 @@ MakeMapOverlaySymbolButton(const ButtonLook &look,
                            const char *caption) noexcept
 {
   return std::make_unique<ShowMapOverlayButtonRenderer>(
-    std::make_unique<SymbolButtonRenderer>(look, caption));
+    std::make_unique<SymbolButtonRenderer>(
+      look, caption, SymbolButtonRenderer::Style::OVERLAY));
 }
 
 void
@@ -56,6 +75,7 @@ ShowMenuButton::Create(ContainerWindow &parent, const ButtonLook &look,
                        const PixelRect &rc, WindowStyle style) noexcept
 {
   Button::Create(parent, rc, style, MakeMapOverlaySymbolButton(look, "h"));
+  SetTransparent();
 }
 
 bool
@@ -71,6 +91,7 @@ ShowQuickMenuButton::Create(ContainerWindow &parent, const ButtonLook &look,
                             WindowStyle style) noexcept
 {
   Button::Create(parent, rc, style, MakeMapOverlaySymbolButton(look, "q"));
+  SetTransparent();
 }
 
 bool
@@ -89,6 +110,7 @@ ShowZoomButton::Create(ContainerWindow &parent, const ButtonLook &look,
   Button::Create(parent, rc, style,
                  MakeMapOverlaySymbolButton(look,
                                           sign == Sign::ZOOM_IN ? "+" : "-"));
+  SetTransparent();
 }
 
 bool
@@ -100,15 +122,13 @@ ShowZoomButton::OnClicked() noexcept
 
 #ifdef ANDROID
 
-#include "Resources.hpp"
-
 void
-ShowRotateButton::Create(ContainerWindow &parent, const PixelRect &rc,
+ShowRotateButton::Create(ContainerWindow &parent, const ButtonLook &look,
+                         const PixelRect &rc,
                          WindowStyle style) noexcept
 {
-  bitmap.Load(IDB_ROTATE);
-  Button::Create(parent, rc, style,
-                 std::make_unique<BitmapButtonRenderer>(bitmap, true));
+  Button::Create(parent, rc, style, MakeMapOverlaySymbolButton(look, "r"));
+  SetTransparent();
 }
 
 bool

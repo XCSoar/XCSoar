@@ -480,6 +480,12 @@ SkySightAPI::IsThrottled() const noexcept
   return request->IsThrottled();
 }
 
+unsigned
+SkySightAPI::GetLoginRejectedStatus() const noexcept
+{
+  return request->GetLoginRejectedStatus();
+}
+
 time_t
 SkySightAPI::GetThrottleRemainingSeconds() const noexcept
 {
@@ -774,7 +780,6 @@ SkySightAPI::QueueDecodeJob(SkySightPreparedData prepared, const SkySight::Layer
     pending_decode_jobs.push_back(PendingDecodeJob{
       std::move(prepared),
       std::string{layer.id},
-      layer.legend,
       std::string{layer.id},
       forecast_time,
     });
@@ -826,7 +831,6 @@ SkySightAPI::StartNextDecodeJob() noexcept
     decode_job->Start(
       std::move(job.prepared),
       std::move(job.variable_name),
-      std::move(job.legend),
       [this, layer_id, forecast_time](AllocatedPath output_path) {
         OnDatafileDownloaded(layer_id, forecast_time, SkySightPreparedData{
           SkySightPreparedDataKind::DisplayReady,
@@ -1238,6 +1242,13 @@ SkySightAPI::OnAuthenticated() noexcept
   PollLayers();
   ResetLastUpdates();
   PollSelectedDatafiles();
+  owner.OnDataUpdated();
+}
+
+void
+SkySightAPI::OnLoginRejected() noexcept
+{
+  owner.OnLoginRejected();
   owner.OnDataUpdated();
 }
 

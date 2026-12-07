@@ -56,15 +56,67 @@ DpiFarFrom(unsigned dpi, unsigned density) noexcept
   return dpi > density + slack || density > dpi + slack;
 }
 
-UnsignedPoint2D
+/** Measured panels agree.  188 vs 667 does not. */
+static constexpr bool
+DpiAxesAgree(UnsignedPoint2D dpi) noexcept
+{
+  if (dpi.x == 0 || dpi.y == 0)
+    return false;
+
+  const unsigned lo = dpi.x < dpi.y ? dpi.x : dpi.y;
+  const unsigned hi = dpi.x < dpi.y ? dpi.y : dpi.x;
+  return (hi - lo) * 10 <= hi;
+}
+
+/** 320 to 480 is one bucket.  200 vs 400 is not. */
+static constexpr bool
+WithinOneDensityStep(unsigned dpi, unsigned density) noexcept
+{
+  if (dpi == 0 || density == 0)
+    return false;
+
+  const unsigned lo = dpi < density ? dpi : density;
+  const unsigned hi = dpi < density ? density : dpi;
+  return hi * 2 <= lo * 3;
+}
+
+/** shortcut: short edge outside 1.5–12 inches still uses density. */
+static constexpr bool
+ShortEdgeIsScreen(PixelSize size, UnsignedPoint2D dpi) noexcept
+{
+  if (size.width == 0 || size.height == 0 || dpi.x == 0 || dpi.y == 0)
+    return false;
+
+  const bool portrait = size.height > size.width;
+  const unsigned px = portrait ? size.width : size.height;
+  const unsigned dpi_short = portrait ? dpi.x : dpi.y;
+  return px * 2 >= dpi_short * 3 && px <= dpi_short * 12;
+}
+
+static constexpr Display::SanitizedDpi
+SameDpi(UnsignedPoint2D dpi) noexcept
+{
+  return {dpi, dpi};
+}
+
+Display::SanitizedDpi
 Display::SanitizeDisplayDpi(PixelSize size, UnsignedPoint2D physical,
                             unsigned density_dpi) noexcept
 {
   const auto dpi = AlignDpiToPixelAxes(size, physical);
-  if (DpiFarFrom(dpi.x, density_dpi) || DpiFarFrom(dpi.y, density_dpi))
-    return {density_dpi, density_dpi};
+  if (DpiFarFrom(dpi.x, density_dpi) || DpiFarFrom(dpi.y, density_dpi)) {
+    /* Buttons follow the panel.  Type stays on the density bucket,
+       which is what it used before this measurement was kept. */
+    if (DpiAxesAgree(physical) &&
+        WithinOneDensityStep(dpi.x, density_dpi) &&
+        WithinOneDensityStep(dpi.y, density_dpi) &&
+        ShortEdgeIsScreen(size, dpi))
+      return {dpi, {density_dpi, density_dpi}};
 
-  return dpi;
+    return SameDpi({density_dpi, density_dpi});
+  }
+
+  return SameDpi(dpi);
 }
 
 #ifndef ANDROID
@@ -73,6 +125,8 @@ static UnsignedPoint2D forced_dpi{};
 
 #ifdef HAVE_DPI_DETECTION
 static UnsignedPoint2D detected_dpi{};
+/** 0 means type uses detected_dpi. */
+static UnsignedPoint2D font_dpi{};
 #endif
 
 #if defined(USE_X11) || defined(USE_WAYLAND) || defined(MESA_KMS) || defined(HAVE_DPI_DETECTION)
@@ -150,9 +204,11 @@ Display::SetForcedDPI([[maybe_unused]] unsigned x_dpi, [[maybe_unused]] unsigned
 #ifdef HAVE_DPI_DETECTION
 
 void
-Display::ProvideDPI(unsigned x_dpi, unsigned y_dpi) noexcept
+Display::ProvideDPI(unsigned x_dpi, unsigned y_dpi,
+                    unsigned font_x_dpi, unsigned font_y_dpi) noexcept
 {
   detected_dpi = {x_dpi, y_dpi};
+  font_dpi = {font_x_dpi, font_y_dpi};
 }
 
 void
@@ -167,6 +223,7 @@ Display::ProvideSizeMM(unsigned width_pixels, unsigned height_pixels,
   detected_dpi = AlignDpiToPixelAxes({width_pixels, height_pixels},
                                      SizeMMToDPI({width_pixels, height_pixels},
                                                  {width_mm, height_mm}));
+  font_dpi = {};
 }
 
 #endif
@@ -184,6 +241,26 @@ Display::GetSizeForDPI([[maybe_unused]] const UI::Display &display) noexcept
 #else
   return {};
 #endif
+}
+
+UnsignedPoint2D
+Display::GetFontDPI([[maybe_unused]] const UI::Display &display,
+                    unsigned custom_dpi) noexcept
+{
+#ifndef ANDROID
+  if (forced_dpi.x > 0 && forced_dpi.y > 0)
+    return forced_dpi;
+#endif
+
+  if (custom_dpi > 0)
+    return {custom_dpi, custom_dpi};
+
+#ifdef HAVE_DPI_DETECTION
+  if (font_dpi.x > 0 && font_dpi.y > 0)
+    return font_dpi;
+#endif
+
+  return GetDPI(display, custom_dpi);
 }
 
 UnsignedPoint2D

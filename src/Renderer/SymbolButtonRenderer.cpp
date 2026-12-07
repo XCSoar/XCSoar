@@ -5,6 +5,7 @@
 #include "SymbolRenderer.hpp"
 #include "ui/canvas/Canvas.hpp"
 #include "Look/ButtonLook.hpp"
+#include "Asset.hpp"
 
 bool
 SymbolButtonRenderer::IsSymbolCaption(const char *caption) noexcept
@@ -17,7 +18,8 @@ SymbolButtonRenderer::IsSymbolCaption(const char *caption) noexcept
     return false;
 
   return ch == '+' || ch == '-' || ch == '<' || ch == '>' ||
-    ch == '^' || ch == 'v' || ch == 'h' || ch == 'q';
+    ch == '^' || ch == 'v' || ch == 'h' || ch == 'q' || ch == 's' ||
+    ch == 'r';
 }
 
 [[gnu::pure]]
@@ -41,23 +43,35 @@ SymbolButtonRenderer::DrawSymbol(Canvas &canvas, PixelRect rc,
 
   canvas.SelectNullPen();
 
-  switch (state) {
-  case ButtonState::DISABLED:
-    canvas.Select(look.disabled.brush);
-    break;
+  if (map_overlay) {
+    const bool pressed = state == ButtonState::FOCUSED ||
+                         state == ButtonState::PRESSED ||
+                         state == ButtonState::SELECTED;
+    if (state == ButtonState::DISABLED)
+      canvas.Select(look.disabled.brush);
+    else if (pressed && (IsDithered() || !HasColors()))
+      canvas.SelectWhiteBrush();
+    else
+      canvas.SelectBlackBrush();
+  } else {
+    switch (state) {
+    case ButtonState::DISABLED:
+      canvas.Select(look.disabled.brush);
+      break;
 
-  case ButtonState::FOCUSED:
-  case ButtonState::PRESSED:
-    canvas.Select(look.focused.foreground_brush);
-    break;
+    case ButtonState::FOCUSED:
+    case ButtonState::PRESSED:
+      canvas.Select(look.focused.foreground_brush);
+      break;
 
-  case ButtonState::SELECTED:
-    canvas.Select(look.selected.foreground_brush);
-    break;
+    case ButtonState::SELECTED:
+      canvas.Select(look.selected.foreground_brush);
+      break;
 
-  case ButtonState::ENABLED:
-    canvas.Select(look.standard.foreground_brush);
-    break;
+    case ButtonState::ENABLED:
+      canvas.Select(look.standard.foreground_brush);
+      break;
+    }
   }
 
   const char ch = (char)caption[0u];
@@ -93,13 +107,24 @@ SymbolButtonRenderer::DrawSymbol(Canvas &canvas, PixelRect rc,
   // Draw bolt icon (map overlay QuickMenu button)
   else if (ch == 'q')
     SymbolRenderer::DrawBolt(canvas, rc);
+
+  // Android share glyph
+  else if (ch == 's')
+    SymbolRenderer::DrawShare(canvas, rc);
+
+  // Android rotate suggestion
+  else if (ch == 'r')
+    SymbolRenderer::DrawRotate(canvas, rc);
 }
 
 void
 SymbolButtonRenderer::DrawButton(Canvas &canvas, const PixelRect &rc,
                                  ButtonState state) const noexcept
 {
-  frame_renderer.DrawButton(canvas, rc, state);
+  /* The overlay face is drawn by the map button. This library is
+     linked into programs that do not have DrawRoundedLabel. */
+  if (!map_overlay)
+    frame_renderer.DrawButton(canvas, rc, state);
 
   if (!caption.empty())
     DrawSymbol(canvas, frame_renderer.GetDrawingRect(rc, state),

@@ -468,6 +468,13 @@ public:
   [[gnu::pure]]
   bool CanDeclare() const noexcept;
 
+  /**
+   * A FLARM set as this port's second driver has been heard.
+   * A port without that chain is ready.
+   */
+  [[gnu::pure]]
+  bool SecondFlarmHeard() const noexcept;
+
   [[gnu::pure]]
   bool IsLogger() const noexcept;
 

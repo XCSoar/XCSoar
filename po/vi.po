@@ -417,10 +417,6 @@ msgstr "Logger trống."
 msgid "Failed to download flight."
 msgstr "Không thể tải xuống chuyến bay."
 
-#. ask whether this IGC should be uploaded to WeGlide
-msgid "Do you want to upload this flight to WeGlide?"
-msgstr "Bạn có muốn tải chuyến bay này lên WeGlide?"
-
 msgid "Do you want to download another flight?"
 msgstr "Bạn có muốn tải xuống chuyến bay khác?"
 
@@ -1114,10 +1110,6 @@ msgstr "Bộ.InfoBox"
 #, no-c-format
 msgid "Pages"
 msgstr "Trang"
-
-#, no-c-format
-msgid "WeGlide"
-msgstr "Tính toán đường lượn"
 
 #, no-c-format
 msgid "Weather"
@@ -3666,11 +3658,10 @@ msgid "Circling zoom"
 msgstr "Phóng to vòng lượn"
 
 msgid ""
-"If enabled, then the map will zoom in automatically when entering circling "
-"mode and zoom out automatically when leaving circling mode."
+"In a climb the map follows the turn being flown. Zooming by hand holds "
+"until the climb ends. Cruise and final glide show two minutes at minimum "
+"speed."
 msgstr ""
-"Nếu kích hoạt, bản đồ sẽ tự động phóng to khi chuyển sang chế độ quay vòng "
-"và tự động thu nhỏ khi rời khỏi chế độ quay vòng."
 
 msgid "Map shift reference"
 msgstr "Tham chiếu dịch chuyển bản đồ"
@@ -4409,6 +4400,10 @@ msgid "Imhof Atlas"
 msgstr "Atlas Imhof"
 
 #, no-c-format
+msgid "Imhof Atlas lite"
+msgstr "Atlas Imhof nhạt"
+
+#, no-c-format
 msgid "ICAO"
 msgstr "ICAO"
 
@@ -4759,13 +4754,6 @@ msgstr ""
 
 msgid "Automatic Upload"
 msgstr "Tải lên tự động"
-
-msgid ""
-"Asks whether to upload flight to Weglide, after flight is downloaded from "
-"external logger."
-msgstr ""
-"Hỏi có nên tải lên chuyến bay đến WeGlide sau khi tải xuống từ thiết bị ghi "
-"bên ngoài không."
 
 msgid "Take this from your WeGlide Profile. Or set to 0 if not used."
 msgstr "Lấy từ hồ sơ WeGlide của bạn. Hoặc đặt thành 0 nếu không sử dụng."
@@ -5347,8 +5335,14 @@ msgstr "Hàm này chưa sẵn dùng trên nền tảng của bạn."
 msgid "Maximum start speed exceeded"
 msgstr "Tốc độ khởi động tối đa đã vượt quá"
 
-msgid "In sector, arm advance when ready"
-msgstr "Trong sector, kích hoạt khi sẵn sàng"
+msgid "In area, arm turn when ready"
+msgstr "Trong khu vực, kích hoạt điểm quay vòng khi sẵn sàng"
+
+msgid "Area reached, arm turn when ready"
+msgstr "Đã đến khu vực, kích hoạt điểm quay vòng khi sẵn sàng"
+
+msgid "In start area, arm start when ready"
+msgstr "Trong khu vực xuất phát, kích hoạt điểm bắt đầu khi sẵn sàng"
 
 msgid "Arm"
 msgstr "Kích hoạt"
@@ -5442,16 +5436,6 @@ msgstr "Độ cao GPS"
 #, no-c-format
 msgid "Alt GPS"
 msgstr "GPS thay thế"
-
-#, no-c-format
-msgid ""
-"Altitude above mean sea level reported by the GPS. (Touch-screen/PC only) In "
-"simulation mode, this value is adjustable with the up/down arrow keys; the "
-"right/left arrow keys cause the glider to turn."
-msgstr ""
-"Độ cao trên mực nước biển do GPS báo cáo. (Chỉ dành cho màn hình cảm ứng/PC) "
-"Trong chế độ mô phỏng, giá trị này có thể điều chỉnh bằng các nút lên/xuống; "
-"các nút trái/phải làm glider quay."
 
 #, no-c-format
 msgid "Height AGL"
@@ -5602,7 +5586,9 @@ msgstr "MC"
 #, no-c-format
 msgid ""
 "Current MacCready setting and mode (manual or auto). The comment shows the "
-"MacCready speed-to-fly. At MacCready 0, with a task or Goto active, that "
+"MacCready speed-to-fly, labelled TAS (true airspeed). Setup can "
+"show it as indicated airspeed, labelled IAS. At MacCready 0, "
+"with a task or Goto active, that "
 "speed is adjusted for wind toward the waypoint and need not match the "
 "polar's still-air best glide. With MacCready above 0, wind is not used. "
 "(Touch-screen/PC only) When this InfoBox is active, use the up/down cursor "
@@ -8476,9 +8462,6 @@ msgid ""
 "settings."
 msgstr "WeGlide nije konfiguriran. Đặtte ID pilota i datum rođenja u cài đặt."
 
-msgid "Only .igc files can be uploaded to WeGlide."
-msgstr "Na WeGlide se mogu prenijeti samo .igc tệp."
-
 #, c-format
 msgid "Uploaded %u file(s)"
 msgstr "Preneseno %u tệp"
@@ -10199,13 +10182,6 @@ msgid "Spd"
 msgstr "Spd"
 
 #, c-format
-msgid "REPLAY %.0fx "
-msgstr "REPLAY %.0fx "
-
-msgid "REPLAY "
-msgstr "REPLAY "
-
-#, c-format
 msgid "%s is not available in this build."
 msgstr "%s nije khả dụng u ovoj verziji."
 
@@ -10429,7 +10405,7 @@ msgctxt "Setting"
 msgid "SkySight Email"
 msgstr "Email SkySight"
 
-msgid "The e-mail address you use to sign in to skysight.io."
+msgid "The email address you use to sign in to skysight.io."
 msgstr "Địa chỉ email bạn dùng để đăng nhập skysight.io."
 
 #, no-c-format
@@ -12654,12 +12630,6 @@ msgstr ""
 "Kéo một InfoBox lên InfoBox khác để đổi chỗ. Giữ một InfoBox rồi nhấc để ch"
 "ọn InfoBox khác cho vị trí đó."
 
-msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Pressing Enter twice without moving an InfoBox chooses a different InfoBox for that position."
-msgstr ""
-"Enter lấy InfoBox đã chọn, di chuyển bằng phím mũi tên rồi nhấn Enter lần n"
-"ữa để đặt xuống. Nhấn Enter hai lần mà không di chuyển sẽ chọn InfoBox khác"
-" cho vị trí đó."
-
 msgid "Arrange InfoBoxes"
 msgstr "Sắp xếp InfoBox"
 
@@ -12711,4 +12681,225 @@ msgid "At startup, download a newer copy of each file already on this device. Th
 msgstr ""
 
 msgid "Data files have been updated"
+msgstr ""
+
+msgid "No current contest entry."
+msgstr ""
+
+
+msgid "Sign-in was denied."
+msgstr ""
+
+msgid "Unfinished flight detected. Restore flight settings?"
+msgstr ""
+
+msgid "Sharing is not available."
+msgstr ""
+
+#, no-c-format
+msgctxt "Button"
+msgid "Share"
+msgstr ""
+
+msgid "Source"
+msgstr ""
+
+msgid "Starts"
+msgstr ""
+
+msgid "undefined"
+msgstr ""
+
+msgid "Ends"
+msgstr ""
+
+msgid "active"
+msgstr ""
+
+msgid "inactive"
+msgstr ""
+
+msgid ", dismissed"
+msgstr ""
+
+msgid ", enabled"
+msgstr ""
+
+#, c-format
+msgid "Do you want to upload this flight to %s?"
+msgstr "Bạn có muốn tải chuyến bay này lên %s?"
+
+#, c-format
+msgid "Only .igc files can be uploaded to %s."
+msgstr "Na %s se mogu prenijeti samo .igc tệp."
+
+#, c-format
+msgid "Sign in from Services, %s."
+msgstr ""
+
+#, c-format
+msgid "Asks whether to upload flight to %s, after flight is downloaded from external logger."
+msgstr "Hỏi có nên tải lên chuyến bay đến %s sau khi tải xuống từ thiết bị ghi bên ngoài không."
+
+#, no-c-format
+msgid "Altitude above mean sea level reported by the GPS. Tap to open the altitude panel. In simulation mode that panel can change this altitude."
+msgstr ""
+
+msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Hold Enter, or press it twice without moving, to choose a different InfoBox for that position."
+msgstr ""
+
+
+msgid "Point the camera at a task QR code"
+msgstr "Hướng máy ảnh vào mã QR nhiệm vụ"
+
+msgid "No camera permission"
+msgstr "Không có quyền truy cập máy ảnh"
+
+msgid "No camera found"
+msgstr "Không tìm thấy máy ảnh"
+
+msgid "Cannot open the camera"
+msgstr "Không thể mở máy ảnh"
+
+msgid "Cannot start the camera preview"
+msgstr "Không thể bắt đầu xem trước máy ảnh"
+
+msgid "Camera not usable"
+msgstr "Không thể dùng máy ảnh"
+
+#, no-c-format
+msgid "Show the speed-to-fly as indicated airspeed."
+msgstr ""
+
+msgid "wrong email or password"
+msgstr "email hoặc mật khẩu sai"
+
+msgid "the subscription is not active"
+msgstr "gói đăng ký không hoạt động"
+
+msgid "too many devices use this account"
+msgstr "quá nhiều thiết bị sử dụng tài khoản này"
+
+msgid "login rejected:"
+msgstr "đăng nhập bị từ chối:"
+
+msgid "Deactivate"
+msgstr ""
+
+msgid "Deactivate the current plane?"
+msgstr ""
+
+msgid "Enter three to five ASCII letters or digits. Leave the code empty to clear it."
+msgstr ""
+
+msgid "[DEL]"
+msgstr ""
+
+msgid "Spoken climb rate"
+msgstr ""
+
+msgid "While circling, speak the average climb of the last 30 seconds every 30 seconds: \"one point five\"."
+msgstr ""
+
+msgid "Trail fade"
+msgstr ""
+
+msgid "Fades the snail trail with its age, a step every minute, so its most recent part stands out."
+msgstr ""
+
+msgid "The whole trail is drawn at full strength."
+msgstr ""
+
+msgid "In circling mode, the trail fades with its age, so the last circles stand out."
+msgstr ""
+
+msgid "Always"
+msgstr ""
+
+msgid "The trail fades with its age, also in cruise."
+msgstr ""
+
+msgid "Seek"
+msgstr ""
+
+msgid "Flight min"
+msgstr ""
+
+msgid "Position in the flight to jump to, in minutes since the recording started."
+msgstr ""
+
+msgid "Replay is not active."
+msgstr ""
+
+msgid "Could not seek replay."
+msgstr ""
+
+msgid "No further circling phase found."
+msgstr ""
+
+msgid "No further cruise phase found."
+msgstr ""
+
+msgid "+10'"
+msgstr ""
+
+msgid "Sim"
+msgstr ""
+
+#, no-c-format
+msgid "Public"
+msgstr "Công khai"
+#, no-c-format
+msgid "Everybody can see the track."
+msgstr "Mọi người đều xem được đường bay."
+#, no-c-format
+msgid "Friends only"
+msgstr "Chỉ bạn bè"
+#, no-c-format
+msgid "Only your LiveTrack24 friends can see the track."
+msgstr "Chỉ bạn bè LiveTrack24 của bạn xem được đường bay."
+#, no-c-format
+msgid "Private"
+msgstr "Riêng tư"
+#, no-c-format
+msgid "Only you can see the track."
+msgstr "Chỉ bạn xem được đường bay."
+msgid "Your LiveTrack24 account.  Without an account, no position is sent."
+msgstr "Tài khoản LiveTrack24 của bạn. Không có tài khoản thì không gửi vị trí."
+msgid "Who can see your track on LiveTrack24."
+msgstr "Ai xem được đường bay của bạn trên LiveTrack24."
+msgid "Everything OK"
+msgstr ""
+msgid "Need retrieve"
+msgstr ""
+msgid "HELP needed"
+msgstr ""
+msgid "HELP needed, maybe something broken"
+msgstr ""
+msgid "HELP, SERIOUS INJURY"
+msgstr ""
+msgid "How did the flight end?"
+msgstr ""
+msgid "Ask for the end-of-flight status"
+msgstr ""
+msgid "After landing, ask how the flight ended and report the answer to LiveTrack24 (as the LiveTracker24 trackers do with their buttons).  When disabled, \"Everything OK\" is reported without asking."
+msgstr ""
+#, c-format
+msgid "When XCSoar starts, download the task declared on %s and set it as the active task. The task file stored on this device is kept."
+msgstr ""
+
+#, c-format
+msgid "Downloaded the task declared on %s."
+msgstr ""
+
+#, c-format
+msgid "Downloaded task \"%s\" declared on %s."
+msgstr ""
+
+msgid "Auto declare"
+msgstr ""
+
+msgid "When XCSoar starts, declare the active task to each logger once that logger is connected and has a GPS fix. XCSoar waits until a Download Declaration has finished."
+msgstr ""
+msgid "Could not activate the downloaded task."
 msgstr ""

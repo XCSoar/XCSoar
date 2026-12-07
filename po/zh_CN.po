@@ -390,10 +390,6 @@ msgstr "记录器空。"
 msgid "Failed to download flight."
 msgstr "下载飞行失败。"
 
-#. ask whether this IGC should be uploaded to WeGlide
-msgid "Do you want to upload this flight to WeGlide?"
-msgstr "您想上传本次飞行到WeGlide？"
-
 msgid "Do you want to download another flight?"
 msgstr "您想下载另一个飞行？"
 
@@ -1101,10 +1097,6 @@ msgstr "信息框设置"
 #, no-c-format
 msgid "Pages"
 msgstr "页"
-
-#, no-c-format
-msgid "WeGlide"
-msgstr "滑翔机"
 
 #, no-c-format
 msgid "Weather"
@@ -3580,10 +3572,10 @@ msgid "Circling zoom"
 msgstr "盘转缩放"
 
 msgid ""
-"If enabled, then the map will zoom in automatically when entering circling "
-"mode and zoom out automatically when leaving circling mode."
+"In a climb the map follows the turn being flown. Zooming by hand holds "
+"until the climb ends. Cruise and final glide show two minutes at minimum "
+"speed."
 msgstr ""
-"如果启用，则当进入盘转模式时，地图将自动放大，并在离开盘转模式时自动缩小。"
 
 msgid "Map shift reference"
 msgstr "地图位移参考"
@@ -4280,6 +4272,10 @@ msgid "Imhof Atlas"
 msgstr "Imhof地图"
 
 #, no-c-format
+msgid "Imhof Atlas lite"
+msgstr "Imhof浅色地图"
+
+#, no-c-format
 msgid "ICAO"
 msgstr "ICAO"
 
@@ -4627,11 +4623,6 @@ msgstr "允许从WeGlide下载声明的任务到任务管理器中。"
 
 msgid "Automatic Upload"
 msgstr "自动上传"
-
-msgid ""
-"Asks whether to upload flight to Weglide, after flight is downloaded from "
-"external logger."
-msgstr "下载飞行数据后询问是否上传至WeGlide。"
 
 msgid "Take this from your WeGlide Profile. Or set to 0 if not used."
 msgstr "从您的WeGlide设置中获取或默认设置为0。"
@@ -5201,11 +5192,17 @@ msgstr "此功能在您的平台上尚未可用。"
 msgid "Maximum start speed exceeded"
 msgstr "超过最大开始速度"
 
-msgid "In sector, arm advance when ready"
-msgstr "在扇区，arm准备前进"
+msgid "In area, arm turn when ready"
+msgstr "在区域内，准备好时进行转弯准备"
+
+msgid "Area reached, arm turn when ready"
+msgstr "已到达区域，准备好时进行转弯准备"
+
+msgid "In start area, arm start when ready"
+msgstr "在出发区域，准备好时进行开始准备"
 
 msgid "Arm"
-msgstr "Arm"
+msgstr "准备"
 
 msgid "Dismiss"
 msgstr "解散"
@@ -5293,15 +5290,6 @@ msgstr "GPS高度"
 #, no-c-format
 msgid "Alt GPS"
 msgstr "GPS高度"
-
-#, no-c-format
-msgid ""
-"Altitude above mean sea level reported by the GPS. (Touch-screen/PC only) In "
-"simulation mode, this value is adjustable with the up/down arrow keys; the "
-"right/left arrow keys cause the glider to turn."
-msgstr ""
-"这是GPS报告的平均海平面以上的高度。触摸屏/只有PC：在模拟模式下，这个值可以用"
-"上下箭头进行调整。左/右箭头键也会导致滑翔机转向。"
 
 #, no-c-format
 msgid "Height AGL"
@@ -5440,7 +5428,9 @@ msgstr "MacCready"
 #, no-c-format
 msgid ""
 "Current MacCready setting and mode (manual or auto). The comment shows the "
-"MacCready speed-to-fly. At MacCready 0, with a task or Goto active, that "
+"MacCready speed-to-fly, labelled TAS (true airspeed). Setup can "
+"show it as indicated airspeed, labelled IAS. At MacCready 0, "
+"with a task or Goto active, that "
 "speed is adjusted for wind toward the waypoint and need not match the "
 "polar's still-air best glide. With MacCready above 0, wind is not used. "
 "(Touch-screen/PC only) When this InfoBox is active, use the up/down cursor "
@@ -8222,9 +8212,6 @@ msgid ""
 "settings."
 msgstr "未配置 WeGlide。请在设置中填写飞行员 ID 和出生日期。"
 
-msgid "Only .igc files can be uploaded to WeGlide."
-msgstr "只能向 WeGlide 上传 .igc 文件。"
-
 #, c-format
 msgid "Uploaded %u file(s)"
 msgstr "已上传 %u 个文件"
@@ -9862,13 +9849,6 @@ msgid "Spd"
 msgstr "速度"
 
 #, c-format
-msgid "REPLAY %.0fx "
-msgstr "回放 %.0fx "
-
-msgid "REPLAY "
-msgstr "回放 "
-
-#, c-format
 msgid "%s is not available in this build."
 msgstr "此版本中 %s 不可用。"
 
@@ -10076,7 +10056,7 @@ msgctxt "Setting"
 msgid "SkySight Email"
 msgstr "SkySight 邮箱"
 
-msgid "The e-mail address you use to sign in to skysight.io."
+msgid "The email address you use to sign in to skysight.io."
 msgstr "用于登录 skysight.io 的电子邮箱地址。"
 
 #, no-c-format
@@ -12220,9 +12200,6 @@ msgstr "其他"
 msgid "Drag an InfoBox onto another one to exchange the two.  Hold an InfoBox and lift to choose a different InfoBox for that position."
 msgstr "将一个信息框拖到另一个上即可互换。按住一个信息框并抬起，可为该位置另选信息框。"
 
-msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Pressing Enter twice without moving an InfoBox chooses a different InfoBox for that position."
-msgstr "按 Enter 拿起所选信息框，用方向键移动，再按 Enter 放下。不移动而连按两次 Enter 会为该位置另选信息框。"
-
 msgid "Arrange InfoBoxes"
 msgstr "排列信息框"
 
@@ -12268,4 +12245,225 @@ msgid "At startup, download a newer copy of each file already on this device. Th
 msgstr ""
 
 msgid "Data files have been updated"
+msgstr ""
+
+msgid "No current contest entry."
+msgstr ""
+
+
+msgid "Sign-in was denied."
+msgstr ""
+
+msgid "Unfinished flight detected. Restore flight settings?"
+msgstr ""
+
+msgid "Sharing is not available."
+msgstr ""
+
+#, no-c-format
+msgctxt "Button"
+msgid "Share"
+msgstr ""
+
+msgid "Source"
+msgstr ""
+
+msgid "Starts"
+msgstr ""
+
+msgid "undefined"
+msgstr ""
+
+msgid "Ends"
+msgstr ""
+
+msgid "active"
+msgstr ""
+
+msgid "inactive"
+msgstr ""
+
+msgid ", dismissed"
+msgstr ""
+
+msgid ", enabled"
+msgstr ""
+
+#, c-format
+msgid "Do you want to upload this flight to %s?"
+msgstr "您想上传本次飞行到%s？"
+
+#, c-format
+msgid "Only .igc files can be uploaded to %s."
+msgstr "只能向 %s 上传 .igc 文件。"
+
+#, c-format
+msgid "Sign in from Services, %s."
+msgstr ""
+
+#, c-format
+msgid "Asks whether to upload flight to %s, after flight is downloaded from external logger."
+msgstr "下载飞行数据后询问是否上传至%s。"
+
+#, no-c-format
+msgid "Altitude above mean sea level reported by the GPS. Tap to open the altitude panel. In simulation mode that panel can change this altitude."
+msgstr ""
+
+msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Hold Enter, or press it twice without moving, to choose a different InfoBox for that position."
+msgstr ""
+
+
+msgid "Point the camera at a task QR code"
+msgstr "将相机对准任务二维码"
+
+msgid "No camera permission"
+msgstr "没有相机权限"
+
+msgid "No camera found"
+msgstr "未找到相机"
+
+msgid "Cannot open the camera"
+msgstr "无法打开相机"
+
+msgid "Cannot start the camera preview"
+msgstr "无法启动相机预览"
+
+msgid "Camera not usable"
+msgstr "相机不可用"
+
+#, no-c-format
+msgid "Show the speed-to-fly as indicated airspeed."
+msgstr ""
+
+msgid "wrong email or password"
+msgstr "邮箱或密码错误"
+
+msgid "the subscription is not active"
+msgstr "订阅未激活"
+
+msgid "too many devices use this account"
+msgstr "太多设备使用此账户"
+
+msgid "login rejected:"
+msgstr "登录被拒绝:"
+
+msgid "Deactivate"
+msgstr ""
+
+msgid "Deactivate the current plane?"
+msgstr ""
+
+msgid "Enter three to five ASCII letters or digits. Leave the code empty to clear it."
+msgstr ""
+
+msgid "[DEL]"
+msgstr ""
+
+msgid "Spoken climb rate"
+msgstr ""
+
+msgid "While circling, speak the average climb of the last 30 seconds every 30 seconds: \"one point five\"."
+msgstr ""
+
+msgid "Trail fade"
+msgstr ""
+
+msgid "Fades the snail trail with its age, a step every minute, so its most recent part stands out."
+msgstr ""
+
+msgid "The whole trail is drawn at full strength."
+msgstr ""
+
+msgid "In circling mode, the trail fades with its age, so the last circles stand out."
+msgstr ""
+
+msgid "Always"
+msgstr ""
+
+msgid "The trail fades with its age, also in cruise."
+msgstr ""
+
+msgid "Seek"
+msgstr ""
+
+msgid "Flight min"
+msgstr ""
+
+msgid "Position in the flight to jump to, in minutes since the recording started."
+msgstr ""
+
+msgid "Replay is not active."
+msgstr ""
+
+msgid "Could not seek replay."
+msgstr ""
+
+msgid "No further circling phase found."
+msgstr ""
+
+msgid "No further cruise phase found."
+msgstr ""
+
+msgid "+10'"
+msgstr ""
+
+msgid "Sim"
+msgstr ""
+
+#, no-c-format
+msgid "Public"
+msgstr "公开"
+#, no-c-format
+msgid "Everybody can see the track."
+msgstr "所有人都能看到航迹。"
+#, no-c-format
+msgid "Friends only"
+msgstr "仅好友"
+#, no-c-format
+msgid "Only your LiveTrack24 friends can see the track."
+msgstr "只有你的 LiveTrack24 好友能看到航迹。"
+#, no-c-format
+msgid "Private"
+msgstr "私密"
+#, no-c-format
+msgid "Only you can see the track."
+msgstr "只有你能看到航迹。"
+msgid "Your LiveTrack24 account.  Without an account, no position is sent."
+msgstr "你的 LiveTrack24 账户。没有账户时不发送位置。"
+msgid "Who can see your track on LiveTrack24."
+msgstr "谁可以在 LiveTrack24 上看到你的航迹。"
+msgid "Everything OK"
+msgstr ""
+msgid "Need retrieve"
+msgstr ""
+msgid "HELP needed"
+msgstr ""
+msgid "HELP needed, maybe something broken"
+msgstr ""
+msgid "HELP, SERIOUS INJURY"
+msgstr ""
+msgid "How did the flight end?"
+msgstr ""
+msgid "Ask for the end-of-flight status"
+msgstr ""
+msgid "After landing, ask how the flight ended and report the answer to LiveTrack24 (as the LiveTracker24 trackers do with their buttons).  When disabled, \"Everything OK\" is reported without asking."
+msgstr ""
+#, c-format
+msgid "When XCSoar starts, download the task declared on %s and set it as the active task. The task file stored on this device is kept."
+msgstr ""
+
+#, c-format
+msgid "Downloaded the task declared on %s."
+msgstr ""
+
+#, c-format
+msgid "Downloaded task \"%s\" declared on %s."
+msgstr ""
+
+msgid "Auto declare"
+msgstr ""
+
+msgid "When XCSoar starts, declare the active task to each logger once that logger is connected and has a GPS fix. XCSoar waits until a Download Declaration has finished."
+msgstr ""
+msgid "Could not activate the downloaded task."
 msgstr ""

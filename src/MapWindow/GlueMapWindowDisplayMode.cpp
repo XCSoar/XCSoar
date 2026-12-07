@@ -256,7 +256,94 @@ GlueMapWindow::OnZoomTimer() noexcept
   zoom_timer.Schedule(std::chrono::milliseconds(16));
 }
 
+void
+GlueMapWindow::AnimateLocation(const GeoPoint location) noexcept
+{
+  if (!visible_projection.IsValid() || !location.IsValid()) {
+    SetLocation(location);
+    QuickRedraw();
+    return;
+  }
+
+  /* A cursor key takes the map away from a finger flick. */
+  kinetic_timer.Cancel();
+
+  pan_from = visible_projection.GetGeoLocation();
+  pan_to = location;
+  if (!pan_from.IsValid() || pan_from.DistanceS(pan_to) < 1) {
+    SetLocation(location);
+    QuickRedraw();
+    return;
+  }
+
+  pan_start_time = std::chrono::steady_clock::now();
+  pan_timer.Schedule(std::chrono::milliseconds(16));
+  OnPanTimer();
+}
+
+void
+GlueMapWindow::CancelPanAnimation() noexcept
+{
+  pan_timer.Cancel();
+}
+
+void
+GlueMapWindow::OnPanTimer() noexcept
+{
+  constexpr auto duration = std::chrono::milliseconds(180);
+  const auto elapsed = std::chrono::steady_clock::now() - pan_start_time;
+  const auto elapsed_ms =
+    std::chrono::duration_cast<std::chrono::milliseconds>(elapsed);
+  double t = double(elapsed_ms.count()) / double(duration.count());
+
+  if (t >= 1) {
+    pan_timer.Cancel();
+    MapWindow::SetLocation(pan_to);
+    OnProjectionModified();
+    QuickRedraw();
+    return;
+  }
+
+  /* ease-out cubic, same as keyboard zoom */
+  t = 1 - (1 - t) * (1 - t) * (1 - t);
+  MapWindow::SetLocation(pan_from.Interpolate(pan_to, t));
+  OnProjectionModified();
+  QuickRedraw();
+  pan_timer.Schedule(std::chrono::milliseconds(16));
+}
+
 #endif
+
+#ifndef ENABLE_OPENGL
+
+void
+GlueMapWindow::AnimateLocation(const GeoPoint location) noexcept
+{
+  SetLocation(location);
+  QuickRedraw();
+}
+
+#endif
+
+GeoPoint
+GlueMapWindow::GetAnimatedPanTarget() const noexcept
+{
+#ifdef ENABLE_OPENGL
+  if (pan_timer.IsPending() && pan_to.IsValid())
+    return pan_to;
+#endif
+  return GeoPoint::Invalid();
+}
+
+double
+GlueMapWindow::GetZoomStepScale() const noexcept
+{
+#ifdef ENABLE_OPENGL
+  if (zoom_timer.IsPending() && zoom_to_map_scale > 0)
+    return zoom_to_map_scale;
+#endif
+  return visible_projection.GetMapScale();
+}
 
 void
 GlueMapWindow::RestoreMapScale() noexcept
@@ -299,15 +386,86 @@ GlueMapWindow::SaveDisplayModeScales() noexcept
   Profile::Set(ProfileKeys::CruiseMapScale, (int)(settings.cruise_scale * 10000));
 }
 
-inline void
-GlueMapWindow::SwitchZoomClimb() noexcept
+void
+GlueMapWindow::HoldClimbZoom() noexcept
 {
-  const MapSettings &settings = CommonInterface::GetMapSettings();
-
+  /* A pan zoom is thrown away on leaving pan.  It must not freeze
+     circle-follow for the rest of the climb. */
   if (IsPanning())
     return;
 
-  if (settings.circle_zoom_enabled)
+  if (CommonInterface::GetUIState().display_mode == DisplayMode::CIRCLING &&
+      CommonInterface::GetMapSettings().circle_zoom_enabled)
+    climb_zoom_held = true;
+}
+
+void
+GlueMapWindow::SwitchZoomClimb(bool follow) noexcept
+{
+  const MapSettings &settings = CommonInterface::GetMapSettings();
+
+  if (IsPanning() || !settings.circle_zoom_enabled)
+    return;
+
+  const bool circling =
+    CommonInterface::GetUIState().display_mode == DisplayMode::CIRCLING;
+  /* A hand zoom during this climb stays, including one made while a
+     pinch deferred the entry.  Leaving the climb clears the hold
+     first, so cruise still changes scale. */
+  if (circling && climb_zoom_held)
+    return;
+  if (follow && !circling)
+    return;
+
+  const auto &polar =
+    CommonInterface::GetComputerSettings().polar.glide_polar_task;
+  if (polar.IsValid()) {
+    double speed = polar.GetVMin();
+    double turn_rate = 0;
+    double wind = 0;
+    if (circling) {
+      const MoreData &basic = CommonInterface::Basic();
+      const DerivedInfo &calculated = CommonInterface::Calculated();
+      /* Same 4°/s floor as the circling detector. */
+      constexpr double min_rate = 4. * 0.01745329251994;
+      const double heading_rate =
+        calculated.turn_rate_heading_smoothed.AbsoluteRadians();
+      const double track_rate =
+        calculated.turn_rate_smoothed.AbsoluteRadians();
+      if (basic.airspeed_available && basic.true_airspeed > 0 &&
+          heading_rate >= min_rate) {
+        speed = basic.true_airspeed;
+        turn_rate = heading_rate;
+      } else if (basic.ground_speed_available &&
+                 basic.ground_speed > 0 &&
+                 track_rate >= min_rate) {
+        speed = basic.ground_speed;
+        turn_rate = track_rate;
+      }
+      if (calculated.wind_available && calculated.wind.norm > 0)
+        wind = calculated.wind.norm;
+
+      /* A later sample must not replace a measured turn with the
+         30 degree guess.  The entry still uses that guess. */
+      if (follow && !(turn_rate > 0))
+        return;
+    }
+
+    const double scale = PhaseMapScale(speed, circling, turn_rate, wind);
+    if (scale > 0) {
+      const double current = visible_projection.IsValid()
+        ? visible_projection.GetMapScale() : 0;
+      /* Straight flight shows two minutes at minimum speed.  A climb
+         shows the turn being flown and follows it when the circle
+         roughly doubles or halves.  A manual zoom stays until the
+         climb ends. */
+      if (!follow || CirclingScaleChanged(current, scale))
+        SetFreeMapScale(scale);
+      return;
+    }
+  }
+
+  if (!follow)
     RestoreMapScale();
 }
 
@@ -326,6 +484,9 @@ GlueMapWindow::UpdateDisplayMode() noexcept
 
   last_display_mode = new_mode;
 
+  if (!is_circling)
+    climb_zoom_held = false;
+
   if (is_circling != was_circling)
     switch_zoom_climb_pending = true;
 
@@ -334,8 +495,10 @@ GlueMapWindow::UpdateDisplayMode() noexcept
      the scale away - apply the switch once pan mode is left */
   if (switch_zoom_climb_pending && !IsPanning() && !GestureOwnsMap()) {
     switch_zoom_climb_pending = false;
-    SwitchZoomClimb();
-  }
+    SwitchZoomClimb(false);
+  } else if (is_circling && was_circling &&
+             !IsPanning() && !GestureOwnsMap())
+    SwitchZoomClimb(true);
 }
 
 void
@@ -540,6 +703,11 @@ GlueMapWindow::UpdateMapScale() noexcept
 void
 GlueMapWindow::SetLocation(const GeoPoint location) noexcept
 {
+#ifdef ENABLE_OPENGL
+  /* Drop a cursor-key glide so a drag or a GPS update is not
+     pulled back toward the old target. */
+  CancelPanAnimation();
+#endif
   MapWindow::SetLocation(location);
   OnProjectionModified();
 }

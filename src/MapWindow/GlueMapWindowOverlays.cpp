@@ -10,6 +10,12 @@
 #include "Engine/Task/TaskManager.hpp"
 #include "Engine/Task/Ordered/OrderedTask.hpp"
 #include "Renderer/TextInBox.hpp"
+#include "Look/Colors.hpp"
+#include "Asset.hpp"
+#include "Hardware/PowerGlobal.hpp"
+#ifdef HAVE_BATTERY
+#include "Hardware/PowerInfo.hpp"
+#endif
 #include "Weather/Rasp/RaspRenderer.hpp"
 #include "Formatter/UserUnits.hpp"
 #include "Formatter/UserGeoPointFormatter.hpp"
@@ -28,6 +34,8 @@
 #include "Replay/Replay.hpp"
 #include "ui/canvas/Pen.hpp"
 #include "ui/canvas/Brush.hpp"
+
+#include <cassert>
 
 #ifdef ENABLE_OPENGL
 #include "Asset.hpp"
@@ -141,7 +149,7 @@ GlueMapWindow::DrawGesture(Canvas &canvas) const noexcept
   const PixelRect rc = GetHudRect();
 
   TextInBoxMode mode;
-  mode.shape = LabelShape::PILL;
+  mode.shape = LabelShape::OUTLINED;
   mode.align = TextInBoxMode::Alignment::CENTER;
   mode.move_in_view = true;
 
@@ -209,21 +217,21 @@ GlueMapWindow::DrawPageIndicator(Canvas &canvas) const noexcept
   const unsigned gap = Layout::VptScale(5);
   const unsigned height = dot + 2 * Layout::VptScale(5);
 
-  /* the round ends of the pill are half its height wide */
-  const unsigned width = n_pages * dot + (n_pages - 1) * gap + height;
+  const unsigned side = Layout::GetTextPadding();
+  const unsigned width = n_pages * dot + (n_pages - 1) * gap + 2 * side;
 
   /* bottom centre of the HUD, as far from its bottom as the gesture
      label is from its top (see DrawGesture()); the map scale is on
      the left, the flight mode icon on the right */
   const PixelRect rc = GetHudRect();
-  PixelRect pill;
-  pill.left = rc.GetCenter().x - int(width / 2);
-  pill.right = pill.left + int(width);
-  pill.bottom = rc.bottom - int(bottom_margin) -
+  PixelRect indicator;
+  indicator.left = rc.GetCenter().x - int(width / 2);
+  indicator.right = indicator.left + int(width);
+  indicator.bottom = rc.bottom - int(bottom_margin) -
     (Layout::Scale(12) - int(Layout::GetTextPadding()));
-  pill.top = pill.bottom - int(height);
+  indicator.top = indicator.bottom - int(height);
 
-  DrawPill(canvas, pill, opacity);
+  DrawRoundedLabel(canvas, indicator, opacity);
 
 #ifdef ENABLE_OPENGL
   const ScopeAlphaBlend alpha_blend;
@@ -236,8 +244,8 @@ GlueMapWindow::DrawPageIndicator(Canvas &canvas) const noexcept
   const Brush brush(color);
 
   const unsigned radius = (dot - pen_width) / 2;
-  PixelPoint center{pill.left + int(height / 2 + dot / 2),
-                    pill.GetCenter().y};
+  PixelPoint center{indicator.left + int(side + dot / 2),
+                    indicator.GetCenter().y};
 
   for (unsigned i = 0; i < n_pages; ++i) {
     if (i == current)
@@ -388,45 +396,132 @@ GlueMapWindow::DrawPanInfo(Canvas &canvas,
   }
 }
 
-void
-GlueMapWindow::DrawGPSStatus(Canvas &canvas, const MapHudLayout &layout,
-                             const NMEAInfo &info) const noexcept
+static void
+AddLabel(MapLabelList &list, const char *text,
+        const MaskedIcon *icon = nullptr,
+        Color fill = COLOR_WHITE) noexcept
 {
-  const char *txt;
-  const MaskedIcon *icon;
+  if (!list.checked_append({text, icon, fill}))
+    assert(false);
+}
 
-  if (!info.alive) {
-    icon = &look.no_gps_icon;
-    txt = _("GPS not connected");
-  } else if (!info.location_available) {
-    icon = &look.waiting_for_fix_icon;
-    txt = _("GPS waiting for fix");
-  } else if (DEBUG_ALL_MAP_OVERLAYS) {
-    icon = &look.waiting_for_fix_icon;
-    txt = "GPS status";
-  } else
-    // early exit
-    return;
+static unsigned
+ContourSpacingMeters(const MapWindowProjection &projection,
+                     const MapSettings &settings,
+                     const BackgroundRenderer &background) noexcept
+{
+  const auto &terrain = settings.terrain;
+  if (projection.IsValid() &&
+      terrain.enable && terrain.contours != Contours::OFF &&
+      background.AreContoursVisible())
+    return background.GetContourSpacing();
+  return 0;
+}
 
-  const Font &font = *look.overlay.overlay_font;
-  canvas.Select(font);
+/**
+ * Simulator or replay text for the lower left. The speed text lives
+ * in @p text. False when neither is active.
+ */
+static bool
+FormatSimulatorLabel(StaticString<32> &text, MapLabel &label,
+                     const NMEAInfo &basic,
+                     const MapLook &map_look) noexcept
+{
+  if (basic.gps.replay) {
+    if (backend_components != nullptr &&
+        backend_components->replay != nullptr)
+      text.Format("%s %.0fx", _("Replay"),
+                  backend_components->replay->GetTimeScale());
+    else
+      text = _("Replay");
+    label = {text.c_str(), &map_look.replay_icon, COLOR_WHITE};
+    return true;
+  }
 
+  if (!basic.gps.simulator)
+    return false;
+
+  label = {_("Sim"), &map_look.simulator_icon, COLOR_WHITE};
+  return true;
+}
+
+static void
+DrawMapLabels(Canvas &canvas, const Font &font,
+             const MapHudLayout &layout,
+             const MapLabelList &list,
+             bool outlined) noexcept
+{
   const PixelRect &area = layout.bottom;
-  const int clear_bottom = area.bottom - int(layout.scale_title_clearance);
+  int bottom = area.bottom - int(layout.scale_title_clearance);
+  const int gap = int(Layout::GetTextPadding());
 
-  const int row_height = std::max((int)icon->GetSize().height,
-                                  (int)font.GetHeight());
-  PixelPoint p(area.left, clear_bottom - row_height);
-  icon->Draw(canvas, p);
+  for (const MapLabel &item : list)
+    bottom = DrawMapLabel(canvas, font, area.left, bottom, item,
+                          outlined).top - gap;
+}
 
-  p.x += icon->GetSize().width + Layout::FastScale(4);
-  p.y = clear_bottom - (int)font.GetAscentHeight()
-    - ((row_height - (int)font.GetHeight()) / 2);
+void
+GlueMapWindow::DrawWarnings(Canvas &canvas,
+                            const MapHudLayout &layout,
+                            bool faults) const noexcept
+{
+  MapLabelList list;
+  /* the replay line must outlive DrawMapLabels() */
+  StaticString<32> mode_text;
+  MapLabel mode_label;
+  const NMEAInfo &basic = Basic();
 
-  TextInBoxMode mode;
-  mode.shape = LabelShape::ROUNDED_BLACK;
+  /* first entry is the bottom: error, then warning, then condition */
+  if (faults && (!basic.alive || DEBUG_ALL_MAP_OVERLAYS))
+    AddLabel(list, _("GPS not connected"), &look.no_gps_icon,
+            COLOR_AIRSPACE_WARNING_INSIDE);
 
-  TextInBox(canvas, txt, p, mode, area, nullptr);
+  if (faults &&
+      (!GetComputerSettings().polar.glide_polar_task.IsValid() ||
+       DEBUG_ALL_MAP_OVERLAYS))
+    AddLabel(list, _("No polar"), &look.plane_icon,
+            COLOR_AIRSPACE_WARNING_NEAR);
+
+  /* a connected GPS can still have no position; a dead one is only
+     the error, not a second warning */
+  if (faults &&
+      ((basic.alive && !basic.location_available) ||
+       DEBUG_ALL_MAP_OVERLAYS))
+    AddLabel(list, _("GPS waiting for fix"), &look.waiting_for_fix_icon,
+            COLOR_AIRSPACE_WARNING_NEAR);
+
+#ifdef HAVE_BATTERY
+  /* same 10% as BatteryTimer, and only while running on battery */
+  const auto percent = Power::global_info.battery.remaining_percent;
+  const bool low =
+    Power::global_info.external.status ==
+    Power::ExternalInfo::Status::OFF &&
+    percent && *percent > 0 && *percent < 10;
+#else
+  /* this desktop file has no host-battery readout */
+  constexpr bool low = false;
+#endif
+  if (faults && (low || DEBUG_ALL_MAP_OVERLAYS))
+    AddLabel(list, _("Battery low"), &look.battery_icon,
+            COLOR_AIRSPACE_WARNING_NEAR);
+
+  if (FormatSimulatorLabel(mode_text, mode_label, basic, look)) {
+    const MapLabel auto_zoom{
+      C_("Status", "Auto"),
+      &look.overlay.auto_zoom_icon,
+    };
+    const bool on_scale_row = MapScaleHasRoom(
+      canvas, render_projection, layout.scale, look.overlay,
+      ContourSpacingMeters(render_projection, GetMapSettings(),
+                           background),
+      GetMapSettings().auto_zoom_enabled ? &auto_zoom : nullptr,
+      mode_label);
+    /* the scale row drew it when it fits */
+    if (!on_scale_row)
+      AddLabel(list, mode_label.text, mode_label.icon, mode_label.fill);
+  }
+
+  DrawMapLabels(canvas, *look.overlay.overlay_font, layout, list, true);
 }
 
 void
@@ -452,8 +547,9 @@ GlueMapWindow::DrawFlightMode(Canvas &canvas,
 
   offset += int(bmp->GetSize().width);
 
+  const int right = area.right - int(bottom_right_margin);
   bmp->Draw(canvas,
-            PixelPoint(area.right - offset,
+            PixelPoint(right - offset,
                        area.bottom - int(bmp->GetSize().height)));
 
   // draw flarm status
@@ -485,7 +581,7 @@ GlueMapWindow::DrawFlightMode(Canvas &canvas,
   offset += int(bmp->GetSize().width) + gap;
 
   bmp->Draw(canvas,
-            PixelPoint(area.right - offset,
+            PixelPoint(right - offset,
                        area.bottom - int(bmp->GetSize().height)));
 }
 
@@ -574,14 +670,24 @@ GlueMapWindow::SetTopRightMargin(unsigned margin) noexcept
   QuickRedraw();
 }
 
+void
+GlueMapWindow::SetBottomRightMargin(unsigned margin) noexcept
+{
+  if (margin == bottom_right_margin)
+    return;
+
+  bottom_right_margin = margin;
+  QuickRedraw();
+}
+
 MapHudLayout
 GlueMapWindow::GetHudLayout(PixelRect hud_rc) const noexcept
 {
-  return MapHudLayout::Build(hud_rc,
-                             top_right_margin,
-                             bottom_margin,
-                             CompassRenderer::GetSlotHeight(),
-                             GetMapScaleAndTitleClearance(*look.overlay.overlay_font));
+  return MapHudLayout::Build(
+    hud_rc, top_right_margin, bottom_margin,
+    CompassRenderer::GetSlotHeight(),
+    GetMapScaleAndTitleClearance(*look.overlay.overlay_font),
+    bottom_right_margin);
 }
 
 void
@@ -609,82 +715,64 @@ void
 GlueMapWindow::DrawMapScale(Canvas &canvas, const MapHudLayout &layout,
                             const MapWindowProjection &projection) const noexcept
 {
-  const PixelRect &scale_pos = layout.bottom;
+  const PixelRect &scale_pos = layout.scale;
+  const unsigned contour_spacing_m =
+    ContourSpacingMeters(projection, GetMapSettings(), background);
 
-  unsigned contour_spacing_m = 0;
-  const auto &terrain = GetMapSettings().terrain;
-  if (projection.IsValid() &&
-      terrain.enable && terrain.contours != Contours::OFF &&
-      background.AreContoursVisible())
-    contour_spacing_m = background.GetContourSpacing();
-
-  RenderMapScale(canvas, projection, scale_pos, look.overlay, contour_spacing_m);
+  const Font &font = *look.overlay.overlay_font;
+  const MapLabel auto_zoom{
+    C_("Status", "Auto"),
+    &look.overlay.auto_zoom_icon,
+  };
+  StaticString<32> mode_text;
+  MapLabel mode_label;
+  const MapLabel *mode = nullptr;
+  if (FormatSimulatorLabel(mode_text, mode_label, Basic(), look))
+    mode = &mode_label;
+  RenderMapScale(canvas, projection, scale_pos, look.overlay,
+                 contour_spacing_m,
+                 GetMapSettings().auto_zoom_enabled ? &auto_zoom : nullptr,
+                 true, mode);
 
   if (!projection.IsValid())
     return;
 
-  StaticString<256> buffer;
-
-  buffer.clear();
-
-  if (GetMapSettings().auto_zoom_enabled)
-    buffer = "AUTO ";
-
-  switch (follow_mode) {
-  case FOLLOW_SELF:
-    break;
-
-  case FOLLOW_PAN:
-    buffer += "PAN ";
-    break;
-  }
+  /* the ballast line must outlive the title row */
+  StaticString<32> ballast;
+  const bool show_ballast =
+    GetComputerSettings().polar.ballast_timer_active;
+  if (show_ballast)
+    ballast.Format("BALLAST %d LITERS",
+                   (int)GetComputerSettings().polar.glide_polar_task
+                     .GetBallastLitres());
 
   const UIState &ui_state = GetUIState();
-  if (Basic().gps.replay) {
-    if (backend_components != nullptr &&
-        backend_components->replay != nullptr)
-      buffer.AppendFormat(_("REPLAY %.0fx "),
-                          backend_components->replay->GetTimeScale());
-    else
-      buffer += _("REPLAY ");
-  } else if (Basic().gps.simulator) {
-    buffer += _("Simulator");
-    buffer += " ";
-  }
+  const char *page = !ui_state.map_page_label.empty()
+    ? ui_state.map_page_label.c_str()
+    : ui_state.panel_name.c_str();
+  MapLabelList titles;
+  if (follow_mode == FOLLOW_PAN)
+    AddLabel(titles, "PAN", &look.overlay.pan_icon);
 
-  if (!ui_state.map_scale_page_title.empty()) {
-    buffer += "| ";
-    buffer += ui_state.map_scale_page_title;
-    buffer += " ";
-  } else if (!ui_state.panel_name.empty()) {
-    buffer += ui_state.panel_name;
-    buffer += " ";
-  }
+  const char *const labels[] = {
+    page,
+    ui_state.map_overlay_label.c_str(),
+    ui_state.map_bottom_label.c_str(),
+    show_ballast ? ballast.c_str() : nullptr,
+  };
 
-  if (GetComputerSettings().polar.ballast_timer_active)
-    buffer.AppendFormat(
-        "BALLAST %d LITERS ",
-        (int)GetComputerSettings().polar.glide_polar_task.GetBallastLitres());
+  for (const char *text : labels)
+    if (text != nullptr && *text != '\0')
+      AddLabel(titles, text);
 
-  if (buffer.empty() && DEBUG_ALL_MAP_OVERLAYS)
-    buffer = "Map title";
+  if (titles.empty() && DEBUG_ALL_MAP_OVERLAYS)
+    AddLabel(titles, "Map title");
 
-  if (!buffer.empty()) {
-
-    const Font &font = *look.overlay.overlay_font;
-    canvas.Select(font);
-    const int height = int(GetMapScaleBandHeight(font));
-
-    TextInBoxMode mode;
-    mode.vertical_position = TextInBoxMode::VerticalPosition::ABOVE;
-    mode.shape = LabelShape::OUTLINED;
-
-    /* the same left edge as the scale bar, which is the HUD, not the
-       map window: the map runs under the system bars and the InfoBoxes */
-    TextInBox(canvas, buffer,
-              {scale_pos.left, scale_pos.bottom - height},
-              mode, scale_pos, nullptr);
-  }
+  const int height = int(GetMapScaleBandHeight(font));
+  const int gap = int(Layout::GetTextPadding());
+  const int bottom = scale_pos.bottom - height - 1 - gap;
+  DrawMapLabelRow(canvas, font, scale_pos.left, bottom, titles, true,
+                  scale_pos.right);
 }
 
 void
@@ -734,7 +822,13 @@ GlueMapWindow::RenderTrail(Canvas &canvas,
     InCirclingMode() &&
     render_projection.GetMapScale() <= TRAIL_DRIFT_MAX_MAP_SCALE;
 
-  DrawTrail(canvas, aircraft_pos, min_time, enable_traildrift);
+  const auto fade = GetMapSettings().trail.fade;
+  /* on a dithered display a faded trail would lose its contrast */
+  const bool enable_fade = !IsDithered() &&
+    (fade == TrailSettings::Fade::ALWAYS ||
+     (fade == TrailSettings::Fade::CIRCLING && InCirclingMode()));
+
+  DrawTrail(canvas, aircraft_pos, min_time, enable_traildrift, enable_fade);
 }
 
 void

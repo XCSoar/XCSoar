@@ -101,6 +101,7 @@ Profile::Load(const ProfileMap &map, SoundSettings &settings)
   map.Get(ProfileKeys::SoundDeadband, settings.sound_deadband);
 
   map.Get(ProfileKeys::MasterAudioVolume, settings.master_volume);
+  map.Get(ProfileKeys::SpokenClimbRate, settings.spoken_climb_rate);
 
   Load(map, settings.vario);
 }
@@ -146,6 +147,7 @@ Profile::Load(const ProfileMap &map, UISettings &settings)
   map.Get(ProfileKeys::ShowMenuButton, settings.show_menu_button);
   map.Get(ProfileKeys::ShowZoomButton, settings.show_zoom_button);
   map.Get(ProfileKeys::ShowQuickMenuButton, settings.show_quickmenu_button);
+  map.Get(ProfileKeys::MacCreadySTFIAS, settings.maccready_stf_ias);
 
   if (!map.GetEnum(ProfileKeys::DarkMode, settings.dark_mode)) {
     /* migrate the old AppInverseInfoBox setting */

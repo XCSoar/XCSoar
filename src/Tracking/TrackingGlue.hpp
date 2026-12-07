@@ -131,6 +131,7 @@ private:
                  const AGeoPoint &bottom, const AGeoPoint &top,
                  double lift,
                  SkyLinesTracking::TrafficSource source) override;
+  void OnAck(unsigned id, uint32_t flags) override;
   void OnSkyLinesError(std::exception_ptr e) override;
 };
 

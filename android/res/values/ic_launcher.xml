@@ -4,4 +4,6 @@
        fills “empty” background oddly).  Opaque white matches typical light
        home surfaces so the icon does not pick up a grey/black halo. -->
   <color name="ic_launcher_background">#FFFFFFFF</color>
+  <!-- Shortcut glyphs sit on the launcher menu, which is light in day mode. -->
+  <color name="shortcut_icon">#FF212121</color>
 </resources>

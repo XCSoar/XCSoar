@@ -659,6 +659,15 @@ The following attributes are provided by ``xcsoar.replay``:
  * - ``fast_forward(dt)``
    - Fast forwards ``dt`` [s].  Returns whether replay was already
      running with a known virtual time.
+ * - ``seek_to_flight_minutes(minutes)``
+   - Jumps to ``minutes`` after the recording started.  Returns false
+     when replay is not active or the seek is rejected.
+ * - ``seek_to_next_circling()``
+   - Jumps forward to the next circling phase.  Returns false when the
+     rest of the recording has none.
+ * - ``seek_to_next_cruise()``
+   - Jumps forward to the next cruise phase.  Returns false when the
+     rest of the recording has none.
  * - ``set_time_scale(r)``
    - Sets replay clock rate to ``r``.
  * - ``time_scale``
@@ -667,6 +676,26 @@ The following attributes are provided by ``xcsoar.replay``:
    - Gets replay virtual time [s].
  * - ``is_active``
    - Returns true if replay is currently active, false otherwise.
+
+.. _lua.key:
+
+Key press
+---------
+
+``xcsoar.key.press(name)`` queues one key press on the UI event queue,
+the same path as a real key. The call returns before the UI handles
+it. An optional count queues that many presses at once (at most
+10000), which is enough to pan the map in a benchmark. Pace a longer
+scenario with :ref:`lua.timer`.
+
+Names are the key-binding names, including ``LEFT``, ``RIGHT``,
+``UP``, ``DOWN``, ``ESCAPE``, ``RETURN``, ``F1`` and ``F2``. ``ESC``
+and ``ENTER`` are accepted as well.
+
+.. code-block:: lua
+
+ xcsoar.key.press("F1")
+ xcsoar.key.press("RIGHT", 30)
 
 .. _lua.timer:
 

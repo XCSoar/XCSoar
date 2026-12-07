@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright The XCSoar Project
 
+#include "TestSkySight.hpp"
 #include "Weather/SkySight/RegionTime.hpp"
 #include "TestUtil.hpp"
 
@@ -18,10 +19,8 @@ TestWarsawSummerOffset()
   ok1(empty.AsSeconds() == 0);
 }
 
-int
-main()
+void
+TestSkySightRegionTime()
 {
-  plan_tests(2);
   TestWarsawSummerOffset();
-  return exit_status();
 }

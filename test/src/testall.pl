@@ -2,6 +2,10 @@
 use warnings;
 use strict;
 use TAP::Harness;
+# Tests stay quiet under the harness; run one directly to see its log.
+$ENV{HARNESS_ACTIVE} = 1;
+# Wine's own fixme/err lines are not test output.
+$ENV{WINEDEBUG} //= '-all';
 my $harness = TAP::Harness->new({
         timer => 1,
         color => 1,
@@ -21,5 +25,11 @@ my $harness = TAP::Harness->new({
 		die "Unknown test file type - $test_file\n";
 	},
 });
+# Start Wine's services away from the harness pipes.  Started by a
+# test, they would hold its stderr open, and the harness would wait
+# seconds for them each time.
+system('wine wineboot </dev/null >/dev/null 2>&1')
+	if $^O !~ /^(MSWin32|msys)$/ and grep { /\.exe$/i } @ARGV;
+
 my $aggregator = $harness->runtests(@ARGV);
 exit($aggregator->all_passed ? 0 : 1);

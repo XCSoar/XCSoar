@@ -409,10 +409,6 @@ msgstr "מקליט טיסות ריק"
 msgid "Failed to download flight."
 msgstr "הורדת טיסה נכשלה"
 
-#. ask whether this IGC should be uploaded to WeGlide
-msgid "Do you want to upload this flight to WeGlide?"
-msgstr "האם ברצונך להוריד טיסה אחרת?"
-
 msgid "Do you want to download another flight?"
 msgstr "האם ברצונך להוריד טיסה אחרת?"
 
@@ -1125,10 +1121,6 @@ msgstr "קבוצות InfoBox"
 #, no-c-format
 msgid "Pages"
 msgstr "עמודים"
-
-#, no-c-format
-msgid "WeGlide"
-msgstr "מחשב טיסה"
 
 #, no-c-format
 msgid "Weather"
@@ -3734,11 +3726,10 @@ msgid "Circling zoom"
 msgstr "זOOM במהלך סיבוב"
 
 msgid ""
-"If enabled, then the map will zoom in automatically when entering circling "
-"mode and zoom out automatically when leaving circling mode."
+"In a climb the map follows the turn being flown. Zooming by hand holds "
+"until the climb ends. Cruise and final glide show two minutes at minimum "
+"speed."
 msgstr ""
-"אם פעיל, המפה תZoom אוטומטית לתוך מצב סיבוב ותZoom החוצה אוטומטית מהמצב "
-"הסיבובי."
 
 msgid "Map shift reference"
 msgstr "מקסימום הצבה מרכזית של המפה"
@@ -4468,6 +4459,10 @@ msgid "Imhof Atlas"
 msgstr "אימף האטלס"
 
 #, no-c-format
+msgid "Imhof Atlas lite"
+msgstr "אימף האטלס בהיר"
+
+#, no-c-format
 msgid "ICAO"
 msgstr "ICAO"
 
@@ -4823,11 +4818,6 @@ msgstr "אפשר הורדת משימות מוצהרות מ-WeGlide במנהל ה
 
 msgid "Automatic Upload"
 msgstr "העלאה אוטומטית"
-
-msgid ""
-"Asks whether to upload flight to Weglide, after flight is downloaded from "
-"external logger."
-msgstr "שואל האם להעלות את הטיסה ל-WeGlide לאחר שהטיסה הורדה מלוגר חיצוני."
 
 msgid "Take this from your WeGlide Profile. Or set to 0 if not used."
 msgstr "קח זאת מפרופיל ה-WeGlide שלך. או הגדר 0 אם לא בשימוש."
@@ -5402,11 +5392,17 @@ msgstr "פונקציה זו זמינה עדיין עבור שפתך."
 msgid "Maximum start speed exceeded"
 msgstr "מהירות התחלה מקסימלית נדונה"
 
-msgid "In sector, arm advance when ready"
-msgstr "בתוך הסקטור, התמקד את ההתקדמות כאשר תהיי מוכן"
+msgid "In area, arm turn when ready"
+msgstr "באזור, הפעל פנייה כשאתה מוכן"
+
+msgid "Area reached, arm turn when ready"
+msgstr "הגעת לאזור, הפעל פנייה כשאתה מוכן"
+
+msgid "In start area, arm start when ready"
+msgstr "באזור ההתחלה, הפעל התחלה כשאתה מוכן"
 
 msgid "Arm"
-msgstr "התמקד"
+msgstr "הפעל"
 
 msgid "Dismiss"
 msgstr "בטל"
@@ -5494,13 +5490,6 @@ msgstr "גובה גי פי אס"
 #, no-c-format
 msgid "Alt GPS"
 msgstr "אופטימיזציה GPS"
-
-#, no-c-format
-msgid ""
-"Altitude above mean sea level reported by the GPS. (Touch-screen/PC only) In "
-"simulation mode, this value is adjustable with the up/down arrow keys; the "
-"right/left arrow keys cause the glider to turn."
-msgstr "זהו הגובה מעל פני הים"
 
 #, no-c-format
 msgid "Height AGL"
@@ -5635,7 +5624,9 @@ msgstr "מקריידי"
 #, no-c-format
 msgid ""
 "Current MacCready setting and mode (manual or auto). The comment shows the "
-"MacCready speed-to-fly. At MacCready 0, with a task or Goto active, that "
+"MacCready speed-to-fly, labelled TAS (true airspeed). Setup can "
+"show it as indicated airspeed, labelled IAS. At MacCready 0, "
+"with a task or Goto active, that "
 "speed is adjusted for wind toward the waypoint and need not match the "
 "polar's still-air best glide. With MacCready above 0, wind is not used. "
 "(Touch-screen/PC only) When this InfoBox is active, use the up/down cursor "
@@ -8466,9 +8457,6 @@ msgid ""
 "settings."
 msgstr "WeGlide אינו מוגדר. יש להגדיר את מזהה הטייס ואת תאריך הלידה בהגדרות."
 
-msgid "Only .igc files can be uploaded to WeGlide."
-msgstr "ניתן להעלות ל־WeGlide קבצי .igc בלבד."
-
 #, c-format
 msgid "Uploaded %u file(s)"
 msgstr "Preneseno %u קובץ"
@@ -10160,13 +10148,6 @@ msgid "Spd"
 msgstr "Spd"
 
 #, c-format
-msgid "REPLAY %.0fx "
-msgstr "REPLAY %.0fx "
-
-msgid "REPLAY "
-msgstr "REPLAY "
-
-#, c-format
 msgid "%s is not available in this build."
 msgstr "%s אינו זמין בגרסה זו."
 
@@ -10385,7 +10366,7 @@ msgctxt "Setting"
 msgid "SkySight Email"
 msgstr "דוא״ל SkySight"
 
-msgid "The e-mail address you use to sign in to skysight.io."
+msgid "The email address you use to sign in to skysight.io."
 msgstr "כתובת הדוא״ל לכניסה ל-skysight.io."
 
 #, no-c-format
@@ -12603,11 +12584,6 @@ msgstr ""
 "גררו תיבת מידע על אחרת כדי להחליף ביניהן. החזיקו תיבה והרימו כדי לבחור אחרת"
 " לאותו מקום."
 
-msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Pressing Enter twice without moving an InfoBox chooses a different InfoBox for that position."
-msgstr ""
-"Enter לוקח את תיבת המידע הנבחרת, הזיזו אותה בחצים ולחצו Enter שוב כדי להניח"
-". Enter פעמיים בלי הזזה בוחר תיבה אחרת לאותו מקום."
-
 msgid "Arrange InfoBoxes"
 msgstr "סידור תיבות המידע"
 
@@ -12658,4 +12634,225 @@ msgid "At startup, download a newer copy of each file already on this device. Th
 msgstr ""
 
 msgid "Data files have been updated"
+msgstr ""
+
+msgid "No current contest entry."
+msgstr ""
+
+
+msgid "Sign-in was denied."
+msgstr ""
+
+msgid "Unfinished flight detected. Restore flight settings?"
+msgstr ""
+
+msgid "Sharing is not available."
+msgstr ""
+
+#, no-c-format
+msgctxt "Button"
+msgid "Share"
+msgstr ""
+
+msgid "Source"
+msgstr ""
+
+msgid "Starts"
+msgstr ""
+
+msgid "undefined"
+msgstr ""
+
+msgid "Ends"
+msgstr ""
+
+msgid "active"
+msgstr ""
+
+msgid "inactive"
+msgstr ""
+
+msgid ", dismissed"
+msgstr ""
+
+msgid ", enabled"
+msgstr ""
+
+#, c-format
+msgid "Do you want to upload this flight to %s?"
+msgstr "האם להעלות טיסה זו ל-%s?"
+
+#, c-format
+msgid "Only .igc files can be uploaded to %s."
+msgstr "ניתן להעלות ל־%s קבצי .igc בלבד."
+
+#, c-format
+msgid "Sign in from Services, %s."
+msgstr ""
+
+#, c-format
+msgid "Asks whether to upload flight to %s, after flight is downloaded from external logger."
+msgstr "שואל האם להעלות את הטיסה ל-%s לאחר שהטיסה הורדה מלוגר חיצוני."
+
+#, no-c-format
+msgid "Altitude above mean sea level reported by the GPS. Tap to open the altitude panel. In simulation mode that panel can change this altitude."
+msgstr ""
+
+msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Hold Enter, or press it twice without moving, to choose a different InfoBox for that position."
+msgstr ""
+
+
+msgid "Point the camera at a task QR code"
+msgstr "כוון את המצלמה לקוד QR של משימה"
+
+msgid "No camera permission"
+msgstr "אין הרשאה למצלמה"
+
+msgid "No camera found"
+msgstr "לא נמצאה מצלמה"
+
+msgid "Cannot open the camera"
+msgstr "לא ניתן לפתוח את המצלמה"
+
+msgid "Cannot start the camera preview"
+msgstr "לא ניתן להפעיל את תצוגת המצלמה"
+
+msgid "Camera not usable"
+msgstr "לא ניתן להשתמש במצלמה"
+
+#, no-c-format
+msgid "Show the speed-to-fly as indicated airspeed."
+msgstr ""
+
+msgid "wrong email or password"
+msgstr "אימייל או סיסמה שגויים"
+
+msgid "the subscription is not active"
+msgstr "המנוי אינו פעיל"
+
+msgid "too many devices use this account"
+msgstr "יותר מדי מכשירים משתמשים בחשבון זה"
+
+msgid "login rejected:"
+msgstr "ההתחברות נדחתה:"
+
+msgid "Deactivate"
+msgstr ""
+
+msgid "Deactivate the current plane?"
+msgstr ""
+
+msgid "Enter three to five ASCII letters or digits. Leave the code empty to clear it."
+msgstr ""
+
+msgid "[DEL]"
+msgstr ""
+
+msgid "Spoken climb rate"
+msgstr ""
+
+msgid "While circling, speak the average climb of the last 30 seconds every 30 seconds: \"one point five\"."
+msgstr ""
+
+msgid "Trail fade"
+msgstr ""
+
+msgid "Fades the snail trail with its age, a step every minute, so its most recent part stands out."
+msgstr ""
+
+msgid "The whole trail is drawn at full strength."
+msgstr ""
+
+msgid "In circling mode, the trail fades with its age, so the last circles stand out."
+msgstr ""
+
+msgid "Always"
+msgstr ""
+
+msgid "The trail fades with its age, also in cruise."
+msgstr ""
+
+msgid "Seek"
+msgstr ""
+
+msgid "Flight min"
+msgstr ""
+
+msgid "Position in the flight to jump to, in minutes since the recording started."
+msgstr ""
+
+msgid "Replay is not active."
+msgstr ""
+
+msgid "Could not seek replay."
+msgstr ""
+
+msgid "No further circling phase found."
+msgstr ""
+
+msgid "No further cruise phase found."
+msgstr ""
+
+msgid "+10'"
+msgstr ""
+
+msgid "Sim"
+msgstr ""
+
+#, no-c-format
+msgid "Public"
+msgstr "ציבורי"
+#, no-c-format
+msgid "Everybody can see the track."
+msgstr "כולם יכולים לראות את המסלול."
+#, no-c-format
+msgid "Friends only"
+msgstr "חברים בלבד"
+#, no-c-format
+msgid "Only your LiveTrack24 friends can see the track."
+msgstr "רק החברים שלך ב-LiveTrack24 יכולים לראות את המסלול."
+#, no-c-format
+msgid "Private"
+msgstr "פרטי"
+#, no-c-format
+msgid "Only you can see the track."
+msgstr "רק אתה יכול לראות את המסלול."
+msgid "Your LiveTrack24 account.  Without an account, no position is sent."
+msgstr "החשבון שלך ב-LiveTrack24. בלי חשבון לא נשלח מיקום."
+msgid "Who can see your track on LiveTrack24."
+msgstr "מי יכול לראות את המסלול שלך ב-LiveTrack24."
+msgid "Everything OK"
+msgstr ""
+msgid "Need retrieve"
+msgstr ""
+msgid "HELP needed"
+msgstr ""
+msgid "HELP needed, maybe something broken"
+msgstr ""
+msgid "HELP, SERIOUS INJURY"
+msgstr ""
+msgid "How did the flight end?"
+msgstr ""
+msgid "Ask for the end-of-flight status"
+msgstr ""
+msgid "After landing, ask how the flight ended and report the answer to LiveTrack24 (as the LiveTracker24 trackers do with their buttons).  When disabled, \"Everything OK\" is reported without asking."
+msgstr ""
+#, c-format
+msgid "When XCSoar starts, download the task declared on %s and set it as the active task. The task file stored on this device is kept."
+msgstr ""
+
+#, c-format
+msgid "Downloaded the task declared on %s."
+msgstr ""
+
+#, c-format
+msgid "Downloaded task \"%s\" declared on %s."
+msgstr ""
+
+msgid "Auto declare"
+msgstr ""
+
+msgid "When XCSoar starts, declare the active task to each logger once that logger is connected and has a GPS fix. XCSoar waits until a Download Declaration has finished."
+msgstr ""
+msgid "Could not activate the downloaded task."
 msgstr ""

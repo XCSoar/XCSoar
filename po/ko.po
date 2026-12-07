@@ -410,10 +410,6 @@ msgstr "로거파일이 없음."
 msgid "Failed to download flight."
 msgstr "비행 파일 다운로드 실패."
 
-#. ask whether this IGC should be uploaded to WeGlide
-msgid "Do you want to upload this flight to WeGlide?"
-msgstr "이 비행기록을 WeGlide에 올리겠습니까?"
-
 msgid "Do you want to download another flight?"
 msgstr "다른 비행을 다운로드합니까?"
 
@@ -1127,10 +1123,6 @@ msgstr "정보창 설정"
 #, no-c-format
 msgid "Pages"
 msgstr "페이지"
-
-#, no-c-format
-msgid "WeGlide"
-msgstr "글라이더"
 
 #, no-c-format
 msgid "Weather"
@@ -3643,9 +3635,10 @@ msgid "Circling zoom"
 msgstr "써클링 확대/축소"
 
 msgid ""
-"If enabled, then the map will zoom in automatically when entering circling "
-"mode and zoom out automatically when leaving circling mode."
-msgstr "써클링할때, 지도가 자동으로 확대/축소된다."
+"In a climb the map follows the turn being flown. Zooming by hand holds "
+"until the climb ends. Cruise and final glide show two minutes at minimum "
+"speed."
+msgstr ""
 
 msgid "Map shift reference"
 msgstr "지도 중심 보정"
@@ -4370,6 +4363,10 @@ msgid "Imhof Atlas"
 msgstr "임호프 아틀라스"
 
 #, no-c-format
+msgid "Imhof Atlas lite"
+msgstr "임호프 아틀라스 라이트"
+
+#, no-c-format
 msgid "ICAO"
 msgstr "ICAO"
 
@@ -4713,11 +4710,6 @@ msgstr ""
 
 msgid "Automatic Upload"
 msgstr "자동 업로드"
-
-msgid ""
-"Asks whether to upload flight to Weglide, after flight is downloaded from "
-"external logger."
-msgstr "외부 로거로부터 비행을 다운로드한 후 Weglide에 업로드 여부를 묻습니다."
 
 msgid "Take this from your WeGlide Profile. Or set to 0 if not used."
 msgstr "WeGlide 프로필에서 가져온다. 사용하지 않을 경우 0으로 설정한다."
@@ -5303,11 +5295,17 @@ msgstr "이 기기에서 사용할 수 없는 기능."
 msgid "Maximum start speed exceeded"
 msgstr "최대스타트속도에 도달"
 
-msgid "In sector, arm advance when ready"
-msgstr "섹터 내, 활동준비"
+msgid "In area, arm turn when ready"
+msgstr "구역 내, 준비되면 턴포인트 활성화"
+
+msgid "Area reached, arm turn when ready"
+msgstr "구역 도달, 준비되면 턴포인트 활성화"
+
+msgid "In start area, arm start when ready"
+msgstr "스타트 구역 내, 준비되면 스타트 활성화"
 
 msgid "Arm"
-msgstr "활동준비"
+msgstr "활성화"
 
 msgid "Dismiss"
 msgstr "무시"
@@ -5395,15 +5393,6 @@ msgstr "고도(GPS)"
 #, no-c-format
 msgid "Alt GPS"
 msgstr "GPS고도"
-
-#, no-c-format
-msgid ""
-"Altitude above mean sea level reported by the GPS. (Touch-screen/PC only) In "
-"simulation mode, this value is adjustable with the up/down arrow keys; the "
-"right/left arrow keys cause the glider to turn."
-msgstr ""
-"해수면부터 기체위치의 GPS 고도를 표시한다. \n"
-"시뮬레이션 모드에서는 위 아래로 고도 설정, 좌우로 기체회전을 설정 할 수 있다."
 
 #, no-c-format
 msgid "Height AGL"
@@ -5547,7 +5536,9 @@ msgstr "맥크레디"
 #, no-c-format
 msgid ""
 "Current MacCready setting and mode (manual or auto). The comment shows the "
-"MacCready speed-to-fly. At MacCready 0, with a task or Goto active, that "
+"MacCready speed-to-fly, labelled TAS (true airspeed). Setup can "
+"show it as indicated airspeed, labelled IAS. At MacCready 0, "
+"with a task or Goto active, that "
 "speed is adjusted for wind toward the waypoint and need not match the "
 "polar's still-air best glide. With MacCready above 0, wind is not used. "
 "(Touch-screen/PC only) When this InfoBox is active, use the up/down cursor "
@@ -8371,9 +8362,6 @@ msgid ""
 "settings."
 msgstr "WeGlide nije konfiguriran. 설정te ID pilota i datum rođenja u 설정."
 
-msgid "Only .igc files can be uploaded to WeGlide."
-msgstr "Na WeGlide se mogu prenijeti samo .igc 파일."
-
 #, c-format
 msgid "Uploaded %u file(s)"
 msgstr "Preneseno %u 파일"
@@ -10031,13 +10019,6 @@ msgid "Spd"
 msgstr "Spd"
 
 #, c-format
-msgid "REPLAY %.0fx "
-msgstr "REPLAY %.0fx "
-
-msgid "REPLAY "
-msgstr "REPLAY "
-
-#, c-format
 msgid "%s is not available in this build."
 msgstr "%s nije 사용 가능 u ovoj verziji."
 
@@ -10249,7 +10230,7 @@ msgctxt "Setting"
 msgid "SkySight Email"
 msgstr "SkySight 이메일"
 
-msgid "The e-mail address you use to sign in to skysight.io."
+msgid "The email address you use to sign in to skysight.io."
 msgstr "skysight.io 로그인에 사용하는 이메일 주소입니다."
 
 #, no-c-format
@@ -12414,11 +12395,6 @@ msgstr "기타"
 msgid "Drag an InfoBox onto another one to exchange the two.  Hold an InfoBox and lift to choose a different InfoBox for that position."
 msgstr "정보창을 다른 정보창 위로 끌면 둘이 바뀝니다. 정보창을 길게 눌러 들면 그 자리의 다른 정보창을 고릅니다."
 
-msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Pressing Enter twice without moving an InfoBox chooses a different InfoBox for that position."
-msgstr ""
-"Enter로 선택한 정보창을 집어 커서 키로 옮기고, Enter를 다시 눌러 놓습니다. 움직이지 않고 Enter를 두 번 누르면 그 자"
-"리의 다른 정보창을 고릅니다."
-
 msgid "Arrange InfoBoxes"
 msgstr "정보창 배치"
 
@@ -12467,4 +12443,225 @@ msgid "At startup, download a newer copy of each file already on this device. Th
 msgstr ""
 
 msgid "Data files have been updated"
+msgstr ""
+
+msgid "No current contest entry."
+msgstr ""
+
+
+msgid "Sign-in was denied."
+msgstr ""
+
+msgid "Unfinished flight detected. Restore flight settings?"
+msgstr ""
+
+msgid "Sharing is not available."
+msgstr ""
+
+#, no-c-format
+msgctxt "Button"
+msgid "Share"
+msgstr ""
+
+msgid "Source"
+msgstr ""
+
+msgid "Starts"
+msgstr ""
+
+msgid "undefined"
+msgstr ""
+
+msgid "Ends"
+msgstr ""
+
+msgid "active"
+msgstr ""
+
+msgid "inactive"
+msgstr ""
+
+msgid ", dismissed"
+msgstr ""
+
+msgid ", enabled"
+msgstr ""
+
+#, c-format
+msgid "Do you want to upload this flight to %s?"
+msgstr "이 비행기록을 %s에 올리겠습니까?"
+
+#, c-format
+msgid "Only .igc files can be uploaded to %s."
+msgstr "Na %s se mogu prenijeti samo .igc 파일."
+
+#, c-format
+msgid "Sign in from Services, %s."
+msgstr ""
+
+#, c-format
+msgid "Asks whether to upload flight to %s, after flight is downloaded from external logger."
+msgstr "외부 로거로부터 비행을 다운로드한 후 %s에 업로드 여부를 묻습니다."
+
+#, no-c-format
+msgid "Altitude above mean sea level reported by the GPS. Tap to open the altitude panel. In simulation mode that panel can change this altitude."
+msgstr ""
+
+msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Hold Enter, or press it twice without moving, to choose a different InfoBox for that position."
+msgstr ""
+
+
+msgid "Point the camera at a task QR code"
+msgstr "카메라를 과제 QR 코드에 맞추세요"
+
+msgid "No camera permission"
+msgstr "카메라 권한 없음"
+
+msgid "No camera found"
+msgstr "카메라를 찾을 수 없음"
+
+msgid "Cannot open the camera"
+msgstr "카메라를 열 수 없음"
+
+msgid "Cannot start the camera preview"
+msgstr "카메라 미리보기를 시작할 수 없음"
+
+msgid "Camera not usable"
+msgstr "카메라를 사용할 수 없음"
+
+#, no-c-format
+msgid "Show the speed-to-fly as indicated airspeed."
+msgstr ""
+
+msgid "wrong email or password"
+msgstr "이메일 또는 비밀번호가 잘못되었습니다"
+
+msgid "the subscription is not active"
+msgstr "구독이 활성화되어 있지 않습니다"
+
+msgid "too many devices use this account"
+msgstr "너무 많은 기기가 이 계정을 사용하고 있습니다"
+
+msgid "login rejected:"
+msgstr "로그인 거부됨:"
+
+msgid "Deactivate"
+msgstr ""
+
+msgid "Deactivate the current plane?"
+msgstr ""
+
+msgid "Enter three to five ASCII letters or digits. Leave the code empty to clear it."
+msgstr ""
+
+msgid "[DEL]"
+msgstr ""
+
+msgid "Spoken climb rate"
+msgstr ""
+
+msgid "While circling, speak the average climb of the last 30 seconds every 30 seconds: \"one point five\"."
+msgstr ""
+
+msgid "Trail fade"
+msgstr ""
+
+msgid "Fades the snail trail with its age, a step every minute, so its most recent part stands out."
+msgstr ""
+
+msgid "The whole trail is drawn at full strength."
+msgstr ""
+
+msgid "In circling mode, the trail fades with its age, so the last circles stand out."
+msgstr ""
+
+msgid "Always"
+msgstr ""
+
+msgid "The trail fades with its age, also in cruise."
+msgstr ""
+
+msgid "Seek"
+msgstr ""
+
+msgid "Flight min"
+msgstr ""
+
+msgid "Position in the flight to jump to, in minutes since the recording started."
+msgstr ""
+
+msgid "Replay is not active."
+msgstr ""
+
+msgid "Could not seek replay."
+msgstr ""
+
+msgid "No further circling phase found."
+msgstr ""
+
+msgid "No further cruise phase found."
+msgstr ""
+
+msgid "+10'"
+msgstr ""
+
+msgid "Sim"
+msgstr ""
+
+#, no-c-format
+msgid "Public"
+msgstr "공개"
+#, no-c-format
+msgid "Everybody can see the track."
+msgstr "모든 사람이 항적을 볼 수 있습니다."
+#, no-c-format
+msgid "Friends only"
+msgstr "친구만"
+#, no-c-format
+msgid "Only your LiveTrack24 friends can see the track."
+msgstr "LiveTrack24 친구만 항적을 볼 수 있습니다."
+#, no-c-format
+msgid "Private"
+msgstr "비공개"
+#, no-c-format
+msgid "Only you can see the track."
+msgstr "나만 항적을 볼 수 있습니다."
+msgid "Your LiveTrack24 account.  Without an account, no position is sent."
+msgstr "LiveTrack24 계정입니다. 계정이 없으면 위치가 전송되지 않습니다."
+msgid "Who can see your track on LiveTrack24."
+msgstr "LiveTrack24에서 항적을 볼 수 있는 사람."
+msgid "Everything OK"
+msgstr ""
+msgid "Need retrieve"
+msgstr ""
+msgid "HELP needed"
+msgstr ""
+msgid "HELP needed, maybe something broken"
+msgstr ""
+msgid "HELP, SERIOUS INJURY"
+msgstr ""
+msgid "How did the flight end?"
+msgstr ""
+msgid "Ask for the end-of-flight status"
+msgstr ""
+msgid "After landing, ask how the flight ended and report the answer to LiveTrack24 (as the LiveTracker24 trackers do with their buttons).  When disabled, \"Everything OK\" is reported without asking."
+msgstr ""
+#, c-format
+msgid "When XCSoar starts, download the task declared on %s and set it as the active task. The task file stored on this device is kept."
+msgstr ""
+
+#, c-format
+msgid "Downloaded the task declared on %s."
+msgstr ""
+
+#, c-format
+msgid "Downloaded task \"%s\" declared on %s."
+msgstr ""
+
+msgid "Auto declare"
+msgstr ""
+
+msgid "When XCSoar starts, declare the active task to each logger once that logger is connected and has a GPS fix. XCSoar waits until a Download Declaration has finished."
+msgstr ""
+msgid "Could not activate the downloaded task."
 msgstr ""

@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xcsoar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-18 20:54+0200\n"
+"POT-Creation-Date: 2026-10-31 13:57+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -444,8 +444,8 @@ msgstr ""
 msgid "Failed to download flight."
 msgstr ""
 
-#. ask whether this IGC should be uploaded to WeGlide
-msgid "Do you want to upload this flight to WeGlide?"
+#, c-format
+msgid "Do you want to upload this flight to %s?"
 msgstr ""
 
 msgid "Do you want to download another flight?"
@@ -1141,7 +1141,30 @@ msgid "Your Position"
 msgstr ""
 
 #, no-c-format
+msgctxt "Observation"
+msgid "XCSoar"
+msgstr ""
+
+#, no-c-format
+msgctxt "Observation"
+msgid "Cloud"
+msgstr ""
+
+#, no-c-format
+msgctxt "Observation"
+msgid "SkyLines"
+msgstr ""
+
+#, no-c-format
+msgid "Thermal Information Map"
+msgstr ""
+
+#, no-c-format
 msgid "Thermal"
+msgstr ""
+
+#, c-format
+msgid "%s ago"
 msgstr ""
 
 msgid "Avg. lift"
@@ -2476,6 +2499,12 @@ msgstr ""
 msgid "Loading Terrain File..."
 msgstr ""
 
+msgid "Unfinished flight detected. Restore flight settings?"
+msgstr ""
+
+msgid "Flight"
+msgstr ""
+
 msgid "Initialising"
 msgstr ""
 
@@ -2577,10 +2606,6 @@ msgstr ""
 
 #, no-c-format
 msgid "Pages"
-msgstr ""
-
-#, no-c-format
-msgid "WeGlide"
 msgstr ""
 
 #. Important: all pages after Units in this list must not have data fields that are
@@ -2769,14 +2794,33 @@ msgid ""
 "Failed %u."
 msgstr ""
 
-msgid "WeGlide is not configured. Please set your pilot ID and birthdate in the settings."
+#, c-format
+msgid "Only .igc files can be uploaded to %s."
 msgstr ""
 
-msgid "Only .igc files can be uploaded to WeGlide."
+#, c-format
+msgid "Sign in from Services, %s."
+msgstr ""
+
+msgid "Download"
+msgstr ""
+
+msgid "No current contest entry."
+msgstr ""
+
+msgid "WeGlide is not configured. Please set your pilot ID and birthdate in the settings."
 msgstr ""
 
 #, c-format
 msgid "Uploaded %u file(s)"
+msgstr ""
+
+msgid "Sharing is not available."
+msgstr ""
+
+#, no-c-format
+msgctxt "Button"
+msgid "Share"
 msgstr ""
 
 #, no-c-format
@@ -3270,7 +3314,7 @@ msgstr ""
 msgid "Whether you use a K6Bt to connect the device."
 msgstr ""
 
-#, c-format
+#, no-c-format
 msgid "XCSoar uses the first device that supplies each value (device A before B, and so on). Bold flags are the values XCSoar is using from this device. Flags that are not bold mean an earlier device already supplies the same data. Baro is height with the current QNH; QNE is pressure altitude; Alt IGC is the altitude the logger writes. QNE and Pressure are the same ambient pressure, so only the earlier of those two is bold. Bad GPS and a battery below 10% are shown in red on a colour display, and in bold on e-paper."
 msgstr ""
 
@@ -3887,6 +3931,13 @@ msgstr ""
 msgid "Failed to update airspace clearance"
 msgstr ""
 
+msgid "Source"
+msgstr ""
+
+#, no-c-format
+msgid "Time"
+msgstr ""
+
 msgid "Map elements at this location"
 msgstr ""
 
@@ -3930,6 +3981,27 @@ msgid ""
 msgstr ""
 
 msgid "[Invalid text]"
+msgstr ""
+
+msgid "Starts"
+msgstr ""
+
+msgid "undefined"
+msgstr ""
+
+msgid "Ends"
+msgstr ""
+
+msgid "active"
+msgstr ""
+
+msgid "inactive"
+msgstr ""
+
+msgid ", dismissed"
+msgstr ""
+
+msgid ", enabled"
 msgstr ""
 
 msgid "Squawk code"
@@ -4214,6 +4286,24 @@ msgstr ""
 msgid "Determines whether the snail trail is drifted with the wind when displayed in circling mode at near map scales. Switched Off, the snail trail stays uncompensated for wind drift. In circling this also applies to the projected track curve: On keeps it relative to the air mass; Off includes wind."
 msgstr ""
 
+msgid "Trail fade"
+msgstr ""
+
+msgid "Fades the snail trail with its age, a step every minute, so its most recent part stands out."
+msgstr ""
+
+msgid "The whole trail is drawn at full strength."
+msgstr ""
+
+msgid "In circling mode, the trail fades with its age, so the last circles stand out."
+msgstr ""
+
+msgid "Always"
+msgstr ""
+
+msgid "The trail fades with its age, also in cruise."
+msgstr ""
+
 #, no-c-format
 msgctxt "Wind source"
 msgid "Source"
@@ -4323,10 +4413,6 @@ msgstr ""
 
 #, no-c-format
 msgid "Layout"
-msgstr ""
-
-#, no-c-format
-msgid "Thermal Information Map"
 msgstr ""
 
 #. Before Units: audio vario deadband uses vertical-speed units.
@@ -4670,9 +4756,6 @@ msgstr ""
 msgid "WeGlide Aircraft"
 msgstr ""
 
-msgid "Download"
-msgstr ""
-
 msgid "Select WeGlide Type"
 msgstr ""
 
@@ -4755,9 +4838,6 @@ msgid "WiFi"
 msgstr ""
 
 msgid "Switch InfoBox"
-msgstr ""
-
-msgid "Flight"
 msgstr ""
 
 msgid "Name of file to replay. May be an IGC file (.igc) or a raw NMEA log file (.nmea). Leave blank to run the demo."
@@ -6181,7 +6261,7 @@ msgstr ""
 msgid "Circling zoom"
 msgstr ""
 
-msgid "If enabled, then the map will zoom in automatically when entering circling mode and zoom out automatically when leaving circling mode."
+msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide show two minutes at minimum speed."
 msgstr ""
 
 msgid "Map shift reference"
@@ -6442,7 +6522,7 @@ msgctxt "Setting"
 msgid "SkySight Email"
 msgstr ""
 
-msgid "The e-mail address you use to sign in to skysight.io."
+msgid "The email address you use to sign in to skysight.io."
 msgstr ""
 
 #, no-c-format
@@ -6721,6 +6801,14 @@ msgid "User repositories"
 msgstr ""
 
 msgid "List of additional user repository URIs, separated by '|' character."
+msgstr ""
+
+#, no-c-format
+msgctxt "Setting"
+msgid "Auto update"
+msgstr ""
+
+msgid "At startup, download a newer copy of each file already on this device. The progress bar shows the download."
 msgstr ""
 
 #, no-c-format
@@ -7140,6 +7228,10 @@ msgstr ""
 
 #, no-c-format
 msgid "Imhof Atlas"
+msgstr ""
+
+#, no-c-format
+msgid "Imhof Atlas lite"
 msgstr ""
 
 #, no-c-format
@@ -7645,10 +7737,11 @@ msgstr ""
 msgid "Allow download of declared tasks from Weglide in the Task Manager."
 msgstr ""
 
-msgid "Automatic Upload"
+#, c-format
+msgid "Asks whether to upload flight to %s, after flight is downloaded from external logger."
 msgstr ""
 
-msgid "Asks whether to upload flight to Weglide, after flight is downloaded from external logger."
+msgid "Automatic Upload"
 msgstr ""
 
 msgid "Take this from your WeGlide Profile. Or set to 0 if not used."
@@ -7957,11 +8050,6 @@ msgid "Modified"
 msgstr ""
 
 msgid "Local date and time of the selected RASP file."
-msgstr ""
-
-#, no-c-format
-msgctxt "Setting"
-msgid "Auto update"
 msgstr ""
 
 msgid "Automatically download a newer RASP file when the configured forecast is missing or out of date."
@@ -8298,6 +8386,12 @@ msgstr ""
 msgid "Emulate the sound of an electronic vario."
 msgstr ""
 
+msgid "Spoken climb rate"
+msgstr ""
+
+msgid "While circling, speak the average climb of the last 30 seconds every 30 seconds: \"one point five\"."
+msgstr ""
+
 msgid "Vario Volume"
 msgstr ""
 
@@ -8346,6 +8440,12 @@ msgid "Deadband max. lift"
 msgstr ""
 
 msgid "Above this lift threshold the vario will start to play sounds if the 'Deadband' feature is enabled."
+msgstr ""
+
+msgid "Open"
+msgstr ""
+
+msgid "Sign-in was denied."
 msgstr ""
 
 #, no-c-format
@@ -8611,7 +8711,13 @@ msgstr ""
 msgid "Maximum start speed exceeded"
 msgstr ""
 
-msgid "In sector, arm advance when ready"
+msgid "In area, arm turn when ready"
+msgstr ""
+
+msgid "Area reached, arm turn when ready"
+msgstr ""
+
+msgid "In start area, arm start when ready"
 msgstr ""
 
 msgid "Arm"
@@ -8798,6 +8904,9 @@ msgid "Show only the files whose name or description contains this text."
 msgstr ""
 
 msgid "No file matches the filter."
+msgstr ""
+
+msgid "Data files have been updated"
 msgstr ""
 
 msgid "No METAR available"
@@ -9064,7 +9173,7 @@ msgid "Alt GPS"
 msgstr ""
 
 #, no-c-format
-msgid "Altitude above mean sea level reported by the GPS. (Touch-screen/PC only) In simulation mode, this value is adjustable with the up/down arrow keys; the right/left arrow keys cause the glider to turn."
+msgid "Altitude above mean sea level reported by the GPS. Tap to open the altitude panel. In simulation mode that panel can change this altitude."
 msgstr ""
 
 #, no-c-format
@@ -9176,7 +9285,7 @@ msgid "MacCready setting"
 msgstr ""
 
 #, no-c-format
-msgid "Current MacCready setting and mode (manual or auto). The comment shows the MacCready speed-to-fly. At MacCready 0, with a task or Goto active, that speed is adjusted for wind toward the waypoint and need not match the polar's still-air best glide. With MacCready above 0, wind is not used. (Touch-screen/PC only) When this InfoBox is active, use the up/down cursor keys to adjust the MacCready setting."
+msgid "Current MacCready setting and mode (manual or auto). The comment shows the MacCready speed-to-fly, labelled TAS (true airspeed). Setup can show it as indicated airspeed, labelled IAS. At MacCready 0, with a task or Goto active, that speed is adjusted for wind toward the waypoint and need not match the polar's still-air best glide. With MacCready above 0, wind is not used. (Touch-screen/PC only) When this InfoBox is active, use the up/down cursor keys to adjust the MacCready setting."
 msgstr ""
 
 #, no-c-format
@@ -10574,10 +10683,6 @@ msgid "Wind and weather"
 msgstr ""
 
 #, no-c-format
-msgid "Time"
-msgstr ""
-
-#, no-c-format
 msgid "Airspace and team"
 msgstr ""
 
@@ -10653,9 +10758,6 @@ msgstr ""
 msgid "Waiting"
 msgstr ""
 
-msgid "Open"
-msgstr ""
-
 msgid "Closed"
 msgstr ""
 
@@ -10706,7 +10808,7 @@ msgstr ""
 msgid "Drag an InfoBox onto another one to exchange the two.  Hold an InfoBox and lift to choose a different InfoBox for that position."
 msgstr ""
 
-msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Pressing Enter twice without moving an InfoBox chooses a different InfoBox for that position."
+msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Hold Enter, or press it twice without moving, to choose a different InfoBox for that position."
 msgstr ""
 
 msgid "Arrange InfoBoxes"
@@ -10752,13 +10854,6 @@ msgid "GPS not connected"
 msgstr ""
 
 msgid "GPS waiting for fix"
-msgstr ""
-
-#, c-format
-msgid "REPLAY %.0fx "
-msgstr ""
-
-msgid "REPLAY "
 msgstr ""
 
 msgid "Expect early task arrival"
@@ -11424,27 +11519,173 @@ msgid ""
 "InfoBoxes"
 msgstr ""
 
-#, no-c-format
-msgctxt "Observation"
-msgid "XCSoar"
+msgid "Point the camera at a task QR code"
+msgstr ""
+
+msgid "No camera permission"
+msgstr ""
+
+msgid "No camera found"
+msgstr ""
+
+msgid "Cannot open the camera"
+msgstr ""
+
+msgid "Cannot start the camera preview"
+msgstr ""
+
+msgid "Camera not usable"
 msgstr ""
 
 #, no-c-format
-msgctxt "Observation"
-msgid "Cloud"
+msgid "Show the speed-to-fly as indicated airspeed."
+msgstr ""
+
+msgid "wrong email or password"
+msgstr ""
+
+msgid "the subscription is not active"
+msgstr ""
+
+msgid "too many devices use this account"
+msgstr ""
+
+msgid "login rejected:"
+msgstr ""
+
+#: src/Dialogs/Device/ManageACDDialog.cpp
+msgid "Primary volume"
+msgstr ""
+
+#: src/Dialogs/Device/ManageACDDialog.cpp
+msgid "Secondary volume"
+msgstr ""
+
+#: src/Dialogs/Device/ManageACDDialog.cpp
+msgid "Dual watch"
+msgstr ""
+
+#: src/Dialogs/Device/ManageACDDialog.cpp
+msgid "Squelch"
+msgstr ""
+
+#: src/Dialogs/Device/ManageACDDialog.cpp
+msgid "Squelch off"
+msgstr ""
+
+#: src/Dialogs/Device/ManageACDDialog.cpp
+msgid "Intercom 1 volume"
+msgstr ""
+
+#: src/Dialogs/Device/ManageACDDialog.cpp
+msgid "Intercom 1 VOX"
+msgstr ""
+
+#: src/Dialogs/Device/ManageACDDialog.cpp
+msgid "Intercom 2 volume"
+msgstr ""
+
+#: src/Dialogs/Device/ManageACDDialog.cpp
+msgid "Intercom 2 VOX"
+msgstr ""
+
+#: src/Dialogs/Device/ManageACDDialog.cpp
+msgid "Auxiliary volume"
+msgstr ""
+
+msgid "Deactivate"
+msgstr ""
+
+msgid "Deactivate the current plane?"
+msgstr ""
+
+msgid "Enter three to five ASCII letters or digits. Leave the code empty to clear it."
+msgstr ""
+
+msgid "[DEL]"
+msgstr ""
+
+msgid "Seek"
+msgstr ""
+
+msgid "Flight min"
+msgstr ""
+
+msgid "Position in the flight to jump to, in minutes since the recording started."
+msgstr ""
+
+msgid "Replay is not active."
+msgstr ""
+
+msgid "Could not seek replay."
+msgstr ""
+
+msgid "No further circling phase found."
+msgstr ""
+
+msgid "No further cruise phase found."
+msgstr ""
+
+msgid "+10'"
+msgstr ""
+
+msgid "Sim"
 msgstr ""
 
 #, no-c-format
-msgctxt "Observation"
-msgid "SkyLines"
+msgid "Public"
+msgstr ""
+#, no-c-format
+msgid "Everybody can see the track."
+msgstr ""
+#, no-c-format
+msgid "Friends only"
+msgstr ""
+#, no-c-format
+msgid "Only your LiveTrack24 friends can see the track."
+msgstr ""
+#, no-c-format
+msgid "Private"
+msgstr ""
+#, no-c-format
+msgid "Only you can see the track."
+msgstr ""
+msgid "Your LiveTrack24 account.  Without an account, no position is sent."
+msgstr ""
+msgid "Who can see your track on LiveTrack24."
+msgstr ""
+msgid "Everything OK"
+msgstr ""
+msgid "Need retrieve"
+msgstr ""
+msgid "HELP needed"
+msgstr ""
+msgid "HELP needed, maybe something broken"
+msgstr ""
+msgid "HELP, SERIOUS INJURY"
+msgstr ""
+msgid "How did the flight end?"
+msgstr ""
+msgid "Ask for the end-of-flight status"
+msgstr ""
+msgid "After landing, ask how the flight ended and report the answer to LiveTrack24 (as the LiveTracker24 trackers do with their buttons).  When disabled, \"Everything OK\" is reported without asking."
+msgstr ""
+#, c-format
+msgid "When XCSoar starts, download the task declared on %s and set it as the active task. The task file stored on this device is kept."
 msgstr ""
 
 #, c-format
-msgid "%s ago"
+msgid "Downloaded the task declared on %s."
 msgstr ""
 
-msgid "At startup, download a newer copy of each file already on this device. The progress bar shows the download."
+#, c-format
+msgid "Downloaded task \"%s\" declared on %s."
 msgstr ""
 
-msgid "Data files have been updated"
+msgid "Auto declare"
+msgstr ""
+
+msgid "When XCSoar starts, declare the active task to each logger once that logger is connected and has a GPS fix. XCSoar waits until a Download Declaration has finished."
+msgstr ""
+msgid "Could not activate the downloaded task."
 msgstr ""

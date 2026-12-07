@@ -4,6 +4,11 @@
 package org.xcsoar;
 
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.Locale;
 import android.util.Log;
 import android.util.DisplayMetrics;
 import android.app.Activity;
@@ -19,8 +24,13 @@ import android.view.Window;
 import android.view.WindowInsets;
 import android.os.Build;
 import android.os.Handler;
+import android.os.Looper;
+import android.widget.Toast;
 import android.net.Uri;
+import android.database.Cursor;
+import android.provider.OpenableColumns;
 import android.content.Intent;
+import android.content.ClipData;
 import android.content.Context;
 import android.content.res.Resources;
 import android.content.res.Configuration;
@@ -28,6 +38,10 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.provider.Settings;
 import android.webkit.MimeTypeMap;
+
+import java.util.ArrayList;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 class EGLException extends Exception {
   private static final long serialVersionUID = 5928634879321047581L;
@@ -457,6 +471,9 @@ class NativeView extends SurfaceView
          Simulator mode the service is not needed. */
 
       try {
+        if (context instanceof Activity)
+          applyLaunchIntent((Activity)context, true);
+
         runNative(context, permissionManager,
                   r.width(), r.height(),
                   metrics.widthPixels, metrics.heightPixels,
@@ -483,6 +500,130 @@ class NativeView extends SurfaceView
 
   static native void initNative();
   static native void deinitNative();
+
+  /**
+   * Select Fly or Simulator before the startup prompt.
+   * {@code mode} is {@code "fly"} or {@code "simulator"}.
+   */
+  static native void setStartupMode(String mode);
+  static native void setReplayFile(String path);
+
+  /** One copy at a time. A newer open drops a copy still running. */
+  private static final ExecutorService replayCopy =
+    Executors.newSingleThreadExecutor();
+  private static int replayGeneration;
+
+  /**
+   * Apply a launcher shortcut or an opened IGC file.
+   *
+   * @param coldStart true before native startup. A running XCSoar
+   * ignores the Fly or Simulator extra. An IGC opened then is copied
+   * off the main thread and still selects simulator mode.
+   */
+  static void applyLaunchIntent(Activity activity, boolean coldStart) {
+    Intent intent = activity.getIntent();
+    if (intent == null)
+      return;
+
+    if (Intent.ACTION_VIEW.equals(intent.getAction())) {
+      Uri data = intent.getData();
+      if (data != null && isIgc(activity, intent, data)) {
+        /* Same choice as the Simulator launcher shortcut. */
+        setStartupMode("simulator");
+        if (coldStart) {
+          String path = replayPath(activity, data);
+          if (path != null)
+            setReplayFile(path);
+        } else
+          copyReplayAsync(activity, data);
+        return;
+      }
+    }
+
+    if (!coldStart)
+      return;
+
+    /* org.xcsoar.startup=simulator|fly, same as -simulator / -fly. */
+    String startup = intent.getStringExtra("org.xcsoar.startup");
+    if (startup != null && !startup.isEmpty())
+      setStartupMode(startup);
+  }
+
+  private static void copyReplayAsync(Activity activity, Uri uri) {
+    final int generation = ++replayGeneration;
+    final Context app = activity.getApplicationContext();
+    Toast.makeText(activity, R.string.opening_igc,
+                   Toast.LENGTH_SHORT).show();
+    replayCopy.execute(() -> {
+      String path = replayPath(app, uri);
+      if (generation != replayGeneration)
+        return;
+
+      if (path != null) {
+        setReplayFile(path);
+        return;
+      }
+
+      new Handler(Looper.getMainLooper()).post(() ->
+        Toast.makeText(app, R.string.igc_open_failed,
+                       Toast.LENGTH_LONG).show());
+    });
+  }
+
+  private static boolean isIgc(Context context, Intent intent, Uri data) {
+    String type = intent.getType();
+    if (type != null) {
+      String lower = type.toLowerCase(Locale.US);
+      if (lower.equals("application/vnd.fai.igc") ||
+          lower.equals("application/x-igc"))
+        return true;
+    }
+
+    if (endsWithIgc(data.getPath()) || endsWithIgc(data.getLastPathSegment()))
+      return true;
+
+    /* MediaStore hands out content://media/.../id with
+       application/octet-stream. The filename is the display name. */
+    try (Cursor cursor = context.getContentResolver().query(
+           data, new String[] { OpenableColumns.DISPLAY_NAME },
+           null, null, null)) {
+      if (cursor != null && cursor.moveToFirst())
+        return endsWithIgc(cursor.getString(0));
+    } catch (RuntimeException e) {
+      return false;
+    }
+    return false;
+  }
+
+  private static boolean endsWithIgc(String value) {
+    return value != null && value.toLowerCase(Locale.US).endsWith(".igc");
+  }
+
+  /** A filesystem path, or a copy in the cache named {@code replay.igc}. */
+  private static String replayPath(Context context, Uri uri) {
+    if ("file".equals(uri.getScheme())) {
+      String path = uri.getPath();
+      if (path != null && new File(path).isFile())
+        return path;
+      return null;
+    }
+
+    File dest = new File(context.getCacheDir(), "replay.igc");
+    try (InputStream in = context.getContentResolver().openInputStream(uri);
+         OutputStream out = new FileOutputStream(dest)) {
+      if (in == null)
+        return null;
+
+      byte[] buffer = new byte[8192];
+      int n;
+      while ((n = in.read(buffer)) > 0)
+        out.write(buffer, 0, n);
+    } catch (IOException e) {
+      Log.e("XCSoar", "IGC copy failed", e);
+      return null;
+    }
+    return dest.getAbsolutePath();
+  }
 
   /**
    * Show a native permission disclosure dialog on the XCSoar UI
@@ -651,6 +792,62 @@ class NativeView extends SurfaceView
 
     Intent share = Intent.createChooser(send, null);
     getContext().startActivity(share);
+  }
+
+  /**
+   * Share one or more files from the XCSoar data directory via the
+   * system share sheet (Quick Share / Nearby Share appear as targets).
+   *
+   * @param relativePaths paths relative to the data directory
+   *   (e.g. {@code "logs/foo.igc"}).
+   */
+  private void shareFiles(String[] relativePaths) {
+    if (relativePaths == null || relativePaths.length == 0)
+      return;
+
+    final String authority = getContext().getPackageName();
+    ArrayList<Uri> uris = new ArrayList<>(relativePaths.length);
+    for (String rel : relativePaths) {
+      if (rel == null || rel.isEmpty())
+        continue;
+
+      Uri uri = new Uri.Builder()
+        .scheme("content")
+        .authority(authority)
+        .encodedPath("/files/" + Uri.encode(rel, "/"))
+        .build();
+      uris.add(uri);
+    }
+
+    if (uris.isEmpty())
+      return;
+
+    try {
+      Intent send = new Intent();
+      if (uris.size() == 1) {
+        send.setAction(Intent.ACTION_SEND);
+        send.putExtra(Intent.EXTRA_STREAM, uris.get(0));
+        String mime = getContext().getContentResolver().getType(uris.get(0));
+        send.setType(mime != null ? mime : "application/octet-stream");
+      } else {
+        send.setAction(Intent.ACTION_SEND_MULTIPLE);
+        send.putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris);
+        send.setType("*/*");
+      }
+
+      ClipData clip = ClipData.newUri(getContext().getContentResolver(),
+                                      "XCSoar", uris.get(0));
+      for (int i = 1; i < uris.size(); ++i)
+        clip.addItem(new ClipData.Item(uris.get(i)));
+      send.setClipData(clip);
+      send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+
+      Intent share = Intent.createChooser(send, null);
+      share.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+      getContext().startActivity(share);
+    } catch (Exception e) {
+      Log.e(TAG, "shareFiles() error", e);
+    }
   }
 
   /**

@@ -304,7 +304,7 @@ IsShown(const GeoBitmap::TileData &tile, int layer,
   for (unsigned i = 0; i < slots.size(); ++i) {
     const auto &slot = slots[i];
     if (slot.IsUsed() && map->GetOverlay(i) == slot.overlay &&
-        EUMETView::IsSameTile(slot.tile, tile) && slot.layer == layer &&
+        slot.tile == tile && slot.layer == layer &&
         slot.frame_time == frame_time)
       return true;
   }
@@ -344,7 +344,7 @@ FindSlotFor(const GeoBitmap::TileData &tile) noexcept
 {
   for (unsigned i = 0; i < slots.size(); ++i)
     if (slots[i].IsUsed() && slots[i].layer == block_layer &&
-        EUMETView::IsSameTile(slots[i].tile, tile))
+        slots[i].tile == tile)
       return int(i);
 
   for (unsigned i = 0; i < slots.size(); ++i)
@@ -364,7 +364,7 @@ FindSlotFor(const GeoBitmap::TileData &tile) noexcept
     const bool wanted_here =
       std::any_of(wanted.begin(), wanted.end(),
                   [&slot](const auto &t){
-                    return EUMETView::IsSameTile(slot.tile, t);
+                    return slot.tile == t;
                   });
 
     if (!wanted_here && bounds.Overlaps(GeoBitmap::GetBounds(slot.tile))) {
@@ -380,7 +380,7 @@ FindSlotFor(const GeoBitmap::TileData &tile) noexcept
     if (slot.IsUsed() &&
         std::none_of(wanted.begin(), wanted.end(),
                      [&slot](const auto &t){
-                       return EUMETView::IsSameTile(slot.tile, t);
+                       return slot.tile == t;
                      })) {
       ReleaseSlot(i);
       return int(i);
@@ -584,7 +584,7 @@ SatelliteDownloadGlue::OnCompleteNotify() noexcept
        the block for the whole flight */
     if (const auto i = std::find_if(wanted.begin(), wanted.end(),
                                     [this](const auto &t){
-                                      return EUMETView::IsSameTile(t, tile);
+                                      return t == tile;
                                     });
         i != wanted.end())
       std::rotate(i, i + 1, wanted.end());
@@ -603,7 +603,7 @@ SatelliteDownloadGlue::OnCompleteNotify() noexcept
 
   if (std::none_of(wanted.begin(), wanted.end(),
                    [this](const auto &t){
-                     return EUMETView::IsSameTile(t, tile);
+                     return t == tile;
                    }))
     /* the block moved out from under this request: the aircraft
        crossed into another tile while it was in flight, the block was
@@ -750,7 +750,7 @@ EUMETView::ActivatePageOverlay(int layer_index) noexcept
      tile, or when a newer frame is due.  Everything is keyed on the
      tile grid, so a few kilometres of flight change nothing and the
      tiles already fetched stay on the map. */
-  if (layer_index != block_layer || !IsSameTile(base, block_base) ||
+  if (layer_index != block_layer || base != block_base ||
       !(frame_time == block_frame)) {
     block_layer = layer_index;
     block_base = base;

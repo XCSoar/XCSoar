@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright The XCSoar Project
 
+#include "Engine/Trace/DriftTerms.hpp"
 #include "Engine/Trace/Trace.hpp"
 #include "Engine/Trace/Vector.hpp"
 #include "Geo/GeoBounds.hpp"
@@ -175,13 +176,158 @@ TestCrossingLegKept() noexcept
   ok1(bounded.back().GetTime() == seconds{10});
 }
 
+static TracePoint
+MakePoint(unsigned time, unsigned drift_factor) noexcept
+{
+  return TracePoint(GeoPoint(Angle::Degrees(8), Angle::Degrees(47)),
+                    duration<unsigned>{time}, 1000, 0, drift_factor);
+}
+
+/* fixes unevenly spaced in time, each with another drift factor */
+static const TracePoint points[] = {
+  MakePoint(100, 256),
+  MakePoint(101, 200),
+  MakePoint(104, 128),
+  MakePoint(109, 64),
+};
+
+static TraceDriftTerms
+Terms(unsigned i) noexcept
+{
+  return TraceDriftTerms::FromTracePoint(points[i]);
+}
+
+static void
+TestFixes(TimeStamp now)
+{
+  for (unsigned i = 0; i < 4; ++i)
+    ok1(equals(Terms(i).At(now), points[i].CalculateDrift(now)));
+}
+
+static void
+TestLinear(TimeStamp now)
+{
+  const double u = 0.3;
+  const auto blend = Terms(1) * (1 - u) + Terms(2) * u;
+
+  ok1(equals(blend.At(now),
+             points[1].CalculateDrift(now) * (1 - u) +
+             points[2].CalculateDrift(now) * u));
+}
+
+static void
+TestCatmullRom(TimeStamp now)
+{
+  /* the uniform Catmull-Rom weights at t=0.25 */
+  static constexpr double c[] = {
+    -0.0703125, 0.8671875, 0.2265625, -0.0234375,
+  };
+
+  const auto blend = Terms(0) * c[0] + Terms(1) * c[1] +
+    Terms(2) * c[2] + Terms(3) * c[3];
+
+  double expected = 0;
+  for (unsigned i = 0; i < 4; ++i)
+    expected += points[i].CalculateDrift(now) * c[i];
+
+  ok1(equals(blend.At(now), expected));
+}
+
+/**
+ * A point half way between two fixes one second apart is half a
+ * second younger than the first; a time in whole seconds would give
+ * it the drift of the first fix.
+ */
+static void
+TestFraction()
+{
+  const TimeStamp now{FloatDuration{130}};
+  const TracePoint a = MakePoint(120, 256), b = MakePoint(121, 256);
+  const auto blend = TraceDriftTerms::FromTracePoint(a) * 0.5 +
+    TraceDriftTerms::FromTracePoint(b) * 0.5;
+
+  ok1(equals(a.CalculateDrift(now), 10));
+  ok1(equals(b.CalculateDrift(now), 9));
+  ok1(equals(blend.At(now), 9.5));
+}
+
+static void
+TestDrift()
+{
+  /* two times: the terms must hold for any "now" */
+  for (const double seconds : {110.5, 3600.25}) {
+    const TimeStamp now{FloatDuration{seconds}};
+    TestFixes(now);
+    TestLinear(now);
+    TestCatmullRom(now);
+  }
+
+  TestFraction();
+}
+
+static TracePoint
+MakeVarioPoint(unsigned time, double vario) noexcept
+{
+  return TracePoint(GeoPoint(Angle::Degrees(8), Angle::Degrees(48)),
+                    seconds{time}, 1000., vario, 0);
+}
+
+/**
+ * A trace of @p n readings of +2 m/s with @p lift readings of +8 m/s
+ * and @p sink readings of -6 m/s among them.
+ */
+static TracePointVector
+MakeSpikyVario(unsigned n, unsigned lift, unsigned sink) noexcept
+{
+  TracePointVector v;
+  for (unsigned i = 0; i < n; ++i)
+    v.push_back(MakeVarioPoint(i, i < lift ? 8.
+                               : i < lift + sink ? -6.
+                               : 2.));
+  return v;
+}
+
+/**
+ * The strongest 5 % of the lift and of the sink are left out, counted
+ * from the number of readings.
+ */
+static void
+TestVarioPercentiles() noexcept
+{
+  /* 20 readings: one spike each way is 5 % */
+  auto range = MakeSpikyVario(20, 1, 1).GetVarioPercentiles(0.05);
+  ok1(equals(range.first, 2));
+  ok1(equals(range.second, 2));
+
+  /* 100 readings: five spikes each way are 5 % */
+  range = MakeSpikyVario(100, 5, 5).GetVarioPercentiles(0.05);
+  ok1(equals(range.first, 2));
+  ok1(equals(range.second, 2));
+
+  /* one spike more each way than the 5 % reaches the ends */
+  range = MakeSpikyVario(100, 6, 6).GetVarioPercentiles(0.05);
+  ok1(equals(range.first, -6));
+  ok1(equals(range.second, 8));
+
+  /* too few readings to leave any out */
+  range = MakeSpikyVario(19, 1, 1).GetVarioPercentiles(0.05);
+  ok1(equals(range.first, -6));
+  ok1(equals(range.second, 8));
+
+  range = MakeSpikyVario(1, 0, 0).GetVarioPercentiles(0.05);
+  ok1(equals(range.first, 2));
+  ok1(equals(range.second, 2));
+}
+
 int
 main()
 {
-  plan_tests(9 + 7 + 4 + 5);
+  plan_tests(9 + 7 + 4 + 5 + 10 + 2 * 6 + 3);
   TestBoundsFirstQuery();
   TestCrossingLegKept();
   TestThinningKeepsLatestPoint();
   TestThinningAnchoredAtTip();
+  TestVarioPercentiles();
+  TestDrift();
   return exit_status();
 }

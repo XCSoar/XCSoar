@@ -204,7 +204,7 @@ IsShown(const GeoBitmap::TileData &tile,
 
   for (unsigned i = 0; i < slots.size(); ++i) {
     const auto &slot = slots[i];
-    if (!slot.IsUsed() || !OPERA::IsSameTile(slot.tile, tile) ||
+    if (!slot.IsUsed() || slot.tile != tile ||
         !(slot.frame_time == frame_time))
       continue;
 
@@ -231,7 +231,7 @@ IsWanted(const GeoBitmap::TileData &tile) noexcept
 {
   return std::any_of(wanted.begin(), wanted.end(),
                      [&tile](const auto &t){
-                       return OPERA::IsSameTile(tile, t);
+                       return tile == t;
                      });
 }
 
@@ -442,7 +442,7 @@ RadarDownloadGlue::OnCompleteNotify() noexcept
        the block for the whole flight */
     if (const auto i = std::find_if(wanted.begin(), wanted.end(),
                                     [this](const auto &t){
-                                      return OPERA::IsSameTile(t, tile);
+                                      return t == tile;
                                     });
         i != wanted.end())
       std::rotate(i, i + 1, wanted.end());
@@ -582,7 +582,7 @@ OPERA::ActivatePageOverlay() noexcept
      is due.  Everything is keyed on the tile grid, so a few
      kilometres of flight change nothing and the tiles already on the
      map stay there. */
-  if (!IsSameTile(base, block_base) || !(frame_time == block_frame)) {
+  if (base != block_base || !(frame_time == block_frame)) {
     block_base = base;
     block_frame = frame_time;
     wanted = CollectTiles(base);

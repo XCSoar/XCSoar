@@ -5,10 +5,12 @@
 #include "Device/Declaration.hpp"
 #include "Device/Driver.hpp"
 #include "Device/Driver/AirControlDisplay.hpp"
+#include "Device/Driver/AirControlDisplay/Internal.hpp"
 #include "Device/Driver/AltairPro.hpp"
 #include "Device/Driver/BlueFlyVario.hpp"
 #include "Device/Driver/BorgeltB50.hpp"
 #include "Device/Driver/CAI302.hpp"
+#include "Device/Driver/CAI302/Protocol.hpp"
 #include "Device/Driver/CProbe.hpp"
 #include "Device/Driver/Condor.hpp"
 #include "Device/Driver/Condor3Spectate.hpp"
@@ -29,6 +31,7 @@
 #include "Device/Driver/LX.hpp"
 #include "Device/Driver/LX/Internal.hpp"
 #include "Device/Driver/LX/LXNavDeclare.hpp"
+#include "Device/Driver/LX/LXNAVVario.hpp"
 #include "Device/Driver/LX/NanoFileTransfer.hpp"
 #include "Device/Driver/LX/NanoLogger.hpp"
 #include "Device/Driver/LX_Eos.hpp"
@@ -47,6 +50,7 @@
 #include "Device/Driver/Zander.hpp"
 #include "Device/Parser.hpp"
 #include "Device/Port/NullPort.hpp"
+#include "NMEA/Checksum.hpp"
 #include "DumpPort.hpp"
 #include "Device/Driver/LX/LXNAVPolarConversion.hpp"
 #include "Engine/GlideSolvers/GlidePolar.hpp"
@@ -70,12 +74,13 @@
 #include "Input/InputEvents.hpp"
 #include "Logger/Settings.hpp"
 #include "LocalPath.hpp"
+#include "Geo/Gravity.hpp"
+#include "NMEA/Checksum.hpp"
 #include "NMEA/Derived.hpp"
 #include "NMEA/GPSState.hpp"
 #include "NMEA/Info.hpp"
-#include "NMEA/MoreData.hpp"
-#include "NMEA/Checksum.hpp"
 #include "NMEA/InputLine.hpp"
+#include "NMEA/MoreData.hpp"
 #include "Operation/Operation.hpp"
 #include "Plane/Plane.hpp"
 #include "Protection.hpp"
@@ -97,8 +102,10 @@
 #include <chrono>
 #include <cstdio>
 #include <cstring>
+#include <future>
 #include <memory>
 #include <span>
+#include <thread>
 
 #ifdef _WIN32
 #include <process.h>
@@ -738,7 +745,8 @@ TestFLARMRangeParser()
  * A #DumpPort that also answers: Read() hands out a prepared reply,
  * and a read past its end times out like a silent device.
  */
-class ReplyPort final : public DumpPort {
+class ReplyPort : public DumpPort {
+protected:
   std::string reply;
 
 public:
@@ -762,6 +770,101 @@ static std::string
 MakeSentence(std::string_view body)
 {
   return fmt::format("${}*{:02X}\r\n", body, NMEAChecksum(body));
+}
+
+class DeclarationReplyPort final : public ReplyPort {
+public:
+  DeclarationReplyPort() : ReplyPort("") {}
+
+  std::size_t Write(std::span<const std::byte> src) override {
+    const auto before = GetLines().size();
+    const auto written = DumpPort::Write(src);
+    if (GetLines().size() == before)
+      return written;
+
+    const std::string_view line = GetLines().back();
+    if (line.starts_with("$PFLAC,S,")) {
+      std::string body{line.substr(1, line.find('*') - 1)};
+      body[6] = 'A';
+      reply += MakeSentence(body);
+    } else if (line.starts_with("$PDVSC,S,")) {
+      const auto property = line.substr(9, line.find(',', 9) - 9);
+      reply += MakeSentence(fmt::format("PDVSC,A,{},2026-01-01", property));
+    }
+    return written;
+  }
+};
+
+static void
+TestDeviceCoordinates()
+{
+  const struct {
+    GeoPoint location;
+    const char *altair_property;
+    const char *flarm;
+    const char *altair;
+    const char *cai302;
+    const char *lx_lat;
+    const char *lx_lon;
+    const char *lx_target;
+  } cases[] = {
+    {{Angle::Degrees(10.062623), Angle::Degrees(47.123461)}, "DeclStart",
+     "4707408N,01003757E", "4707408N01003757E", "4707.4077N,01003.7574E",
+     "4707.408N", "01003.757E", "4707.41,N,01003.76,E"},
+    {{Angle::Degrees(-10.062623), Angle::Degrees(-47.123461)},
+     "DeclTurnPoint1",
+     "4707408S,01003757W", "4707408S01003757W", "4707.4077S,01003.7574W",
+     "4707.408S", "01003.757W", "4707.41,S,01003.76,W"},
+    {{Angle::Degrees(10.9999999), Angle::Degrees(47.9999999)},
+     "DeclTurnPoint2",
+     "4800000N,01100000E", "4800000N01100000E", "4800.0000N,01100.0000E",
+     "4800.000N", "01100.000E", "4800.00,N,01100.00,E"},
+    {{Angle::Degrees(-10.9999999), Angle::Degrees(-47.9999999)},
+     "DeclFinish",
+     "4800000S,01100000W", "4800000S01100000W", "4800.0000S,01100.0000W",
+     "4800.000S", "01100.000W", "4800.00,S,01100.00,W"},
+  };
+
+  LoggerSettings logger_settings{};
+  Plane plane{};
+  Declaration declaration(logger_settings, plane, nullptr);
+  for (const auto &test : cases) {
+    Waypoint wp(test.location);
+    wp.name = wp.shortname = "WP";
+    declaration.Append(wp);
+  }
+
+  NullOperationEnvironment env;
+  DeclarationReplyPort flarm_port, altair_port;
+  std::unique_ptr<Device> flarm{flarm_driver.CreateOnPort(dummy_config,
+                                                       flarm_port)};
+  std::unique_ptr<Device> altair{altair_pro_driver.CreateOnPort(dummy_config,
+                                                             altair_port)};
+  ok1(flarm->Declare(declaration, nullptr, env));
+  ok1(altair->Declare(declaration, nullptr, env));
+
+  for (const auto &test : cases) {
+    const auto flarm_command = fmt::format("$PFLAC,S,ADDWP,{},WP*",
+                                           test.flarm);
+    ok1(flarm_port.FindContaining(flarm_command) != nullptr);
+    const auto altair_command = fmt::format("$PDVSC,S,{},{}WP*",
+                                           test.altair_property, test.altair);
+    ok1(altair_port.FindContaining(altair_command) != nullptr);
+
+    ReplyPort cai302_port{"dn>"};
+    CAI302::DeclareTP(cai302_port, 0, test.location, 123, "WP", env);
+    cai302_port.Port::Write('\n'); // Complete the CR-terminated command.
+    ok1(cai302_port.FindContaining(fmt::format("D,128,{},WP,123",
+                                               test.cai302)) != nullptr);
+
+    ok1(LXNavDeclare::FormatLat(test.location) == test.lx_lat);
+    ok1(LXNavDeclare::FormatLon(test.location) == test.lx_lon);
+
+    DumpPort lx_port;
+    LXNAVVario::SetTarget(lx_port, env, "WP", test.location, 123);
+    ok1(lx_port.FindContaining(fmt::format("$PLXVTARG,WP,{},123.0*",
+                                            test.lx_target)) != nullptr);
+  }
 }
 
 static void
@@ -813,6 +916,127 @@ TestFLARMRangeRequest()
     ok1(flarm.ResetRangeStatistics(env));
     ok1(port.FindContaining("PFLAN,S,RESET") != nullptr);
   }
+}
+
+/**
+ * What the FLARM tells about itself on connect, which the XCSoar
+ * Cloud needs to forward fixes to OGN (#1282).
+ */
+static void
+TestFLARMOGNConfig()
+{
+  NullPort null;
+  std::unique_ptr<Device> device{flarm_driver.CreateOnPort(dummy_config,
+                                                           null)};
+
+  NMEAInfo info;
+  info.Reset();
+  info.clock = TimeStamp{FloatDuration{1}};
+
+  /* one sentence as the port thread passes it, without CR LF */
+  const auto Line = [](std::string_view sentence) {
+    return fmt::format("${}*{:02X}", sentence, NMEAChecksum(sentence));
+  };
+
+  const auto &hardware = info.flarm.hardware;
+  ok1(hardware.radio_id_type == 0);
+  ok1(!hardware.privacy_known);
+  ok1(!hardware.no_tracking_known);
+
+  ok1(device->ParseNMEA(Line("PFLAC,A,RADIOID,2,DD1234").c_str(),
+                        info));
+  ok1(hardware.radio_id == FlarmId::Parse("DD1234", nullptr));
+  ok1(hardware.radio_id_type == 2);
+
+  ok1(device->ParseNMEA(Line("PFLAC,A,RADIOID,1,3E4F21").c_str(),
+                        info));
+  ok1(hardware.radio_id_type == 1);
+
+  /* an unknown type is not passed on */
+  ok1(device->ParseNMEA(Line("PFLAC,A,RADIOID,7,3E4F21").c_str(),
+                        info));
+  ok1(hardware.radio_id_type == 0);
+
+  ok1(device->ParseNMEA(Line("PFLAC,A,ACFT,1").c_str(), info));
+  ok1(hardware.aircraft_type == 1);
+
+  ok1(device->ParseNMEA(Line("PFLAC,A,PRIV,0").c_str(), info));
+  ok1(hardware.privacy_known && !hardware.privacy);
+  ok1(device->ParseNMEA(Line("PFLAC,A,NOTRACK,1").c_str(), info));
+  ok1(hardware.no_tracking_known && hardware.no_tracking);
+
+  /* an error answer changes nothing */
+  ok1(device->ParseNMEA(Line("PFLAC,A,ERROR").c_str(), info));
+  ok1(hardware.no_tracking_known && hardware.no_tracking);
+}
+
+/**
+ * The FLARM falls silent and does not answer the request sent then;
+ * the driver asks again once it talks (#1282).
+ */
+static void
+TestFLARMOGNConfigRetry()
+{
+  NullOperationEnvironment env;
+  ReplyPort port{""};
+  std::unique_ptr<Device> device{flarm_driver.CreateOnPort(dummy_config,
+                                                           port)};
+
+  NMEAInfo info;
+  info.Reset();
+  info.clock = TimeStamp{FloatDuration{1}};
+
+  const auto Answer = [&](std::string_view sentence) {
+    const auto line = fmt::format("${}*{:02X}", sentence,
+                                  NMEAChecksum(sentence));
+    device->ParseNMEA(line.c_str(), info);
+  };
+
+  const auto CountRequests = [&port] {
+    unsigned n = 0;
+    for (const auto &line : port.GetLines())
+      if (line.find("PFLAC,R,PRIV") != std::string::npos)
+        ++n;
+    return n;
+  };
+
+  const auto Tick = [&device](unsigned n) {
+    for (unsigned i = 0; i < n; ++i)
+      device->OnSysTicker();
+  };
+
+  device->EnableNMEA(env);
+  ok1(CountRequests() == 1);
+
+  /* only the radio id arrives: ask again after 30 ticks */
+  Answer("PFLAC,A,RADIOID,1,7C6AAF");
+  port.Clear();
+  Tick(29);
+  ok1(CountRequests() == 0);
+  Tick(1);
+  ok1(CountRequests() == 1);
+
+  /* all answered: no more requests */
+  Answer("PFLAC,A,ACFT,1");
+  Answer("PFLAC,A,PRIV,0");
+  Answer("PFLAC,A,NOTRACK,0");
+  port.Clear();
+  Tick(60);
+  ok1(CountRequests() == 0);
+
+  /* the link times out: nothing is sent until NMEA is enabled again,
+     then the answers are needed again */
+  device->LinkTimeout();
+  Tick(60);
+  ok1(CountRequests() == 0);
+  device->EnableNMEA(env);
+  port.Clear();
+  Tick(30);
+  ok1(CountRequests() == 1);
+
+  /* a FLARM that never answers is asked at most 10 times */
+  Tick(30 * 20);
+  ok1(CountRequests() == 10);
 }
 
 static std::string
@@ -1804,6 +2028,12 @@ TestLarus()
   ok1(equals(nmea_info.external_wind.bearing, 73.0));
   ok1(equals(nmea_info.external_wind.norm, Units::ToSysUnit(23, Unit::KILOMETER_PER_HOUR)));
 
+  ok1(device->ParseNMEA("$PLARW,80,15,I,A*5C", nmea_info));
+  ok1(nmea_info.external_instantaneous_wind_available);
+  ok1(equals(nmea_info.external_instantaneous_wind.bearing, 80.0));
+  ok1(equals(nmea_info.external_instantaneous_wind.norm,
+             Units::ToSysUnit(15, Unit::KILOMETER_PER_HOUR)));
+
   // $PLARS water ballast, bugs, mc, qnh, cir
   ok1(device->ParseNMEA("$PLARS,L,BAL,0.331*5C", nmea_info));
   ok1(nmea_info.settings.ballast_fraction_available);
@@ -2609,6 +2839,7 @@ TestLXV7PolarWrite()
   polar.SetWingArea(9.8);
   polar.SetBugs(1);
   polar.SetBallastLitres(0);
+  polar.SetVMax(75, false);
   polar.Update();
   ok1(polar.IsValid());
 
@@ -3229,6 +3460,12 @@ TestOpenVario()
   ok1(equals(nmea_info.total_energy_vario, 2.15));
   nmea_info.Reset();
 
+  // uncomp vario is read
+  ok1(device->ParseNMEA("$POV,e,2.15*34", nmea_info));
+  ok1(nmea_info.noncomp_vario_available);
+  ok1(equals(nmea_info.noncomp_vario, 2.15));
+  nmea_info.Reset();
+
   // Static pressure is read
   ok1(device->ParseNMEA("$POV,P,1018.35*39", nmea_info));
   ok1(nmea_info.static_pressure_available);
@@ -3269,6 +3506,83 @@ TestOpenVario()
   ok1(nmea_info.temperature_available);
   ok1(equals(nmea_info.temperature.ToKelvin(),
              Temperature::FromCelsius(23.52).ToKelvin()));
+  nmea_info.Reset();
+
+  // Voltage is read
+  ok1(device->ParseNMEA("$POV,V,11.99*31", nmea_info));
+  ok1(nmea_info.voltage_available);
+  ok1(equals(nmea_info.voltage, 11.99));
+  nmea_info.Reset();
+
+  // G-Load is read
+  ok1(device->ParseNMEA("$POV,L,0.9134*14", nmea_info));
+  ok1(nmea_info.acceleration.available);
+  ok1(equals(nmea_info.acceleration.g_load, 0.9134));
+  nmea_info.Reset();
+
+  /* An A/a sample that is not published yet must not drop L. */
+  ok1(device->ParseNMEA("$POV,L,0.9134*14", nmea_info));
+  ok1(device->ParseNMEA("$POV,A,-1.5099,-.0292,13.7134*18", nmea_info));
+  ok1(nmea_info.acceleration.available);
+  ok1(equals(nmea_info.acceleration.g_load, 0.9134));
+  nmea_info.Reset();
+
+  // Acceleration is read, provide GLoad
+  ok1(device->ParseNMEA("$POV,a,-1.5099,-.0292,13.7134*38", nmea_info));
+  nmea_info.clock = TimeStamp{FloatDuration{1}};
+  nmea_info.alive.Update(nmea_info.clock);
+  // test mix of aligned and unaligned
+  ok1(device->ParseNMEA("$POV,A,-1.5099,-.0292,13.7134*18", nmea_info));
+  ok1(!nmea_info.acceleration.available);
+  // needs 3 samples with same alignment
+  nmea_info.clock = TimeStamp{FloatDuration{1}};
+  nmea_info.alive.Update(nmea_info.clock);
+  ok1(device->ParseNMEA("$POV,A,-1.5099,-.0292,13.7134*18", nmea_info));
+  ok1(!nmea_info.acceleration.available);
+  nmea_info.clock = TimeStamp{FloatDuration{1}};
+  nmea_info.alive.Update(nmea_info.clock);
+  ok1(device->ParseNMEA("$POV,A,-1.5099,-.0292,13.7134*18", nmea_info));
+  ok1(nmea_info.acceleration.available);
+  ok1(equals(nmea_info.acceleration.g_load * GRAVITY, SpaceDiagonal(-1.5099,-.0292,13.7134)));
+  nmea_info.Reset();
+
+  // Angular rate (aka gyroscope) is read
+  ok1(device->ParseNMEA("$POV,G,4.165,-8.709,-10.479*1B", nmea_info));
+  nmea_info.clock = TimeStamp{FloatDuration{1}};
+  nmea_info.alive.Update(nmea_info.clock);
+  ok1(device->ParseNMEA("$POV,G,4.165,-8.709,-10.479*1B", nmea_info));
+  ok1(!nmea_info.gyroscope.available);
+  nmea_info.clock = TimeStamp{FloatDuration{1}};
+  nmea_info.alive.Update(nmea_info.clock);
+  ok1(device->ParseNMEA("$POV,G,4.165,-8.709,-10.479*1B", nmea_info));
+  ok1(nmea_info.gyroscope.available);
+  ok1(nmea_info.gyroscope.real);
+  ok1(nmea_info.gyroscope.fixed_and_aligned);
+  ok1(equals(nmea_info.gyroscope.angular_rate_X, 4.165));
+  ok1(equals(nmea_info.gyroscope.angular_rate_Y, -8.709));
+  ok1(equals(nmea_info.gyroscope.angular_rate_Z, -10.479));
+  nmea_info.Reset();
+
+  // Angular rate, aligned and unaligned mixed
+  ok1(device->ParseNMEA("$POV,G,4.165,-8.709,-10.479*1B", nmea_info));
+  nmea_info.clock = TimeStamp{FloatDuration{1}};
+  nmea_info.alive.Update(nmea_info.clock);
+  ok1(device->ParseNMEA("$POV,g,4.165,-8.709,-10.479*3B", nmea_info));
+  ok1(!nmea_info.gyroscope.available);
+  nmea_info.Reset();
+
+  // Angular rate from unaligned sensor
+  ok1(device->ParseNMEA("$POV,g,4.165,-8.709,-10.479*3B", nmea_info));
+  ok1(!nmea_info.gyroscope.available);
+  nmea_info.clock = TimeStamp{FloatDuration{1}};
+  nmea_info.alive.Update(nmea_info.clock);
+  ok1(device->ParseNMEA("$POV,g,4.165,-8.709,-10.479*3B", nmea_info));
+  ok1(nmea_info.gyroscope.available);
+  ok1(nmea_info.gyroscope.real);
+  ok1(!nmea_info.gyroscope.fixed_and_aligned);
+  ok1(equals(nmea_info.gyroscope.angular_rate_X, 4.165));
+  ok1(equals(nmea_info.gyroscope.angular_rate_Y, -8.709));
+  ok1(equals(nmea_info.gyroscope.angular_rate_Z, -10.479));
   nmea_info.Reset();
 
   // Relative humidity is read
@@ -3600,6 +3914,129 @@ TestACD()
   ok1(equals(nmea_info.settings.volume, 100));
 
   delete device;
+}
+
+class ACDConfigurationPort final : public Port {
+  std::string request;
+  std::string reply_body, followup_body;
+  std::promise<void> request_complete;
+  ACDDevice *device = nullptr;
+  bool stopped = false;
+
+public:
+  ACDConfigurationPort(DataHandler &handler, std::string _reply_body,
+                       std::string _followup_body = {})
+    :Port(nullptr, handler), reply_body(std::move(_reply_body)),
+     followup_body(std::move(_followup_body)) {}
+
+  PortState GetState() const noexcept override { return PortState::READY; }
+  std::size_t Write(std::span<const std::byte> src) override {
+    request.append(reinterpret_cast<const char *>(src.data()), src.size());
+    if (!request.empty() && request.back() == '\n') {
+      request_complete.set_value();
+      if (device == nullptr || reply_body.empty())
+        return src.size();
+
+      NMEAInfo info;
+      info.Reset();
+      info.clock = TimeStamp{FloatDuration{1}};
+      const auto send_reply = [this, &info](const std::string &body) {
+        const auto response = fmt::format("${}*{:02X}", body,
+                                          NMEAChecksum(body));
+        device->ParseNMEA(response.c_str(), info);
+      };
+      send_reply(reply_body);
+      if (!followup_body.empty())
+        send_reply(followup_body);
+    }
+    return src.size();
+  }
+  bool Drain() override { return true; }
+  void Flush() override {}
+  unsigned GetBaudrate() const noexcept override { return 9600; }
+  void SetBaudrate(unsigned) override {}
+  bool StopRxThread() override { stopped = true; return true; }
+  bool StartRxThread() override { stopped = false; return true; }
+  std::size_t Read(std::span<std::byte>) override { return 0; }
+  void WaitRead(std::chrono::steady_clock::duration) override {}
+
+  void SetDevice(ACDDevice &_device) noexcept { device = &_device; }
+  void WaitForRequest() { request_complete.get_future().wait(); }
+  const std::string &GetRequest() const noexcept { return request; }
+  bool IsStopped() const noexcept { return stopped; }
+};
+
+static void
+TestACDConfiguration()
+{
+  NullDataHandler handler;
+  NullOperationEnvironment env;
+  ACDConfigurationPort read_port(handler, "PAAVC,A,ACD,SWVER,46");
+  ACDDevice read_device(read_port);
+  read_port.SetDevice(read_device);
+  std::string value;
+  ok1(read_device.ReadConfiguration("ACD", "SWVER", value, env));
+  ok1(value == "46");
+  ok1(read_port.GetRequest().starts_with("$PAAVC,R,ACD,SWVER*"));
+  ok1(!read_port.IsStopped());
+
+  ACDConfigurationPort delayed_port(handler, "");
+  ACDDevice delayed_device(delayed_port);
+  delayed_port.SetDevice(delayed_device);
+  std::string delayed_value;
+  bool delayed_ok = false;
+  std::jthread requester([&] {
+    delayed_ok = delayed_device.ReadConfiguration("ACD", "SWVER",
+                                                  delayed_value, env);
+  });
+  delayed_port.WaitForRequest();
+  std::this_thread::sleep_for(std::chrono::milliseconds(10));
+  NMEAInfo delayed_info;
+  delayed_info.Reset();
+  delayed_info.clock = TimeStamp{FloatDuration{1}};
+  ok1(delayed_device.ParseNMEA("$PAAVC,A,ACD,SWVER,46*05", delayed_info));
+  requester.join();
+  ok1(delayed_ok && delayed_value == "46");
+
+  ACDConfigurationPort write_port(handler, "PAAVC,A,COMM,RXVOL1,75");
+  ACDDevice write_device(write_port);
+  write_port.SetDevice(write_device);
+  ok1(write_device.WriteConfiguration("COMM", "RXVOL1", 75, env));
+  ok1(write_port.GetRequest().starts_with(
+        "$PAAVC,S,COMM,RXVOL1,75*"));
+
+  ACDConfigurationPort error_port(handler, "PAAVC,A,COMM,ERROR",
+                                  "PAAVC,A,COMM,SQL,45");
+  ACDDevice error_device(error_port);
+  error_port.SetDevice(error_device);
+  ok1(!error_device.ReadConfiguration("COMM", "SQL", value, env));
+
+  ACDConfigurationPort generic_error_port(handler, "PAAVC,A,ERROR",
+                                          "PAAVC,A,COMM,SQL,45");
+  ACDDevice generic_error_device(generic_error_port);
+  generic_error_port.SetDevice(generic_error_device);
+  ok1(!generic_error_device.ReadConfiguration("COMM", "SQL", value, env));
+
+  unsigned number = 0;
+  ACDConfigurationPort numeric_port(handler, "PAAVC,A,COMM,RXVOL1,75");
+  ACDDevice numeric_device(numeric_port);
+  numeric_port.SetDevice(numeric_device);
+  ok1(numeric_device.ReadConfigurationUnsigned(
+    "COMM", "RXVOL1", number, 100, env));
+  ok1(number == 75);
+
+  ACDConfigurationPort invalid_port(handler, "PAAVC,A,COMM,RXVOL1,75x");
+  ACDDevice invalid_device(invalid_port);
+  invalid_port.SetDevice(invalid_device);
+  ok1(!invalid_device.ReadConfigurationUnsigned(
+    "COMM", "RXVOL1", number, 100, env));
+  ok1(number == 75);
+
+  ACDConfigurationPort range_port(handler, "PAAVC,A,COMM,RXVOL1,101");
+  ACDDevice range_device(range_port);
+  range_port.SetDevice(range_device);
+  ok1(!range_device.ReadConfigurationUnsigned(
+    "COMM", "RXVOL1", number, 100, env));
 }
 
 static void
@@ -4374,6 +4811,19 @@ TestFlarmTrafficBuilder()
   merged.UpdateOnline(partial);
   ok1(merged.track_received);
 
+  /* Online traffic has no collision alarm. A FLARM alarm stays. */
+  FlarmTraffic online_slot{};
+  online_slot.source = FlarmTraffic::SourceType::OGN;
+  online_slot.alarm_level = FlarmTraffic::AlarmType::URGENT;
+  online_slot.UpdateOnline(traffic);
+  ok1(online_slot.alarm_level == FlarmTraffic::AlarmType::NONE);
+
+  FlarmTraffic flarm_slot{};
+  flarm_slot.source = FlarmTraffic::SourceType::FLARM;
+  flarm_slot.alarm_level = FlarmTraffic::AlarmType::URGENT;
+  flarm_slot.UpdateOnline(traffic);
+  ok1(flarm_slot.alarm_level == FlarmTraffic::AlarmType::URGENT);
+
   const FlarmId radio = FlarmId::FromValue(0xABCDEFu);
   const FlarmId other = FlarmId::FromValue(0x123456u);
   const FlarmId own_ids[] = { radio };
@@ -4695,7 +5145,9 @@ int main()
   SetSingleDataPath(data_path);
   CreateDataPath();
 
-  plan_tests(1099 /* drivers */ + 45 /* PFLAU extended */
+  plan_tests(1103 /* drivers */ + 15 /* ACD configuration */
+             + 45 /* PFLAU extended */
+             + 18 /* PFLAC for OGN */ + 7 /* PFLAC retry */
              + 40 /* PFLAA v7+ */ + 4 /* PFLAA high speed */
              + 12 /* PFLAE */ + 10 /* PFLAJ */
              + 16 /* PFLAQ */
@@ -4708,19 +5160,21 @@ int main()
              + 13 /* GGAEllipsoid */ + 9 /* EllipsoidComplement */
              + 13 /* GLL */ + 20 /* GSA */ + 23 /* MalformedInput */
              + 30 /* Condor3UDP */ + 10 /* Condor3Spectate */
-             + 29 /* FlarmTrafficBuilder */
+             + 31 /* FlarmTrafficBuilder */
              + 24 /* TrafficExtensionsWire */
              + 42 /* LK8EX1 */
              + 30 /* LXV7PolarWrite */
              + 12 /* LXEmptyMassBeforePolar */
              + 14 /* LXMaxTakeoffMassBeforePolar */
              + 17 /* FLARMRangeParser */ + 8 /* FLARMRangeRequest */
+             + 26 /* DeviceCoordinates */
              + 6 /* FlarmMinimumRange */
              + 23 /* NanoDownloadFlight */
              + 9 /* LXNanoLogbook */
              + 17 /* LXNAVQNH */
              + 25 /* LXNAVQNHModel */
-             + 6 /* LXNAVQNHEcho */);
+             + 6 /* LXNAVQNHEcho */
+             + 43 /* POV */);
   TestGeneric();
   TestTasman();
   TestLK8EX1();
@@ -4728,6 +5182,9 @@ int main()
   TestFlarmMinimumRange();
   TestFLARMRangeParser();
   TestFLARMRangeRequest();
+  TestDeviceCoordinates();
+  TestFLARMOGNConfigRetry();
+  TestFLARMOGNConfig();
   TestNanoDownloadFlight();
   TestNanoDownloadFlightRecordLength();
   TestAltairRU();
@@ -4763,6 +5220,7 @@ int main()
   TestVaulter();
   TestXCTracer();
   TestACD();
+  TestACDConfiguration();
   TestXCVario();
   TestLoEFGREN();
 
@@ -4808,5 +5266,6 @@ int main()
   TestLXNAVQNHEcho();
 
   DeinitialiseDataPath();
+  Directory::Remove(data_path);
   return exit_status();
 }

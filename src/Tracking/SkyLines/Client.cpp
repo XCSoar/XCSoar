@@ -123,6 +123,19 @@ SkyLinesTracking::Client::SendTrafficRequest(bool followees, bool club,
 }
 
 void
+SkyLinesTracking::Client::SendTrafficRequest(bool followees, bool club,
+                                             bool near_,
+                                             ::GeoPoint location,
+                                             int altitude,
+                                             uint32_t cookie)
+{
+  assert(key != 0);
+
+  SendPacket(MakeLocatedTrafficRequest(key, followees, club, near_,
+                                      location, altitude, cookie));
+}
+
+void
 SkyLinesTracking::Client::SendUserNameRequest(uint32_t user_id)
 {
   assert(key != 0);
@@ -248,7 +261,7 @@ SkyLinesTracking::Client::OnDatagramReceived(void *data, size_t length)
 
   case ACK:
     if (length >= sizeof(ack))
-      handler->OnAck(FromBE16(ack.id));
+      handler->OnAck(FromBE16(ack.id), FromBE32(ack.flags));
     break;
 
   case TRAFFIC_RESPONSE:
@@ -283,6 +296,18 @@ SkyLinesTracking::Client::OnSocketReady(unsigned) noexcept
   // TODO check for errors?
 }
 
+/**
+ * Does this host have a route to the address?  connect() on a UDP
+ * socket sends nothing, it only fails if there is no route.
+ */
+static bool
+IsReachable(SocketAddress address) noexcept
+{
+  UniqueSocketDescriptor socket;
+  return socket.Create(address.GetFamily(), SOCK_DGRAM, 0) &&
+    socket.Connect(address);
+}
+
 void
 SkyLinesTracking::Client::OnResolverSuccess(std::forward_list<AllocatedSocketAddress> addresses) noexcept
 {
@@ -297,7 +322,18 @@ SkyLinesTracking::Client::OnResolverSuccess(std::forward_list<AllocatedSocketAdd
     return;
   }
 
-  Open(addresses.front());
+  /* the DNS often returns the IPv6 address first; on a network without
+     IPv6 (many mobile networks) every packet sent there would be lost
+     silently, so pick the first address this host can reach */
+  for (const auto &address : addresses) {
+    if (IsReachable(address)) {
+      Open(address);
+      return;
+    }
+  }
+
+  if (handler != nullptr)
+    handler->OnSkyLinesError(std::make_exception_ptr(std::runtime_error("No reachable address")));
 }
 
 void

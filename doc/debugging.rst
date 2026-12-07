@@ -26,13 +26,32 @@ simulator mode from the command line::
   ./output/UNIX/bin/xcsoar -simulator
   ./output/UNIX/bin/xcsoar -fly -profile=test/data/issue-2661/trail-on.prf
 
-``-replay=PATH`` loads an IGC (or other supported log) at startup.
+``-replay=PATH`` loads an IGC (or other supported log) at startup and
+plays it at 6x. ``-replay-speed=N`` sets another rate (``1`` is real
+time, ``0`` pauses). The replay dialog can change the rate afterwards.
 ``-simulator`` skips the fly/sim prompt and opens simulator mode (manual
 position/speed control — useful for UI testing). ``-profile=FNAME`` loads
 a settings profile; ``-datapath=PATH`` selects an alternate data directory
 (for example a minimal tree under :file:`test/data/`).
 
 See ``./output/UNIX/bin/xcsoar --help`` for all desktop options.
+
+On Android the same choice is an intent extra, read when the native
+code starts. Stop XCSoar first; a process that is already running
+ignores it. The package name below is the one you installed
+(``org.xcsoar`` or ``org.xcsoar.foss``)::
+
+  adb shell am force-stop org.xcsoar.foss
+  adb shell am start -n org.xcsoar.foss/org.xcsoar.XCSoar \
+      --es org.xcsoar.startup simulator
+
+Use ``fly`` instead of ``simulator`` to skip the prompt in fly mode.
+Any other value leaves the prompt in place. The same extras are on
+the launcher icon: hold it and choose Fly or Simulator. That also
+applies only when XCSoar is not already running. Files opens the
+data directory in the system file manager. Opening an IGC file
+starts simulator mode and replays that flight at 6x; a running
+XCSoar replays the new file too.
 
 Replaying NMEA into a running XCSoar
 ------------------------------------
@@ -85,6 +104,14 @@ draw or backend paths::
 
   xcsoar.replay.start("test/data/issue-2661/short_2026-06-20_11-47.nmea")
   xcsoar.replay.process_all()
+
+``xcsoar.key.press`` queues a key on that same UI event queue, so a
+script can drive menus or pan the map. The UI handles the key after
+the call returns. Names include ``LEFT``, ``RIGHT``, ``UP``,
+``DOWN``, ``ESCAPE``, ``RETURN``, ``F1`` and ``F2`` (:ref:`lua.key`)::
+
+  xcsoar.key.press("F1")
+  xcsoar.key.press("RIGHT", 30)
 
 Experiment with scripts using ``RunLua`` (see :doc:`lua`). Replay
 bindings: :ref:`lua.replay`.
@@ -141,8 +168,10 @@ For Xcode builds on iOS and macOS, set ``DEBUG_ALL_MAP_OVERLAYS=y`` in
 The flag is defined in :file:`build/options.mk` (default ``n``) and
 adds ``-DDEBUG_ALL_MAP_OVERLAYS=1``. When enabled, it forces the
 thermal band, FLARM alarm-level icon (not the FLARM traffic gauge
-widget), stall-ratio line, pan chrome, GPS-status and map-title
-placeholders, final-glide bar, and vario bar. Missing sensor data is
+widget), stall-ratio line, pan chrome, map-title placeholder,
+final-glide bar, and vario bar. The lower-left labels are forced
+too: yellow "No polar", red "GPS not connected", yellow "GPS
+waiting for fix", and yellow "Battery low". Missing sensor data is
 filled with placeholders so layout and collision can be tested
 without live traffic or a real flight. Separate MainWindow gauges
 (``GaugeFLARM``, thermal assistant) are unchanged.

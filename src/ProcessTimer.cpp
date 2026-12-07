@@ -11,11 +11,15 @@
 #include "time/PeriodClock.hpp"
 #include "time/RoughTime.hpp"
 #include "MainWindow.hpp"
+#include "Message.hpp"
 #include "PopupMessage.hpp"
+#include "Dialogs/Message.hpp"
+#include "Language/Language.hpp"
 #include "Simulator.hpp"
 #include "Replay/Replay.hpp"
 #include "InfoBoxes/InfoBoxManager.hpp"
 #include "Task/ProtectedTaskManager.hpp"
+#include "Engine/Task/TaskManager.hpp"
 #include "BallastDumpManager.hpp"
 #include "Operation/Operation.hpp"
 #include "Tracking/TrackingGlue.hpp"
@@ -25,6 +29,8 @@
 #include "NetComponents.hpp"
 #include "BackendComponents.hpp"
 #include "LogFile.hpp"
+#include "Session/SessionState.hpp"
+#include "Engine/Task/TaskType.hpp"
 
 #ifdef _WIN32
 #include <windows.h>
@@ -125,6 +131,13 @@ BallastDumpProcessTimer() noexcept
     // Plane is dry now -> disable ballast_timer
     settings_computer.polar.ballast_timer_active = false;
 
+  /* Each dump step is the crash copy of the remaining ballast.
+     The 30s flush below is too slow for that. */
+  Session::NotePolar(glide_polar.GetBallastLitres(),
+                     glide_polar.GetCrewMass(),
+                     settings_computer.polar.bugs);
+  Session::Flush();
+
   if (backend_components->protected_task_manager != nullptr)
     backend_components->protected_task_manager->SetGlidePolar(glide_polar);
 }
@@ -193,11 +206,57 @@ UTCOffsetProcessTimer() noexcept
 }
 
 static void
+SessionProcessTimer() noexcept
+{
+  /* Simulator must not rewrite the saved flight.  The next Fly
+     start still asks, and still has the Goto from before. */
+  if (!Session::IsReady() || is_simulator())
+    return;
+
+  const auto &settings = CommonInterface::GetComputerSettings();
+  const auto &polar = settings.polar;
+  const bool flying = CommonInterface::Calculated().flight.flying;
+  if (Session::State().NoteFlying(
+        flying,
+        polar.glide_polar_task.GetBallastLitres(),
+        polar.glide_polar_task.GetCrewMass(),
+        polar.bugs))
+    Session::Flush();
+
+  /* QNH only once it has been set.  The startup default is not known,
+     so automatic QNH can still run. */
+  if (settings.pressure_available)
+    Session::NoteQNH(settings.pressure.GetHectoPascal());
+  Session::NoteMaxTemp(settings.forecast_temperature.ToKelvin());
+
+  if (backend_components->protected_task_manager != nullptr) {
+    const ProtectedTaskManager::Lease
+      lease{*backend_components->protected_task_manager};
+    /* Abort keeps the Goto task.  Resume() puts that mode back. */
+    const auto mode = lease->GetMode();
+    if (mode != TaskType::GOTO && mode != TaskType::ABORT &&
+        Session::State().have_goto)
+      Session::ClearGoto();
+  }
+
+  static PeriodClock clock;
+  if (!Session::State().modified)
+    return;
+
+  if (clock.IsDefined() && clock.Elapsed() < std::chrono::seconds(30))
+    return;
+
+  clock.Update();
+  Session::Flush();
+}
+
+static void
 SettingsProcessTimer() noexcept
 {
   UTCOffsetProcessTimer();
   BallastDumpProcessTimer();
   ProcessAutoBugs();
+  SessionProcessTimer();
 }
 
 #ifdef __APPLE__
@@ -222,6 +281,46 @@ DarkModeProcessTimer() noexcept
 
 #endif
 
+/**
+ * Warn once, 30 seconds after the start, when there is still no glide
+ * polar and no plane provides one: final glide and speed to fly are
+ * off then.  A vario that sends its polar on connecting has had time
+ * by then; a plane with a broken polar was reported at startup.
+ */
+static void
+NoPolarProcessTimer() noexcept
+{
+  static PeriodClock since_start;
+  static bool done = false;
+
+  if (done)
+    return;
+
+  if (!since_start.IsDefined()) {
+    since_start.Update();
+    return;
+  }
+
+  if (since_start.Elapsed() < std::chrono::seconds(30))
+    return;
+
+  /* before the message box, whose modal loop runs this timer again */
+  done = true;
+
+  const auto &settings = CommonInterface::GetComputerSettings();
+  if (settings.polar.glide_polar_task.IsValid() ||
+      settings.plane.polar_shape.reference_mass > 0)
+    return;
+
+  const char *message = _("No polar is set up, so final glide and speed "
+                          "to fly are off. Set up a plane.");
+  if (CommonInterface::Calculated().flight.flying)
+    /* do not block the map in flight, e.g. after a restart */
+    Message::AddMessage(message);
+  else
+    ShowMessageBox(message, _("Polar"), MB_OK | MB_ICONWARNING);
+}
+
 static void
 CommonProcessTimer() noexcept
 {
@@ -238,6 +337,7 @@ CommonProcessTimer() noexcept
 
   MessageProcessTimer();
   SystemProcessTimer();
+  NoPolarProcessTimer();
 }
 
 static void
@@ -310,7 +410,17 @@ ProcessTimer() noexcept
   if (net_components != nullptr) {
 #ifdef HAVE_TRACKING
     if (net_components->tracking) {
-      net_components->tracking->SetSettings(CommonInterface::GetComputerSettings().tracking);
+      const ComputerSettings &computer = CommonInterface::GetComputerSettings();
+      TrackingSettings tracking = computer.tracking;
+      if (tracking.livetrack24.vehicle_name.empty())
+        /* when the pilot has not named the vehicle, LiveTrack24
+           shows the registration, or else the glider type */
+        tracking.livetrack24.vehicle_name =
+          computer.plane.registration.empty()
+          ? computer.plane.type.c_str()
+          : computer.plane.registration.c_str();
+
+      net_components->tracking->SetSettings(tracking);
       net_components->tracking->OnTimer(CommonInterface::Basic(), CommonInterface::Calculated());
     }
 #endif

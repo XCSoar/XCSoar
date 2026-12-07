@@ -2,8 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
           package="@PACKAGE_NAME@"
           android:installLocation="auto"
-          android:versionCode="74700000"
-          android:versionName="7.47">
+          android:versionCode="74800000"
+          android:versionName="7.48">
   <!--
     versionCode / versionName are replaced for CI Android jobs in
     .github/workflows/build-native.yml (master and release tags only).
@@ -41,6 +41,36 @@
         <category android:name="android.intent.category.LAUNCHER" />
       </intent-filter>
 
+      <!-- Open an IGC file and replay it. -->
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <data android:scheme="content" />
+        <data android:scheme="file" />
+        <data android:mimeType="application/vnd.fai.igc" />
+        <data android:mimeType="application/x-igc" />
+      </intent-filter>
+      <!-- host is required or Android ignores pathPattern and this
+           filter claims every VIEW. A type is required too: the file
+           manager sets application/octet-stream, and a filter with no
+           type does not match that intent. -->
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <data android:scheme="content" android:host="*"
+              android:mimeType="*/*"
+              android:pathPattern=".*\\.igc" />
+        <data android:scheme="content" android:host="*"
+              android:mimeType="*/*"
+              android:pathPattern=".*\\.IGC" />
+        <data android:scheme="file" android:host="*"
+              android:mimeType="*/*"
+              android:pathPattern=".*\\.igc" />
+        <data android:scheme="file" android:host="*"
+              android:mimeType="*/*"
+              android:pathPattern=".*\\.IGC" />
+      </intent-filter>
+
       <intent-filter>
         <action android:name="android.hardware.usb.action.USB_ACCESSORY_ATTACHED" />
       </intent-filter>
@@ -56,7 +86,16 @@
       <!-- Support ultra-wide displays and edge-to-edge rendering -->
       <meta-data android:name="android.max_aspect"
                  android:value="3.0"/>
+      <meta-data android:name="android.app.shortcuts"
+                 android:resource="@xml/shortcuts" />
     </activity>
+
+    <!-- Launcher shortcut. Opens the documents root, then goes away. -->
+    <activity android:name="org.xcsoar.BrowseDataActivity"
+              android:exported="true"
+              android:theme="@android:style/Theme.NoDisplay"
+              android:excludeFromRecents="true"
+              android:noHistory="true"/>
 
     <service android:name="org.xcsoar.MyService" android:foregroundServiceType="location"/>
 
@@ -103,6 +142,9 @@
       <intent-filter>
         <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
       </intent-filter>
+      <!-- checked by file sync apps; do not rename -->
+      <meta-data android:name="org.xcsoar.DOCUMENT_TREE"
+                 android:value="true" />
     </provider>
 
   </application>

@@ -2,6 +2,7 @@
 // Copyright The XCSoar Project
 
 #include "DownloadTask.hpp"
+#include "Account.hpp"
 #include "Error.hpp"
 #include "Settings.hpp"
 #include "Task/Ordered/OrderedTask.hpp"
@@ -13,13 +14,15 @@
 #include "lib/curl/CoStreamRequest.hxx"
 #include "lib/curl/Easy.hxx"
 #include "lib/curl/Setup.hxx"
+#include "lib/curl/Slist.hxx"
 #include "lib/fmt/RuntimeError.hxx"
 #include "lib/fmt/ToBuffer.hxx"
 #include "io/StringOutputStream.hxx"
 
 #include <boost/json.hpp>
 
-#include <cassert>
+#include <stdexcept>
+#include <string>
 
 using std::string_view_literals::operator""sv;
 
@@ -27,11 +30,14 @@ namespace WeGlide {
 
 static Co::Task<std::unique_ptr<OrderedTask>>
 DownloadTask(CurlGlobal &curl, CurlEasy easy,
+             std::string authorization,
              const TaskBehaviour &task_behaviour,
              const Waypoints *waypoints,
              ProgressListener &progress)
 {
   Curl::Setup(easy);
+  CurlSlist headers;
+  ApplyAuthorization(easy, headers, authorization);
   const Net::ProgressAdapter progress_adapter{easy, progress};
 
   StringOutputStream sos;
@@ -72,11 +78,12 @@ DownloadTask(CurlGlobal &curl, const WeGlideSettings &settings,
              uint_least64_t task_id,
              const TaskBehaviour &task_behaviour,
              const Waypoints *waypoints,
-             ProgressListener &progress)
+             ProgressListener &progress,
+             std::string_view access_token)
 {
   const auto url = FmtBuffer<256>("{}/task/{}?cup=false&tsk=true",
                                   settings.default_url, task_id);
-  return DownloadTask(curl, CurlEasy{url},
+  return DownloadTask(curl, CurlEasy{url}, BearerHeader(access_token),
                       task_behaviour, waypoints,
                       progress);
 }
@@ -85,13 +92,17 @@ Co::Task<std::unique_ptr<OrderedTask>>
 DownloadDeclaredTask(CurlGlobal &curl, const WeGlideSettings &settings,
                      const TaskBehaviour &task_behaviour,
                      const Waypoints *waypoints,
-                     ProgressListener &progress)
+                     ProgressListener &progress,
+                     std::string_view access_token,
+                     uint32_t user_id)
 {
-  assert(settings.pilot_id != 0);
+  const uint32_t id = user_id != 0 ? user_id : settings.pilot_id;
+  if (id == 0)
+    throw std::runtime_error{"No WeGlide user id"};
 
   const auto url = FmtBuffer<256>("{}/task/declaration/{}?cup=false&tsk=true",
-                                  settings.default_url, settings.pilot_id);
-  return DownloadTask(curl, CurlEasy{url},
+                                  settings.default_url, id);
+  return DownloadTask(curl, CurlEasy{url}, BearerHeader(access_token),
                       task_behaviour, waypoints,
                       progress);
 }

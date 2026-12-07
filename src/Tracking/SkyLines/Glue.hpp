@@ -11,6 +11,7 @@
 
 struct CloudSettings;
 struct DerivedInfo;
+struct MoreData;
 
 namespace SkyLinesTracking {
 
@@ -42,6 +43,13 @@ class Glue {
 
   bool cloud_show_traffic = true;
   bool cloud_roaming = true;
+  bool cloud_forward_to_ogn = false;
+
+  /** Cookie from the cloud ACK.  Zero until the ACK arrives. */
+  uint32_t cloud_cookie = 0;
+  std::chrono::steady_clock::time_point cloud_cookie_refresh_at{};
+  std::chrono::steady_clock::time_point cloud_ping_at{};
+  uint16_t cloud_ping_id = 0;
 
   StaticString<64> cloud_host;
 
@@ -58,7 +66,10 @@ public:
 
   void BeginShutdown() noexcept;
 
-  void Tick(const NMEAInfo &basic, const DerivedInfo &calculated);
+  /** Remember the cookie from a cloud ACK.  Zero is ignored. */
+  void SetCloudCookie(uint32_t flags) noexcept;
+
+  void Tick(const MoreData &basic, const DerivedInfo &calculated);
 
   void RequestUserName(uint32_t user_id) {
     if ((user_id & OGN_PILOT_ID_MASK) != 0) {
@@ -73,9 +84,12 @@ private:
   bool IsNetConnected(bool roaming_allowed) const;
 
   void ReconnectClients();
+  void ReconnectCloud();
 
   void SendFixes(const NMEAInfo &basic);
-  void SendCloudFix(const NMEAInfo &basic, const DerivedInfo &calculated);
+  void SendCloudFix(const MoreData &basic, const DerivedInfo &calculated);
+  void SendCloudTrafficRequest(const MoreData &basic);
+  void ClearCloudCookie() noexcept;
 };
 
 } /* namespace SkyLinesTracking */

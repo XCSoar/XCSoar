@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright The XCSoar Project
 #include "MainWindow.hpp"
+#include "Asset.hpp"
 #include "MapWindow/GlueMapWindow.hpp"
 #include "PopupMessage.hpp"
 #include "InfoBoxes/InfoBoxManager.hpp"
@@ -19,6 +20,8 @@
 #include "Gauge/GaugeThermalAssistant.hpp"
 #include "Gauge/GlueGaugeVario.hpp"
 #include "Form/Form.hpp"
+#include "Monitor/CurrentAirspacesWidget.hpp"
+#include "Widget/QuestionWidget.hpp"
 #include "Widget/Widget.hpp"
 #include "Widget/WindowWidget.hpp"
 #include "Look/GlobalFonts.hpp"
@@ -53,6 +56,7 @@
 #include "Engine/Task/Ordered/OrderedTask.hpp"
 #include "Dialogs/Task/TaskDialogs.hpp"
 #include "ui/event/Globals.hpp"
+#include "ui/event/KeyCode.hpp"
 #include "ui/event/Queue.hpp"
 
 #ifdef ANDROID
@@ -123,6 +127,16 @@ MainWindow::GetShowMenuButtonRect(const PixelRect rc) noexcept
   return GetMapOverlayButtonRect(rc, rc.top + Layout::GetTextPadding());
 }
 
+/** True when menu, QuickMenu and both zoom buttons are shown. */
+[[gnu::pure]]
+static bool
+MapOverlayButtonsSplitTopBottom() noexcept
+{
+  const UISettings &settings = CommonInterface::GetUISettings();
+  return settings.show_menu_button && settings.show_quickmenu_button &&
+         settings.show_zoom_button;
+}
+
 /**
  * The width of the overlay button column in the top right corner, or 0
  * if there is none.
@@ -162,6 +176,15 @@ MainWindow::GetShowZoomButtonRect(const PixelRect rc,
 {
   const UISettings &settings = CommonInterface::GetUISettings();
   const unsigned padding = Layout::GetTextPadding();
+
+  /* Four in one column reach the final glide bar. */
+  if (settings.show_menu_button && settings.show_quickmenu_button) {
+    const unsigned size = std::max(1u, Layout::GetMaximumControlHeight());
+    int top = rc.bottom - int(padding) - int(size);
+    if (sign == ShowZoomButton::Sign::ZOOM_IN)
+      top -= int(size + padding);
+    return GetMapOverlayButtonRect(rc, top);
+  }
 
   int top = rc.top + int(padding);
   if (settings.show_quickmenu_button)
@@ -270,6 +293,13 @@ GetMapRectBelow(const PixelRect &rc, const PixelRect &top_rect) noexcept
   return result;
 }
 
+[[gnu::pure]]
+static bool
+IsShown(const WindowWidget *widget) noexcept
+{
+  return widget != nullptr && widget->GetWindow().IsVisible();
+}
+
 /**
  * The screen edges the given area is kept clear of.  InfoBoxes at
  * those edges need a border, because they no longer end at the screen
@@ -293,34 +323,26 @@ GetOuterBorder(const PixelRect &infobox_area_rc, const PixelRect &rc) noexcept
   return border;
 }
 
-struct MapAreaLayout {
-  PixelRect top, map, bottom_banner, bottom;
-};
-
+/**
+ * The map area between the top widget and the bottom question above
+ * the bottom widget.  The warning banner does not take part: it lies
+ * over the bottom edge of the screen and leaves the map as it is.
+ */
 [[gnu::pure]]
-static MapAreaLayout
-CalculateMapAreaLayout(const PixelRect &main_rect,
-                       const Widget *top_widget,
-                       const Widget *bottom_banner_widget,
-                       const Widget *bottom_widget) noexcept
+static PixelRect
+CalculateMapAreaRect(const PixelRect &main_rect,
+                     const Widget *top_widget,
+                     const Widget *bottom_question_widget,
+                     const Widget *bottom_widget) noexcept
 {
   PixelRect rc = main_rect;
-
-  const PixelRect top_rect = GetTopWidgetRect(rc, top_widget);
-  rc = GetMapRectBelow(rc, top_rect);
-
-  const PixelRect bottom_rect = GetBottomWidgetRect(rc, bottom_widget);
-  rc = GetMapRectAbove(rc, bottom_rect);
-
-  const PixelRect bottom_banner_rect =
-    GetBottomWidgetRect(rc, bottom_banner_widget);
-  const PixelRect map_rect = GetMapRectAbove(rc, bottom_banner_rect);
-
-  return {top_rect, map_rect, bottom_banner_rect, bottom_rect};
+  rc = GetMapRectBelow(rc, GetTopWidgetRect(rc, top_widget));
+  rc = GetMapRectAbove(rc, GetBottomWidgetRect(rc, bottom_widget));
+  return GetMapRectAbove(rc, GetBottomWidgetRect(rc, bottom_question_widget));
 }
 
 PixelRect
-MainWindow::GetInfoBoxAreaRect() const noexcept
+MainWindow::GetStretchedAreaRect() const noexcept
 {
   const PixelRect rc = GetClientRect();
   const PixelRect safe_rc = GetSafeAreaRect();
@@ -344,6 +366,36 @@ MainWindow::GetInfoBoxAreaRect() const noexcept
     edges & DisplaySettings::INFOBOX_AREA_STRETCH_BOTTOM
       ? rc.bottom : std::min(rc.bottom, safe_rc.bottom),
   };
+}
+
+PixelRect
+MainWindow::GetInfoBoxAreaRect() const noexcept
+{
+  PixelRect rc = GetStretchedAreaRect();
+
+  /* everything ends above the airspace warning banner, with the
+     height it had when the InfoBoxes were laid out, so that the
+     gauges and the menu agree with the InfoBoxes.  The banner sits on
+     the bottom of the safe area, not of the screen: where the
+     InfoBoxes are stretched behind the navigation bar, counting from
+     the screen edge would leave them reaching into the banner by the
+     height of that bar. */
+  if (banner_layout_height > 0)
+    rc.bottom = std::max(rc.top,
+                         std::min(rc.bottom,
+                                  GetSafeAreaRect().bottom
+                                  - int(banner_layout_height)));
+  return rc;
+}
+
+unsigned
+MainWindow::GetVisibleBannerHeight() const noexcept
+{
+  if (!HaveBottomBannerWidget() ||
+      !bottom_banner_widget->GetWindow().IsVisible())
+    return 0;
+
+  return GetBottomBannerRect().GetHeight();
 }
 
 void
@@ -392,18 +444,13 @@ MainWindow::GetMapAreaRect() const noexcept
   if (map != nullptr)
     return map->GetPosition();
 
-  return CalculateMapAreaLayout(GetMainRect(), top_widget,
-                                bottom_banner_widget, bottom_widget).map;
+  return CalculateMapAreaRect(GetMainRect(), top_widget,
+                              bottom_question_widget, bottom_widget);
 }
 
 PixelRect
-MainWindow::GetBottomBannerRect() const noexcept
+MainWindow::GetAboveBottomRect() const noexcept
 {
-  assert(bottom_banner_widget != nullptr);
-
-  if (HasDialog())
-    return GetBottomWidgetRect(GetSafeAreaRect(), bottom_banner_widget);
-
   PixelRect available = GetAreaStackRect();
   if (HaveTopWidget())
     available = GetMapRectBelow(available,
@@ -411,9 +458,31 @@ MainWindow::GetBottomBannerRect() const noexcept
   if (HaveBottomWidget())
     available = GetMapRectAbove(available,
                                 GetBottomWidgetRect(available, bottom_widget));
-
-  return GetBottomWidgetRect(available, bottom_banner_widget);
+  return available;
 }
+
+PixelRect
+MainWindow::GetBottomQuestionRect() const noexcept
+{
+  assert(bottom_question_widget != nullptr);
+
+  return GetBottomWidgetRect(GetAboveBottomRect(), bottom_question_widget);
+}
+
+PixelRect
+MainWindow::GetBottomBannerRect() const noexcept
+{
+  assert(bottom_banner_widget != nullptr);
+
+  /* always at the bottom edge of the screen, on the map just as over
+     a dialog: a banner that sat above the InfoBoxes on the map, above
+     the menu buttons with the menu open, and at the very bottom of a
+     dialog left the pilot guessing whether its buttons or the ones
+     next to it were meant.  The InfoBoxes, the map and the menu make
+     room for it, see GetInfoBoxAreaRect(). */
+  return GetBottomWidgetRect(GetSafeAreaRect(), bottom_banner_widget);
+}
+
 
 void
 MainWindow::BeginCoalesceMapLayout() noexcept
@@ -463,6 +532,14 @@ MainWindow::LayoutMapArea() noexcept
     return;
   }
 
+  if (GetVisibleBannerHeight() != banner_layout_height) {
+    /* the warning banner came, went or changed its height: the
+       InfoBoxes and the map make room for it or take it back, and
+       ReinitialiseLayout() comes back here */
+    ReinitialiseLayout();
+    return;
+  }
+
   PixelRect main_rect = GetMainRect();
 
   /* the top and bottom areas (cross section, airspace and NOTAM
@@ -502,40 +579,34 @@ MainWindow::LayoutMapArea() noexcept
       main_rect = GetMapRectAbove(main_rect, bottom_rect);
   }
 
-  /* transient warnings sit above the configured bottom area, on the
-     map and on a custom page.  While a dialog is open the banner is
-     the dialog overlay and must not shorten the map. */
-  PixelRect banner_rect{};
-  if (bottom_banner_widget != nullptr && !HasDialog()) {
+  /* a transient question (task advance, MAT) sits directly above the
+     configured bottom area, on the map and on a custom page; a dialog
+     simply covers it */
+  if (HaveBottomQuestionWidget()) {
     PixelRect above_bottom = area_stack_rc;
     if (HaveTopWidget())
       above_bottom = GetMapRectBelow(above_bottom, top_rect);
     if (HaveBottomWidget())
       above_bottom = GetMapRectAbove(above_bottom, bottom_rect);
 
-    banner_rect = GetBottomWidgetRect(above_bottom, bottom_banner_widget);
-    if (bottom_banner_widget->GetWindow().IsVisible())
-      bottom_banner_widget->Move(banner_rect);
-    hud_rect = GetMapRectAbove(hud_rect, banner_rect);
+    const PixelRect question_rect =
+      GetBottomWidgetRect(above_bottom, bottom_question_widget);
+    if (bottom_question_widget->GetWindow().IsVisible())
+      bottom_question_widget->Move(question_rect);
+    hud_rect = GetMapRectAbove(hud_rect, question_rect);
 
-    if (main_rect.bottom <= banner_rect.bottom)
-      main_rect = GetMapRectAbove(main_rect, banner_rect);
+    if (main_rect.bottom <= question_rect.bottom)
+      main_rect = GetMapRectAbove(main_rect, question_rect);
   }
 
   map->Move(main_rect);
   if (widget != nullptr)
     widget->Move(hud_rect);
 
-  if (banner_visible) {
-    if (HasDialog()) {
-      banner_rect = GetBottomWidgetRect(GetSafeAreaRect(),
-                                        bottom_banner_widget);
-      bottom_banner_widget->Move(banner_rect);
-    }
-
+  if (banner_visible)
     SetDialogOverlay(&bottom_banner_widget->GetWindow(),
-                     banner_rect.GetHeight());
-  } else
+                     GetBottomBannerRect().GetHeight());
+  else
     SetDialogOverlay(nullptr);
 
   RaiseBottomBannerWidget();
@@ -625,11 +696,17 @@ MainWindow::UpdateMapOverlayButtonLayout() noexcept
     show_rotate_button->Move(GetShowRotateButtonRect(button_rc));
 #endif
 
-  if (map != nullptr)
+  if (map != nullptr) {
     /* keep the north arrow clear of the overlay buttons */
-    map->SetTopRightMargin(overlay_buttons_active
-                           ? GetMapOverlayTopRightWidth(button_rc)
-                           : 0);
+    const unsigned width = overlay_buttons_active
+      ? GetMapOverlayTopRightWidth(button_rc)
+      : 0;
+    map->SetTopRightMargin(width);
+    /* zoom at the bottom covers the flight mode icon */
+    map->SetBottomRightMargin(overlay_buttons_active &&
+                              MapOverlayButtonsSplitTopBottom()
+                              ? width : 0);
+  }
 
   /* Newly created overlay buttons are added after the map; keep the map
      underneath them (same as ReinitialiseLayout()). */
@@ -781,7 +858,8 @@ MainWindow::InitialiseConfigured()
       native_view != nullptr &&
       native_view->IsAutoRotateEnabled(Java::GetEnv())) {
     show_rotate_button = new ShowRotateButton();
-    show_rotate_button->Create(*this, GetShowRotateButtonRect(map_area_rect));
+    show_rotate_button->Create(*this, look->dialog.button,
+                               GetShowRotateButtonRect(map_area_rect));
     show_rotate_button->Hide();
   }
 #endif
@@ -980,6 +1058,17 @@ MainWindow::ReinitialiseLayout() noexcept
        yet either, so there is nothing to do here */
     return;
 
+  /* The banner decides its line and button rows from its width, and
+     the width changes with a resize; it has to know the new width
+     before its height is recorded, or the InfoBoxes keep the room of
+     the old height and reach under a banner that has grown. */
+  if (HaveBottomBannerWidget() &&
+      bottom_banner_widget->GetWindow().IsVisible())
+    bottom_banner_widget->Move(GetBottomBannerRect());
+
+  /* before anything asks for the InfoBox area */
+  banner_layout_height = GetVisibleBannerHeight();
+
   const PixelRect rc = GetClientRect();
   const PixelRect infobox_area_rc = GetInfoBoxAreaRect();
 
@@ -1014,7 +1103,7 @@ MainWindow::ReinitialiseLayout() noexcept
 
      @see GlueMapWindow::UpdateProjection(), which keeps the aircraft
      in the part of the map that is not hidden behind the InfoBoxes */
-  map_rect = infobox_area_rc.Contains(rc)
+  map_rect = GetStretchedAreaRect().Contains(rc)
     ? ib_layout.remaining
     : rc;
 
@@ -1293,6 +1382,7 @@ MainWindow::BeginShutdown() noexcept
      a widget left alive until OnDestroy() would unregister itself from
      a monitor that no longer exists */
   KillBottomBannerWidget();
+  KillBottomQuestionWidget();
   KillTopWidget();
   KillBottomWidget();
 }
@@ -1496,13 +1586,62 @@ MainWindow::OnMouseMove(PixelPoint p, unsigned keys) noexcept
   return true;
 }
 
+inline /**
+ * Let a bottom overlay take the cursor keys: a #QuestionWidget, or
+ * the clearance list's Revoke button.  Only on devices with cursor
+ * keys: elsewhere the selection would not be drawn (see
+ * Button::GetState()), e.g. after the Android "back" button.
+ */
+static bool
+TakeCursorKeys(WindowWidget *widget) noexcept
+{
+  if (!HasCursorKeys() || widget == nullptr ||
+      !widget->GetWindow().IsVisible())
+    return false;
+
+  if (auto *question = dynamic_cast<QuestionWidget *>(widget))
+    return question->FocusButton(0);
+
+  if (auto *current = dynamic_cast<CurrentAirspacesWidget *>(widget))
+    return current->FocusFirstButton();
+
+  return false;
+}
+
+bool
+MainWindow::OverlayKeyPress(unsigned key_code) noexcept
+{
+  if (IsShown(bottom_banner_widget) &&
+      bottom_banner_widget->KeyPress(key_code)) {
+    /* ESC goes from the banner, the more urgent one, to the
+       question, if any */
+    if (key_code == KEY_ESCAPE)
+      FocusBottomQuestion();
+    return true;
+  }
+
+  return IsShown(bottom_question_widget) &&
+    bottom_question_widget->KeyPress(key_code);
+}
+
+bool
+MainWindow::FocusBottomBanner() noexcept
+{
+  return TakeCursorKeys(bottom_banner_widget);
+}
+
+bool
+MainWindow::FocusBottomQuestion() noexcept
+{
+  return TakeCursorKeys(bottom_question_widget);
+}
+
 bool
 MainWindow::OnKeyDown(unsigned key_code) noexcept
 {
-  return (HaveBottomBannerWidget() &&
-          bottom_banner_widget->GetWindow().IsVisible() &&
-          bottom_banner_widget->KeyPress(key_code)) ||
-    (widget != nullptr && widget->KeyPress(key_code)) ||
+  /* the banner and the bottom question get their keys from
+     InputEvents::processKey() */
+  return (widget != nullptr && widget->KeyPress(key_code)) ||
     (HaveTopWidget() && top_widget->KeyPress(key_code)) ||
     (HaveBottomWidget() && bottom_widget->KeyPress(key_code)) ||
     InputEvents::processKey(key_code) ||
@@ -1674,6 +1813,7 @@ MainWindow::OnDestroy() noexcept
   timer.Cancel();
 
   KillBottomBannerWidget();
+  KillBottomQuestionWidget();
   KillWidget();
   KillTopWidget();
   KillBottomWidget();
@@ -1706,36 +1846,26 @@ MainWindow::OnPaint(Canvas &canvas) noexcept
     canvas.DrawFilledRectangle(rc, COLOR_BLACK);
   }
 
-  const bool map_banner = HaveBottomBannerWidget() && !HasDialog();
-  if ((map_banner || HaveBottomWidget()) && map != nullptr) {
+  const bool question = IsShown(bottom_question_widget);
+  if ((question || HaveBottomWidget()) && map != nullptr) {
     /* draw a separator between the map and the strip below it */
     PixelRect rc = map->GetPosition();
     rc.top = rc.bottom;
     rc.bottom += separator_height;
     canvas.DrawFilledRectangle(rc, COLOR_BLACK);
-  }
 
-  if (map_banner && HaveBottomWidget()) {
-    /* separator between the warning banner and the configured bottom
-       area; the map may extend underneath both */
-    const PixelRect area_stack_rc = GetAreaStackRect();
-    PixelRect above_bottom = area_stack_rc;
-    if (HaveTopWidget())
-      above_bottom = GetMapRectBelow(above_bottom,
-                                     GetTopWidgetRect(area_stack_rc,
-                                                      top_widget));
-
-    const PixelRect bottom_rect =
-      GetBottomWidgetRect(area_stack_rc, bottom_widget);
-    above_bottom = GetMapRectAbove(above_bottom, bottom_rect);
-    const PixelRect banner_rect =
-      GetBottomWidgetRect(above_bottom, bottom_banner_widget);
-
-    PixelRect rc = banner_rect;
-    rc.top = banner_rect.bottom;
-    rc.bottom = bottom_rect.top;
-    if (rc.top < rc.bottom)
-      canvas.DrawFilledRectangle(rc, COLOR_BLACK);
+    if (question && HaveBottomWidget()) {
+      /* separator between the question and the configured bottom
+         area; the map may extend underneath both */
+      const PixelRect question_rc =
+        bottom_question_widget->GetWindow().GetPosition();
+      const PixelRect bottom_rc =
+        GetBottomWidgetRect(GetAreaStackRect(), bottom_widget);
+      if (question_rc.bottom < bottom_rc.top)
+        canvas.DrawFilledRectangle({question_rc.left, question_rc.bottom,
+                                    question_rc.right, bottom_rc.top},
+                                   COLOR_BLACK);
+    }
   }
 
   SingleWindow::OnPaint(canvas);
@@ -1984,15 +2114,17 @@ MainWindow::KillBottomWidget() noexcept
   delete old;
 }
 
-void
-MainWindow::KillBottomBannerWidget() noexcept
+/**
+ * Hide, unprepare and delete the widget in this slot, if any, and
+ * clear the slot.
+ */
+static void
+DeleteWindowWidget(WindowWidget *&slot) noexcept
 {
-  if (bottom_banner_widget == nullptr)
+  if (slot == nullptr)
     return;
 
-  WindowWidget *const old = bottom_banner_widget;
-  bottom_banner_widget = nullptr;
-  SetDialogOverlay(nullptr);
+  WindowWidget *const old = std::exchange(slot, nullptr);
 
   if (old->GetWindow().IsVisible())
     old->Hide();
@@ -2002,14 +2134,34 @@ MainWindow::KillBottomBannerWidget() noexcept
 }
 
 void
+MainWindow::KillBottomBannerWidget() noexcept
+{
+  if (bottom_banner_widget == nullptr)
+    return;
+
+  SetDialogOverlay(nullptr);
+  DeleteWindowWidget(bottom_banner_widget);
+}
+
+void
+MainWindow::KillBottomQuestionWidget() noexcept
+{
+  DeleteWindowWidget(bottom_question_widget);
+}
+
+void
 MainWindow::RaiseBottomBannerWidget() noexcept
 {
-  if (HaveBottomBannerWidget() &&
-      bottom_banner_widget->GetWindow().IsVisible()) {
+  const bool question = IsShown(bottom_question_widget);
+  if (question)
+    BringToTopBelowDialogs(bottom_question_widget->GetWindow());
+
+  const bool banner = IsShown(bottom_banner_widget);
+  if (banner)
     BringToTopBelowDialogs(bottom_banner_widget->GetWindow());
-    if (menu_bar != nullptr && !HasDialog())
-      menu_bar->BringToTop(*this);
-  }
+
+  if ((question || banner) && menu_bar != nullptr && !HasDialog())
+    menu_bar->BringToTop(*this);
 }
 
 void
@@ -2075,14 +2227,9 @@ MainWindow::SetBottomBannerWidget(WindowWidget *_widget) noexcept
   bottom_banner_widget = _widget;
 
   if (bottom_banner_widget != nullptr) {
-    PixelRect available = GetMainRect();
-    available = GetMapRectBelow(available,
-                                GetTopWidgetRect(available, top_widget));
-    available = GetMapRectAbove(available,
-                                GetBottomWidgetRect(available, bottom_widget));
-
-    /* Prepare with the available active-content area so the banner can
-       determine its final minimum size. */
+    /* Prepare with the width the banner will have, the safe area, so
+       that it can determine its final minimum size. */
+    const PixelRect available = GetSafeAreaRect();
     bottom_banner_widget->Initialise(*this, available);
     bottom_banner_widget->Prepare(*this, available);
   }
@@ -2093,6 +2240,41 @@ MainWindow::SetBottomBannerWidget(WindowWidget *_widget) noexcept
   }
 
   LayoutMapArea();
+  map->FullRedraw();
+
+  UpdateMapOverlayButtonLayout();
+}
+
+void
+MainWindow::SetBottomQuestionWidget(WindowWidget *_widget) noexcept
+{
+  if (bottom_question_widget == nullptr && _widget == nullptr)
+    return;
+
+  if (map == nullptr) {
+    /* this doesn't work without a map */
+    delete _widget;
+    return;
+  }
+
+  KillBottomQuestionWidget();
+
+  bottom_question_widget = _widget;
+
+  if (HaveBottomQuestionWidget()) {
+    /* Prepare with the area above the bottom widget so the question
+       can determine its final minimum size. */
+    const PixelRect available = GetAboveBottomRect();
+    bottom_question_widget->Initialise(*this, available);
+    bottom_question_widget->Prepare(*this, available);
+    bottom_question_widget->Show(GetBottomQuestionRect());
+    RaiseBottomBannerWidget();
+  }
+
+  /* the question changes the HUD rectangle, which the status popup
+     and the FLARM and thermal assistant gauges follow */
+  LayoutMapArea();
+  LayoutHudElements();
   map->FullRedraw();
 
   UpdateMapOverlayButtonLayout();

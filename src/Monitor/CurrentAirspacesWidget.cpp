@@ -22,6 +22,7 @@
 #include "Screen/Layout.hpp"
 #include "UIGlobals.hpp"
 #include "ui/canvas/Canvas.hpp"
+#include "ui/event/KeyCode.hpp"
 #include "ui/window/ContainerWindow.hpp"
 #include <fmt/format.h>
 
@@ -45,6 +46,9 @@ class AirspaceRowsWindow final : public ContainerWindow {
 
   /* A revoke button is created only for Cleared entries. */
   std::array<std::unique_ptr<Button>, 2> revoke_buttons;
+
+  /** Row whose Revoke button is highlighted, or -1. */
+  int focused = -1;
 
   unsigned row_height = 0;
   unsigned status_column_width = 0;
@@ -80,6 +84,57 @@ public:
     ContainerWindow::Create(parent, rc, style);
 
     LayoutChildren();
+  }
+
+  /** Highlight the first Revoke button.  False if there is none. */
+  bool FocusFirstRevoke() noexcept {
+    const int first = NextRevoke(0, 1);
+    if (first < 0)
+      return false;
+
+    Select(first);
+    return true;
+  }
+
+  /**
+   * KEY_LEFT / KEY_RIGHT move between Revoke buttons and stop at the
+   * ends.  KEY_RETURN clears the highlight and presses the button
+   * (the click may delete this window).  KEY_ESCAPE drops the
+   * highlight.  Other keys are not handled.
+   */
+  bool KeyPress(unsigned key_code) noexcept {
+    if (focused < 0)
+      return false;
+
+    switch (key_code) {
+    case KEY_LEFT:
+      if (const int prev = NextRevoke(focused - 1, -1); prev >= 0)
+        Select(prev);
+      return true;
+
+    case KEY_RIGHT:
+      if (const int next = NextRevoke(focused + 1, 1); next >= 0)
+        Select(next);
+      return true;
+
+    case KEY_RETURN: {
+      Button *button = revoke_buttons[unsigned(focused)].get();
+      if (button == nullptr)
+        return true;
+
+      /* RevokeClearance() can delete this window inside the click. */
+      Select(-1);
+      button->Click();
+      return true;
+    }
+
+    case KEY_ESCAPE:
+      Select(-1);
+      return true;
+
+    default:
+      return false;
+    }
   }
 
   [[gnu::pure]]
@@ -160,6 +215,27 @@ private:
 
   bool HasRevoke(unsigned i) const noexcept {
     return entries[i].role == CurrentAirspacesWidget::Role::Cleared;
+  }
+
+  /** Next Revoke row at or after @p from, stepping by @p step. */
+  int NextRevoke(int from, int step) const noexcept {
+    for (int i = from; i >= 0 && unsigned(i) < n_entries; i += step)
+      if (revoke_buttons[unsigned(i)] != nullptr)
+        return i;
+    return -1;
+  }
+
+  void Select(int index) noexcept {
+    if (focused == index)
+      return;
+
+    if (focused >= 0 && revoke_buttons[unsigned(focused)] != nullptr)
+      revoke_buttons[unsigned(focused)]->SetSelected(false);
+
+    focused = index;
+
+    if (focused >= 0 && revoke_buttons[unsigned(focused)] != nullptr)
+      revoke_buttons[unsigned(focused)]->SetSelected(true);
   }
 
   PixelRect ComputeRowRect(unsigned i) const noexcept {
@@ -348,6 +424,24 @@ PixelSize
 CurrentAirspacesWidget::GetMaximumSize() const noexcept
 {
   return GetMinimumSize();
+}
+
+bool
+CurrentAirspacesWidget::FocusFirstButton() noexcept
+{
+  if (!IsDefined())
+    return false;
+
+  return static_cast<AirspaceRowsWindow &>(GetWindow()).FocusFirstRevoke();
+}
+
+bool
+CurrentAirspacesWidget::KeyPress(unsigned key_code) noexcept
+{
+  if (!IsDefined())
+    return false;
+
+  return static_cast<AirspaceRowsWindow &>(GetWindow()).KeyPress(key_code);
 }
 
 void

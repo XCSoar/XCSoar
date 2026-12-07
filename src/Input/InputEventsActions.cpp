@@ -74,6 +74,8 @@ https://xcsoar.readthedocs.io/en/latest/input_events.html
 #include "Operation/MessageOperationEnvironment.hpp"
 #include "Device/MultipleDevices.hpp"
 #include "Dialogs/InternalLink.hpp"
+#include "Dialogs/ListPicker.hpp"
+#include "Renderer/TextRowListItemRenderer.hpp"
 #include "Components.hpp"
 #include "BackendComponents.hpp"
 #include "DataComponents.hpp"
@@ -446,6 +448,80 @@ InputEvents::eventAutoLogger(const char *misc)
   eventLogger(misc);
 }
 
+#ifdef HAVE_TRACKING
+
+/**
+ * Ask the pilot how the flight ended, as the LiveTracker24 trackers
+ * do with their buttons at the end of the track.  Returns the
+ * protocol's status ("prid"); "Everything OK" when the dialog was
+ * cancelled.
+ */
+static unsigned
+ShowLiveTrack24StatusDialog()
+{
+  static constexpr LiveTrack24::TrackEndStatus statuses[] = {
+    LiveTrack24::TrackEndStatus::EVERYTHING_OK,
+    LiveTrack24::TrackEndStatus::NEED_RETRIEVE,
+    LiveTrack24::TrackEndStatus::HELP_NEEDED,
+    LiveTrack24::TrackEndStatus::HELP_MAYBE_BROKEN,
+    LiveTrack24::TrackEndStatus::HELP_SERIOUS_INJURY,
+  };
+
+  static const char *const labels[] = {
+    N_("Everything OK"),
+    N_("Need retrieve"),
+    N_("HELP needed"),
+    N_("HELP needed, maybe something broken"),
+    N_("HELP, SERIOUS INJURY"),
+  };
+
+  class StatusRenderer final : public TextRowListItemRenderer {
+  public:
+    void OnPaintItem(Canvas &canvas, const PixelRect rc,
+                     unsigned i) noexcept override {
+      row_renderer.DrawTextRow(canvas, rc, gettext(labels[i]));
+    }
+  } renderer;
+
+  const int index = ListPicker(_("How did the flight end?"),
+                               std::size(statuses), 0,
+                               renderer.CalculateLayout(UIGlobals::GetDialogLook()),
+                               renderer);
+  if (index < 0)
+    return unsigned(LiveTrack24::TrackEndStatus::EVERYTHING_OK);
+
+  return unsigned(statuses[index]);
+}
+#endif /* HAVE_TRACKING */
+
+/*
+ * LiveTrack24: called by the LANDING event.  Asks the pilot how the
+ * flight ended and stores the answer for the tracking glue to send
+ * with the trackEnd request.  Does nothing when LiveTrack24 tracking
+ * is disabled or the pilot chose not to be asked.
+ */
+void
+InputEvents::eventLiveTrack24Landing([[maybe_unused]] const char *misc)
+{
+#ifdef HAVE_TRACKING
+  if (is_simulator())
+    return;
+
+  const auto &livetrack24 =
+    CommonInterface::GetComputerSettings().tracking.livetrack24;
+  if (!livetrack24.enabled || !livetrack24.ask_status ||
+      livetrack24.username.empty() || livetrack24.password.empty())
+    return;
+
+  const unsigned status = ShowLiveTrack24StatusDialog();
+
+  auto &settings =
+    CommonInterface::SetComputerSettings().tracking.livetrack24;
+  settings.status = LiveTrack24::TrackEndStatus(status);
+  ++settings.status_serial;
+#endif /* HAVE_TRACKING */
+}
+
 // Logger
 // Activates the internal IGC logger
 //  start: starts the logger
@@ -816,10 +892,5 @@ InputEvents::eventExchangeFrequencies([[maybe_unused]] const char *misc)
 void
 InputEvents::eventUploadIGCFile([[maybe_unused]] const char *misc)
 {
-  if (!CommonInterface::GetComputerSettings().weglide.IsConfigured()) {
-    HandleInternalLink("xcsoar://config/weglide");
-    return;
-  }
-
-  ShowExportFlightsDialog(ExportFlightsMode::WEGLIDE);
+  ShowUploadFlightList();
 }

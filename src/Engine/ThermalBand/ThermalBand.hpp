@@ -35,12 +35,12 @@ public:
     return h_min;
   }
 
-  // height of ceiling of this container (including fractional height to top slice)
+  // height of ceiling of this container
   constexpr double GetCeiling() const noexcept {
     return GetSliceHeight(slices.size());
   }
 
-  // height of ceiling of this container (including fractional height in top slice)
+  // height of the center of slice index, never above the height reached
   [[gnu::pure]]
   double GetSliceCenter(unsigned index) const noexcept;
 

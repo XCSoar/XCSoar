@@ -549,6 +549,9 @@ General
    function, such as dialogue graphics as well as map overlays and
    infoboxes.
 
+-  A control keeps its name and its result wherever it appears: an
+   InfoBox, a menu, a dialogue, and a status line.
+
 -  Text should always be monochrome.
 
 Use aviation conventions or adopt best aviation human factors standards
@@ -582,13 +585,17 @@ General colour conventions
 
 Colour conventions generally in use throughout the program:
 
--  Red for indicator of warning
+-  Red means a warning: act now.  Pair it with a sound.  The warning
+   leaves when the condition leaves.
 
--  Orange for indicator of caution
+-  Orange means a caution: look now.
 
--  Green for positive indicator of safety
+-  Green means OK, safe, or cleared.  An advisory is not red and not
+   green.
 
--  Blue for neutral indicator of safety
+-  Blue on an InfoBox is a derived or estimated value, or a pending
+   state, such as a start gate that is waiting or a standby
+   frequency.  It is not a safety colour.
 
 Displayed data
 ^^^^^^^^^^^^^^
@@ -602,6 +609,9 @@ Displayed data
    accuracy of the calculations, or its functional use by the pilot,
    whichever is lower.
 
+-  The screen shows the mode.  An automatic mode, a download, and a
+   setting that changed are visible.
+
 Dialogs and menu buttons
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -610,9 +620,10 @@ Colors
 
 Colour conventions in use are:
 
--  Grey for buttons
-
--  Buttons and other widgets rendered with an evenly shaded border
+-  A button that can be used has to contrast with the background
+   behind it.  WCAG 2.2 success criterion 1.4.11 (Non-text Contrast)
+   requires 3:1 for the face or the border that shows the button.
+   A disabled control is exempt.
 
 -  Yellow for clicked items
 
@@ -620,9 +631,15 @@ Colour conventions in use are:
 
 -  Medium blue for dialogue title bar
 
--  Text is black if the item is enabled
+-  Text is black on a light background when dark mode is off, and
+   light on a dark background when it is on.  Both have to stay
+   readable.  Pass the mode into Look ``Initialise()``
+   (``UISettings::DarkMode``).  Use the named colours in
+   ``Look/Colors.hpp``.  InfoBoxes may follow the global mode, or
+   stay Light or Dark on their own.  Kobo stays light.
 
--  Text is greyed out (but still visible) if the item is disabled
+-  Text is greyed out (but still visible) if the item is disabled.
+   Disable an action that cannot be done.
 
 dialogue types and navigation buttons
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -651,6 +668,10 @@ Select buttons.
 -  Dialogs that display information that cannot be modified.
 
    These shall have a Close button
+
+A destructive action asks before it runs, and the question says what
+will be lost.  When an entry is wrong, say so on that control, and
+say what to do.
 
 dialogue button placement and size
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -692,7 +713,24 @@ dialogue button placement and size
 Usability
 ^^^^^^^^^
 
--  Minimum size of buttons should be X by Y mm
+-  An action used in flight is at most three steps from the map
+   (``mode=default``).  Rare options live in Setup, with a default
+   so the common case needs no visit.  The button menu, and the
+   InfoBox arrange screen, close after Menu timeout
+   (``UISettings::menu_timeout``).  Do not put that timer on a
+   warning.  Escape in a menu returns to the map.  Escape on the map
+   itself is described under Touch interaction.
+
+-  An in-flight tap target is about 20 mm high
+   (``Layout::GetInflightButtonHeight()``, 56 pt), large enough for
+   a gloved tap.  Dialogue rows use
+   ``Layout::GetMinimumControlHeight()``.
+
+-  Type follows the viewing distance (``Layout::ViewingDistance``).
+   Auto uses the closer-view size when the short edge is under 3.2
+   inches.  Handheld always uses that size.  Panel keeps full-size
+   type, for a screen read at arm's length.  Scale that type with
+   ``Layout::FontScale()`` and ``Layout::VptScale()``.
 
 -  Ensure all dialogs are navigable using cursor keys only
 
@@ -750,12 +788,24 @@ child of the main window on the map.
 
 ``MainWindow::GetHudRect()``
   The area stack minus the top and bottom areas.  This is where
-  in-flight map chrome belongs: the compass, the map scale and the
-  title beside it (Simulator, PAN, replay, the page name), the final
+  in-flight map chrome belongs: the compass, the map scale, auto-zoom
+  on that line when it is on, and the titles above it (PAN, the page
+  name, an overlay and ballast, each its own label), the final
   glide bar, the vario bar, the thermal profile, the GPS status, the
-  flight mode icon, the gesture label, the page indicator, the pan
-  elevation and coordinates, the overlay buttons (menu, QuickMenu,
-  zoom), status messages, and a widget that replaces the map.
+  condition labels, the flight mode icon, the gesture label, the page
+  indicator, the pan elevation and coordinates, the overlay buttons
+  (menu, QuickMenu, zoom), status messages, and a widget that
+  replaces the map.
+  The condition labels are the persistent channel.  A yellow or red
+  label stays while its warning or error is true.  Simulator, with a
+  joystick, and Replay, with a circular arrow, are white rounded
+  labels at the top of the same stack.  Errors sit at the bottom,
+  warnings between.  Each drops when that condition clears.
+  ``Message::AddMessage()``
+  is the occurrence channel: a status popup at the moment something
+  happens, which then expires.  Use a label when the pilot should
+  keep seeing the condition.  Use ``AddMessage()`` when the news is
+  the moment it happened.
   ``LayoutMapArea()`` then stores the same hole on the map as
   ``MapWindow::GetHudRect()``.  Draw map overlays with that function,
   not with the map's ``GetClientRect()``: the map is larger than the
@@ -763,8 +813,13 @@ child of the main window on the map.
 
   Two extra margins sit inside the map HUD and are not part of the
   rectangle itself.  ``top_right_margin`` is the overlay-button
-  column; the north arrow and the pan readout move left by it, and
-  the margin goes to zero when those buttons are hidden.  ``bottom_margin``
+  column.  When the menu, QuickMenu and zoom are all shown, zoom
+  sits at the bottom of that column so the final glide bar stays
+  clear, and ``bottom_right_margin`` moves the flight mode icon
+  left by the same width.  The map scale row uses that width too.
+  The north arrow and the pan readout move
+  left by ``top_right_margin``, and both margins go to zero when
+  those buttons are hidden.  ``bottom_margin``
   is the portrait pan menu (and the InfoBox access dialogue).
 
   Edge chrome is laid out once in ``MapHudLayout`` (via
@@ -812,6 +867,9 @@ Murphy; NASA 9.3.3.4.7).  Do not invent a parallel gesture language.
    drag (movement past slop before the hold is armed), or hold then
    lift.  After a drag has started, a further hold does nothing.
 
+-  A gesture shows its label (``InputEvents::GetGestureLabel``).
+   A long press shows the hold indicator described below.
+
 -  Show a busy indicator if input cannot be processed for more than
    0.5 s (SAE ARP 4791).  That 0.5 s is “the system is occupied”, not
    a gesture timeout.  XCSoar’s hold-to-arm time
@@ -829,8 +887,28 @@ Murphy; NASA 9.3.3.4.7).  Do not invent a parallel gesture language.
    is armed is a drag or a cancel, not a tap.
 
 -  Cursor keys and a remote stick must reach the same actions as
-   touch.  E-paper skips hold animation (``HasEPaper()`` /
-   ``IsSlowCPU()``).
+   touch.  On a selected InfoBox, the arrow keys move to the InfoBox
+   in that screen direction (``InfoBoxArrange::FindNeighbour``): left
+   is left, right is right, and they do not follow the slot number.
+   Enter does what a short press does.  Holding Enter until the hold
+   is armed, then releasing, opens arrange, the same as a long press.
+   In arrange mode that hold opens the InfoBox list.  A short Enter
+   there takes or puts down the selected card, and does not also
+   open the list.
+   Escape on the map, with no
+   dialogue, menu, or special page open, selects the first InfoBox.
+   Escape on a selected InfoBox returns to the map.  While the
+   airspace warning banner or a task question (task advance, MAT)
+   is shown, Escape on the map highlights its first button instead,
+   banner first, then the question, then back to the map; a special
+   page is restored before that.  On the clearance list, Escape
+   highlights Revoke when that button is shown.  The map keeps the
+   keyboard focus: ``InputEvents::processKey()`` offers the keys to
+   ``MainWindow::OverlayKeyPress()`` first, and Left, Right and Enter
+   pick a button.  A long press,
+   and the arrange screen, are the same action.  E-paper skips hold
+   animation
+   (``HasEPaper()`` / ``IsSlowCPU()``).
 
 Main graphics
 ~~~~~~~~~~~~~

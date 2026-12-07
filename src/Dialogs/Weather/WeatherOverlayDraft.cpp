@@ -3,7 +3,7 @@
 
 #include "WeatherOverlayDraft.hpp"
 
-#include "Dialogs/InternalLink.hpp"
+#include "Dialogs/Dialogs.h"
 #include "Dialogs/Settings/Panels/PagesConfigPanel.hpp"
 #include "PageActions.hpp"
 #include "Form/Button.hpp"
@@ -23,7 +23,7 @@ namespace WeatherOverlayDraft {
 void
 OpenPagesConfig() noexcept
 {
-  ShowConfigPanel(_("Pages"), CreatePagesConfigPanel);
+  dlgConfigurationShowPage(CreatePagesConfigPanel);
 }
 
 static bool
@@ -83,6 +83,10 @@ State::IsDirty() const noexcept
   case PageLayout::Overlay::SKYSIGHT:
     return draft.skysight_overlay != baseline.skysight_overlay ||
       draft.skysight_time != baseline.skysight_time;
+
+  case PageLayout::Overlay::WEGLIDE:
+    return draft.weglide_layer != baseline.weglide_layer ||
+      draft.weglide_time != baseline.weglide_time;
 
   case PageLayout::Overlay::RADAR:
   case PageLayout::Overlay::SATELLITE:

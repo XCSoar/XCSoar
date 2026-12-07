@@ -28,9 +28,34 @@
 #include "net/client/WeGlide/UploadIGCFile.hpp"
 #include "net/client/WeGlide/Settings.hpp"
 #include "Interface.hpp"
+#include "Dialogs/InternalLink.hpp"
+#include "net/http/Features.hpp"
+#ifdef HAVE_HTTP
+#include "Dialogs/CoFunctionDialog.hpp"
+#include "Dialogs/Error.hpp"
+#include "Dialogs/ListPicker.hpp"
+#include "ui/control/List.hpp"
+#include "Operation/PluggableOperationEnvironment.hpp"
+#include "Renderer/TextRowRenderer.hpp"
+#include "io/FileMapping.hpp"
+#include "net/client/SoaringScoring/Account.hpp"
+#include "net/client/WeGlide/Account.hpp"
+#include "net/client/SoaringScoring/Client.hpp"
+#include "net/http/Init.hpp"
+#include "ui/canvas/Canvas.hpp"
+#include <span>
+#endif
 #include "ui/event/Notify.hpp"
 #include "ui/event/DelayedNotify.hpp"
+
+#include <optional>
 #include "LogFile.hpp"
+
+#ifdef ANDROID
+#include "Android/Main.hpp"
+#include "Android/NativeView.hpp"
+#include "java/Global.hxx"
+#endif
 
 #include <chrono>
 #include <memory>
@@ -200,14 +225,248 @@ PerformExport(FileMultiSelectWidget *file_widget)
                  MB_OK | (failed ? MB_ICONERROR : MB_ICONINFORMATION));
 }
 
+enum class FlightUploadService {
+  WEGLIDE,
+  SOARING_SCORING,
+};
+
+static std::optional<FlightUploadService>
+PickFlightUploadService() noexcept
+{
+  const bool weglide =
+    CommonInterface::GetComputerSettings().weglide.enabled;
+#ifdef HAVE_HTTP
+  const bool scoring = SoaringScoring::AccountConnected();
+  if (weglide && scoring) {
+    static constexpr const char *const names[] = {
+      "WeGlide",
+      "SoaringScoring",
+    };
+
+    TextRowRenderer row_renderer;
+    row_renderer.CalculateLayout(*UIGlobals::GetDialogLook().list.font);
+    auto renderer = MakeListItemRenderer([&](Canvas &canvas,
+                                             const PixelRect rc,
+                                             unsigned idx) noexcept {
+      row_renderer.DrawTextRow(canvas, rc, names[idx]);
+    });
+
+    const int which = ListPicker(_("Upload Flight"), 2, 0,
+                                 Layout::GetMinimumControlHeight(),
+                                 renderer);
+    if (which < 0)
+      return std::nullopt;
+    return which == 0
+      ? FlightUploadService::WEGLIDE
+      : FlightUploadService::SOARING_SCORING;
+  }
+  if (scoring)
+    return FlightUploadService::SOARING_SCORING;
+#endif
+  if (weglide)
+    return FlightUploadService::WEGLIDE;
+  return std::nullopt;
+}
+
+static bool
+WeGlideIdentityReady() noexcept
+{
+  const auto &settings = CommonInterface::GetComputerSettings().weglide;
+  if (settings.IsConfigured())
+    return true;
+#ifdef HAVE_HTTP
+  const auto account = WeGlide::LoadAccountToken();
+  return settings.enabled && WeGlide::HasLogin(account);
+#else
+  return false;
+#endif
+}
+
+static bool
+FlightUploadReady(FlightUploadService service) noexcept
+{
+  if (service != FlightUploadService::WEGLIDE || WeGlideIdentityReady())
+    return true;
+
+  HandleInternalLink("xcsoar://config/weglide");
+  return false;
+}
+
+/** %s is the service name and is not translated. */
+static void
+ShowOnlyIgc(const char *service, const char *title) noexcept
+{
+  StaticString<256> message;
+  message.Format(_("Only .igc files can be uploaded to %s."), service);
+  ShowMessageBox(message.c_str(), title, MB_OK | MB_ICONERROR);
+}
+
+#ifdef HAVE_HTTP
+
+static int
+PickSoaringScoringEntry(const std::vector<SoaringScoring::Entry> &entries)
+{
+  if (entries.size() == 1)
+    return 0;
+
+  TextRowRenderer row_renderer;
+  row_renderer.CalculateLayout(*UIGlobals::GetDialogLook().list.font);
+
+  class EntryRenderer final : public ListItemRenderer {
+    const std::vector<SoaringScoring::Entry> &entries;
+    TextRowRenderer &row_renderer;
+
+  public:
+    EntryRenderer(const std::vector<SoaringScoring::Entry> &_entries,
+                  TextRowRenderer &_row_renderer) noexcept
+      :entries(_entries), row_renderer(_row_renderer) {}
+
+    void OnPaintItem(Canvas &canvas, const PixelRect rc,
+                     unsigned idx) noexcept override {
+      const char *name = entries[idx].contest_name.c_str();
+      if (name[0] == '\0')
+        name = entries[idx].class_name.c_str();
+      row_renderer.DrawTextRow(canvas, rc, name);
+    }
+  } renderer{entries, row_renderer};
+
+  return ListPicker("SoaringScoring", entries.size(), 0,
+                    Layout::GetMinimumControlHeight(), renderer);
+}
+
+static std::optional<SoaringScoring::Entry>
+ChooseSoaringScoringEntry() noexcept
+{
+  if (!SoaringScoring::AccountConnected() || Net::curl == nullptr) {
+    StaticString<160> sign_in;
+    sign_in.Format(_("Sign in from Services, %s."), "SoaringScoring");
+    ShowMessageBox(sign_in.c_str(), "SoaringScoring",
+                   MB_OK | MB_ICONINFORMATION);
+    return std::nullopt;
+  }
+
+  const auto token = SoaringScoring::LoadAccountToken().access_token;
+  PluggableOperationEnvironment env;
+  std::optional<std::vector<SoaringScoring::Entry>> entries;
+  try {
+    entries = ShowCoFunctionDialog(
+      UIGlobals::GetMainWindow(), UIGlobals::GetDialogLook(),
+      _("Download"),
+      SoaringScoring::LoadEntries(*Net::curl, token, env), &env);
+  } catch (...) {
+    ShowError(std::current_exception(), "SoaringScoring");
+    return std::nullopt;
+  }
+  if (!entries)
+    return std::nullopt;
+  if (entries->empty()) {
+    ShowMessageBox(_("No current contest entry."), "SoaringScoring",
+                   MB_OK | MB_ICONINFORMATION);
+    return std::nullopt;
+  }
+
+  const int which = PickSoaringScoringEntry(*entries);
+  if (which < 0)
+    return std::nullopt;
+  return (*entries)[which];
+}
+
+static void
+UploadSoaringScoringPaths(const SoaringScoring::Entry &entry,
+                          std::span<const Path> paths) noexcept
+{
+  const auto token = SoaringScoring::LoadAccountToken().access_token;
+  PluggableOperationEnvironment env;
+  std::string problems;
+  for (const Path path : paths) {
+    try {
+      FileMapping mapping{path};
+      const std::span<const std::byte> bytes = mapping;
+      std::string igc{reinterpret_cast<const char *>(bytes.data()),
+                      bytes.size()};
+      const auto base = path.GetBase();
+      auto report = ShowCoFunctionDialog(
+        UIGlobals::GetMainWindow(), UIGlobals::GetDialogLook(),
+        "SoaringScoring",
+        SoaringScoring::UploadIgc(*Net::curl, token, entry.upload_url,
+                                  base.c_str(), std::move(igc), env),
+        &env);
+      if (!report)
+        return;
+      if (!report->validation_ok) {
+        if (!problems.empty())
+          problems.push_back('\n');
+        problems += base.c_str();
+        for (const auto &issue : report->issues) {
+          problems.push_back('\n');
+          problems += issue;
+        }
+      }
+    } catch (...) {
+      ShowError(std::current_exception(), "SoaringScoring");
+      return;
+    }
+  }
+
+  if (problems.empty())
+    ShowMessageBox(_("OK"), "SoaringScoring",
+                   MB_OK | MB_ICONINFORMATION);
+  else
+    ShowMessageBox(problems.c_str(), "SoaringScoring",
+                   MB_OK | MB_ICONEXCLAMATION);
+}
+
+void
+UploadSoaringScoringIgc(Path path) noexcept
+{
+  if (path == nullptr || path.empty())
+    return;
+  if (!path.EndsWithIgnoreCase(".igc")) {
+    ShowOnlyIgc("SoaringScoring", "SoaringScoring");
+    return;
+  }
+
+  const auto entry = ChooseSoaringScoringEntry();
+  if (!entry)
+    return;
+  UploadSoaringScoringPaths(*entry, {&path, 1});
+}
+
+static void
+PerformSoaringScoringUpload(FileMultiSelectWidget *file_widget)
+{
+  const auto selected = file_widget->GetSelectedPaths();
+  if (selected.empty()) {
+    ShowMessageBox(_("Select at least one flight."), "",
+                   MB_OK | MB_ICONINFORMATION);
+    return;
+  }
+
+  for (const auto &path : selected) {
+    if (!path.EndsWithIgnoreCase(".igc")) {
+      ShowOnlyIgc("SoaringScoring", "SoaringScoring");
+      return;
+    }
+  }
+
+  const auto entry = ChooseSoaringScoringEntry();
+  if (!entry)
+    return;
+  UploadSoaringScoringPaths(*entry, selected);
+}
+
+#endif
+
 static bool
 EnsureWeGlideConfigured() noexcept
 {
-  if (CommonInterface::GetComputerSettings().weglide.IsConfigured())
+  if (WeGlideIdentityReady())
     return true;
 
-  ShowMessageBox(_("WeGlide is not configured. Please set your pilot ID and birthdate in the settings."),
-                 _("WeGlide Upload"), MB_OK | MB_ICONERROR);
+  StaticString<128> message;
+  message.Format(_("Sign in from Services, %s."), "WeGlide");
+  ShowMessageBox(message.c_str(), _("WeGlide Upload"),
+                 MB_OK | MB_ICONERROR);
   return false;
 }
 
@@ -221,13 +480,25 @@ UploadOneIGCFile(Path path) noexcept
     return;
 
   if (!path.EndsWithIgnoreCase(".igc")) {
-    ShowMessageBox(_("Only .igc files can be uploaded to WeGlide."),
-                   _("WeGlide Upload"), MB_OK | MB_ICONERROR);
+    ShowOnlyIgc("WeGlide", _("WeGlide Upload"));
     return;
   }
 
   /* UploadIGCFile() shows its own progress dialog and result. */
   WeGlide::UploadIGCFile(path);
+}
+
+static void
+UploadChosenFlight(FlightUploadService service, Path path) noexcept
+{
+  if (service == FlightUploadService::SOARING_SCORING) {
+#ifdef HAVE_HTTP
+    UploadSoaringScoringIgc(path);
+#endif
+    return;
+  }
+
+  UploadOneIGCFile(path);
 }
 
 static void
@@ -245,8 +516,7 @@ PerformWeGlideUpload(FileMultiSelectWidget *file_widget)
   // Validate that only .igc files are selected
   for (const auto &path : selected) {
     if (!path.EndsWithIgnoreCase(".igc")) {
-      ShowMessageBox(_("Only .igc files can be uploaded to WeGlide."),
-                     _("WeGlide Upload"), MB_OK | MB_ICONERROR);
+      ShowOnlyIgc("WeGlide", _("WeGlide Upload"));
       return;
     }
   }
@@ -271,6 +541,26 @@ PerformWeGlideUpload(FileMultiSelectWidget *file_widget)
   ShowMessageBox(msg, _("WeGlide Upload"),
                  MB_OK | (failed > 0 ? MB_ICONWARNING : MB_ICONINFORMATION));
 }
+
+#ifdef ANDROID
+static void
+PerformShare(FileMultiSelectWidget *file_widget)
+{
+  const auto selected = file_widget->GetSelectedPaths();
+  if (selected.empty()) {
+    ShowNeedFlightSelection();
+    return;
+  }
+
+  if (native_view == nullptr) {
+    ShowMessageBox(_("Sharing is not available."), C_("Button", "Share"),
+                   MB_OK | MB_ICONERROR);
+    return;
+  }
+
+  native_view->ShareFiles(Java::GetEnv(), selected);
+}
+#endif
 
 struct FlightContainer : public PropertyWidgetContainer {
   std::unique_ptr<FileMultiSelectWidget> file_list;
@@ -545,32 +835,33 @@ struct FlightContainer : public PropertyWidgetContainer {
   }
 };
 
-void
-ShowExportFlightsDialog(ExportFlightsMode mode)
+static void
+OpenExportFlightsDialog(ExportFlightsMode mode,
+                        FlightUploadService service)
 {
-  const bool weglide = mode == ExportFlightsMode::WEGLIDE;
+  const bool upload = mode == ExportFlightsMode::UPLOAD;
   const DialogLook &look = UIGlobals::GetDialogLook();
 
   WidgetDialog dialog(WidgetDialog::Full{}, UIGlobals::GetMainWindow(),
-                      look, weglide
-                      ? _("WeGlide Upload")
+                      look, upload
+                      ? _("Upload Flight")
                       : C_("Menu", "Export flights"));
 
-  auto df = ScanLogs(weglide);
-  auto container = std::make_unique<FlightContainer>(*df, weglide);
+  auto df = ScanLogs(upload);
+  auto container = std::make_unique<FlightContainer>(*df, upload);
   FlightContainer &flight_container = *container;
   FileMultiSelectWidget &file_list = *flight_container.file_list;
 
-  if (!weglide) {
+  if (!upload) {
     const AllocatedPath &last = GetLastStorageTarget();
     if (last != nullptr)
       flight_container.SetTargetDevice(Path(last));
   }
 
-  if (weglide) {
+  if (upload) {
     file_list.SetShowCheckmarks(false);
-    file_list.SetFileActivateCallback([](Path picked) {
-      UploadOneIGCFile(picked);
+    file_list.SetFileActivateCallback([service](Path picked) {
+      UploadChosenFlight(service, picked);
     });
     dialog.AddButton(_("Upload Flight"), [&file_list]() {
       UseHighlightedFlight(file_list);
@@ -583,9 +874,28 @@ ShowExportFlightsDialog(ExportFlightsMode mode)
       });
     });
 
-    dialog.AddButton(_("WeGlide Upload"), [&file_list]() {
-      PerformWeGlideUpload(&file_list);
+    if (CommonInterface::GetComputerSettings().weglide.enabled
+#ifdef HAVE_HTTP
+        || SoaringScoring::AccountConnected()
+#endif
+        ) {
+      dialog.AddButton(_("Upload Flight"), [&file_list]() {
+        const auto chosen = PickFlightUploadService();
+        if (!chosen || !FlightUploadReady(*chosen))
+          return;
+        if (*chosen == FlightUploadService::WEGLIDE)
+          PerformWeGlideUpload(&file_list);
+#ifdef HAVE_HTTP
+        else
+          PerformSoaringScoringUpload(&file_list);
+#endif
+      });
+    }
+#ifdef ANDROID
+    dialog.AddSymbolButton("s", [&file_list]() {
+      PerformShare(&file_list);
     });
+#endif
     dialog.AddButton(C_("Button", "Export"), [&file_list]() {
       PerformExport(&file_list);
     });
@@ -600,6 +910,22 @@ ShowExportFlightsDialog(ExportFlightsMode mode)
 
   dialog.FinishPreliminary(std::move(container));
   dialog.ShowModal();
+}
+
+void
+ShowExportFlightsDialog(ExportFlightsMode mode)
+{
+  OpenExportFlightsDialog(mode, FlightUploadService::WEGLIDE);
+}
+
+void
+ShowUploadFlightList() noexcept
+{
+  const auto service = PickFlightUploadService();
+  if (!service || !FlightUploadReady(*service))
+    return;
+
+  OpenExportFlightsDialog(ExportFlightsMode::UPLOAD, *service);
 }
 
 ReplayFlightChoice

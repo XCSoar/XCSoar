@@ -127,7 +127,7 @@ static constexpr MetaData meta_data[] = {
     Group::ALTITUDE,
     N_("Altitude GPS"),
     N_("Alt GPS"),
-    N_("Altitude above mean sea level reported by the GPS. (Touch-screen/PC only) In simulation mode, this value is adjustable with the up/down arrow keys; the right/left arrow keys cause the glider to turn."),
+    N_("Altitude above mean sea level reported by the GPS. Tap to open the altitude panel. In simulation mode that panel can change this altitude."),
     IBFHelper<InfoBoxContentAltitudeGPS>::Create,
   },
 
@@ -218,7 +218,7 @@ static constexpr MetaData meta_data[] = {
     Group::TASK,
     N_("MacCready setting"),
     N_("MC"),
-    N_("Current MacCready setting and mode (manual or auto). The comment shows the MacCready speed-to-fly. At MacCready 0, with a task or Goto active, that speed is adjusted for wind toward the waypoint and need not match the polar's still-air best glide. With MacCready above 0, wind is not used. (Touch-screen/PC only) When this InfoBox is active, use the up/down cursor keys to adjust the MacCready setting."),
+    N_("Current MacCready setting and mode (manual or auto). The comment shows the MacCready speed-to-fly, labelled TAS (true airspeed). Setup can show it as indicated airspeed, labelled IAS. At MacCready 0, with a task or Goto active, that speed is adjusted for wind toward the waypoint and need not match the polar's still-air best glide. With MacCready above 0, wind is not used. (Touch-screen/PC only) When this InfoBox is active, use the up/down cursor keys to adjust the MacCready setting."),
     IBFHelper<InfoBoxContentMacCready>::Create,
   },
 

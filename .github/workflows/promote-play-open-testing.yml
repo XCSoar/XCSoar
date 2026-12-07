@@ -31,8 +31,10 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '4.0.7'
-          bundler-cache: true
+          ruby-version: '4.0.10'
+
+      - name: Install Fastlane
+        run: gem install fastlane -v "$(tr -d '[:space:]' < .fastlane-version)" --no-document
 
       - name: Create Play Store key
         run: |
@@ -42,8 +44,16 @@ jobs:
           GOOGLE_PLAY_JSON_KEY: ${{ secrets.GOOGLE_PLAY_JSON_KEY }}
 
       - name: Promote latest internal release to open testing
-        run: bundle exec fastlane promote_open_testing
+        run: fastlane promote_open_testing
 
       - name: Remove key
         if: always()
         run: rm -f play-key.json
+
+  obs-testing:
+    # The weekly Linux testing build on OBS, from master.
+    if: github.repository == 'XCSoar/XCSoar' && github.ref == 'refs/heads/master'
+    uses: ./.github/workflows/obs.yml
+    with:
+      channel: testing
+    secrets: inherit

@@ -16,6 +16,7 @@
 #include "Version.hpp"
 #include "system/StandardVersion.hpp"
 
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #ifdef _WIN32
@@ -30,8 +31,9 @@ namespace CommandLine {
   bool full_screen = false;
 #endif
 
-#ifdef HAVE_CMDLINE_REPLAY
+#ifdef HAVE_REPLAY_PATH
   const char *replay_path;
+  double replay_time_scale = 6;
 #endif
 
   /** Set by @c -profile=; applied in ApplyPendingProfile(). */
@@ -66,7 +68,8 @@ static const char option_summary[] =
   "  -resizable          resizable window\n"
 #endif
 #ifdef HAVE_CMDLINE_REPLAY
-  "  -replay=PATH        replay IGC or NMEA log at PATH (desktop Unix/macOS)\n"
+  "  -replay=PATH        replay an IGC or NMEA log at PATH, at 6x\n"
+  "  -replay-speed=N     replay rate, 0 pauses, 1 is real time\n"
 #endif
 #ifdef _WIN32
   "  -console            open debug output console\n"
@@ -168,6 +171,14 @@ CommandLine::Parse(Args &args)
 #ifdef HAVE_CMDLINE_REPLAY
     } else if (StringIsEqual(s, "-replay=", 8)) {
       replay_path = s + 8;
+    } else if (StringIsEqual(s, "-replay-speed=", 14)) {
+      s += 14;
+      char *end = nullptr;
+      const double scale = ParseDouble(s, &end);
+      if (end == s || *end != '\0' ||
+          !std::isfinite(scale) || scale < 0)
+        args.UsageError();
+      replay_time_scale = scale;
 #endif
 #ifdef SIMULATOR_AVAILABLE
     } else if (StringIsEqual(s, "-simulator")) {

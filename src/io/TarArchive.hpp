@@ -28,6 +28,7 @@ public:
   /**
    * Advance to the next entry.
    * @return true if an entry was found; false at end-of-archive.
+   * Throws if the input ends before the end-of-archive marker.
    */
   bool Next(std::string &name, uint64_t &size, unsigned &mode);
 

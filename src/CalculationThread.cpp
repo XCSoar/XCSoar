@@ -145,6 +145,16 @@ CalculationThread::ProcessReplayFix() noexcept
 }
 
 void
+CalculationThread::ResetFlight() noexcept
+{
+  try {
+    glide_computer.ResetFlight(true);
+  } catch (...) {
+    LogError(std::current_exception(), "ResetFlight");
+  }
+}
+
+void
 CalculationThread::ForceTrigger() noexcept
 {
   {

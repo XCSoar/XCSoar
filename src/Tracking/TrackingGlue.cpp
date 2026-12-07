@@ -374,6 +374,12 @@ TrackingGlue::OnThermal([[maybe_unused]] unsigned time_of_day_ms,
 }
 
 void
+TrackingGlue::OnAck([[maybe_unused]] unsigned id, uint32_t flags)
+{
+  skylines.SetCloudCookie(flags);
+}
+
+void
 TrackingGlue::OnSkyLinesError(std::exception_ptr e)
 {
   if (!IsDNSUnavailable(e))

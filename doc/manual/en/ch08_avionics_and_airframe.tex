@@ -24,8 +24,11 @@ comfortable.
 
 When operating PDAs under internal battery, XCSoar detects a low
 battery condition and allows the operating system to shut down and
-preserve the memory.  In addition, it can be set up to blank the
-screen after a period of inactivity, so that it can reduce the power
+preserve the memory.  Below 10\%, and while not charging, the map
+shows a yellow warning, a battery symbol and \emph{Battery low},
+on the lower left.
+In addition, it can be set up to blank the screen after a period of
+inactivity, so that it can reduce the power
 consumption.  When the screen is blanked, pressing one of the hardware
 buttons on the PDA activates the screen again.  When a status message
 is issued by the system, the screen becomes activated.
@@ -44,8 +47,10 @@ XCSoar requires a 3D GPS fix for its navigation functions.
 
 \subsection*{GPS status}
 
-GPS status icons and text may appear on the bottom edge of the
-map display to indicate:
+GPS status appears on the lower left of the map, as a label with
+the icon, and stays until that condition clears.  Waiting for a
+fix is a yellow warning, and only while a GPS is connected.  GPS
+not connected is a red error, and replaces that warning:
 
 \begin{tabular}{c c}%{c c}
 \includegraphics[angle=0,width=0.75cm,keepaspectratio='true']{icons/gps_acquiring.pdf} & \includegraphics[angle=0,width=0.75cm,keepaspectratio='true']{icons/gps_disconnected.pdf}\\
@@ -197,7 +202,11 @@ and it lists what information they provide.
 \config{comdevices}
 The button ``Reconnect'' attempts to reconnect to the selected
 device.  XCSoar reconnects to a failed device periodically, but
-sometimes, it might be desirable to trigger that manually.
+sometimes, it might be desirable to trigger that manually.  On
+Android, a USB serial device that sends no valid data for 10 seconds
+also counts as failed, so it is reconnected even when the link stopped
+without the adapter being unplugged.  Drivers for devices that may
+stay silent, such as some radios, are left out.
 
 The button ``Flight download'' is only available with supported IGC
 loggers (see Section~\ref{sec:supported-varios} for a list).  Upon clicking,
@@ -218,11 +227,13 @@ that does not support the block transfer.
 A PowerFLARM Flex or Fusion does not give out its flight log on the
 data connection.  Join the device Wi-Fi (shown on the Hub screen) and
 use Flight download; XCSoar reads the flights from there.
+After the file is saved, a signed-in WeGlide account is asked whether
+to upload it, if WeGlide is enabled and automatic upload is on.
 
-The button ``Manage'' is enabled when a Vega or a CAI 302 is
-connected.  It provides access to special features of these devices,
-such as clearing the CAI 302 flight memory, which is needed sometimes
-to work around a Cambridge firmware bug.
+The button ``Manage'' is enabled when a Vega, a CAI 302, or an AIR Control
+Display (ACD) is connected.  It provides access to special features of
+these devices, such as clearing the CAI 302 flight memory, which is needed
+sometimes to work around a Cambridge firmware bug.
 
 For a FLARM, ``Manage'' shows the device type, ID and versions, and
 offers Setup, Reboot and Simulation.  On a PowerFLARM, ``Range

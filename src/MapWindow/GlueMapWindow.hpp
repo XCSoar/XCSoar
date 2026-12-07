@@ -31,7 +31,7 @@ class TerrainThread;
  * placeholder data, ignoring the conditions that normally make them
  * mutually exclusive — the GPS status only appears without a fix, the
  * pan info only while panning, the final glide bar only with a valid
- * task, the thermal profile only after climbs, the gesture pill only
+ * task, the thermal profile only after climbs, the gesture label only
  * while a finger traces a gesture, the page indicator only for a
  * moment after a page switch, and so on.  Enable with:
  *   make DEBUG_ALL_MAP_OVERLAYS=y …
@@ -172,6 +172,12 @@ private:
   double zoom_from_map_scale = 0;
   double zoom_to_map_scale = 0;
   std::chrono::steady_clock::time_point zoom_start_time{};
+
+  /** Cursor-key pan.  Touch flick keeps using #kinetic_timer. */
+  UI::Timer pan_timer{[this]{ OnPanTimer(); }};
+  GeoPoint pan_from = GeoPoint::Invalid();
+  GeoPoint pan_to = GeoPoint::Invalid();
+  std::chrono::steady_clock::time_point pan_start_time{};
 #endif
 
 #ifdef HAVE_MULTI_TOUCH
@@ -210,6 +216,9 @@ private:
    * deferred because pan mode was active.
    */
   bool switch_zoom_climb_pending = false;
+
+  /** Hand zoom during this climb.  Cleared on leaving the climb. */
+  bool climb_zoom_held = false;
 
   OffsetHistory offset_history;
 
@@ -305,6 +314,12 @@ public:
    * them.
    */
   void SetTopRightMargin(unsigned margin) noexcept;
+
+  /**
+   * Sets the width at the bottom right covered by the zoom buttons
+   * when they sit there.  The flight mode icon moves left by it.
+   */
+  void SetBottomRightMargin(unsigned margin) noexcept;
 
   /**
    * Edge-chrome slots for this paint: HUD, margins, vario column and
@@ -443,8 +458,11 @@ private:
                     const MapWindowProjection &projection) const noexcept;
   void DrawFlightMode(Canvas &canvas,
                       const MapHudLayout &layout) const noexcept;
-  void DrawGPSStatus(Canvas &canvas, const MapHudLayout &layout,
-                     const NMEAInfo &info) const noexcept;
+  /** Persistent lower-left faults.  The first is the bottom.
+      Session mode is drawn even when @p faults is false. */
+  void DrawWarnings(Canvas &canvas,
+                    const MapHudLayout &layout,
+                    bool faults) const noexcept;
   void DrawCrossHairs(Canvas &canvas) const noexcept;
   void DrawPanInfo(Canvas &canvas,
                    const MapHudLayout &layout) const noexcept;
@@ -464,7 +482,7 @@ private:
    */
   void DrawPageIndicator(Canvas &canvas) const noexcept;
 
-  void SwitchZoomClimb() noexcept;
+  void SwitchZoomClimb(bool follow) noexcept;
 
   void SaveDisplayModeScales() noexcept;
 
@@ -569,11 +587,32 @@ public:
   void SetMapScale(double scale) noexcept;
   void SetFreeMapScale(double scale) noexcept;
 
+  /** Keep the current scale until this climb ends. */
+  void HoldClimbZoom() noexcept;
+
   /**
    * Smoothly animate to a free map scale (keyboard / mouse wheel).
    * No-op path on builds without OpenGL: applies the scale immediately.
    */
   void AnimateFreeMapScale(double scale) noexcept;
+
+  /**
+   * Glide the map centre to a location (cursor keys).
+   * Without OpenGL the location is applied immediately.
+   */
+  void AnimateLocation(const GeoPoint location) noexcept;
+
+  /**
+   * Target of a cursor-key glide still in progress, or Invalid().
+   * A key repeat steps from here so it keeps the rest of that glide.
+   */
+  GeoPoint GetAnimatedPanTarget() const noexcept;
+
+  /**
+   * Scale a zoom step starts from.  A glide still in progress steps
+   * from its target, so the next press keeps the rest of that step.
+   */
+  double GetZoomStepScale() const noexcept;
 
 protected:
   DisplayMode GetDisplayMode() const noexcept {
@@ -592,6 +631,8 @@ private:
   void OnKineticTimer() noexcept;
   void CancelZoomAnimation() noexcept;
   void OnZoomTimer() noexcept;
+  void CancelPanAnimation() noexcept;
+  void OnPanTimer() noexcept;
   void NoteTerrainQuantisationUserActivity() noexcept;
   void OnTerrainQuantisationTimer() noexcept;
 #endif

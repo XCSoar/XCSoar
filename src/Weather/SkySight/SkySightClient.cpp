@@ -25,6 +25,8 @@
 #include "UIGlobals.hpp"
 #include "LocalPath.hpp"
 #include "MapWindow/GlueMapWindow.hpp"
+#include "ContourOverlay.hpp"
+#include "SkySightPayloadSuffixes.hpp"
 #include "MapWindow/OverlayBitmap.hpp"
 #include "system/FileUtil.hpp"
 #include "thread/Debug.hpp"
@@ -68,17 +70,8 @@ MigrateCacheFiles(Path source_path, Path destination_path) noexcept
     return;
   }
 
-  struct EmptyVisitor final : Directory::DirEntryVisitor {
-    bool empty = true;
-
-    void Visit(Path, Path, bool) noexcept override {
-      empty = false;
-    }
-  } empty_visitor;
-
-  Directory::VisitDirectoriesAndFiles(source_path, empty_visitor);
-  if (empty_visitor.empty)
-    (void)Directory::Remove(source_path);
+  // anything left behind, hidden files included, keeps the directory
+  (void)Directory::RemoveEmpty(source_path);
 }
 
 [[nodiscard]] static bool
@@ -168,7 +161,7 @@ AppendUniqueLiveTile(std::vector<DisplayLiveTile> &items,
 {
   if (std::none_of(items.begin(), items.end(),
                    [&candidate](const auto &item) {
-                     return SkySight::IsSameTile(item.tile, candidate.tile) &&
+                     return item.tile == candidate.tile &&
                        item.path == candidate.path;
                    }))
     items.push_back(candidate);
@@ -231,7 +224,7 @@ IsSameTileSequence(const std::vector<GeoBitmap::TileData> &a,
                    const std::vector<GeoBitmap::TileData> &b) noexcept
 {
   return a.size() == b.size() &&
-    std::equal(a.begin(), a.end(), b.begin(), SkySight::IsSameTile);
+    std::equal(a.begin(), a.end(), b.begin());
 }
 
 [[nodiscard]] constexpr bool
@@ -435,6 +428,40 @@ bool
 SkySightClient::IsThrottled() const noexcept
 {
   return api->IsThrottled();
+}
+
+StaticString<128>
+SkySightClient::GetLoginRejectedMessage() const noexcept
+{
+  StaticString<128> message;
+  message.clear();
+
+  /* the status codes SkySight documents for its login, see #2860 */
+  const unsigned status = api->GetLoginRejectedStatus();
+  const char *reason;
+  switch (status) {
+  case 0:
+    return message;
+
+  case 401:
+    reason = _("wrong email or password");
+    break;
+
+  case 402:
+    reason = _("the subscription is not active");
+    break;
+
+  case 403:
+    reason = _("too many devices use this account");
+    break;
+
+  default:
+    message.Format("SkySight %s HTTP %u", _("login rejected:"), status);
+    return message;
+  }
+
+  message.Format("SkySight %s %s", _("login rejected:"), reason);
+  return message;
 }
 
 bool
@@ -920,6 +947,15 @@ SkySightClient::OnForecastThrottled() noexcept
 }
 
 void
+SkySightClient::OnLoginRejected() noexcept
+{
+  /* login is not attempted again until the credentials are entered
+     again, so this is said only once */
+  if (const auto message = GetLoginRejectedMessage(); !message.empty())
+    Message::AddMessage(message.c_str());
+}
+
+void
 SkySightClient::OnForecastResumed() noexcept
 {
   if (!throttle_notification_active)
@@ -1027,15 +1063,6 @@ SkySightClient::UpdateActiveLayer(unsigned index, Path path,
   if (map == nullptr)
     return false;
 
-  std::unique_ptr<MapOverlayBitmap> bitmap;
-  try {
-    bitmap = std::make_unique<MapOverlayBitmap>(path);
-  } catch (...) {
-    return false;
-  }
-
-  bitmap->SetAlpha(active_layer->alpha);
-
   StaticString<160> label;
   label.Format("SkySight: %s", active_layer->name.c_str());
   if (active_layer->SupportsLiveTiles()) {
@@ -1047,9 +1074,46 @@ SkySightClient::UpdateActiveLayer(unsigned index, Path path,
     label.AppendFormat(" (%s)", forecast_time.c_str());
   }
 
-  bitmap->SetLabel(label.c_str());
+  std::unique_ptr<MapOverlay> overlay;
 
-  map->SetOverlay(index, std::move(bitmap));
+  /* A decoded forecast is a scalar field, contoured for the visible
+     patch; provider images (live tiles) stay plain bitmaps. */
+  const bool is_decoded_forecast =
+    path.EndsWithIgnoreCase(SkySight::DECODED_OVERLAY_SUFFIX.data());
+
+#ifdef USE_GEOTIFF
+  if (is_decoded_forecast) {
+    try {
+      auto contour = std::make_unique<SkySightContourOverlay>(
+        path, active_layer->legend);
+      contour->SetAlpha(active_layer->alpha);
+      contour->SetLabel(label.c_str());
+      overlay = std::move(contour);
+    } catch (...) {
+      LogError(std::current_exception(),
+               "SkySight contour overlay could not be loaded");
+    }
+  }
+#endif
+
+  /* Never show a decoded forecast as a plain image: one written by an
+     earlier decoder holds colours, not a field, and drawing it would
+     silently bring back the smearing this overlay exists to avoid. */
+  if (overlay == nullptr && is_decoded_forecast)
+    return false;
+
+  if (overlay == nullptr) {
+    try {
+      auto bitmap = std::make_unique<MapOverlayBitmap>(path);
+      bitmap->SetAlpha(active_layer->alpha);
+      bitmap->SetLabel(label.c_str());
+      overlay = std::move(bitmap);
+    } catch (...) {
+      return false;
+    }
+  }
+
+  map->SetOverlay(index, std::move(overlay));
   return true;
 #endif
 }

@@ -5,10 +5,15 @@
 #include "Dump.hpp"
 #include "OGNAprs.hpp"
 #include "OGNClient.hpp"
+#include "OGNDeviceDatabase.hpp"
 #include "Sender.hpp"
 #include "Serialiser.hpp"
+#include "TimeOfDay.hpp"
+#include "TrafficCookie.hpp"
+#include "Tracking/SkyLines/Assemble.hpp"
 #include "Tracking/SkyLines/Server.hpp"
 #include "Tracking/SkyLines/Protocol.hpp"
+#include "Tracking/SkyLines/Import.hpp"
 #include "util/ByteOrder.hxx"
 #include "event/Loop.hxx"
 #include "event/CoarseTimerEvent.hxx"
@@ -26,6 +31,7 @@
 #include "util/EnvParser.hpp"
 
 #include <array>
+#include <chrono>
 #include <cstdlib>
 #include <cstring>
 #include <iostream>
@@ -33,6 +39,7 @@
 #include <iterator>
 #include <memory>
 #include <optional>
+#include <unordered_map>
 
 #include <signal.h>
 
@@ -74,6 +81,18 @@ MsUtcMidnight() noexcept
 }
 
 /**
+ * Whether a fix with @p time_of_day_ms arrived after a newer fix from
+ * the same @p client, e.g. because UDP reordered the packets.
+ */
+[[gnu::pure]]
+static bool
+IsReorderedFix(const CloudClient *client, uint32_t time_of_day_ms) noexcept
+{
+  return client != nullptr && client->time_of_day_valid &&
+    IsLateFix(time_of_day_ms, client->time_of_day_ms);
+}
+
+/**
  * Whether @p target is traffic relevant to a client at @p client_location
  * and @p client_altitude: within #TRAFFIC_RANGE horizontally and within
  * #MAX_TRAFFIC_ALTITUDE_SEPARATION vertically when both altitudes are known.
@@ -106,6 +125,48 @@ IsTrafficRelevantToClient(const GeoPoint &client_location,
     separation >= -MAX_TRAFFIC_ALTITUDE_SEPARATION;
 }
 
+/**
+ * Source address of a located traffic reply.  4096 slots, each about
+ * 160 bytes, so the map stays around 640 kB.
+ */
+struct LocatedReplyKey {
+  static constexpr std::size_t MAX_ADDRESS = 128;
+
+  uint8_t size = 0;
+  std::array<std::byte, MAX_ADDRESS> data{};
+
+  static LocatedReplyKey From(SocketAddress address) noexcept {
+    LocatedReplyKey key;
+    if (address.IsNull() || address.GetSize() <= 0)
+      return key;
+
+    auto n = std::size_t(address.GetSize());
+    if (n > MAX_ADDRESS)
+      n = MAX_ADDRESS;
+    key.size = uint8_t(n);
+    std::memcpy(key.data.data(), address.GetAddress(), n);
+    return key;
+  }
+
+  bool operator==(const LocatedReplyKey &other) const noexcept {
+    return size == other.size &&
+      std::memcmp(data.data(), other.data.data(), size) == 0;
+  }
+};
+
+struct LocatedReplyKeyHash {
+  [[nodiscard]]
+  std::size_t operator()(const LocatedReplyKey &key) const noexcept {
+    /* 64-bit FNV-1a, also where std::size_t has 32 bits */
+    uint64_t hash = 14695981039346656037ull;
+    for (uint8_t i = 0; i < key.size; ++i) {
+      hash ^= uint64_t(key.data[i]);
+      hash *= 1099511628211ull;
+    }
+    return std::size_t(hash);
+  }
+};
+
 class CloudServer final
   : public SkyLinesTracking::Server,
     CloudData,
@@ -119,6 +180,27 @@ class CloudServer final
 
   std::unique_ptr<OGNClient> ogn_client;
 
+  /**
+   * Which aircraft must not be forwarded to OGN; loaded from the file
+   * named by XCS_CLOUD_OGN_DDB, which a cron job downloads from
+   * ddb.glidernet.org before sending SIGHUP.
+   */
+  OGNDeviceDatabase ogn_ddb;
+
+  std::array<std::byte, TRAFFIC_COOKIE_SECRET_SIZE> cookie_secret;
+
+  /** One reply time per source address.  See #LocatedReplyKey. */
+  static constexpr std::size_t MAX_LOCATED_REPLY_SLOTS = 4096;
+  std::unordered_map<LocatedReplyKey,
+                     std::chrono::steady_clock::time_point,
+                     LocatedReplyKeyHash> located_reply_at;
+
+  /**
+   * After the cookie matches: at most one snapshot per address per
+   * 5 seconds.  A forged packet never reaches this map.
+   */
+  bool AllowLocatedReply(SocketAddress address) noexcept;
+
 public:
   CloudServer(AllocatedPath &&_db_path, EventLoop &event_loop,
               SocketAddress bind_address, bool enable_ogn)
@@ -127,7 +209,8 @@ public:
      cares_channel(event_loop),
      save_timer(event_loop, BIND_THIS_METHOD(OnSaveTimer)),
      expire_timer(event_loop, BIND_THIS_METHOD(OnExpireTimer)),
-     ogn_expire_timer(event_loop, BIND_THIS_METHOD(OnOgnExpireTimer))
+     ogn_expire_timer(event_loop, BIND_THIS_METHOD(OnOgnExpireTimer)),
+     cookie_secret(ReadTrafficCookieSecret())
   {
 #ifndef _WIN32
     SignalMonitorRegister(SIGINT, BIND_THIS_METHOD(OnQuitSignal));
@@ -140,6 +223,12 @@ public:
 
     ScheduleSave();
 
+    /* OGN: with the default login "N0CALL" the server only receives.
+       To forward the fixes of pilots who agreed (OGNXCS), set
+       XCS_CLOUD_OGN_USER=XCSOAR with its APRS-IS passcode in
+       XCS_CLOUD_OGN_PASS, and XCS_CLOUD_OGN_DDB to a file a cron job
+       refreshes from https://ddb.glidernet.org/download/ before
+       sending SIGHUP; without that file nothing is forwarded. */
     if (enable_ogn) {
       std::string host{GetEnvString("XCS_CLOUD_OGN_HOST", "aprs.glidernet.org")};
       const unsigned port = unsigned(
@@ -152,6 +241,8 @@ public:
       cout << "OGN\tenabled\thost=" << host << "\tport=" << port
            << "\tuser=" << (user_configured ? "configured" : "default")
            << endl;
+
+      LoadOGNDeviceDatabase();
 
       ogn_client = std::make_unique<OGNClient>(
         event_loop, cares_channel, *this,
@@ -215,6 +306,11 @@ private:
                            uint32_t pilot_id,
                            const std::string &callsign) noexcept;
 
+  void SendNearTrafficSnapshot(SocketAddress address, uint64_t key,
+                               const GeoPoint &location, int altitude,
+                               unsigned client_id,
+                               const char *reason) noexcept;
+
   void SendNearTrafficSnapshot(CloudClient &client,
                                const char *reason) noexcept;
 
@@ -248,12 +344,22 @@ private:
 protected:
   /* virtual methods from class SkyLinesTracking::Server */
   void OnFix(const Client &client,
-             std::chrono::milliseconds time_of_day,
-             const ::GeoPoint &location, int altitude,
-             unsigned track_deg, bool track_valid) override;
+             const SkyLinesTracking::ReceivedFix &fix) override;
 
-  void OnTrafficRequest(const Client &client,
-                        bool near) override;
+  void LoadOGNDeviceDatabase() noexcept;
+
+  /**
+   * Forward the fix to OGN, if the pilot agreed and the aircraft may
+   * be tracked.
+   */
+  void ForwardToOGN(CloudClient &client,
+                    const SkyLinesTracking::ReceivedFix &fix) noexcept;
+
+  void OnPing(const Client &client, unsigned id) override;
+
+  void OnTrafficRequest(const Client &client, bool nearby,
+                        const ::GeoPoint &location,
+                        int altitude, uint32_t cookie) override;
 
   void OnUserNameRequest(const Client &client,
                          uint32_t user_id) override;
@@ -294,6 +400,7 @@ protected:
 
   void OnReloadSignal() noexcept {
     SaveSafely();
+    LoadOGNDeviceDatabase();
   }
 
   void OnDumpSignal() noexcept {
@@ -391,24 +498,34 @@ void
 CloudServer::SendNearTrafficSnapshot(CloudClient &client,
                                        const char *reason) noexcept
 {
+  SendNearTrafficSnapshot(client.address, client.key, client.location,
+                          client.altitude, client.id, reason);
+}
+
+void
+CloudServer::SendNearTrafficSnapshot(SocketAddress address, uint64_t key,
+                                     const GeoPoint &location, int altitude,
+                                     unsigned client_id,
+                                     const char *reason) noexcept
+{
   const auto now = std::chrono::steady_clock::now();
   const auto min_stamp = now - MAX_TRAFFIC_AGE;
   const auto min_ogn_stamp = now - MAX_OGN_TRAFFIC_AGE;
 
-  TrafficResponseSender s(*this, client.address, client.key);
+  TrafficResponseSender s(*this, address, key);
 
   unsigned n = 0;
   unsigned n_cloud = 0;
   unsigned n_ogn = 0;
-  for (const auto &traffic : clients.QueryWithinRange(client.location,
+  for (const auto &traffic : clients.QueryWithinRange(location,
                                                       TRAFFIC_RANGE)) {
-    if (traffic.get() == &client)
+    if (traffic->key == key)
       continue;
 
     if (traffic->stamp < min_stamp)
       continue;
 
-    if (!IsTrafficRelevantToClient(client.location, client.altitude,
+    if (!IsTrafficRelevantToClient(location, altitude,
                                    traffic->location, traffic->altitude,
                                    traffic->altitude >= 0))
       continue;
@@ -416,7 +533,7 @@ CloudServer::SendNearTrafficSnapshot(CloudClient &client,
     if (n >= MAX_TRAFFIC_TARGETS_PER_RESPONSE)
       break;
 
-    s.Add(traffic->id, 0, //TODO: time?
+    s.Add(traffic->id, traffic->time_of_day_ms,
           traffic->location, traffic->altitude,
           TrafficRecordExtensions::FromOgn(traffic->track_deg,
                                            traffic->track_valid,
@@ -430,14 +547,14 @@ CloudServer::SendNearTrafficSnapshot(CloudClient &client,
   if (n < MAX_TRAFFIC_TARGETS_PER_RESPONSE) {
     const uint32_t time_ms = MsUtcMidnight();
     for (const auto &og :
-         ogn_traffic.QueryWithinRange(client.location, TRAFFIC_RANGE)) {
+         ogn_traffic.QueryWithinRange(location, TRAFFIC_RANGE)) {
       if (og->stamp < min_ogn_stamp)
         continue;
 
       if (!IsForwardableOgnTraffic(*og))
         continue;
 
-      if (!IsTrafficRelevantToClient(client.location, client.altitude,
+      if (!IsTrafficRelevantToClient(location, altitude,
                                      og->location, og->altitude,
                                      og->altitude_valid))
         continue;
@@ -447,8 +564,7 @@ CloudServer::SendNearTrafficSnapshot(CloudClient &client,
 
       s.Add(og->pilot_id, time_ms, og->location, og->altitude,
             TrafficRecordExtensions::FromOgn(*og));
-      SendTrafficCallsign(client.address, client.key,
-                          og->pilot_id, og->callsign);
+      SendTrafficCallsign(address, key, og->pilot_id, og->callsign);
       ++n_ogn;
       ++n;
     }
@@ -457,29 +573,86 @@ CloudServer::SendNearTrafficSnapshot(CloudClient &client,
   s.Flush();
 
   if (n > 0 || std::strcmp(reason, "TRAFFIC_FIX") == 0) {
-    cout << reason << '\t' << client.address << '\t'
-         << std::hex << client.key << std::dec << '\t'
-         << client.id << '\t' << client.location << '\t'
-         << "alt=" << client.altitude << "m\t"
+    cout << reason << '\t' << address << '\t'
+         << std::hex << key << std::dec << '\t'
+         << client_id << '\t' << location << '\t'
+         << "alt=" << altitude << "m\t"
          << "cloud=" << n_cloud << "\togn=" << n_ogn
          << "\ttotal=" << n << endl;
   }
 }
 
 void
-CloudServer::OnFix(const Client &c,
-                   std::chrono::milliseconds time_of_day,
-                   const ::GeoPoint &location, int altitude,
-                   unsigned track_deg, bool track_valid)
+CloudServer::LoadOGNDeviceDatabase() noexcept
 {
-  (void)time_of_day; // TODO: use this parameter
+  const char *path = GetEnvString("XCS_CLOUD_OGN_DDB", nullptr);
+  if (path == nullptr)
+    return;
+
+  if (ogn_ddb.LoadFile(Path(path)))
+    cout << "OGN\tddb\tblocked=" << ogn_ddb.GetBlockedCount() << endl;
+}
+
+void
+CloudServer::ForwardToOGN(CloudClient &client,
+                          const SkyLinesTracking::ReceivedFix &fix) noexcept
+{
+  using namespace std::chrono;
+
+  if (ogn_client == nullptr || !ogn_client->CanSend() ||
+      !fix.ogn || !fix.ogn->opt_in || !fix.ogn->gps_altitude ||
+      !fix.location.IsValid() || !ogn_ddb.IsAllowed(fix.ogn->id))
+    return;
+
+  /* one fix every 10 s at most, and never an older one; a much
+     smaller time is the next day */
+  if (client.ogn_forwarded) {
+    const auto last = *client.ogn_forwarded;
+    if (fix.time_of_day < last + seconds{10} &&
+        fix.time_of_day + hours{12} > last)
+      return;
+  }
+
+  const std::string line = FormatOGNXCSBeacon({
+    fix.ogn->id,
+    fix.time_of_day,
+    fix.location,
+    fix.track_valid ? std::optional<unsigned>{fix.track_deg} : std::nullopt,
+    fix.ground_speed,
+    *fix.ogn->gps_altitude,
+    fix.ogn->vertical_speed,
+  });
+  if (line.empty() || !ogn_client->SendLine(line))
+    return;
+
+  client.ogn_forwarded = fix.time_of_day;
+  cout << "OGN_TX\t" << line << endl;
+}
+
+void
+CloudServer::OnFix(const Client &c,
+                   const SkyLinesTracking::ReceivedFix &fix)
+{
+  const ::GeoPoint &location = fix.location;
+  const int altitude = fix.altitude;
+  const unsigned track_deg = fix.track_deg;
+  const bool track_valid = fix.track_valid;
+  const uint32_t time_of_day_ms = fix.time_of_day.count();
+
+  bool use_fix = location.IsValid();
+  if (use_fix && IsReorderedFix(clients.Find(c.key), time_of_day_ms)) {
+    /* keep the newer position; the client is still alive */
+    cout << "OLD_FIX\t" << ToString(c.address) << '\t'
+         << std::hex << c.key << std::dec << endl;
+    use_fix = false;
+  }
 
   CloudClient *client;
-  if (location.IsValid()) {
+  if (use_fix) {
     bool was_empty = clients.empty();
 
     client = &clients.Make(c.address, c.key, location, altitude,
-                           track_deg, track_valid);
+                           track_deg, track_valid, time_of_day_ms);
 
     cout << "FIX\t"
          << client->address << '\t'
@@ -489,6 +662,8 @@ CloudServer::OnFix(const Client &c,
          << client->altitude << 'm';
     if (track_valid)
       cout << "\ttrack=" << track_deg;
+    if (fix.ogn && fix.ogn->gps_altitude)
+      cout << "\tgps=" << *fix.ogn->gps_altitude << 'm';
     cout << endl;
 
     if (was_empty)
@@ -499,7 +674,12 @@ CloudServer::OnFix(const Client &c,
       clients.Refresh(*client, c.address);
   }
 
-  if (client == nullptr || !location.IsValid())
+  if (client != nullptr && use_fix) {
+    client->UpdateFix(fix);
+    ForwardToOGN(*client, fix);
+  }
+
+  if (client == nullptr || !use_fix)
     return;
 
   /* Always push a full nearby snapshot to the client that sent the FIX. */
@@ -513,12 +693,75 @@ CloudServer::OnFix(const Client &c,
 }
 
 void
-CloudServer::OnTrafficRequest(const Client &c, bool near)
+CloudServer::OnPing(const Client &client, unsigned id)
 {
-  if (!near) {
+  using namespace std::chrono;
+  const auto minute = duration_cast<minutes>(
+    system_clock::now().time_since_epoch()).count();
+  const uint32_t cookie =
+    MakeTrafficCookie(cookie_secret, client.address, client.key, minute);
+  SendPacket(client.address,
+             SkyLinesTracking::MakeAck(client.key, id, cookie));
+}
+
+bool
+CloudServer::AllowLocatedReply(SocketAddress address) noexcept
+{
+  using namespace std::chrono;
+  const auto now = steady_clock::now();
+  const auto stale_before = now - seconds{60};
+
+  if (located_reply_at.size() >= MAX_LOCATED_REPLY_SLOTS) {
+    for (auto i = located_reply_at.begin(); i != located_reply_at.end();) {
+      if (i->second < stale_before)
+        i = located_reply_at.erase(i);
+      else
+        ++i;
+    }
+  }
+
+  const auto key = LocatedReplyKey::From(address);
+  const auto it = located_reply_at.find(key);
+  if (it != located_reply_at.end()) {
+    if (now < it->second + seconds{5})
+      return false;
+
+    it->second = now;
+    return true;
+  }
+
+  if (located_reply_at.size() >= MAX_LOCATED_REPLY_SLOTS)
+    return false;
+
+  located_reply_at.emplace(key, now);
+  return true;
+}
+
+void
+CloudServer::OnTrafficRequest(const Client &c, bool nearby,
+                             const ::GeoPoint &location, int altitude,
+                             uint32_t cookie)
+{
+  if (!nearby) {
     if (GetEnvBool("XCS_CLOUD_DEBUG"))
       cerr << "TRAFFIC_REQUEST\tignored\tnot-near\t"
            << std::hex << c.key << std::dec << endl;
+    return;
+  }
+
+  /* the position in the request is where the client wants traffic;
+     it is not stored and not forwarded */
+  if (location.IsValid()) {
+    using namespace std::chrono;
+    const auto minute = duration_cast<minutes>(
+      system_clock::now().time_since_epoch()).count();
+    if (!CheckTrafficCookie(cookie_secret, cookie, c.address, c.key,
+                            minute) ||
+        !AllowLocatedReply(c.address))
+      return;
+
+    SendNearTrafficSnapshot(c.address, c.key, location, altitude,
+                            0, "TRAFFIC_REQUEST");
     return;
   }
 

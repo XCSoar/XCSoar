@@ -212,15 +212,6 @@ GeoBitmap::TileData GetAircraftTile(const GeoPoint &location,
 std::vector<GeoBitmap::TileData>
 CollectTiles(const GeoBitmap::TileData &base) noexcept;
 
-/** Are these the same tile? */
-[[gnu::const]]
-constexpr bool
-IsSameTile(const GeoBitmap::TileData &a,
-           const GeoBitmap::TileData &b) noexcept
-{
-  return a.zoom == b.zoom && a.x == b.x && a.y == b.y;
-}
-
 /* ------------------------------------------------------------------
  * the composite's own tiling
  * ------------------------------------------------------------------ */

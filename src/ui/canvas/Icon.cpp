@@ -183,25 +183,30 @@ MaskedIcon::Draw(Canvas &canvas, PixelPoint p,
 {
   assert(IsDefined());
 
-  if (target_height == 0 || target_height == size.height) {
-    Draw(canvas, p);
-    return;
-  }
-
+  /* Zero asks for the native size. A zero bitmap still draws nothing. */
+  if (target_height == 0)
+    target_height = size.height;
   if (size.height == 0)
     return;
 
-  /* uniformly scaled size */
-  const PixelSize scaled_size = {
-    size.width * target_height / size.height,
-    target_height,
-  };
+  /* The unscaled Draw() ignores the text colour. This overload must
+     still invert a mono icon when the caller asked for a light one,
+     including when the target height is already the native height. */
+  const bool unscaled = target_height == size.height;
+  const PixelSize scaled_size = unscaled
+    ? size
+    : PixelSize{
+        size.width * target_height / size.height,
+        target_height,
+      };
 
-  /* scale the hotspot (origin) proportionally */
-  const PixelPoint dest = {
-    p.x - int(origin.x * target_height / size.height),
-    p.y - int(origin.y * target_height / size.height),
-  };
+  PixelPoint dest = p;
+  if (unscaled)
+    dest -= origin;
+  else {
+    dest.x -= int(origin.x * target_height / size.height);
+    dest.y -= int(origin.y * target_height / size.height);
+  }
 
 #ifdef ENABLE_OPENGL
   const bool inverse = !has_colors &&

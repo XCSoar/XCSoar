@@ -148,7 +148,16 @@ above.'' is used when the airspace is overhead and there is no
 horizontal distance. ``Airspace near.'' and ``Airspace above.'' have
 a short pause between the two words.
 When there are no more airspace regions at warning levels above
-0, the dialogue disappears automatically.
+0, the dialogue disappears automatically.  The message at the bottom
+of the map is in bold, white when inside and black when near.
+
+While a warning is active and not acknowledged, a banner with the
+airspace and the buttons ``ACK'', ``Ack Day'', ``Clearance'' and
+``More'' is shown at the bottom edge of the screen.  It stays in the
+same place on the map, with the menu open and over any dialogue, so
+that its buttons are always found in the same spot.  Meanwhile the
+InfoBoxes, the map and the menu buttons move up to make room for it,
+and they return to their places when the warning is acknowledged.
 
 
 \subsection*{Airspace warning dialogue}
@@ -190,6 +199,22 @@ Depending on the hardware used you may press ESC (on PC) or the Close button.
 When one or more warnings are visible in the airspace warning dialogue,
 a warning can be acknowledged by pressing one of the buttons along the bottom
 of the dialogue.
+
+On touch screens a new warning first appears as a banner at the bottom
+of the map, with the buttons ACK, Ack Day, Clearance (where allowed)
+and More, which opens the airspace warning dialogue.  With a keyboard
+or a remote stick, press ESC on the map to highlight ACK.  Left and
+Right then move the highlight between these buttons and Enter presses
+the highlighted one.  After ACK, Ack Day or Clearance, Left, Right
+and Enter work on the map again; More opens the airspace warning
+dialogue, and closing it returns to the map.  ESC moves on to a task
+question (see section~\ref{sec:advanc-rest-tasks}), or removes the
+highlight and gives the keys back to the map.  The highlight stays
+when the warning for the same airspace changes, e.g.\ from Near to
+Inside; a warning for another airspace starts without one.  Up and
+Down still zoom the map.  The list of airspaces the glider is inside
+under a clearance uses that same banner: ESC highlights Revoke when
+the row has one, and Enter presses it.
 
 The meanings of the acknowledgement buttons are as follows:
 \begin{description}
@@ -380,6 +405,11 @@ the query location.
 Selecting the SUA on the list and pressing \button{Details} or the enter key 
 displays all airspace details. 
 
+When the list opens, it selects a waypoint at that location if there
+is one.  Otherwise it selects the smallest airspace there, which is the
+one you touched when airspaces overlap: the CTR rather than the TMA
+and CTA above it.
+
 %% To put at another place
 %Through the button menus is the same map query available.
 %The `What's here?' query brings up a map element list including the nearest
@@ -499,8 +529,10 @@ This FLARM display is oriented track-up and a small glider icon
 clearly shows that the display is oriented as such.  The scale of the
 display is linear up to maximum distance of 2000~m.  On the
 background there are two rings; the first is a 1000~m radius and the second
-is 2000~m.  Traffic farther away than 2000~m is drawn at the 2000~m ring.
-When traffic is farther than 4000~m away, the small radar view disappears.
+is 2000~m.  Traffic farther away than 2000~m and closer than 4000~m
+is drawn at the 2000~m ring.  Targets farther than 4000~m are left off
+the small radar.  When every target is farther than 4000~m, the small
+radar view disappears.
 \sketch{figures/flarmrose.png}
 
 All the FLARM displays shows FLARM traffic in colours according to
@@ -537,6 +569,8 @@ The fullscreen FLARM display offers all available information
 \menulabel{\bmenug{Info 1}\blink\bmenut{FLARM}{Radar}}
 about the FLARM traffic and depending on the setup it closes by itself, when all
 traffic has gone.
+The Quick Menu shows this radar as \button{FLARM Radar}.
+\button{Traffic} beside it opens the traffic list.
 
 \begin{center}
 \includegraphics[angle=0,width=0.5\linewidth,keepaspectratio='true']{figures/dialog-flarm1.png}
@@ -608,6 +642,8 @@ During flight, the pilot can read out his `Own code' from the team
 code dialogue to his team mate, in order to report his position.  When 
 the pilot hears a code report from a team mate, he presses the \button{Set Code} 
 button to open the text entry dialogue to allow entry of the mate's code.
+Enter three to five ASCII letters or digits in either case.
+Leave the code empty to clear it.
 \sketch{figures/dialog-teamcode.png}
 
 After entering the mate's code, the relative distance and 

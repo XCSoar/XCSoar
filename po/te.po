@@ -404,10 +404,6 @@ msgstr "లోగర్‌ కట్టుబడి తీవ్రమైనద�
 msgid "Failed to download flight."
 msgstr "ఫ్లాయ్థ్ డొన్‌లోడ్ చేయబడినది."
 
-#. ask whether this IGC should be uploaded to WeGlide
-msgid "Do you want to upload this flight to WeGlide?"
-msgstr "ఈ ఫ్లాయ్థ్‌ని WeGlide‌‌కు అప్లోడ్ చేయవటం లేదో?"
-
 msgid "Do you want to download another flight?"
 msgstr "మరొకస్టాను డొన్‌లోడ్ చేయవటం లేదో?"
 
@@ -1101,10 +1097,6 @@ msgstr "ఇనోఫ్స్‌బ౉క్‌ ఎట్స్"
 #, no-c-format
 msgid "Pages"
 msgstr "పాజెయర్‌లు"
-
-#, no-c-format
-msgid "WeGlide"
-msgstr "WeGlide"
 
 #, no-c-format
 msgid "Weather"
@@ -3608,11 +3600,10 @@ msgid "Circling zoom"
 msgstr "కిరణ జొడితేరి"
 
 msgid ""
-"If enabled, then the map will zoom in automatically when entering circling "
-"mode and zoom out automatically when leaving circling mode."
+"In a climb the map follows the turn being flown. Zooming by hand holds "
+"until the climb ends. Cruise and final glide show two minutes at minimum "
+"speed."
 msgstr ""
-"కిరణ మైదానంలో ప్రవేశించటం కు నిర్వహించబడతే స్కీన్‌ను జొడితేరించాలని చేయబడతాయి. కిరణ మైదానంలో ప్రవేశించటను "
-"తీసుకోగలెంటం కు నిర్వహించాలని చేయబడతాయి."
 
 msgid "Map shift reference"
 msgstr "మాపాన్ని తాకాల అభివృద్ధి"
@@ -4323,6 +4314,10 @@ msgid "Imhof Atlas"
 msgstr "Imhof అత్యంతరం"
 
 #, no-c-format
+msgid "Imhof Atlas lite"
+msgstr "Imhof లేత అట్లాస్"
+
+#, no-c-format
 msgid "ICAO"
 msgstr "ICAO"
 
@@ -4669,11 +4664,6 @@ msgstr "వెబ్గ్లైడ్ టాస్క్‌లను తరగ�
 
 msgid "Automatic Upload"
 msgstr "స్వయంచాలక అప్‌లోడ్"
-
-msgid ""
-"Asks whether to upload flight to Weglide, after flight is downloaded from "
-"external logger."
-msgstr "వాహన దత్తాంశాన్ని వెబ్గ్లైడ్‌కు అందిస్తే కొన్ని ప్రశ్నలను చేయాలి."
 
 msgid "Take this from your WeGlide Profile. Or set to 0 if not used."
 msgstr "మీ WeGlide ప్రొఫైల్ నుండి ఇది తీసుకోండి. ఇటు ఉపయోగించనియు అయితే 0 కి నియమించండి."
@@ -5250,11 +5240,17 @@ msgstr "ఈ ఫంక్షన్ మీ ప్లాట్ఫార్మ్ �
 msgid "Maximum start speed exceeded"
 msgstr "ప్రారంభ గడ్డి తీవ్రత నిష్పత్తి అక్షరణ జరగబడినది"
 
-msgid "In sector, arm advance when ready"
-msgstr "సెక్టర్లో, తారా వేర్వేరు చేయండి"
+msgid "In area, arm turn when ready"
+msgstr "ప్రాంతంలో, సిద్ధంగా ఉన్నప్పుడు టర్న్ అర్మింగ్ చేయండి"
+
+msgid "Area reached, arm turn when ready"
+msgstr "ప్రాంతం చేరుకున్నారు, సిద్ధంగా ఉన్నప్పుడు టర్న్ అర్మింగ్ చేయండి"
+
+msgid "In start area, arm start when ready"
+msgstr "ప్రారంభ ప్రాంతంలో, సిద్ధంగా ఉన్నప్పుడు స్టార్ట్ అర్మింగ్ చేయండి"
 
 msgid "Arm"
-msgstr "తారా"
+msgstr "అర్మింగ్"
 
 msgid "Dismiss"
 msgstr "అనుతరణ తీసుకోల"
@@ -5342,16 +5338,6 @@ msgstr "GPS అతిమధ్య సమాప్తి ఉపరితల ఉ�
 #, no-c-format
 msgid "Alt GPS"
 msgstr "GPS అతిమధ్య సమాప్తి"
-
-#, no-c-format
-msgid ""
-"Altitude above mean sea level reported by the GPS. (Touch-screen/PC only) In "
-"simulation mode, this value is adjustable with the up/down arrow keys; the "
-"right/left arrow keys cause the glider to turn."
-msgstr ""
-"GPS ద్వారా నివేదించబడిన సగటు సముద్ర మట్టానికి ఎత్తు. (టచ్-స్క్రీన్/PC "
-"మాత్రమే) సిమ్యులేషన్ మోడ్లో, ఈ విలువ అప్/డౌన్ బాణం కీలతో సర్దుబాటు "
-"చేయబడుతుంది; కుడి/ఎడమ బాణం కీలు గ్లైడర్ను తిప్పడానికి కారణమవుతాయి."
 
 #, no-c-format
 msgid "Height AGL"
@@ -5499,7 +5485,9 @@ msgstr "MC"
 #, no-c-format
 msgid ""
 "Current MacCready setting and mode (manual or auto). The comment shows the "
-"MacCready speed-to-fly. At MacCready 0, with a task or Goto active, that "
+"MacCready speed-to-fly, labelled TAS (true airspeed). Setup can "
+"show it as indicated airspeed, labelled IAS. At MacCready 0, "
+"with a task or Goto active, that "
 "speed is adjusted for wind toward the waypoint and need not match the "
 "polar's still-air best glide. With MacCready above 0, wind is not used. "
 "(Touch-screen/PC only) When this InfoBox is active, use the up/down cursor "
@@ -8332,9 +8320,6 @@ msgid ""
 msgstr ""
 "WeGlide nije konfiguriran. సెట్te ID pilota i datum rođenja u సెట్టింగ్‌లు."
 
-msgid "Only .igc files can be uploaded to WeGlide."
-msgstr "Na WeGlide se mogu prenijeti samo .igc ఫైళ్లు."
-
 #, c-format
 msgid "Uploaded %u file(s)"
 msgstr "Preneseno %u ఫైల్"
@@ -10071,13 +10056,6 @@ msgid "Spd"
 msgstr "Spd"
 
 #, c-format
-msgid "REPLAY %.0fx "
-msgstr "REPLAY %.0fx "
-
-msgid "REPLAY "
-msgstr "REPLAY "
-
-#, c-format
 msgid "%s is not available in this build."
 msgstr "%s nije అందుబాటులో u ovoj verziji."
 
@@ -10303,7 +10281,7 @@ msgctxt "Setting"
 msgid "SkySight Email"
 msgstr "SkySight ఇమెయిల్"
 
-msgid "The e-mail address you use to sign in to skysight.io."
+msgid "The email address you use to sign in to skysight.io."
 msgstr "skysight.ioకి సైన్ ఇన్ చేయడానికి మీరు ఉపయోగించే ఇమెయిల్ చిరునామా."
 
 #, no-c-format
@@ -12545,12 +12523,6 @@ msgstr ""
 "రెండింటిని మార్చడానికి ఒక ఇన్‌ఫోబాక్స్‌ను మరోదానిపై లాగండి. ఆ స్థానానికి మర"
 "ోదాన్ని ఎంచుకోవడానికి పట్టి ఎత్తండి."
 
-msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Pressing Enter twice without moving an InfoBox chooses a different InfoBox for that position."
-msgstr ""
-"ఎంచుకున్న ఇన్‌ఫోబాక్స్‌ను తీసుకోవడానికి Enter, బాణపు కీలతో జరపండి, మళ్లీ En"
-"terతో ఉంచండి. కదపకుండా రెండుసార్లు Enter ఆ స్థానానికి మరో ఇన్‌ఫోబాక్స్‌ను ఎ"
-"ంచుకుంటుంది."
-
 msgid "Arrange InfoBoxes"
 msgstr "ఇన్‌ఫోబాక్స్‌లను అమర్చండి"
 
@@ -12602,4 +12574,225 @@ msgid "At startup, download a newer copy of each file already on this device. Th
 msgstr ""
 
 msgid "Data files have been updated"
+msgstr ""
+
+msgid "No current contest entry."
+msgstr ""
+
+
+msgid "Sign-in was denied."
+msgstr ""
+
+msgid "Unfinished flight detected. Restore flight settings?"
+msgstr ""
+
+msgid "Sharing is not available."
+msgstr ""
+
+#, no-c-format
+msgctxt "Button"
+msgid "Share"
+msgstr ""
+
+msgid "Source"
+msgstr ""
+
+msgid "Starts"
+msgstr ""
+
+msgid "undefined"
+msgstr ""
+
+msgid "Ends"
+msgstr ""
+
+msgid "active"
+msgstr ""
+
+msgid "inactive"
+msgstr ""
+
+msgid ", dismissed"
+msgstr ""
+
+msgid ", enabled"
+msgstr ""
+
+#, c-format
+msgid "Do you want to upload this flight to %s?"
+msgstr "ఈ ఫ్లాయ్థ్‌ని %s‌‌కు అప్లోడ్ చేయవటం లేదో?"
+
+#, c-format
+msgid "Only .igc files can be uploaded to %s."
+msgstr "Na %s se mogu prenijeti samo .igc ఫైళ్లు."
+
+#, c-format
+msgid "Sign in from Services, %s."
+msgstr ""
+
+#, c-format
+msgid "Asks whether to upload flight to %s, after flight is downloaded from external logger."
+msgstr ""
+
+#, no-c-format
+msgid "Altitude above mean sea level reported by the GPS. Tap to open the altitude panel. In simulation mode that panel can change this altitude."
+msgstr ""
+
+msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Hold Enter, or press it twice without moving, to choose a different InfoBox for that position."
+msgstr ""
+
+
+msgid "Point the camera at a task QR code"
+msgstr "కెమెరాను టాస్క్ QR కోడ్ వైపు చూపండి"
+
+msgid "No camera permission"
+msgstr "కెమెరా అనుమతి లేదు"
+
+msgid "No camera found"
+msgstr "కెమెరా కనుగొనబడలేదు"
+
+msgid "Cannot open the camera"
+msgstr "కెమెరాను తెరవలేము"
+
+msgid "Cannot start the camera preview"
+msgstr "కెమెరా ప్రివ్యూను ప్రారంభించలేము"
+
+msgid "Camera not usable"
+msgstr "కెమెరా ఉపయోగించలేనిది"
+
+#, no-c-format
+msgid "Show the speed-to-fly as indicated airspeed."
+msgstr ""
+
+msgid "wrong email or password"
+msgstr "తప్పు ఇమెయిల్ లేదా పాస్‌వర్డ్"
+
+msgid "the subscription is not active"
+msgstr "సభ్యత్వం చురుకుగా లేదు"
+
+msgid "too many devices use this account"
+msgstr "చాలా పరికరాలు ఈ ఖాతాను ఉపయోగిస్తున్నాయి"
+
+msgid "login rejected:"
+msgstr "లాగిన్ తిరస్కరించబడింది:"
+
+msgid "Deactivate"
+msgstr ""
+
+msgid "Deactivate the current plane?"
+msgstr ""
+
+msgid "Enter three to five ASCII letters or digits. Leave the code empty to clear it."
+msgstr ""
+
+msgid "[DEL]"
+msgstr ""
+
+msgid "Spoken climb rate"
+msgstr ""
+
+msgid "While circling, speak the average climb of the last 30 seconds every 30 seconds: \"one point five\"."
+msgstr ""
+
+msgid "Trail fade"
+msgstr ""
+
+msgid "Fades the snail trail with its age, a step every minute, so its most recent part stands out."
+msgstr ""
+
+msgid "The whole trail is drawn at full strength."
+msgstr ""
+
+msgid "In circling mode, the trail fades with its age, so the last circles stand out."
+msgstr ""
+
+msgid "Always"
+msgstr ""
+
+msgid "The trail fades with its age, also in cruise."
+msgstr ""
+
+msgid "Seek"
+msgstr ""
+
+msgid "Flight min"
+msgstr ""
+
+msgid "Position in the flight to jump to, in minutes since the recording started."
+msgstr ""
+
+msgid "Replay is not active."
+msgstr ""
+
+msgid "Could not seek replay."
+msgstr ""
+
+msgid "No further circling phase found."
+msgstr ""
+
+msgid "No further cruise phase found."
+msgstr ""
+
+msgid "+10'"
+msgstr ""
+
+msgid "Sim"
+msgstr ""
+
+#, no-c-format
+msgid "Public"
+msgstr "బహిరంగం"
+#, no-c-format
+msgid "Everybody can see the track."
+msgstr "ట్రాక్‌ను అందరూ చూడవచ్చు."
+#, no-c-format
+msgid "Friends only"
+msgstr "స్నేహితులు మాత్రమే"
+#, no-c-format
+msgid "Only your LiveTrack24 friends can see the track."
+msgstr "మీ LiveTrack24 స్నేహితులు మాత్రమే ట్రాక్‌ను చూడగలరు."
+#, no-c-format
+msgid "Private"
+msgstr "ఆంతరంగికం"
+#, no-c-format
+msgid "Only you can see the track."
+msgstr "ట్రాక్‌ను మీరు మాత్రమే చూడగలరు."
+msgid "Your LiveTrack24 account.  Without an account, no position is sent."
+msgstr "మీ LiveTrack24 ఖాతా. ఖాతా లేకుండా స్థానం పంపబడదు."
+msgid "Who can see your track on LiveTrack24."
+msgstr "LiveTrack24లో మీ ట్రాక్‌ను ఎవరు చూడగలరు."
+msgid "Everything OK"
+msgstr ""
+msgid "Need retrieve"
+msgstr ""
+msgid "HELP needed"
+msgstr ""
+msgid "HELP needed, maybe something broken"
+msgstr ""
+msgid "HELP, SERIOUS INJURY"
+msgstr ""
+msgid "How did the flight end?"
+msgstr ""
+msgid "Ask for the end-of-flight status"
+msgstr ""
+msgid "After landing, ask how the flight ended and report the answer to LiveTrack24 (as the LiveTracker24 trackers do with their buttons).  When disabled, \"Everything OK\" is reported without asking."
+msgstr ""
+#, c-format
+msgid "When XCSoar starts, download the task declared on %s and set it as the active task. The task file stored on this device is kept."
+msgstr ""
+
+#, c-format
+msgid "Downloaded the task declared on %s."
+msgstr ""
+
+#, c-format
+msgid "Downloaded task \"%s\" declared on %s."
+msgstr ""
+
+msgid "Auto declare"
+msgstr ""
+
+msgid "When XCSoar starts, declare the active task to each logger once that logger is connected and has a GPS fix. XCSoar waits until a Download Declaration has finished."
+msgstr ""
+msgid "Could not activate the downloaded task."
 msgstr ""

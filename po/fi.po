@@ -428,10 +428,6 @@ msgstr "Loggeri on tyhjä."
 msgid "Failed to download flight."
 msgstr "Lennon lataaminen epäonnistui."
 
-#. ask whether this IGC should be uploaded to WeGlide
-msgid "Do you want to upload this flight to WeGlide?"
-msgstr "Haluatko ladata toisen lennon?"
-
 msgid "Do you want to download another flight?"
 msgstr "Haluatko ladata toisen lennon?"
 
@@ -1125,10 +1121,6 @@ msgstr "Inforuudut"
 #, no-c-format
 msgid "Pages"
 msgstr "Sivut"
-
-#, no-c-format
-msgid "WeGlide"
-msgstr "WeGlide"
 
 #, no-c-format
 msgid "Weather"
@@ -3679,12 +3671,10 @@ msgid "Circling zoom"
 msgstr "Zoomaus termiikissä"
 
 msgid ""
-"If enabled, then the map will zoom in automatically when entering circling "
-"mode and zoom out automatically when leaving circling mode."
+"In a climb the map follows the turn being flown. Zooming by hand holds "
+"until the climb ends. Cruise and final glide show two minutes at minimum "
+"speed."
 msgstr ""
-"Jos käytössä, kartta zoomaa sisään automaattisesti silmukka-tilin "
-"syöttämisen yhteydessä ja zoomaa ulos automaattisesti silmukka-tilin "
-"poistumisen yhteydessä."
 
 msgid "Map shift reference"
 msgstr "Kartan siirtymäviite"
@@ -4425,6 +4415,10 @@ msgid "Imhof Atlas"
 msgstr "Imhofin atlas"
 
 #, no-c-format
+msgid "Imhof Atlas lite"
+msgstr "Imhofin vaalea atlas"
+
+#, no-c-format
 msgid "ICAO"
 msgstr "ICAO"
 
@@ -4772,13 +4766,6 @@ msgstr "Salli Weglide:n tehtävänhallinnasta laadittujen tehtävien lataaminen.
 
 msgid "Automatic Upload"
 msgstr "Automaattinen lähetys"
-
-msgid ""
-"Asks whether to upload flight to Weglide, after flight is downloaded from "
-"external logger."
-msgstr ""
-"Kysyy, onko lentotapahtuma lähetettävä WeGlide:lle, kun se on ladattu "
-"ulkopuolelta."
 
 msgid "Take this from your WeGlide Profile. Or set to 0 if not used."
 msgstr "Tämä tulee WeGlide-profiilistasi. Jos ei käytetä, aseta arvoksi 0."
@@ -5359,11 +5346,17 @@ msgstr "Tämä funktio ei ole vielä käytettävissä sinun laitteestasi."
 msgid "Maximum start speed exceeded"
 msgstr "Alkuvauhti ylittää raja"
 
-msgid "In sector, arm advance when ready"
-msgstr "Sektorissa, varmista edistysnäkyminen kun olet valmis"
+msgid "In area, arm turn when ready"
+msgstr "Alueella, aktivoi käännös kun olet valmis"
+
+msgid "Area reached, arm turn when ready"
+msgstr "Alue saavutettu, aktivoi käännös kun olet valmis"
+
+msgid "In start area, arm start when ready"
+msgstr "Lähtöalueella, aktivoi lähtö kun olet valmis"
 
 msgid "Arm"
-msgstr "Varmaa"
+msgstr "Aktivoi"
 
 msgid "Dismiss"
 msgstr "Hylkää"
@@ -5455,16 +5448,6 @@ msgstr "Korkeus GPS"
 #, no-c-format
 msgid "Alt GPS"
 msgstr "Kork. GPS"
-
-#, no-c-format
-msgid ""
-"Altitude above mean sea level reported by the GPS. (Touch-screen/PC only) In "
-"simulation mode, this value is adjustable with the up/down arrow keys; the "
-"right/left arrow keys cause the glider to turn."
-msgstr ""
-"GPS:n ilmoittama korkeus keskimääräisestä merenpinnasta. (Vain "
-"kosketusnäyttö/PC) Simulaattoritilassa arvoa voi säätää ylös/alas-"
-"nuolinäppäimillä; oikea/vasen-nuolinäppäimet kääntävät purjekonetta."
 
 #, no-c-format
 msgid "Height AGL"
@@ -5615,7 +5598,9 @@ msgstr "MC"
 #, no-c-format
 msgid ""
 "Current MacCready setting and mode (manual or auto). The comment shows the "
-"MacCready speed-to-fly. At MacCready 0, with a task or Goto active, that "
+"MacCready speed-to-fly, labelled TAS (true airspeed). Setup can "
+"show it as indicated airspeed, labelled IAS. At MacCready 0, "
+"with a task or Goto active, that "
 "speed is adjusted for wind toward the waypoint and need not match the "
 "polar's still-air best glide. With MacCready above 0, wind is not used. "
 "(Touch-screen/PC only) When this InfoBox is active, use the up/down cursor "
@@ -8496,9 +8481,6 @@ msgstr ""
 "WeGlidea ei ole määritetty. Aseta lentäjätunnuksesi ja syntymäaikasi "
 "asetuksissa."
 
-msgid "Only .igc files can be uploaded to WeGlide."
-msgstr "WeGlideen voi lähettää vain .igc-tiedostoja."
-
 #, c-format
 msgid "Uploaded %u file(s)"
 msgstr "Preneseno %u tiedosto"
@@ -10228,13 +10210,6 @@ msgid "Spd"
 msgstr "Spd"
 
 #, c-format
-msgid "REPLAY %.0fx "
-msgstr "REPLAY %.0fx "
-
-msgid "REPLAY "
-msgstr "REPLAY "
-
-#, c-format
 msgid "%s is not available in this build."
 msgstr "%s nije saatavilla u ovoj verziji."
 
@@ -10459,7 +10434,7 @@ msgctxt "Setting"
 msgid "SkySight Email"
 msgstr "SkySight-sähköposti"
 
-msgid "The e-mail address you use to sign in to skysight.io."
+msgid "The email address you use to sign in to skysight.io."
 msgstr "Sähköpostiosoite, jolla kirjaudut skysight.io-palveluun."
 
 #, no-c-format
@@ -12700,12 +12675,6 @@ msgstr ""
 "Vedä infobox toisen päälle vaihtaaksesi ne. Pidä infoboxia ja nosta valitak"
 "sesi toisen siihen paikkaan."
 
-msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Pressing Enter twice without moving an InfoBox chooses a different InfoBox for that position."
-msgstr ""
-"Enter ottaa valitun infoboxin, siirrä sitä nuolilla ja paina Enter uudellee"
-"n laskeaksesi sen. Kaksi Enteriä ilman siirtoa valitsee toisen infoboxin si"
-"ihen paikkaan."
-
 msgid "Arrange InfoBoxes"
 msgstr "Järjestä infoboxit"
 
@@ -12757,4 +12726,225 @@ msgid "At startup, download a newer copy of each file already on this device. Th
 msgstr ""
 
 msgid "Data files have been updated"
+msgstr ""
+
+msgid "No current contest entry."
+msgstr ""
+
+
+msgid "Sign-in was denied."
+msgstr ""
+
+msgid "Unfinished flight detected. Restore flight settings?"
+msgstr ""
+
+msgid "Sharing is not available."
+msgstr ""
+
+#, no-c-format
+msgctxt "Button"
+msgid "Share"
+msgstr ""
+
+msgid "Source"
+msgstr ""
+
+msgid "Starts"
+msgstr ""
+
+msgid "undefined"
+msgstr ""
+
+msgid "Ends"
+msgstr ""
+
+msgid "active"
+msgstr ""
+
+msgid "inactive"
+msgstr ""
+
+msgid ", dismissed"
+msgstr ""
+
+msgid ", enabled"
+msgstr ""
+
+#, c-format
+msgid "Do you want to upload this flight to %s?"
+msgstr "Haluatko lähettää tämän lennon %siin?"
+
+#, c-format
+msgid "Only .igc files can be uploaded to %s."
+msgstr "%sen voi lähettää vain .igc-tiedostoja."
+
+#, c-format
+msgid "Sign in from Services, %s."
+msgstr ""
+
+#, c-format
+msgid "Asks whether to upload flight to %s, after flight is downloaded from external logger."
+msgstr "Kysyy, onko lentotapahtuma lähetettävä %s:lle, kun se on ladattu ulkopuolelta."
+
+#, no-c-format
+msgid "Altitude above mean sea level reported by the GPS. Tap to open the altitude panel. In simulation mode that panel can change this altitude."
+msgstr ""
+
+msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Hold Enter, or press it twice without moving, to choose a different InfoBox for that position."
+msgstr ""
+
+
+msgid "Point the camera at a task QR code"
+msgstr "Osoita kameralla tehtävän QR-koodia"
+
+msgid "No camera permission"
+msgstr "Ei kameran käyttöoikeutta"
+
+msgid "No camera found"
+msgstr "Kameraa ei löytynyt"
+
+msgid "Cannot open the camera"
+msgstr "Kameraa ei voi avata"
+
+msgid "Cannot start the camera preview"
+msgstr "Kameran esikatselua ei voi käynnistää"
+
+msgid "Camera not usable"
+msgstr "Kameraa ei voi käyttää"
+
+#, no-c-format
+msgid "Show the speed-to-fly as indicated airspeed."
+msgstr ""
+
+msgid "wrong email or password"
+msgstr "väärä sähköposti tai salasana"
+
+msgid "the subscription is not active"
+msgstr "tilaus ei ole voimassa"
+
+msgid "too many devices use this account"
+msgstr "liian monta laitetta käyttää tätä tiliä"
+
+msgid "login rejected:"
+msgstr "kirjautuminen hylätty:"
+
+msgid "Deactivate"
+msgstr ""
+
+msgid "Deactivate the current plane?"
+msgstr ""
+
+msgid "Enter three to five ASCII letters or digits. Leave the code empty to clear it."
+msgstr ""
+
+msgid "[DEL]"
+msgstr ""
+
+msgid "Spoken climb rate"
+msgstr ""
+
+msgid "While circling, speak the average climb of the last 30 seconds every 30 seconds: \"one point five\"."
+msgstr ""
+
+msgid "Trail fade"
+msgstr ""
+
+msgid "Fades the snail trail with its age, a step every minute, so its most recent part stands out."
+msgstr ""
+
+msgid "The whole trail is drawn at full strength."
+msgstr ""
+
+msgid "In circling mode, the trail fades with its age, so the last circles stand out."
+msgstr ""
+
+msgid "Always"
+msgstr ""
+
+msgid "The trail fades with its age, also in cruise."
+msgstr ""
+
+msgid "Seek"
+msgstr ""
+
+msgid "Flight min"
+msgstr ""
+
+msgid "Position in the flight to jump to, in minutes since the recording started."
+msgstr ""
+
+msgid "Replay is not active."
+msgstr ""
+
+msgid "Could not seek replay."
+msgstr ""
+
+msgid "No further circling phase found."
+msgstr ""
+
+msgid "No further cruise phase found."
+msgstr ""
+
+msgid "+10'"
+msgstr ""
+
+msgid "Sim"
+msgstr ""
+
+#, no-c-format
+msgid "Public"
+msgstr "Julkinen"
+#, no-c-format
+msgid "Everybody can see the track."
+msgstr "Kaikki näkevät jäljen."
+#, no-c-format
+msgid "Friends only"
+msgstr "Vain kaverit"
+#, no-c-format
+msgid "Only your LiveTrack24 friends can see the track."
+msgstr "Vain LiveTrack24-kaverisi näkevät jäljen."
+#, no-c-format
+msgid "Private"
+msgstr "Yksityinen"
+#, no-c-format
+msgid "Only you can see the track."
+msgstr "Vain sinä näet jäljen."
+msgid "Your LiveTrack24 account.  Without an account, no position is sent."
+msgstr "LiveTrack24-tilisi. Ilman tiliä sijaintia ei lähetetä."
+msgid "Who can see your track on LiveTrack24."
+msgstr "Kuka näkee jälkesi LiveTrack24:ssä."
+msgid "Everything OK"
+msgstr ""
+msgid "Need retrieve"
+msgstr ""
+msgid "HELP needed"
+msgstr ""
+msgid "HELP needed, maybe something broken"
+msgstr ""
+msgid "HELP, SERIOUS INJURY"
+msgstr ""
+msgid "How did the flight end?"
+msgstr ""
+msgid "Ask for the end-of-flight status"
+msgstr ""
+msgid "After landing, ask how the flight ended and report the answer to LiveTrack24 (as the LiveTracker24 trackers do with their buttons).  When disabled, \"Everything OK\" is reported without asking."
+msgstr ""
+#, c-format
+msgid "When XCSoar starts, download the task declared on %s and set it as the active task. The task file stored on this device is kept."
+msgstr ""
+
+#, c-format
+msgid "Downloaded the task declared on %s."
+msgstr ""
+
+#, c-format
+msgid "Downloaded task \"%s\" declared on %s."
+msgstr ""
+
+msgid "Auto declare"
+msgstr ""
+
+msgid "When XCSoar starts, declare the active task to each logger once that logger is connected and has a GPS fix. XCSoar waits until a Download Declaration has finished."
+msgstr ""
+msgid "Could not activate the downloaded task."
 msgstr ""

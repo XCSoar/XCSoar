@@ -54,6 +54,7 @@ GlueMapWindow::OnDestroy() noexcept
 #ifdef ENABLE_OPENGL
   kinetic_timer.Cancel();
   CancelZoomAnimation();
+  CancelPanAnimation();
   terrain_quantisation_timer.Cancel();
 #endif
 
@@ -208,6 +209,7 @@ GlueMapWindow::OnMouseDown(PixelPoint p) noexcept
   was_kinetic_motion = kinetic_timer.IsActive();
   kinetic_timer.Cancel();
   CancelZoomAnimation();
+  CancelPanAnimation();
 #endif
 
   // Ignore single click event if double click detected
@@ -351,8 +353,9 @@ GlueMapWindow::OnMouseUp(PixelPoint p) noexcept
 
       // This drag moves the aircraft (changes speed and direction)
       const Angle old_bearing = CommonInterface::Basic().track;
-      const auto min_speed = 1.1 *
-        CommonInterface::GetComputerSettings().polar.glide_polar_task.GetVMin();
+      const auto &polar =
+        CommonInterface::GetComputerSettings().polar.glide_polar_task;
+      const auto min_speed = polar.IsValid() ? 1.1 * polar.GetVMin() : 0.;
       const Angle new_bearing = drag_start_geopoint.Bearing(location);
 
       auto &device_blackboard = *backend_components->device_blackboard;
@@ -417,6 +420,7 @@ GlueMapWindow::OnMouseWheel([[maybe_unused]] PixelPoint p,
 #ifdef ENABLE_OPENGL
   kinetic_timer.Cancel();
   CancelZoomAnimation();
+  CancelPanAnimation();
 #endif
 
   if (drag_mode != DRAG_NONE)
@@ -602,6 +606,7 @@ GlueMapWindow::OnMultiTouchMove(PixelPoint a, PixelPoint b) noexcept
   if (pinch_scaling) {
     if (!IsPanning())
       DisableAutoZoomForManualScale();
+    HoldClimbZoom();
 
     const double new_scale = ClampUserMapScale(
       pinch_start_map_scale * (pinch_start_distance / distance));
@@ -694,11 +699,23 @@ GlueMapWindow::OnKeyDown(unsigned key_code) noexcept
 #ifdef ENABLE_OPENGL
   kinetic_timer.Cancel();
   CancelZoomAnimation();
+  /* Leave a running cursor glide in place so this key can step from
+     its target.  Cancel afterwards unless the handler replaced it. */
+  const auto pan_start = pan_start_time;
+  const bool pan_pending = pan_timer.IsPending();
 #endif
 
   if (InputEvents::processKey(key_code)) {
+#ifdef ENABLE_OPENGL
+    if (pan_pending && pan_start_time == pan_start)
+      CancelPanAnimation();
+#endif
     return true; // don't go to default handler
   }
+
+#ifdef ENABLE_OPENGL
+  CancelPanAnimation();
+#endif
 
   return false;
 }
@@ -746,6 +763,7 @@ GlueMapWindow::OnCancelMode() noexcept
 #ifdef ENABLE_OPENGL
   kinetic_timer.Cancel();
   CancelZoomAnimation();
+  CancelPanAnimation();
 #endif
 
   map_item_timer.Cancel();
@@ -846,12 +864,23 @@ GlueMapWindow::OnKineticTimer() noexcept
 void
 GlueMapWindow::Render(Canvas &canvas, const PixelRect &rc) noexcept
 {
+#ifdef ENABLE_OPENGL
+#ifdef HAVE_MULTI_TOUCH
+  /* Hold the height grid only while two fingers are changing
+     the scale.  Button zoom, and the pan after the pinch ends,
+     take one fill. */
+  background.SetScaleInFlux(drag_mode == DRAG_MULTI_TOUCH_PINCH &&
+                            pinch_scaling);
+#else
+  background.SetScaleInFlux(false);
+#endif
+#endif
   MapWindow::Render(canvas, rc);
+
+  const auto layout = GetHudLayout(GetHudRect(rc));
 
   if (IsNearSelf() || DEBUG_ALL_MAP_OVERLAYS) {
     draw_sw.Mark("DrawGlueMisc");
-
-    const auto layout = GetHudLayout(GetHudRect(rc));
 
     if (GetMapSettings().show_thermal_profile || DEBUG_ALL_MAP_OVERLAYS)
       DrawThermalBand(canvas, layout);
@@ -859,6 +888,9 @@ GlueMapWindow::Render(Canvas &canvas, const PixelRect &rc) noexcept
     DrawFlightMode(canvas, layout);
     DrawFinalGlide(canvas, layout);
     DrawVario(canvas, layout);
-    DrawGPSStatus(canvas, layout, Basic());
-  }
+    DrawWarnings(canvas, layout, true);
+  } else
+    /* Simulator and Replay stay visible while the map is panned
+       away; the fault labels do not */
+    DrawWarnings(canvas, layout, false);
 }

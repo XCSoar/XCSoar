@@ -96,6 +96,9 @@ class PageListWidget
 
   PageSettings settings;
 
+  /** Live page count last copied into #settings. */
+  unsigned synced_live_pages = 0;
+
   ButtonPanelWidget *buttons;
   Button *add_button, *delete_button;
   Button *move_up_button, *move_down_button;
@@ -106,6 +109,7 @@ class PageListWidget
 
   void SyncChromeButtons() noexcept;
   void ReleaseChromeButtons() noexcept;
+  void AdoptExternalPages() noexcept;
 
   /** 0 Add, 1 Delete, 2 move up, 3 move down. Expert is 4. */
   Button *ActionButton(unsigned i) const noexcept;
@@ -348,6 +352,7 @@ PageLayoutEditWidget::FillOverlayDetailControl() noexcept
   case PageLayout::Overlay::NONE:
   case PageLayout::Overlay::XCTHERM:
   case PageLayout::Overlay::RADAR:
+  case PageLayout::Overlay::WEGLIDE:
 #ifndef HAVE_WEATHER_OVERLAY
   case PageLayout::Overlay::SATELLITE:
 #endif
@@ -398,6 +403,7 @@ PageLayoutEditWidget::UpdateOverlayControls() noexcept
     case PageLayout::Overlay::NONE:
     case PageLayout::Overlay::XCTHERM:
     case PageLayout::Overlay::RADAR:
+    case PageLayout::Overlay::WEGLIDE:
 #ifndef HAVE_EDL
     case PageLayout::Overlay::EDL:
 #endif
@@ -500,6 +506,7 @@ PageLayoutEditWidget::Prepare([[maybe_unused]] ContainerWindow &parent, [[maybe_
 #ifdef HAVE_WEATHER_OVERLAY
     { PageLayout::Overlay::RADAR, N_("Rain radar") },
     { PageLayout::Overlay::SATELLITE, N_("Satellite") },
+    { PageLayout::Overlay::WEGLIDE, "WeGlide" },
 #endif
     nullptr
   };
@@ -604,9 +611,18 @@ PageLayoutEditWidget::OnModified(DataField &df) noexcept
       if (layer != nullptr) {
         value.skysight_overlay = layer->id;
       } else if (value.skysight_overlay.empty()) {
+        StaticString<128> rejected;
+        rejected.clear();
+        if (skysight != nullptr)
+          rejected = skysight->GetLoginRejectedMessage();
+
         const char *message;
         if (skysight == nullptr)
           message = _("SkySight is unavailable.");
+        else if (!rejected.empty())
+          /* the catalog will not load until the credentials are
+             entered again */
+          message = rejected.c_str();
         else if (skysight->IsThrottled())
           message = _("SkySight API rate-limited. Retrying shortly.");
         else if (!skysight->HasForecastLayers())
@@ -678,8 +694,8 @@ PageLayoutEditWidget::OnModified(DataField &df) noexcept
 void
 PageListWidget::SyncChromeButtons() noexcept
 {
-  /* Weather → Pages setup and xcsoar://config/pages have no
-     Configuration button column. Keep Add and Delete on this panel. */
+  /* Portrait, and a host that is not Configuration, keep the
+     buttons on this panel. */
   if (!Layout::landscape || !ConfigPanel::HasExtraButtons()) {
     ReleaseChromeButtons();
     return;
@@ -825,6 +841,7 @@ PageListWidget::Initialise(ContainerWindow &parent,
   const DialogLook &look = UIGlobals::GetDialogLook();
 
   settings = CommonInterface::GetUISettings().pages;
+  synced_live_pages = settings.n_pages;
 
   CreateList(parent, UIGlobals::GetDialogLook(), rc,
              row_renderer.CalculateLayout(*look.list.font))
@@ -835,8 +852,33 @@ PageListWidget::Initialise(ContainerWindow &parent,
 }
 
 void
+PageListWidget::AdoptExternalPages() noexcept
+{
+  const PageSettings &live = CommonInterface::GetUISettings().pages;
+  if (live.n_pages <= synced_live_pages)
+    return;
+
+  unsigned extra = live.n_pages - synced_live_pages;
+  const unsigned n = GetList().GetLength();
+  if (n >= PageSettings::MAX_PAGES)
+    extra = 0;
+  else if (n + extra > PageSettings::MAX_PAGES)
+    extra = PageSettings::MAX_PAGES - n;
+
+  for (unsigned i = 0; i < extra; ++i)
+    settings.pages[n + i] = live.pages[synced_live_pages + i];
+
+  if (extra > 0)
+    GetList().SetLength(n + extra);
+
+  synced_live_pages = live.n_pages;
+  UpdateButtons();
+}
+
+void
 PageListWidget::Show(const PixelRect &rc) noexcept
 {
+  AdoptExternalPages();
   SyncChromeButtons();
   editor->SetValue(settings.pages[GetList().GetCursorIndex()]);
 
@@ -860,6 +902,8 @@ PageListWidget::Move(const PixelRect &rc) noexcept
 bool
 PageListWidget::Save(bool &_changed) noexcept
 {
+  AdoptExternalPages();
+
   bool changed = false;
 
   settings.n_pages = GetList().GetLength();

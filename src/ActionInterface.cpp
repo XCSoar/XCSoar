@@ -22,11 +22,13 @@
 #include "DataGlobals.hpp"
 #include "PageActions.hpp"
 #include "PageSettings.hpp"
+#include "PageOverlayTitle.hpp"
 #include "Weather/Features.hpp"
 #include "DataComponents.hpp"
 #include "Observation/Publish.hpp"
 #include "LogFile.hpp"
 #include "Terrain/RasterTerrain.hpp"
+#include "Session/SessionState.hpp"
 
 using namespace CommonInterface;
 
@@ -37,6 +39,15 @@ SendGetComputerSettings() noexcept;
 
 static void
 UpdateMapScalePageInfo(UIState &state) noexcept;
+
+static void
+NoteSessionPolar() noexcept
+{
+  const auto &polar = GetComputerSettings().polar;
+  Session::NotePolar(polar.glide_polar_task.GetBallastLitres(),
+                     polar.glide_polar_task.GetCrewMass(),
+                     polar.bugs);
+}
 
 void
 XCSoarInterface::ReceiveGPS() noexcept
@@ -121,6 +132,8 @@ ActionInterface::SetBallastLitres(double ballast_litres, bool to_devices) noexce
                                               env);
     }
   }
+
+  NoteSessionPolar();
 }
 
 void
@@ -141,6 +154,8 @@ ActionInterface::SetBallastFraction(double fraction, bool to_devices) noexcept
                                               env);
     }
   }
+
+  NoteSessionPolar();
 }
 
 bool
@@ -168,6 +183,8 @@ ActionInterface::SetBugs(double bugs, bool to_devices) noexcept
     MessageOperationEnvironment env;
     backend_components->devices->PutBugs(bugs, env);
   }
+
+  NoteSessionPolar();
 }
 
 void
@@ -192,6 +209,8 @@ ActionInterface::SetCrewMass(double crew_mass, bool to_devices) noexcept
                                               polar.GetBallastOverload(),
                                               env);
   }
+
+  NoteSessionPolar();
 }
 
 void
@@ -418,18 +437,25 @@ UpdateMapScalePageInfo(UIState &state) noexcept
     ? overlay_layout.overlay
     : PageLayout::Overlay::NONE;
 
-  state.map_scale_page_title.clear();
+  state.map_page_label.clear();
+  state.map_overlay_label.clear();
+  state.map_bottom_label.clear();
 
   if (overlay_layout.IsMapMain() &&
       overlay_layout.overlay != PageLayout::Overlay::NONE) {
     const auto &settings = CommonInterface::GetUISettings();
-    const char *title = overlay_layout.MakeTitle(
-      settings.info_boxes,
-      std::span{state.map_scale_page_title.data(),
-                state.map_scale_page_title.capacity()},
-      DataGlobals::GetRasp().get(), true);
-    if (title != nullptr)
-      state.map_scale_page_title = title;
+    const auto *rasp = DataGlobals::GetRasp().get();
+
+    overlay_layout.FormatInfoTitle(
+      {state.map_page_label.data(), state.map_page_label.capacity()},
+      settings.info_boxes, true);
+
+    FormatOverlayLabel(
+      {state.map_overlay_label.data(), state.map_overlay_label.capacity()},
+      overlay_layout, rasp);
+
+    if (overlay_layout.bottom == PageLayout::Bottom::CROSS_SECTION)
+      state.map_bottom_label = "XS";
   }
 }
 

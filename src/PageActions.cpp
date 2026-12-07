@@ -38,6 +38,7 @@
 #ifdef HAVE_WEATHER_OVERLAY
 #include "Weather/OPERA/RadarPageOverlay.hpp"
 #include "Weather/EUMETView/SatellitePageOverlay.hpp"
+#include "Weather/WeGlide/PageOverlay.hpp"
 #endif
 #endif
 
@@ -76,6 +77,7 @@ namespace PageActions {
   static void LeaveSkySightOverlay() noexcept;
   static void LeaveRadarOverlay() noexcept;
   static void LeaveSatelliteOverlay() noexcept;
+  static void LeaveWeGlideOverlay() noexcept;
 
   static void LeaveWeatherOverlayPage(const PageLayout &layout) noexcept;
 
@@ -85,6 +87,7 @@ namespace PageActions {
   static void ApplySkySightOverlay(const PageLayout &layout) noexcept;
   static void ApplyRadarOverlay() noexcept;
   static void ApplySatelliteOverlay(const PageLayout &layout) noexcept;
+  static void ApplyWeGlideOverlay(const PageLayout &layout) noexcept;
 
   static void ApplyPageOverlay(const PageLayout &layout) noexcept;
 
@@ -192,6 +195,7 @@ PageActions::OnMapProjectionModified() noexcept
 #ifdef HAVE_WEATHER_OVERLAY
   OPERA::OnProjectionModified();
   EUMETView::OnProjectionModified();
+  WeGlide::OnProjectionModified();
 #endif
 }
 
@@ -221,6 +225,32 @@ PageActions::ApplySatelliteOverlay([[maybe_unused]] const PageLayout &layout)
 }
 
 void
+PageActions::LeaveWeGlideOverlay() noexcept
+{
+#ifdef HAVE_WEATHER_OVERLAY
+  auto &session = CommonInterface::SetUIState().weather.weglide;
+  if (session.IsSuspendedForPan())
+    return;
+
+  session.LeavePage();
+  WeGlide::DeactivatePageOverlay();
+#endif
+}
+
+void
+PageActions::ApplyWeGlideOverlay(const PageLayout &layout) noexcept
+{
+#ifdef HAVE_WEATHER_OVERLAY
+  auto &session = CommonInterface::SetUIState().weather.weglide;
+  const bool first_enter = session.EnterPage();
+  WeGlide::ActivatePageOverlay(layout.weglide_layer.c_str(), first_enter,
+                               layout.weglide_time);
+#else
+  (void)layout;
+#endif
+}
+
+void
 PageActions::LeaveWeatherOverlayPage(const PageLayout &layout) noexcept
 {
   if (layout.UsesEdlOverlay())
@@ -235,6 +265,8 @@ PageActions::LeaveWeatherOverlayPage(const PageLayout &layout) noexcept
     LeaveRadarOverlay();
   else if (layout.UsesSatelliteOverlay())
     LeaveSatelliteOverlay();
+  else if (layout.UsesWeGlideOverlay())
+    LeaveWeGlideOverlay();
 }
 
 void
@@ -345,6 +377,10 @@ PageActions::SuspendWeatherOverlaysForPan() noexcept
     OPERA::SuspendForPan();
   if (layout.UsesSatelliteOverlay())
     EUMETView::SuspendForPan();
+  if (layout.UsesWeGlideOverlay()) {
+    CommonInterface::SetUIState().weather.weglide.SuspendForPan();
+    WeGlide::SuspendForPan();
+  }
 #endif
 }
 
@@ -356,9 +392,11 @@ PageActions::ResumeWeatherOverlaysAfterPan() noexcept
   weather.rasp.ResumeAfterPan();
   weather.xctherm.ResumeAfterPan();
   weather.skysight.ResumeAfterPan();
+  weather.weglide.ResumeAfterPan();
 #ifdef HAVE_WEATHER_OVERLAY
   OPERA::ResumeAfterPan();
   EUMETView::ResumeAfterPan();
+  WeGlide::ResumeAfterPan();
 #endif
 }
 
@@ -382,6 +420,8 @@ PageActions::ApplyPageOverlay(const PageLayout &layout) noexcept
     LeaveRadarOverlay();
   if (!layout.UsesSatelliteOverlay())
     LeaveSatelliteOverlay();
+  if (!layout.UsesWeGlideOverlay())
+    LeaveWeGlideOverlay();
 
   ClearPageOverlays();
 
@@ -411,6 +451,10 @@ PageActions::ApplyPageOverlay(const PageLayout &layout) noexcept
 
   case PageLayout::Overlay::SATELLITE:
     ApplySatelliteOverlay(layout);
+    break;
+
+  case PageLayout::Overlay::WEGLIDE:
+    ApplyWeGlideOverlay(layout);
     break;
 
   case PageLayout::Overlay::MAX:
@@ -753,26 +797,6 @@ PageActions::DeferredRestore()
   CommonInterface::main_window->DeferredRestorePage();
 }
 
-void
-PageActions::RestoreBottom()
-{
-  PageLayout &special_page = CommonInterface::SetUIState().pages.special_page;
-  if (!special_page.IsDefined())
-    return;
-
-  const PageLayout &configured_page = GetConfiguredLayout();
-
-  if (special_page.bottom != configured_page.bottom) {
-    special_page.bottom = configured_page.bottom;
-    if (special_page == configured_page)
-      special_page.SetUndefined();
-  }
-
-  /* Always apply the configured bottom.  A prior restore may have updated
-     special_page.bottom without tearing down a SetCustomBottom widget. */
-  LoadBottom(configured_page);
-}
-
 GlueMapWindow *
 PageActions::ShowMap()
 {
@@ -841,6 +865,22 @@ PageActions::ShowThermalAssistant()
 }
 
 void
+PageActions::ShowHorizon()
+{
+  PageLayout layout = GetCurrentLayout();
+  if (layout.main == PageLayout::Main::HORIZON)
+    return;
+
+  if (GetConfiguredLayout().main == PageLayout::Main::HORIZON)
+    Restore();
+  else {
+    layout.main = PageLayout::Main::HORIZON;
+    layout.bottom = PageLayout::Bottom::NOTHING;
+    OpenLayout(layout);
+  }
+}
+
+void
 PageActions::ShowWeatherPage()
 {
 #ifdef HAVE_EDL
@@ -855,28 +895,8 @@ PageActions::ShowWeatherPage()
 #endif
 }
 
-void
-PageActions::SetCustomBottom(Widget *widget)
-{
-  assert(widget != nullptr);
-
-  PagesState &state = CommonInterface::SetUIState().pages;
-
-  state.special_page = GetCurrentLayout();
-  state.special_page.bottom = PageLayout::Bottom::CUSTOM;
-  CommonInterface::main_window->SetBottomWidget(widget);
-}
-
 bool
 PageActions::AllowMapOverlayButtons() noexcept
 {
-  const PageLayout &special_page =
-    CommonInterface::GetUIState().pages.special_page;
-  if (!special_page.IsDefined())
-    return true;
-
-  /* SetCustomBottom() marks special_page so RestoreBottom() can undo
-     it; the map remains active and overlay buttons should stay. */
-  return special_page.IsMapMain() &&
-    special_page.bottom == PageLayout::Bottom::CUSTOM;
+  return !CommonInterface::GetUIState().pages.special_page.IsDefined();
 }

@@ -5,6 +5,7 @@
 
 #include "util/AllocatedArray.hxx"
 #include "Computer/TraceComputer.hpp"
+#include "Engine/Trace/DriftTerms.hpp"
 #include "Engine/Trace/Point.hpp"
 #include "Engine/Trace/Vector.hpp"
 #include "Geo/GeoBounds.hpp"
@@ -13,10 +14,16 @@
 #include "time/Stamp.hpp"
 #include "util/Serial.hpp"
 
+#ifdef ENABLE_OPENGL
+#include "ui/canvas/opengl/RoundLines.hpp"
+#endif
+
+#include <utility>
 #include <vector>
 
 struct BulkPixelPoint;
 class Canvas;
+class Pen;
 class TraceComputer;
 class Projection;
 class WindowProjection;
@@ -39,17 +46,20 @@ class TrailRenderer {
     TracePoint::Time time{};
   };
 
+  using DriftTerms = TraceDriftTerms;
+
   /** Undrifted geo sample with metadata for per-frame drift projection. */
   struct CachedPathPoint {
     GeoPoint geo;
-    TracePoint::Time time{};
-    uint16_t drift_factor{};
+    DriftTerms drift;
   };
 
   /** Geo path with a single trail colour index (projected at draw time). */
   struct CachedColourRun {
     unsigned color_index{};
     std::vector<CachedPathPoint> points;
+    /** The time of the fix that ends this run's leg, for the fade. */
+    TracePoint::Time time{};
   };
 
   /** Tessellated, coloured geometry for one completed GPS leg. */
@@ -119,6 +129,15 @@ class TrailRenderer {
   /** Keep completed-segment drift stable between GPS trace updates. */
   TimeStamp stable_drift_time{TimeStamp::Undefined()};
 
+#ifdef ENABLE_OPENGL
+  /** the faded trail per fade level and colour, reused each Draw() */
+  std::vector<RoundLines> faded_lines;
+#endif
+
+  /** the netto vario at the ends of the colour scale of the last
+      trail drawn [m/s] */
+  std::pair<double, double> vario_range{-2.0, 0.75};
+
 public:
   TrailRenderer(const TrailLook &_look) noexcept:look(_look) {}
 
@@ -145,7 +164,8 @@ public:
   void Draw(Canvas &canvas, const TraceComputer &trace_computer,
             const WindowProjection &projection,
             TimeStamp min_time,
-            bool enable_traildrift, PixelPoint pos, const NMEAInfo &basic,
+            bool enable_traildrift, bool enable_fade,
+            PixelPoint pos, const NMEAInfo &basic,
             const DerivedInfo &calculated,
             const TrailSettings &settings) noexcept;
 
@@ -178,6 +198,9 @@ public:
                     const ContestTraceVector &trace) noexcept;
 
 private:
+  const Pen &GetTrailPen(unsigned color_index,
+                         bool scaled_trail) const noexcept;
+
   void SelectTrailPen(Canvas &canvas, unsigned color_index,
                       bool scaled_trail) const noexcept;
 
@@ -188,7 +211,8 @@ private:
                           size_t first, size_t last) noexcept;
 
   void DrawRibbonPolyline(Canvas &canvas, unsigned color_index,
-                          const BulkPixelPoint *pts, unsigned n) noexcept;
+                          const BulkPixelPoint *pts, unsigned n,
+                          unsigned fade=0) noexcept;
 
   void DrawCachedSegments(Canvas &canvas,
                           const WindowProjection &projection,
@@ -197,7 +221,9 @@ private:
                           bool enable_traildrift,
                           const GeoPoint &traildrift,
                           TimeStamp drift_now,
-                          const std::vector<CachedTrailSegment> &segments) noexcept;
+                          const std::vector<CachedTrailSegment> &segments,
+                          bool fade,
+                          TracePoint::Time now) noexcept;
 
   [[gnu::pure]]
   static PixelPoint ProjectCachedPathPoint(const CachedPathPoint &p,
@@ -233,17 +259,15 @@ private:
   [[gnu::pure]]
   static CachedPathPoint LerpCachedPathPoint(const GeoPoint &g0,
                                              const GeoPoint &g1,
-                                             TracePoint::Time t0,
-                                             TracePoint::Time t1,
-                                             unsigned df0, unsigned df1,
+                                             const DriftTerms &d0,
+                                             const DriftTerms &d1,
                                              double u) noexcept;
 
-  void BuildDirectColourRuns(const TrailPointData &prev_data,
-                             const TrailPointData &curr_data,
+  void BuildDirectColourRuns(double prev_value, double curr_value,
                              const GeoPoint &prev_geo,
                              const GeoPoint &curr_geo,
-                             unsigned prev_drift_factor,
-                             unsigned curr_drift_factor,
+                             const DriftTerms &prev_drift,
+                             const DriftTerms &curr_drift,
                              const std::vector<PixelPoint> &segment_pts,
                              TrailSettings::Type type,
                              const ColorScale &color_scale,
@@ -252,29 +276,14 @@ private:
 
   void BuildSmoothColourRuns(const GeoPoint &g0, const GeoPoint &g1,
                              const GeoPoint &g2, const GeoPoint &g3,
-                             TracePoint::Time time1,
-                             TracePoint::Time time2,
-                             unsigned drift_factor1,
-                             unsigned drift_factor2,
+                             const DriftTerms &d0, const DriftTerms &d1,
+                             const DriftTerms &d2, const DriftTerms &d3,
                              unsigned num_segments,
-                             const TrailPointData &prev_data,
-                             const TrailPointData &curr_data,
+                             double prev_value, double curr_value,
                              TrailSettings::Type type,
                              const ColorScale &color_scale,
                              bool use_merge_vario,
                              std::vector<CachedColourRun> &runs) noexcept;
-
-  /** Inline Catmull-Rom pieces for the bounded smoothed tail (#2664). */
-  void DrawSmoothTailSegmentInline(Canvas &canvas,
-                                   const PixelPoint &p0, const PixelPoint &p1,
-                                   const PixelPoint &p2, const PixelPoint &p3,
-                                   unsigned num_segments,
-                                   const TrailPointData &prev_data,
-                                   const TrailPointData &curr_data,
-                                   TrailSettings::Type type,
-                                   const ColorScale &color_scale,
-                                   bool scaled_trail,
-                                   bool use_merge_vario) noexcept;
 
   bool SyncTrace(const TraceComputer &trace_computer,
                  const TrailQuery &query) noexcept;
@@ -313,9 +322,6 @@ private:
                    const TrailSettings &settings,
                    const ColorScale &color_scale,
                    bool scaled_trail,
-                   bool use_smoothing,
-                   unsigned num_segments,
-                   size_t first_smoothed_point,
                    const NMEAInfo &basic,
                    PixelPoint aircraft_pos) noexcept;
 

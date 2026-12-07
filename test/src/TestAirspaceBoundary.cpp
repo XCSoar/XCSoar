@@ -22,8 +22,10 @@
 #include "Engine/Task/Stats/TaskStats.hpp"
 #include "Geo/GeoVector.hpp"
 #include "Radio/TransponderCode.hpp"
+#include "time/BrokenDateTime.hpp"
 #include "TestUtil.hpp"
 #include "time/FloatDuration.hxx"
+#include "FlyablePolar.hpp"
 
 #include <chrono>
 #include <cmath>
@@ -77,8 +79,10 @@ Circle(double east, double north, double radius, double base, double top,
   auto airspace =
     std::make_shared<AirspaceCircle>(Offset(kOrigin, east, north), radius);
   TransponderCode code;
-  airspace->SetProperties("volume", "", std::move(code), cls, cls, Alt(base),
-                          Alt(top));
+  airspace->SetProperties("volume", false,
+                          BrokenDateTime::Invalid(), BrokenDateTime::Invalid(),
+                          true, false,
+                          "", std::move(code), cls, cls, Alt(base), Alt(top));
   return airspace;
 }
 
@@ -125,7 +129,7 @@ struct Scene
   std::unique_ptr<AirspaceWarningManager> mgr;
 
   explicit Scene(AirspacePtr first, AirspacePtr second = nullptr)
-    : polar(2.0), a(std::move(first)), b(std::move(second))
+    : polar(FlyablePolar(2.0)), a(std::move(first)), b(std::move(second))
   {
     db.Add(a);
     if (b != nullptr)

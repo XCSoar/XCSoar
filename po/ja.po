@@ -415,10 +415,6 @@ msgstr "航跡がありません"
 msgid "Failed to download flight."
 msgstr "航跡ダウンロード失敗"
 
-#. ask whether this IGC should be uploaded to WeGlide
-msgid "Do you want to upload this flight to WeGlide?"
-msgstr "他のフライトログをダウンロードしますか？"
-
 msgid "Do you want to download another flight?"
 msgstr "他のフライトログをダウンロードしますか？"
 
@@ -1142,10 +1138,6 @@ msgstr "インフォボックス　設定"
 #, no-c-format
 msgid "Pages"
 msgstr "ページ"
-
-#, no-c-format
-msgid "WeGlide"
-msgstr "グライダー"
 
 #, no-c-format
 msgid "Weather"
@@ -3703,11 +3695,10 @@ msgid "Circling zoom"
 msgstr "旋回　ズーム"
 
 msgid ""
-"If enabled, then the map will zoom in automatically when entering circling "
-"mode and zoom out automatically when leaving circling mode."
+"In a climb the map follows the turn being flown. Zooming by hand holds "
+"until the climb ends. Cruise and final glide show two minutes at minimum "
+"speed."
 msgstr ""
-"設定すると　旋回モードになった場合　サーマル表示が拡大される。\n"
-"拡大は旋回モードを離れると自動的に解除する"
 
 msgid "Map shift reference"
 msgstr "マップ　シフト"
@@ -4444,6 +4435,10 @@ msgid "Imhof Atlas"
 msgstr "イムホフ アトラス"
 
 #, no-c-format
+msgid "Imhof Atlas lite"
+msgstr "イムホフ アトラス ライト"
+
+#, no-c-format
 msgid "ICAO"
 msgstr "ICAO"
 
@@ -4816,13 +4811,6 @@ msgstr "Task ManagerでWeGlideから宣言されたタスクのダウンロー�
 
 msgid "Automatic Upload"
 msgstr "自動アップロード"
-
-msgid ""
-"Asks whether to upload flight to Weglide, after flight is downloaded from "
-"external logger."
-msgstr ""
-"フライトをWeGlideにアップロードするかどうかを確認します。外部レコーダーからフ"
-"ライトがダウンロードされた後に行います。"
 
 msgid "Take this from your WeGlide Profile. Or set to 0 if not used."
 msgstr ""
@@ -5396,8 +5384,14 @@ msgstr "この機能はあなたのシステムでは使用できません"
 msgid "Maximum start speed exceeded"
 msgstr "出発速度超過"
 
-msgid "In sector, arm advance when ready"
-msgstr "セクター内　次に向かえ"
+msgid "In area, arm turn when ready"
+msgstr "エリア内、準備ができたら旋回点をアーム"
+
+msgid "Area reached, arm turn when ready"
+msgstr "エリア到達、準備ができたら旋回点をアーム"
+
+msgid "In start area, arm start when ready"
+msgstr "スタートエリア内、準備ができたらスタートをアーム"
 
 msgid "Arm"
 msgstr "アーム"
@@ -5489,16 +5483,6 @@ msgstr "GPS 高度"
 #, no-c-format
 msgid "Alt GPS"
 msgstr "GPS　高度"
-
-#, no-c-format
-msgid ""
-"Altitude above mean sea level reported by the GPS. (Touch-screen/PC only) In "
-"simulation mode, this value is adjustable with the up/down arrow keys; the "
-"right/left arrow keys cause the glider to turn."
-msgstr ""
-"標準海面からのGPSが計測した標高。\n"
-"シュミレーターモードの場合UP/down矢印で高度を。right/leftキーで方向を操作する"
-"ことができます"
 
 #, no-c-format
 msgid "Height AGL"
@@ -5648,7 +5632,9 @@ msgstr "MC"
 #, no-c-format
 msgid ""
 "Current MacCready setting and mode (manual or auto). The comment shows the "
-"MacCready speed-to-fly. At MacCready 0, with a task or Goto active, that "
+"MacCready speed-to-fly, labelled TAS (true airspeed). Setup can "
+"show it as indicated airspeed, labelled IAS. At MacCready 0, "
+"with a task or Goto active, that "
 "speed is adjusted for wind toward the waypoint and need not match the "
 "polar's still-air best glide. With MacCready above 0, wind is not used. "
 "(Touch-screen/PC only) When this InfoBox is active, use the up/down cursor "
@@ -8591,9 +8577,6 @@ msgid ""
 "settings."
 msgstr "WeGlide が設定されていません。設定でパイロット ID と生年月日を設定してください。"
 
-msgid "Only .igc files can be uploaded to WeGlide."
-msgstr "WeGlide には .igc ファイルのみアップロードできます。"
-
 #, c-format
 msgid "Uploaded %u file(s)"
 msgstr "%u 個のファイルをアップロードしました"
@@ -10238,13 +10221,6 @@ msgid "Spd"
 msgstr "速度"
 
 #, c-format
-msgid "REPLAY %.0fx "
-msgstr "再生 %.0fx "
-
-msgid "REPLAY "
-msgstr "再生 "
-
-#, c-format
 msgid "%s is not available in this build."
 msgstr "このビルドでは %s を利用できません。"
 
@@ -10454,7 +10430,7 @@ msgctxt "Setting"
 msgid "SkySight Email"
 msgstr "SkySight メール"
 
-msgid "The e-mail address you use to sign in to skysight.io."
+msgid "The email address you use to sign in to skysight.io."
 msgstr "skysight.io へのサインインに使うメールアドレス。"
 
 #, no-c-format
@@ -12611,11 +12587,6 @@ msgstr "その他"
 msgid "Drag an InfoBox onto another one to exchange the two.  Hold an InfoBox and lift to choose a different InfoBox for that position."
 msgstr "情報表示を別の上へドラッグすると入れ替わります。長押しして持ち上げると、その位置の別の情報表示を選べます。"
 
-msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Pressing Enter twice without moving an InfoBox chooses a different InfoBox for that position."
-msgstr ""
-"Enter で選んだ情報表示を取り、カーソルキーで動かし、もう一度 Enter で置きます。動かさずに Enter を二度押すと、その位置の別の情報表"
-"示を選びます。"
-
 msgid "Arrange InfoBoxes"
 msgstr "情報表示の配置"
 
@@ -12661,4 +12632,225 @@ msgid "At startup, download a newer copy of each file already on this device. Th
 msgstr ""
 
 msgid "Data files have been updated"
+msgstr ""
+
+msgid "No current contest entry."
+msgstr ""
+
+
+msgid "Sign-in was denied."
+msgstr ""
+
+msgid "Unfinished flight detected. Restore flight settings?"
+msgstr ""
+
+msgid "Sharing is not available."
+msgstr ""
+
+#, no-c-format
+msgctxt "Button"
+msgid "Share"
+msgstr ""
+
+msgid "Source"
+msgstr ""
+
+msgid "Starts"
+msgstr ""
+
+msgid "undefined"
+msgstr ""
+
+msgid "Ends"
+msgstr ""
+
+msgid "active"
+msgstr ""
+
+msgid "inactive"
+msgstr ""
+
+msgid ", dismissed"
+msgstr ""
+
+msgid ", enabled"
+msgstr ""
+
+#, c-format
+msgid "Do you want to upload this flight to %s?"
+msgstr "このフライトを%sにアップロードしますか？"
+
+#, c-format
+msgid "Only .igc files can be uploaded to %s."
+msgstr "%s には .igc ファイルのみアップロードできます。"
+
+#, c-format
+msgid "Sign in from Services, %s."
+msgstr ""
+
+#, c-format
+msgid "Asks whether to upload flight to %s, after flight is downloaded from external logger."
+msgstr "フライトを%sにアップロードするかどうかを確認します。外部レコーダーからフライトがダウンロードされた後に行います。"
+
+#, no-c-format
+msgid "Altitude above mean sea level reported by the GPS. Tap to open the altitude panel. In simulation mode that panel can change this altitude."
+msgstr ""
+
+msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Hold Enter, or press it twice without moving, to choose a different InfoBox for that position."
+msgstr ""
+
+
+msgid "Point the camera at a task QR code"
+msgstr "タスクのQRコードにカメラを向けてください"
+
+msgid "No camera permission"
+msgstr "カメラの権限がありません"
+
+msgid "No camera found"
+msgstr "カメラが見つかりません"
+
+msgid "Cannot open the camera"
+msgstr "カメラを開けません"
+
+msgid "Cannot start the camera preview"
+msgstr "カメラのプレビューを開始できません"
+
+msgid "Camera not usable"
+msgstr "カメラを使用できません"
+
+#, no-c-format
+msgid "Show the speed-to-fly as indicated airspeed."
+msgstr ""
+
+msgid "wrong email or password"
+msgstr "メールアドレスまたはパスワードが間違っています"
+
+msgid "the subscription is not active"
+msgstr "サブスクリプションが有効ではありません"
+
+msgid "too many devices use this account"
+msgstr "このアカウントを使用しているデバイスが多すぎます"
+
+msgid "login rejected:"
+msgstr "ログイン拒否:"
+
+msgid "Deactivate"
+msgstr ""
+
+msgid "Deactivate the current plane?"
+msgstr ""
+
+msgid "Enter three to five ASCII letters or digits. Leave the code empty to clear it."
+msgstr ""
+
+msgid "[DEL]"
+msgstr ""
+
+msgid "Spoken climb rate"
+msgstr ""
+
+msgid "While circling, speak the average climb of the last 30 seconds every 30 seconds: \"one point five\"."
+msgstr ""
+
+msgid "Trail fade"
+msgstr ""
+
+msgid "Fades the snail trail with its age, a step every minute, so its most recent part stands out."
+msgstr ""
+
+msgid "The whole trail is drawn at full strength."
+msgstr ""
+
+msgid "In circling mode, the trail fades with its age, so the last circles stand out."
+msgstr ""
+
+msgid "Always"
+msgstr ""
+
+msgid "The trail fades with its age, also in cruise."
+msgstr ""
+
+msgid "Seek"
+msgstr ""
+
+msgid "Flight min"
+msgstr ""
+
+msgid "Position in the flight to jump to, in minutes since the recording started."
+msgstr ""
+
+msgid "Replay is not active."
+msgstr ""
+
+msgid "Could not seek replay."
+msgstr ""
+
+msgid "No further circling phase found."
+msgstr ""
+
+msgid "No further cruise phase found."
+msgstr ""
+
+msgid "+10'"
+msgstr ""
+
+msgid "Sim"
+msgstr ""
+
+#, no-c-format
+msgid "Public"
+msgstr "公開"
+#, no-c-format
+msgid "Everybody can see the track."
+msgstr "誰でも航跡を見られます。"
+#, no-c-format
+msgid "Friends only"
+msgstr "友人のみ"
+#, no-c-format
+msgid "Only your LiveTrack24 friends can see the track."
+msgstr "LiveTrack24の友人だけが航跡を見られます。"
+#, no-c-format
+msgid "Private"
+msgstr "非公開"
+#, no-c-format
+msgid "Only you can see the track."
+msgstr "自分だけが航跡を見られます。"
+msgid "Your LiveTrack24 account.  Without an account, no position is sent."
+msgstr "LiveTrack24のアカウントです。アカウントがないと位置は送信されません。"
+msgid "Who can see your track on LiveTrack24."
+msgstr "LiveTrack24で航跡を見られる人。"
+msgid "Everything OK"
+msgstr ""
+msgid "Need retrieve"
+msgstr ""
+msgid "HELP needed"
+msgstr ""
+msgid "HELP needed, maybe something broken"
+msgstr ""
+msgid "HELP, SERIOUS INJURY"
+msgstr ""
+msgid "How did the flight end?"
+msgstr ""
+msgid "Ask for the end-of-flight status"
+msgstr ""
+msgid "After landing, ask how the flight ended and report the answer to LiveTrack24 (as the LiveTracker24 trackers do with their buttons).  When disabled, \"Everything OK\" is reported without asking."
+msgstr ""
+#, c-format
+msgid "When XCSoar starts, download the task declared on %s and set it as the active task. The task file stored on this device is kept."
+msgstr ""
+
+#, c-format
+msgid "Downloaded the task declared on %s."
+msgstr ""
+
+#, c-format
+msgid "Downloaded task \"%s\" declared on %s."
+msgstr ""
+
+msgid "Auto declare"
+msgstr ""
+
+msgid "When XCSoar starts, declare the active task to each logger once that logger is connected and has a GPS fix. XCSoar waits until a Download Declaration has finished."
+msgstr ""
+msgid "Could not activate the downloaded task."
 msgstr ""

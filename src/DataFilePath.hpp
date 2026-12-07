@@ -20,6 +20,15 @@ ResolveLocalDataFile(AllocatedPath path,
                      FileType file_type = FileType::UNKNOWN) noexcept;
 
 /**
+ * Data root that owns a profile file.  A file in profiles/ belongs
+ * to the directory above that folder.  A profile in the data root
+ * belongs to its parent directory.
+ */
+[[nodiscard]]
+AllocatedPath
+DataPathForProfile(Path profile) noexcept;
+
+/**
  * Canonical save path for a typed data file.
  */
 AllocatedPath

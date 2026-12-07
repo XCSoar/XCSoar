@@ -12,8 +12,10 @@
 #include "Dialogs/InternalLink.hpp"
 #include "Dialogs/Message.hpp"
 #include "Dialogs/Settings/Panels/WeGlideConfigPanel.hpp"
+#include "Dialogs/Settings/WeGlideDeviceSignIn.hpp"
 #include "Widget/RowFormWidget.hpp"
 #include "net/http/Init.hpp"
+#include "net/client/WeGlide/Account.hpp"
 #include "net/client/WeGlide/DownloadTask.hpp"
 #include "Engine/Task/Ordered/OrderedTask.hpp"
 #include "Operation/PluggableOperationEnvironment.hpp"
@@ -23,14 +25,20 @@
 #include "DataComponents.hpp"
 #include "Task/QRScanner.hpp"
 
+#include <stdexcept>
+
 static bool
 WeGlideReady()
 {
-  if (CommonInterface::GetComputerSettings().weglide.IsConfigured())
+  const auto &settings = CommonInterface::GetComputerSettings().weglide;
+  if (settings.enabled &&
+      (settings.IsConfigured() || WeGlideAccountConnected()))
     return true;
 
-  ShowConfigPanel(_("WeGlide"), CreateWeGlideConfigPanel);
-  return CommonInterface::GetComputerSettings().weglide.IsConfigured();
+  ShowConfigPanel("WeGlide", CreateWeGlideConfigPanel);
+  const auto &again = CommonInterface::GetComputerSettings().weglide;
+  return again.enabled &&
+    (again.IsConfigured() || WeGlideAccountConnected());
 }
 
 class WeGlideActionsPanel final : public RowFormWidget {
@@ -54,20 +62,68 @@ public:
                const PixelRect &rc) noexcept override;
 };
 
+static Co::Task<std::unique_ptr<OrderedTask>>
+DownloadDeclaredAuthorised(const ComputerSettings &settings,
+                           WeGlide::AccountToken &account,
+                           WeGlide::RefreshResult &refresh,
+                           const Waypoints *waypoints,
+                           ProgressListener &progress)
+{
+  refresh = co_await WeGlide::RefreshAccount(*Net::curl, account);
+  if (WeGlide::RequestUserId(settings.weglide.pilot_id,
+                             account.user_id) == 0)
+    co_await WeGlide::EnsureUserId(*Net::curl, account);
+
+  const auto user_id =
+    WeGlide::RequestUserId(settings.weglide.pilot_id, account.user_id);
+  if (user_id == 0)
+    throw std::runtime_error{_("Failed")};
+
+  auto task = WeGlide::DownloadDeclaredTask(*Net::curl, settings.weglide,
+                                            settings.task, waypoints,
+                                            progress, account.access_token,
+                                            user_id);
+  co_return co_await task;
+}
+
 void
 WeGlideActionsPanel::OnDownloadClicked() noexcept
 try {
   const auto &settings = CommonInterface::GetComputerSettings();
+  WeGlide::AccountToken account = WeGlide::LoadAccountToken();
+  if (WeGlide::RequestUserId(settings.weglide.pilot_id,
+                             account.user_id) == 0 &&
+      !account.HasAccessToken()) {
+    ShowConfigPanel("WeGlide", CreateWeGlideConfigPanel);
+    return;
+  }
+
+  const std::string refresh_at_start = account.refresh_token;
+  const uint32_t user_id_at_start = account.user_id;
+  WeGlide::RefreshResult refresh;
+  struct SaveOnExit {
+    WeGlide::AccountToken &account;
+    WeGlide::RefreshResult &refresh;
+    const std::string &refresh_at_start;
+    uint32_t user_id_at_start;
+
+    ~SaveOnExit() noexcept {
+      const bool learned = account.user_id != 0 && user_id_at_start == 0;
+      WeGlide::CommitRefresh(account, refresh, refresh_at_start,
+                             learned);
+    }
+  } save_on_exit{account, refresh, refresh_at_start, user_id_at_start};
 
   PluggableOperationEnvironment env;
+  const auto *waypoints = data_components->waypoints.get();
 
   auto task = ShowCoFunctionDialog(dialog.GetMainWindow(), GetLook(),
                                    _("Download"),
-                                   WeGlide::DownloadDeclaredTask(*Net::curl,
-                                                                 settings.weglide,
-                                                                 settings.task,
-                                                                 data_components->waypoints.get(),
-                                                                 env),
+                                   DownloadDeclaredAuthorised(settings,
+                                                              account,
+                                                              refresh,
+                                                              waypoints,
+                                                              env),
                                    &env);
   if (!task)
     return;

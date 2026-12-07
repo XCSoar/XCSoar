@@ -373,6 +373,7 @@ public class XCSoar extends Activity implements PermissionManager {
 
   @Override protected void onNewIntent(Intent intent) {
     super.onNewIntent(intent);
+    setIntent(intent);
 
     /* an IOIO plugged in while XCSoar runs (launchMode singleInstance
        delivers USB_*_ATTACHED here); wake the connect attempt that is
@@ -381,6 +382,8 @@ public class XCSoar extends Activity implements PermissionManager {
     if (UsbManager.ACTION_USB_ACCESSORY_ATTACHED.equals(action) ||
         UsbManager.ACTION_USB_DEVICE_ATTACHED.equals(action))
       IOIOHelper.onUsbAttached();
+
+    NativeView.applyLaunchIntent(this, false);
   }
 
   @Override protected void onResume() {

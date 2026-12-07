@@ -109,6 +109,7 @@ alwaysApply: true
 - Use `C_()` / `NC_()` (gettext `msgctxt`) only when the same English text needs different translations by role — e.g. `C_("Button", "Setup")`, `NC_("Setting", "Auto")`, `C_("Status", "Live")`, `C_("Weather control", "Time")`
 - Prefer existing context names (`Button`, `Menu`, `Setting`, `Status`, `Weather control`, `Weather layer`, `Abbreviation`, `InfoBox`, …) over inventing new ones
 - **Logging is exempt**: Do not use translation macros (`_()` or `N_()`) in logging functions (e.g., `LogFormat()`, `LogDebug()`, `LogInfo()`, `LogError()`)
+- **ICAO abbreviations and brand names are exempt**: Doc 8400 codes (`IAS`, `TAS`, `QNH`) and names such as `WeGlide`, `SoaringScoring`, `SkySight`, and `XC Therm` are string literals, not `_()` / `N_()` / `C_()`. See `.cursor/rules/standardized-terminology.mdc`
 - Log messages should remain in English for consistency and debugging
 - After source string changes, run `make update-po`. The `.po` diff must
   **only add new msgid/msgstr entries** (and `xcsoar.pot`). Do not rewrap,
@@ -675,6 +676,7 @@ When writing or modifying renderer code (`src/Renderer/`, `src/Look/`, `MapWindo
 - Use `Layout::VptScale()` for virtual points (accounts for viewing distance on small screens)
 - Use `Layout::FontScale()` for font sizes (accounts for DPI, screen size, and user preference)
 - Use `Layout::ScalePenWidth()` or `Layout::ScaleFinePenWidth()` for line widths
+- A terrain sample is one pen pixel, `Layout::ScalePenWidth(1)`. Any slope or zoom threshold has to use that sample. At 80 dpi the sample is one framebuffer pixel, so an X11 screenshot hides a high-resolution Wayland display, where the same sample is several framebuffer pixels
 - Never use hardcoded pixel values; always use scaling functions from `Layout` namespace
 - Base resolution: 240 pixels (320 for square displays) on the shortest dimension
 - Small screens (short edge under 3.2 inches) automatically get adjusted scaling for viewing distance. The Viewing distance setting can force Handheld or Panel scaling
@@ -1103,6 +1105,7 @@ make -j$(nproc) TARGET=UNIX VFB=y SANITIZE=y DEBUG_GLIBCXX=y everything check
 - Require TAP tests for new parsers, formatters, protocol handling, and other UI-free logic
 - Size vs problem: a large patch for a small behaviour change is a design smell
 - Human-readable: `.cursor/rules/review-human-readable.mdc`
+- Enum `COUNT`: `.cursor/rules/review-enum-count.mdc`
 - Exponential / unbounded cost: `.cursor/rules/review-exponential.mdc`
 - Architecture (layers, threads, HTTP): `.cursor/rules/review-architecture.mdc`
 

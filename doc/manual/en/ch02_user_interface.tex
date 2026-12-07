@@ -62,7 +62,11 @@ fixed screen position. The thermal assistant can be shown when XCSoar
 enters circling mode. The FLARM radar can be shown when traffic is
 detected. The final glide bar, the vario bar and the thermal band are
 map overlays, configured under Map Display / Overlays. The needle vario
-belongs to an InfoBox layout.
+belongs to an InfoBox layout. The menu, QuickMenu and zoom buttons
+in the corner of the map are translucent rounded buttons with a
+light shadow. With the menu, QuickMenu and zoom all on, zoom sits
+at the bottom of the map so the buttons stay clear of the final
+glide bar. The map scale stops short of those buttons.
 \item[Button labels and menus] Hardware buttons on the device running XCSoar
 can be used to bring up and navigate smaller on-screen menus that are
 typically laid out such that menu items can be selected by pressing the
@@ -75,8 +79,8 @@ certain events occur.
 \item[Dialogue windows] Larger dialogue windows, usually containing graphics and
 buttons, are used to present detailed data to the pilot regarding waypoint
 details, statistics and analysis etc.
-\item[Main menu] The main menu is accessible by double tapping the map area or
-InfoBoxes as well as through gesture. If the menu buttons are not pressed after
+\item[Main menu] The main menu is accessible by double tapping the map area
+as well as through gesture. If the menu buttons are not pressed after
 \gesturespec{du} a specified time, they disappear again so as to not obscure 
 the map area.
 \end{description}
@@ -524,26 +528,26 @@ page is configured.
 
 \subsection*{Modifying InfoBox content}
 
-(This section applies only when a touch-screen or mouse is present.)
+A short press on an InfoBox (a tap or a click, lifting before the box
+fills) runs that InfoBox's action.  Some open a small dialogue, some
+open another screen, and some do nothing.  A short press of Enter
+does the same thing when the InfoBox is selected.
 
-Some InfoBox values can be changed by the user by tapping the
-InfoBox with the touch-screen or mouse.  This brings up a small tabular dialogue:
+Press and hold until the box fills, then lift, to arrange the
+InfoBoxes.  Hold Enter until the box fills, then release, to do the
+same.  That is described in section~\ref{sec:arrange_infoboxes}.
 
-\begin{description}
-\item[\bmenuw{Edit}]  
-  Allows the pilot to adjust the InfoBox setting (e.g.\ raise or lower the
-  MacCready setting)
+With a keyboard, Tab selects an InfoBox.  The cursor keys then move
+to the InfoBox in that direction on the screen: left to the one on
+the left, and likewise for right, up, and down.  When the map is
+showing and no dialogue or menu is open, Escape selects the first
+InfoBox.  While an airspace warning banner or a task question is
+shown at the bottom of the map, Escape selects that instead.  On
+the clearance list, Escape selects Revoke when that button is
+shown.  Escape on an InfoBox returns to the map.
 
-\item[\bmenuw{Setup}]
-  Allows you to change the behaviour of the setting related to the InfoBox 
-  (for example, changing from auto to manual MacCready mode); or 
-  to change the InfoBox itself by pressing `\emph{Switch InfoBox}', then 
-  choosing from a list of all available InfoBoxes.
-
-\end{description}
-
-Examples of InfoBoxes that can
-be adjusted include MacCready setting, wind speed, and altitude (QNH).
+Examples of InfoBoxes that open a dialogue include the MacCready
+setting, wind, and QNH.
 
 
 \subsection*{Rearranging InfoBoxes}\label{sec:arrange_infoboxes}
@@ -570,12 +574,14 @@ card follows the finger, holding no longer opens the list.  A second
 finger on the screen aborts the drag.
 
 Without a touch-screen the cursor keys and a remote stick select an
-InfoBox.  Enter takes the selected InfoBox, the cursor keys then move
-it, and Enter puts it down again.  Taking an InfoBox and putting it
-down without having moved it opens the list of available InfoBoxes
-instead.  Tab leaves the cards and reaches the Help and Close
-buttons; so does a cursor step toward them (down on a portrait page,
-left on a landscape one).
+InfoBox.  A short Enter takes the selected InfoBox, the cursor keys
+then move it, and Enter puts it down again.  Hold Enter until the
+card fills, then release, to open the list of available InfoBoxes,
+the same as holding a card.  While a card is taken, Enter puts it
+down and the card does not fill.  Putting an InfoBox down without
+having moved it opens that list too.  Tab leaves the cards and reaches the
+Help and Close buttons; so does a cursor step toward them (down on
+a portrait page, left on a landscape one).
 
 `\emph{Help}' explains how an InfoBox is moved and how it is replaced.
 `\emph{Close}' leaves the mode and keeps the new order, and so does the
@@ -688,15 +694,17 @@ of each airspace class
   FLARM, etc.).
 \item[Setup Plane]  Easy reconfiguration of the plane-dependent settings (e.g. 
   polar, competition ID, etc.) by choosing from a list of previously-created 
-  plane profiles.
+  plane profiles.  With the active plane selected, Activate becomes
+  Deactivate and clears it.
 \item[Data Management] Provides file downloads, import, backup and flight
   export.  The Export Flights list scans IGC files in the background and adds
   detected takeoff, landing and duration information as it becomes available.
   A line under the list shows how many IGC files have a detected launch and
   landing, and their total time as hours:minutes. It keeps updating while
   files are still being scanned.
-  WeGlide Upload opens that
-  list with only IGC files. The Upload Flight button sends the
+  Upload Flight opens that list with only IGC files when WeGlide is
+  enabled or SoaringScoring is signed in. When both services are on,
+  it asks which one first. The Upload Flight button sends the
   highlighted flight.
 \end{description}
 
@@ -719,8 +727,9 @@ up/down keys may be used to scroll through the text. Clicking the
 \bmenuw{$<$} and \bmenuw{$>$} buttons selects the previous/next
 checklist.  Tapping the text of a checkbox line toggles it.  A link
 on that line, such as a VHF frequency, still opens the link.
-Checkbox ticks stay until you leave XCSoar or choose a
-different checklist file. Editing a page's text clears its saved ticks.
+Checkbox ticks come back when an unfinished flight is restored.
+Choosing a different checklist file clears them, and editing a
+page's text clears that page's ticks.
 
 
 \subsection*{Text entry} \label{sec:textentry}
@@ -733,16 +742,26 @@ Two ways of entering text are provided.
 
 To enter text in `high score style', use the A+/A- buttons to adjust the 
 \sketch{figures/textentry.png}
-character under the cursor (underlined character). Clicking the \button{$<$} 
-and \button{$>$} buttons move the cursor left/right.  
+character under the cursor (underlined character). On a colour screen the
+underline blinks. Clicking the \button{$<$} 
+and \button{$>$} buttons move the cursor left/right.
+Cycle through space, digits, letters and punctuation, or type on an attached
+keyboard. Select DEL and press Enter to delete the underlined character.
+At the end of the text, DEL removes the previous character.
 
 To enter text with the touch screen keyboard, press the letters of choice 
-one after the other. In some dialogues (e.g.\ waypoint editing) only the next
+one after the other. A mark shows where the next character is inserted,
+and blinks on a colour screen. Choose \button{\#+=} for punctuation and
+\button{ABC} to return. The wide key, marked with the space symbol,
+inserts a space. In some dialogues (e.g.\ waypoint editing) only the
 \sketch{figures/textentry_keyboard.png}
-letters matching to an entry in the database will be shown. For deleting the 
+next letters matching to an entry in the database will be shown. For deleting the
 last letter use the \button{$<-$} button. The \button{Clear} button deletes all input.
 
 Press \button{Ok} to validate, or \button{Cancel} to exit.
+
+Both editors accept printable ASCII. On embedded Linux, XCSoar reads the
+console keyboard layout at startup and falls back to US if unavailable.
 
 
 \section{Acoustic alert and sound feedback}

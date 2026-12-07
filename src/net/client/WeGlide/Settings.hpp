@@ -6,6 +6,8 @@
 #include "time/BrokenDate.hpp"
 
 #include <cstdint>
+#include <string>
+#include <string_view>
 
 /**
  * Settings for the WeGlide access for following tasks:
@@ -25,12 +27,31 @@ struct WeGlideSettings {
   bool automatic_upload;
 
   /**
-   * hard coded yet, maybe WeGlide change this in the future, then you have to
-   * make it settable!
-   * The documentation of the WeGlide API you can find:
+   * Download the declared task after startup and use it as the
+   * active task. The task file stored on this device is kept.
+   */
+  bool download_declared;
+
+  /**
+   * When XCSoar starts, declare the active task to each logger once
+   * that logger is connected and has a GPS fix.
+   */
+  bool declare_logger;
+
+  /**
+   * The WeGlide API root. Every request URL is this plus a path.
    * https://api.weglide.org/docs
-  */
+   */
   static constexpr char default_url[] = "https://api.weglide.org/v1";
+
+  /** #default_url plus @p path, which starts with '/'. */
+  [[nodiscard]] static std::string
+  Url(std::string_view path)
+  {
+    std::string url{default_url};
+    url.append(path);
+    return url;
+  }
   static constexpr char gliderlist_uri[] = "https://raw.githubusercontent.com/"
     "weglide/GliderList/master/gliderlist.csv";
 
@@ -51,5 +72,7 @@ struct WeGlideSettings {
 
     enabled = false;
     automatic_upload = true; // after enabling WeGlide!
+    download_declared = false;
+    declare_logger = false;
   }
 };

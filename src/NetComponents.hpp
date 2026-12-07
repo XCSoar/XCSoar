@@ -23,7 +23,9 @@ class XCThermDownloadGlue;
 #ifdef HAVE_WEATHER_OVERLAY
 class RadarDownloadGlue;
 class SatelliteDownloadGlue;
+class WeGlideDownloadGlue;
 #endif
+namespace WeGlide { class DeclaredStartup; }
 #ifdef HAVE_DOWNLOAD_MANAGER
 class RaspDownloadGlue;
 #endif
@@ -50,7 +52,10 @@ struct NetComponents {
 # ifdef HAVE_WEATHER_OVERLAY
   const std::unique_ptr<RadarDownloadGlue> opera_radar;
   const std::unique_ptr<SatelliteDownloadGlue> eumetview_satellite;
+  const std::unique_ptr<WeGlideDownloadGlue> weglide_copilot;
 # endif
+  /** Declared-task download started from AfterStartup(). */
+  std::unique_ptr<WeGlide::DeclaredStartup> weglide_declared;
 #endif
 #ifdef HAVE_DOWNLOAD_MANAGER
   const std::unique_ptr<RaspDownloadGlue> rasp_download;
@@ -63,6 +68,15 @@ struct NetComponents {
 
   /** Cancel downloads and background network tasks before UI teardown. */
   void BeginShutdown() noexcept;
+
+#ifdef HAVE_HTTP
+  /**
+   * When WeGlide download-on-startup is on and the pilot is signed
+   * in, fetch the declared task. @p commit_serial is the task
+   * manager's commit count after the local task was loaded.
+   */
+  void StartWeGlideDeclaredTask(unsigned commit_serial) noexcept;
+#endif
 
   NetComponents(const NetComponents &) = delete;
   NetComponents &operator=(const NetComponents &) = delete;

@@ -36,6 +36,7 @@ DIALOG_SOURCES = \
 	$(SRC)/Dialogs/Device/DeviceListDialog.cpp \
 	$(SRC)/Dialogs/Device/PortMonitor.cpp \
 	$(SRC)/Dialogs/Device/ManageCAI302Dialog.cpp \
+	$(SRC)/Dialogs/Device/ManageACDDialog.cpp \
 	$(SRC)/Dialogs/Device/CAI302/UnitsEditor.cpp \
 	$(SRC)/Dialogs/Device/CAI302/WaypointUploader.cpp \
 	$(SRC)/Dialogs/Device/ManageFlarmDialog.cpp \
@@ -111,6 +112,7 @@ DIALOG_SOURCES = \
 	$(SRC)/Dialogs/Waypoint/WaypointInfoWidget.cpp \
 	$(SRC)/Dialogs/Waypoint/WaypointCommandsWidget.cpp \
 	$(SRC)/Dialogs/Waypoint/dlgWaypointDetails.cpp \
+	$(SRC)/Dialogs/Waypoint/dlgWaypointFilter.cpp \
 	$(SRC)/Dialogs/Waypoint/Manager.cpp \
 	$(SRC)/Dialogs/Waypoint/dlgWaypointEdit.cpp \
 	$(SRC)/Dialogs/Waypoint/WaypointList.cpp \
@@ -151,6 +153,7 @@ DIALOG_SOURCES = \
 	$(if $(filter y,$(HAVE_HTTP)),$(SRC)/Dialogs/Settings/Panels/PCMetConfigPanel.cpp) \
 	$(if $(filter y,$(HAVE_HTTP)),$(SRC)/Dialogs/Settings/Panels/XCThermConfigPanel.cpp) \
 	$(SRC)/Dialogs/Settings/Panels/WeGlideConfigPanel.cpp \
+	$(SRC)/Dialogs/Settings/Panels/SoaringScoringConfigPanel.cpp \
 	\
 	$(SRC)/Dialogs/Task/Widgets/ObservationZoneEditWidget.cpp \
 	$(SRC)/Dialogs/Task/Widgets/CylinderZoneEditWidget.cpp \
@@ -167,6 +170,7 @@ DIALOG_SOURCES = \
 	$(SRC)/Dialogs/Task/Manager/TaskListPanel.cpp \
 	$(SRC)/Dialogs/Task/Manager/WeGlideTasksPanel.cpp \
 	$(SRC)/Dialogs/Task/Manager/WeGlidePanel.cpp \
+	$(SRC)/Dialogs/Task/Manager/SoaringScoringTasksPanel.cpp \
 	$(SRC)/Dialogs/Task/OptionalStartsDialog.cpp \
 	$(SRC)/Dialogs/Task/TaskPointDialog.cpp \
 	$(SRC)/Dialogs/Task/MutateTaskPointDialog.cpp \
@@ -196,6 +200,10 @@ endif
 
 ifeq ($(HAVE_HTTP),y)
 DIALOG_SOURCES += \
+	$(SRC)/Dialogs/Settings/DeviceSignIn.cpp \
+	$(SRC)/Dialogs/Settings/SoaringScoringDeviceSignIn.cpp \
+	$(SRC)/net/client/SoaringScoring/Account.cpp \
+	$(SRC)/Dialogs/Settings/WeGlideDeviceSignIn.cpp \
 	$(SRC)/Dialogs/Weather/XCThermDialog.cpp \
 	$(SRC)/Dialogs/Weather/WeatherCredentialGateWidget.cpp \
 	$(SRC)/Dialogs/Weather/MosmixTemperature.cpp \
@@ -248,6 +256,7 @@ XCSOAR_SOURCES := \
 	$(SRC)/Renderer/TextRowRenderer.cpp \
 	$(SRC)/Renderer/TwoTextRowsRenderer.cpp \
 	$(SRC)/Renderer/HorizonRenderer.cpp \
+	$(SRC)/Renderer/WarningRibbonRenderer.cpp \
 	$(SRC)/Renderer/GradientRenderer.cpp \
 	$(SRC)/Renderer/GlassRenderer.cpp \
 	$(SRC)/Renderer/TransparentRendererCache.cpp \
@@ -463,6 +472,7 @@ XCSOAR_SOURCES := \
 	$(SRC)/DisplayMode.cpp \
 	\
 	$(SRC)/Markers/Markers.cpp \
+	$(SRC)/Session/SessionFile.cpp \
 	\
 	$(SRC)/FlightStatistics.cpp \
 	$(SRC)/FlightInfo.cpp \
@@ -529,6 +539,7 @@ XCSOAR_SOURCES := \
 	$(SRC)/Version.cpp \
 	$(SRC)/system/StandardVersion.cpp \
 	$(SRC)/Audio/Sound.cpp \
+	$(SRC)/Audio/SpokenVerticalSpeed.cpp \
 	$(SRC)/Compatibility/fmode.c \
 	$(SRC)/Profile/Profile.cpp \
 	$(SRC)/Profile/Screen.cpp \
@@ -592,6 +603,7 @@ XCSOAR_SOURCES := \
 	$(SRC)/ApplyExternalSettings.cpp \
 	$(SRC)/ApplyVegaSwitches.cpp \
 	$(SRC)/MainWindow.cpp \
+	$(SRC)/DeviceFile.cpp \
 	$(SRC)/Startup.cpp \
 	$(SRC)/Components.cpp \
 	$(SRC)/BackendComponents.cpp \
@@ -621,6 +633,7 @@ XCSOAR_SOURCES := \
 	$(SRC)/Monitor/TaskAdvanceMonitor.cpp \
 	$(SRC)/Monitor/MatTaskMonitor.cpp \
 	$(SRC)/Monitor/TrafficMonitor.cpp \
+	$(SRC)/Monitor/ClimbRateMonitor.cpp \
 	$(SRC)/Monitor/AllMonitors.cpp \
 	\
 	$(SRC)/Hardware/PowerGlobal.cpp \
@@ -653,6 +666,7 @@ ifeq ($(OPENGL),y)
 ifeq ($(HAVE_HTTP),y)
 XCSOAR_SOURCES += \
 	$(SRC)/Dialogs/Weather/MapOverlayWidget.cpp \
+	$(SRC)/Dialogs/Weather/WeGlideDialog.cpp \
 	$(SRC)/Dialogs/Weather/EdlSettingsWidget.cpp \
 	$(SRC)/Weather/OPERA/Radar.cpp \
 	$(SRC)/Weather/OPERA/RadarData.cpp \
@@ -660,12 +674,17 @@ XCSOAR_SOURCES += \
 	$(SRC)/Weather/EUMETView/Satellite.cpp \
 	$(SRC)/Weather/EUMETView/SatelliteData.cpp \
 	$(SRC)/Weather/EUMETView/Enhance.cpp \
-	$(SRC)/Weather/EUMETView/SatellitePageOverlay.cpp
+	$(SRC)/Weather/EUMETView/SatellitePageOverlay.cpp \
+	$(SRC)/Weather/WeGlide/PageOverlay.cpp \
+	$(SRC)/Weather/MapOverlay/WeGlideControlsModel.cpp
 endif
 endif
 
 ifeq ($(HAVE_HTTP),y)
 XCSOAR_SOURCES += \
+	$(SRC)/Weather/SkySight/ContourOverlay.cpp \
+	$(SRC)/Weather/SkySight/ContourRaster.cpp \
+	$(SRC)/Weather/SkySight/FieldImage.cpp \
 	$(SRC)/Weather/SkySight/SkySightFileDecoder.cpp \
 	$(SRC)/Weather/SkySight/SkySightClient.cpp \
 	$(SRC)/Weather/SkySight/SkySightCache.cpp \
@@ -755,8 +774,9 @@ XCSOAR_SOURCES += \
 	$(SRC)/CommandLine.cpp \
 	$(SRC)/XCSoar.cpp
 
-# No camera here.  Apple links Apple/QRScanner.cpp instead; a new
-# port does the same with its own file (see Task/QRScanner.hpp).
+# No camera here.  Apple links Apple/QRScanner.cpp instead (the iOS
+# scanner, or a stub on macOS); a new port does the same with its own
+# file (see Task/QRScanner.hpp).
 ifneq ($(TARGET_IS_DARWIN),y)
 XCSOAR_SOURCES += $(SRC)/Task/QRScanner.cpp
 endif
@@ -764,6 +784,8 @@ endif
 
 ifeq ($(HAVE_HTTP),y)
 XCSOAR_SOURCES += \
+	$(SRC)/net/client/WeGlide/Account.cpp \
+	$(SRC)/Weather/WeGlide/DeclaredStartup.cpp \
 	$(SRC)/Dialogs/DownloadFileModal.cpp \
 	$(SRC)/Dialogs/DownloadFilePicker.cpp \
 	$(SRC)/Dialogs/DownloadFilter.cpp \
@@ -803,6 +825,8 @@ XCSOAR_SOURCES += \
 
 XCSOAR_SOURCES += \
 	$(SRC)/Tracking/LiveTrack24/SessionID.cpp \
+	$(SRC)/Tracking/LiveTrack24/AppKey.cpp \
+	$(SRC)/Tracking/LiveTrack24/Protocol.cpp \
 	$(SRC)/Tracking/LiveTrack24/Glue.cpp \
 	$(SRC)/Tracking/LiveTrack24/Client.cpp
 

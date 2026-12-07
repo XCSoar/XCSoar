@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright The XCSoar Project
 
+#include "TestSpokenClips.hpp"
 #include "FLARM/SpokenAlert.hpp"
 #include "FLARM/Status.hpp"
 #include "TestUtil.hpp"
@@ -149,15 +150,11 @@ TestNoAlert()
   ok1(!SpokenTrafficAlert::FromStatus(status));
 }
 
-int
-main()
+void
+TestFlarmSpokenAlert()
 {
-  plan_tests(14 + 4 + 8 + 5);
-
   TestClock();
   TestVertical();
   TestClips();
   TestNoAlert();
-
-  return exit_status();
 }

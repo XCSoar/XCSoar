@@ -9,6 +9,7 @@
 #include "IGCDeclaration.hpp"
 #include "time/BrokenDate.hpp"
 #include "time/BrokenTime.hpp"
+#include "time/Stamp.hpp"
 #include "util/CharUtil.hxx"
 #include "util/StringAPI.hxx"
 #include "util/StringCompare.hxx"
@@ -338,6 +339,29 @@ IGCParseTime(const char *buffer, BrokenTime &time)
 
   time = BrokenTime(hour, minute, second);
   return time.IsPlausible();
+}
+
+void
+IGCScanBRecord(IGCRecordingSpan &span, const char *line) noexcept
+{
+  if (line == nullptr || *line != 'B')
+    return;
+
+  ++span.fix_lines;
+
+  /* same accept rule as IgcReplay::Update: a parsed GPS-valid fix
+     with a plausible time. Extensions do not affect that decision. */
+  IGCExtensions extensions;
+  extensions.clear();
+  IGCFix fix;
+  if (!IGCParseFix(line, extensions, fix) || !fix.gps_valid ||
+      !fix.time.IsPlausible())
+    return;
+
+  const TimeStamp time_stamp{fix.time.DurationSinceMidnight()};
+  if (!span.start_time.IsDefined())
+    span.start_time = time_stamp;
+  span.end_time = time_stamp;
 }
 
 static bool

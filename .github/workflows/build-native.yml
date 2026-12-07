@@ -26,6 +26,7 @@ on:
       - '.github/workflows/build-unix.yml'
       - '.github/workflows/build-translation.yml'
       - '.github/workflows/complexity.yml'
+      - '.github/workflows/obs.yml'
       - '.readthedocs.yaml'
       - '.pre-commit-config.yaml'
       - 'renovate.json'
@@ -60,6 +61,7 @@ on:
       - '.github/workflows/build-unix.yml'
       - '.github/workflows/build-translation.yml'
       - '.github/workflows/complexity.yml'
+      - '.github/workflows/obs.yml'
       - '.readthedocs.yaml'
       - '.pre-commit-config.yaml'
       - 'renovate.json'
@@ -83,7 +85,6 @@ concurrency:
 
 env:
   DEBUG: y
-  BOOST: boost_1_87_0
   # Names in the run Artifacts list; must match upload + download in
   # "Upload artifact for VirusTotal" and the upload-to-virustotal job.
   VT_ARTIFACT_WIN64OPENGL: virustotal-opengl-WIN64OPENGL
@@ -92,7 +93,7 @@ env:
 jobs:
   release:
     name: "Create Release"
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: write
     outputs:
@@ -144,6 +145,108 @@ jobs:
           body: ${{ env.CHANGELOGENTRY }}
           prerelease: ${{ env.PRERELEASE }}
 
+  downloads:
+    name: Prefetch third-party downloads
+    runs-on: ubuntu-26.04
+    # One missing tarball must not skip every matrix target; they can
+    # still fetch what they need during the compile.
+    continue-on-error: true
+    outputs:
+      cache-key: ${{ steps.restore.outputs.cache-primary-key }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ (github.event.inputs != null && github.event.inputs.ref) || github.ref }}
+          submodules: false
+
+      - name: Restore downloads cache
+        id: restore
+        uses: actions/cache/restore@v6
+        with:
+          path: output/download
+          key: downloads-union-${{ hashFiles('build/libboost.mk', 'build/kobo.mk', 'build/python/build/libs.py', 'build/python/build/angle.py', 'build/prefetch_downloads.py') }}
+          restore-keys: |
+            downloads-union-
+          enableCrossOsArchive: true
+
+      - name: Fetch missing tarballs
+        if: steps.restore.outputs.cache-hit != 'true'
+        run: python3 build/prefetch_downloads.py
+
+      - name: Save downloads cache
+        if: steps.restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: output/download
+          key: ${{ steps.restore.outputs.cache-primary-key }}
+          enableCrossOsArchive: true
+
+      # Incomplete files must not use the exact union key: the next
+      # run would treat it as a hit and skip the fetch.  restore-keys
+      # downloads-union- still finds this partial blob.
+      - name: Save partial downloads cache
+        if: ${{ failure() && steps.restore.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v6
+        with:
+          path: output/download
+          key: downloads-union-partial-${{ github.run_id }}-${{ github.run_attempt }}
+          enableCrossOsArchive: true
+
+  android-tools:
+    name: Prefetch Android SDK/NDK
+    runs-on: ubuntu-24.04
+    container: debian:trixie-slim
+    # The Android build can still install the SDK if this job fails.
+    continue-on-error: true
+    outputs:
+      cache-key: ${{ steps.restore.outputs.cache-primary-key }}
+    steps:
+      - name: Install checkout dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            git ca-certificates wget unzip zstd default-jdk-headless
+
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ (github.event.inputs != null && github.event.inputs.ref) || github.ref }}
+          submodules: false
+
+      - name: Restore Android SDK/NDK cache
+        id: restore
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/opt/android-sdk-linux
+            ~/opt/android-ndk-r26d
+            ~/opt/bundletool
+          # Version pins live in the install script. android.mk and
+          # targets.mk change for other reasons and would miss this cache.
+          key: android-tools-r26d-${{ hashFiles('ide/provisioning/install-android-tools.sh') }}
+
+      # A pull_request save lands on refs/pull/<n>/merge. Nothing else
+      # can restore it, and each copy is ~850 MB, which evicts the
+      # branch cache the next PR needs. Branch pushes populate that
+      # shared cache. A PR miss installs in the Android build instead.
+      - name: Install Android SDK/NDK
+        if: steps.restore.outputs.cache-hit != 'true' && github.event_name != 'pull_request'
+        run: |
+          ./ide/provisioning/install-android-tools.sh NDK
+          ./ide/provisioning/install-android-tools.sh SDK
+          ./ide/provisioning/install-android-tools.sh BUNDLETOOL
+
+      - name: Save Android SDK/NDK cache
+        if: steps.restore.outputs.cache-hit != 'true' && github.event_name != 'pull_request'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/opt/android-sdk-linux
+            ~/opt/android-ndk-r26d
+            ~/opt/bundletool
+          key: ${{ steps.restore.outputs.cache-primary-key }}
+
   docs:
     name: "Build and Publish Manuals"
     needs: release
@@ -155,9 +258,26 @@ jobs:
       release_version: ${{ needs.release.outputs.version }}
     secrets: inherit
 
+  obs:
+    name: "Build Linux packages on OBS"
+    needs: release
+    # Release candidates (v7.48-rc1) stay out of the OBS release channel;
+    # the weekly testing build picks them up from master.
+    if: >-
+      github.repository == 'XCSoar/XCSoar' &&
+      startsWith(github.ref, 'refs/tags/v') &&
+      !contains(github.ref_name, '-')
+    permissions:
+      contents: write
+    uses: ./.github/workflows/obs.yml
+    with:
+      channel: release
+    secrets: inherit
+
   build:
     runs-on: ${{ matrix.os }}
-    needs: release
+    needs: [release, downloads, android-tools]
+    if: ${{ !cancelled() && needs.release.result == 'success' }}
     permissions:
       contents: write
     # On push/tag, one failed matrix leg (e.g. iOS/macOS) must not block
@@ -236,7 +356,7 @@ jobs:
           if [ "${{ matrix.os }}" = 'ubuntu-24.04' ]; then
             apt-get update
             apt-get install -y --no-install-recommends git \
-            ca-certificates rsync openssh-client
+            ca-certificates rsync openssh-client zstd
           fi
 
       - name: Set vars for release
@@ -276,80 +396,23 @@ jobs:
           ccache --set-config hard_link=false
           ccache --set-config compression=true
 
-      - name: "Cache common downloads"
-        uses: actions/cache@v6
+      - name: Restore downloads cache
+        if: ${{ needs.downloads.outputs.cache-key != '' }}
+        uses: actions/cache/restore@v6
         with:
-          key: downloads-common-${{ runner.os }}-${{ hashFiles('build/libboost.mk') }}
-          restore-keys: |
-            downloads-common-${{ runner.os }}-
-          path: ${{ github.workspace }}/output/download
+          path: output/download
+          key: ${{ needs.downloads.outputs.cache-key }}
+          enableCrossOsArchive: true
 
-      - name: "Cache target-specific downloads"
-        uses: actions/cache@v6
+      - name: Restore Android SDK/NDK cache
+        if: ${{ matrix.target == 'ANDROID' && needs.android-tools.outputs.cache-key != '' }}
+        uses: actions/cache/restore@v6
         with:
-          key: downloads-${{ runner.os }}-${{ matrix.target }}-${{ hashFiles('build/kobo.mk', 'build/thirdparty.py', 'build/python/build/libs.py') }}
-          # Only this target's own cache, or the shared one.  A bare
-          # "downloads-$os-" would also match another target's cache,
-          # which restores 190 MB without the files this target needs.
-          restore-keys: |
-            downloads-${{ runner.os }}-${{ matrix.target }}-
-            downloads-common-${{ runner.os }}-
-          path: ${{ github.workspace }}/output/download
-
-      - name: "Cache apt packages"
-        if: ${{ matrix.os == 'ubuntu-24.04' }}
-        uses: actions/cache@v6
-        with:
-          key: apt-${{ matrix.target_container }}-${{ hashFiles('ide/provisioning/install-debian-packages.sh') }}
-          restore-keys: |
-            apt-${{ matrix.target_container }}
-            apt
-          path: /var/cache/apt
-
-      - name: "Cache Homebrew packages"
-        if: ${{ startsWith(matrix.os, 'macos-') }}
-        uses: actions/cache@v6
-        with:
-          key: brew-${{ matrix.os }}-${{ hashFiles('ide/provisioning/install-darwin-packages.sh') }}
-          restore-keys: |
-            brew-${{ matrix.os }}
-            brew
-          path: |
-            /opt/homebrew/var/cache
-            /opt/homebrew/var/homebrew/cache
-            /usr/local/var/cache
-            /usr/local/var/homebrew/cache
-            /Users/runner/Library/Caches/Homebrew
-
-      - name: "Cache ANGLE downloads"
-        if: ${{ matrix.target == 'MACOS' }}
-        uses: actions/cache@v6
-        with:
-          key: angle-${{ hashFiles('darwin/fetch-angle-from-chrome.sh') }}
-          restore-keys: angle-
-          path: output/angle-download
-
-      - name: "Cache Boost"
-        uses: actions/cache@v6
-        with:
-          key: ${{ env.BOOST }}-${{ hashFiles('lib/boost/patches/**') }}
-          path: |
-            ${{ github.workspace }}/output/download/${{ env.BOOST }}.tar.bz2
-            ${{ github.workspace }}/output/src/stamp-${{ env.BOOST }}
-            ${{ github.workspace }}/output/src/${{ env.BOOST }}/boost
-
-      - name: "Cache Android SDK/NDK"
-        if: ${{ matrix.target == 'ANDROID' }}
-        uses: actions/cache@v6
-        with:
-          key: android-tools-${{ matrix.ndk }}-${{ hashFiles('ide/provisioning/install-android-tools.sh', 'build/android.mk', 'build/targets.mk') }}
-          restore-keys: |
-            android-tools-${{ matrix.ndk }}-
-            android-tools-
           path: |
             ~/opt/android-sdk-linux
             ~/opt/android-ndk-${{ matrix.ndk }}
             ~/opt/bundletool
+          key: ${{ needs.android-tools.outputs.cache-key }}
 
       - name: "Cache third-party libraries (Android)"
         if: ${{ matrix.target == 'ANDROID' }}
@@ -363,12 +426,23 @@ jobs:
             ${{ github.workspace }}/output/${{ matrix.target }}/x86_64/lib
 
       - name: "Cache third-party libraries"
-        if: ${{ matrix.target == 'KOBO' || matrix.target == 'MACOS' }}
+        if: ${{ matrix.target == 'KOBO' || matrix.target == 'MACOS' || matrix.target == 'IOS64' }}
         uses: actions/cache@v6
         with:
-          key: thirdparty-${{ matrix.target }}-${{ hashFiles('build/thirdparty.py', 'build/pkg-config.sh', 'build/python/build/cmake.py', 'build/python/build/libs.py', 'build/python/build/project.py', 'build/python/build/*.py', 'build/thirdparty.mk', 'lib/**/patches/**') }}
+          key: thirdparty-${{ matrix.target }}-${{ hashFiles('build/thirdparty.py', 'build/pkg-config.sh', 'build/python/build/cmake.py', 'build/python/build/libs.py', 'build/python/build/project.py', 'build/python/build/*.py', 'build/thirdparty.mk', 'build/targets.mk', 'lib/**/patches/**') }}
           path: |
             ${{ github.workspace }}/output/${{ matrix.target }}/lib
+
+      # "Run tests before signing" builds the simulator target with its
+      # own copy of the libraries; same condition as that step, so the
+      # cache is only saved when the directory exists.
+      - name: "Cache third-party libraries (iOS simulator)"
+        if: ${{ matrix.target == 'IOS64' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/apple-testing' || startsWith(github.ref, 'refs/tags/v') || github.event_name == 'pull_request') }}
+        uses: actions/cache@v6
+        with:
+          key: thirdparty-IOS64SIM-${{ hashFiles('build/thirdparty.py', 'build/pkg-config.sh', 'build/python/build/cmake.py', 'build/python/build/libs.py', 'build/python/build/project.py', 'build/python/build/*.py', 'build/thirdparty.mk', 'build/targets.mk', 'lib/**/patches/**') }}
+          path: |
+            ${{ github.workspace }}/output/IOS64SIM/lib
 
       - name: Install dependencies
         run: |
@@ -586,17 +660,19 @@ jobs:
           elif [ ${{ matrix.target }} = "IOS64" ]; then
             gmake -j$(nproc) TARGET=${{ matrix.target }} DEBUG=${{ env.DEBUG }} USE_CCACHE=y V=2 TESTING=y ipa ios-dsym
           elif [ ${{ matrix.target }} = "UNIX" ]; then
-            mkdir -p output/UNIX/DPKG
-            rsync -apt . output/UNIX/DPKG --exclude=output/UNIX/DPKG
-            cd output/UNIX/DPKG
-            DEB_BUILD_OPTIONS=ccache,noopt dpkg-buildpackage --jobs-force=$(nproc) --no-sign
-          fi
-
-      - name: Compile XCSoar - Sanitizer Check
-        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
-        run: |
-          if [ ${{ matrix.target }} = "UNIX" ]; then
-            make -j$(nproc) TARGET=${{ matrix.target }} DEBUG=${{ env.DEBUG }} USE_CCACHE=y V=2 everything check VFB=y SANITIZE=y DEBUG_GLIBCXX=y
+            # noopt OpenGL .deb and VFB+ASan do not share ccache hashes.
+            # PRs only run the sanitizer tree; master still builds the
+            # .deb for download.xcsoar.org/testing.
+            if [ "${{ github.ref }}" = "refs/heads/master" ]; then
+              mkdir -p output/UNIX/DPKG
+              rsync -apt . output/UNIX/DPKG --exclude=output/UNIX/DPKG
+              (cd output/UNIX/DPKG &&
+               DEB_BUILD_OPTIONS=ccache,noopt dpkg-buildpackage \
+                 --jobs-force=$(nproc) --no-sign)
+            fi
+            make -j$(nproc) TARGET=${{ matrix.target }} \
+              DEBUG=${{ env.DEBUG }} USE_CCACHE=y V=2 \
+              everything check VFB=y SANITIZE=y DEBUG_GLIBCXX=y
           fi
 
       - name: Compile XCSoar - Release
@@ -667,8 +743,13 @@ jobs:
           elif [ ${{ matrix.target }} = "UNIX" ]; then
             mkdir -p output/UNIX/DPKG
             rsync -apt . output/UNIX/DPKG --exclude=output/UNIX/DPKG
-            cd output/UNIX/DPKG
-            DEB_BUILD_OPTIONS=ccache dpkg-buildpackage --jobs-force=$(nproc) --no-sign
+            (cd output/UNIX/DPKG &&
+             DEB_BUILD_OPTIONS=ccache dpkg-buildpackage \
+               --jobs-force=$(nproc) --no-sign)
+            # The engine simulations take too long for every push.
+            # After the package, so rsync copied none of their objects.
+            make -j$(nproc) TARGET=${{ matrix.target }} \
+              DEBUG=${{ env.DEBUG }} USE_CCACHE=y V=2 testslow
           fi
 
       - name: Stage Win64 OpenGL unit tests
@@ -711,7 +792,8 @@ jobs:
         run: |
           echo "Running unit tests..."
           if [ ${{ matrix.target }} = 'IOS64' ]; then
-            gmake check-ios-sim
+            # Nested gmake in check-ios-sim.py reads this from the env.
+            USE_CCACHE=y gmake check-ios-sim
           else
             gmake TARGET=MACOS check
           fi
@@ -785,6 +867,7 @@ jobs:
           security delete-keychain macos-build.keychain || true
 
       - name: Upload artifact
+        if: ${{ matrix.target != 'UNIX' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v') }}
         uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.target_final }}-${{ env.git_hash }}${{ matrix.target }}${{ matrix.target_ext }}
@@ -881,6 +964,10 @@ jobs:
           REMOTE_USER: ${{ secrets.REPOSITORY_SSH_USER }}
           TARGET: ${{ secrets.REPOSITORY_REMOTE_PATH }}/testing/${{ matrix.target }}/
           SCRIPT_BEFORE: mkdir -p ${{ secrets.REPOSITORY_REMOTE_PATH }}/testing/${{ matrix.target }}
+          # Every uploaded file must be world-readable. Runs on the server,
+          # so macOS openrsync (which ignores --chmod) is covered too.
+          SCRIPT_AFTER: find "${{ secrets.REPOSITORY_REMOTE_PATH }}/testing/${{ matrix.target }}" -type f -exec chmod 644 {} +
+          SCRIPT_AFTER_REQUIRED: "true"
 
       - name: Deploy to Download server - release
         if: ${{ github.repository == 'XCSoar/XCSoar' && startsWith(github.ref, 'refs/tags/v') && matrix.target_upload == true }}
@@ -893,6 +980,8 @@ jobs:
           REMOTE_USER: ${{ secrets.REPOSITORY_SSH_USER }}
           TARGET: ${{ secrets.REPOSITORY_REMOTE_PATH }}/releases/${{ needs.release.outputs.version }}/${{ matrix.target }}/
           SCRIPT_BEFORE: mkdir -p ${{ secrets.REPOSITORY_REMOTE_PATH }}/releases/${{ needs.release.outputs.version }}/${{ matrix.target }}/
+          SCRIPT_AFTER: find "${{ secrets.REPOSITORY_REMOTE_PATH }}/releases/${{ needs.release.outputs.version }}/${{ matrix.target }}" -type f -exec chmod 644 {} +
+          SCRIPT_AFTER_REQUIRED: "true"
 
       - name: Deploy installer to Download server - release
         if: ${{ github.repository == 'XCSoar/XCSoar' && startsWith(github.ref, 'refs/tags/v') && (matrix.target == 'WIN64OPENGL' || matrix.target == 'WIN32OPENGL') }}
@@ -905,6 +994,8 @@ jobs:
           REMOTE_USER: ${{ secrets.REPOSITORY_SSH_USER }}
           TARGET: ${{ secrets.REPOSITORY_REMOTE_PATH }}/releases/${{ needs.release.outputs.version }}/${{ matrix.target }}/
           SCRIPT_BEFORE: mkdir -p ${{ secrets.REPOSITORY_REMOTE_PATH }}/releases/${{ needs.release.outputs.version }}/${{ matrix.target }}
+          SCRIPT_AFTER: find "${{ secrets.REPOSITORY_REMOTE_PATH }}/releases/${{ needs.release.outputs.version }}/${{ matrix.target }}" -type f -exec chmod 644 {} +
+          SCRIPT_AFTER_REQUIRED: "true"
 
       - name: Show ccache stats
         run: ccache --show-stats || true
@@ -965,8 +1056,10 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '4.0.7'
-          bundler-cache: true
+          ruby-version: '4.0.10'
+
+      - name: Install Fastlane
+        run: gem install fastlane -v "$(tr -d '[:space:]' < .fastlane-version)" --no-document
 
       - name: Create Play Store key
         run: |
@@ -1009,14 +1102,15 @@ jobs:
           else
             echo "::warning::Native debug symbols not found at $SYMBOLS_ZIP (expected CI artifact layout); Play native stacks may stay obfuscated"
           fi
-          bundle exec fastlane supply \
+          # What's New: fastlane/metadata/android/en-US/changelogs/<versionCode>.txt
+          fastlane supply \
             --package_name org.xcsoar.play \
             --aab "$AAB_PATH" \
             ${MAPPING_PATH:+--mapping "$MAPPING_PATH"} \
             --metadata_path fastlane/metadata/android \
             --json_key play-key.json \
             --track "$PLAY_TRACK" \
-            --skip_upload_changelogs true
+            --skip_upload_changelogs false
 
       - name: Remove key
         if: always()

@@ -422,10 +422,6 @@ msgstr "Logger je prázdny."
 msgid "Failed to download flight."
 msgstr "Stiahnutie letu zlyhalo."
 
-#. ask whether this IGC should be uploaded to WeGlide
-msgid "Do you want to upload this flight to WeGlide?"
-msgstr "Stiahnuť ďalší let?"
-
 msgid "Do you want to download another flight?"
 msgstr "Stiahnuť ďalší let?"
 
@@ -1135,10 +1131,6 @@ msgstr "Skupiny info okien"
 #, no-c-format
 msgid "Pages"
 msgstr "Stránky"
-
-#, no-c-format
-msgid "WeGlide"
-msgstr "Vetroň"
 
 #, no-c-format
 msgid "Weather"
@@ -3685,11 +3677,10 @@ msgid "Circling zoom"
 msgstr "Priblíženie pri krúžení"
 
 msgid ""
-"If enabled, then the map will zoom in automatically when entering circling "
-"mode and zoom out automatically when leaving circling mode."
+"In a climb the map follows the turn being flown. Zooming by hand holds "
+"until the climb ends. Cruise and final glide show two minutes at minimum "
+"speed."
 msgstr ""
-"Ak je táto voľba povolená, tak sa mapa automaticky priblíži keď sa zapne mód "
-"krúženia - a opäť oddiali keď bude tento mód opustený."
 
 msgid "Map shift reference"
 msgstr "Referencia na posuv mapy"
@@ -4424,6 +4415,10 @@ msgid "Imhof Atlas"
 msgstr "Imhof Atlas"
 
 #, no-c-format
+msgid "Imhof Atlas lite"
+msgstr "Imhof Atlas svetlý"
+
+#, no-c-format
 msgid "ICAO"
 msgstr "ICAO"
 
@@ -4778,13 +4773,6 @@ msgstr "Pozvoliť stiahnutie vyhlásených úloh zo WeGlide do Správca úloh."
 
 msgid "Automatic Upload"
 msgstr "Automatické odoslanie"
-
-msgid ""
-"Asks whether to upload flight to Weglide, after flight is downloaded from "
-"external logger."
-msgstr ""
-"Zapytať, či sa má let poslať na WeGlide po stiahnutí zo vnútornej "
-"záznamového zařízenia."
 
 msgid "Take this from your WeGlide Profile. Or set to 0 if not used."
 msgstr ""
@@ -5368,8 +5356,14 @@ msgstr "Táto funkcia zatiaľ nieje dostupná pre vašu platformu."
 msgid "Maximum start speed exceeded"
 msgstr "Maximálna štartová rýchlosť prekročená"
 
-msgid "In sector, arm advance when ready"
-msgstr "Si v sektore, povoľ postup v úlohe ak si pripravený"
+msgid "In area, arm turn when ready"
+msgstr "V oblasti, aktivuj otočenie, keď si pripravený"
+
+msgid "Area reached, arm turn when ready"
+msgstr "Oblasť dosiahnutá, aktivuj otočenie, keď si pripravený"
+
+msgid "In start area, arm start when ready"
+msgstr "V oblasti štartu, aktivuj štart, keď si pripravený"
 
 msgid "Arm"
 msgstr "Aktivuj"
@@ -5462,15 +5456,6 @@ msgstr "Výška GPS"
 #, no-c-format
 msgid "Alt GPS"
 msgstr "Výška GPS"
-
-#, no-c-format
-msgid ""
-"Altitude above mean sea level reported by the GPS. (Touch-screen/PC only) In "
-"simulation mode, this value is adjustable with the up/down arrow keys; the "
-"right/left arrow keys cause the glider to turn."
-msgstr ""
-"GPS výška nad MSL. Dotykový displej/PC: V móde simulátora je hodnota "
-"meniteľná šípkami hore/dole. Šípky vľavo/vpravo menia kurz."
 
 #, no-c-format
 msgid "Height AGL"
@@ -5620,7 +5605,9 @@ msgstr "MC"
 #, no-c-format
 msgid ""
 "Current MacCready setting and mode (manual or auto). The comment shows the "
-"MacCready speed-to-fly. At MacCready 0, with a task or Goto active, that "
+"MacCready speed-to-fly, labelled TAS (true airspeed). Setup can "
+"show it as indicated airspeed, labelled IAS. At MacCready 0, "
+"with a task or Goto active, that "
 "speed is adjusted for wind toward the waypoint and need not match the "
 "polar's still-air best glide. With MacCready above 0, wind is not used. "
 "(Touch-screen/PC only) When this InfoBox is active, use the up/down cursor "
@@ -8527,9 +8514,6 @@ msgstr ""
 "WeGlide nie je nakonfigurován. Nastavte ID pilota a dátum narození v "
 "nastavenie."
 
-msgid "Only .igc files can be uploaded to WeGlide."
-msgstr "Na WeGlide lze nahrať iba súbory .igc."
-
 #, c-format
 msgid "Uploaded %u file(s)"
 msgstr "Nahraté %u súbor(ov)"
@@ -10243,13 +10227,6 @@ msgid "Spd"
 msgstr "Spd"
 
 #, c-format
-msgid "REPLAY %.0fx "
-msgstr "REPLAY %.0fx "
-
-msgid "REPLAY "
-msgstr "REPLAY "
-
-#, c-format
 msgid "%s is not available in this build."
 msgstr "%s nie je v tomto zostavení dostupné."
 
@@ -10476,7 +10453,7 @@ msgctxt "Setting"
 msgid "SkySight Email"
 msgstr "E-mail SkySight"
 
-msgid "The e-mail address you use to sign in to skysight.io."
+msgid "The email address you use to sign in to skysight.io."
 msgstr "E-mailová adresa na prihlásenie do skysight.io."
 
 #, no-c-format
@@ -12717,11 +12694,6 @@ msgstr ""
 "Potiahnite Info-okno na iné a obe sa vymenia. Podržte Info-okno a zdvihnite"
 " ho, aby ste pre tú pozíciu vybrali iné."
 
-msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Pressing Enter twice without moving an InfoBox chooses a different InfoBox for that position."
-msgstr ""
-"Enter vezme vybrané Info-okno, šípkami ho presuňte a ďalším Enter ho položí"
-"te. Dvojité Enter bez pohybu vyberie pre tú pozíciu iné Info-okno."
-
 msgid "Arrange InfoBoxes"
 msgstr "Usporiadať Info-okná"
 
@@ -12773,4 +12745,225 @@ msgid "At startup, download a newer copy of each file already on this device. Th
 msgstr ""
 
 msgid "Data files have been updated"
+msgstr ""
+
+msgid "No current contest entry."
+msgstr ""
+
+
+msgid "Sign-in was denied."
+msgstr ""
+
+msgid "Unfinished flight detected. Restore flight settings?"
+msgstr ""
+
+msgid "Sharing is not available."
+msgstr ""
+
+#, no-c-format
+msgctxt "Button"
+msgid "Share"
+msgstr ""
+
+msgid "Source"
+msgstr ""
+
+msgid "Starts"
+msgstr ""
+
+msgid "undefined"
+msgstr ""
+
+msgid "Ends"
+msgstr ""
+
+msgid "active"
+msgstr ""
+
+msgid "inactive"
+msgstr ""
+
+msgid ", dismissed"
+msgstr ""
+
+msgid ", enabled"
+msgstr ""
+
+#, c-format
+msgid "Do you want to upload this flight to %s?"
+msgstr "Nahrať tento let na %s?"
+
+#, c-format
+msgid "Only .igc files can be uploaded to %s."
+msgstr "Na %s lze nahrať iba súbory .igc."
+
+#, c-format
+msgid "Sign in from Services, %s."
+msgstr ""
+
+#, c-format
+msgid "Asks whether to upload flight to %s, after flight is downloaded from external logger."
+msgstr "Zapytať, či sa má let poslať na %s po stiahnutí zo vnútornej záznamového zařízenia."
+
+#, no-c-format
+msgid "Altitude above mean sea level reported by the GPS. Tap to open the altitude panel. In simulation mode that panel can change this altitude."
+msgstr ""
+
+msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Hold Enter, or press it twice without moving, to choose a different InfoBox for that position."
+msgstr ""
+
+
+msgid "Point the camera at a task QR code"
+msgstr "Namierte fotoaparát na QR kód úlohy"
+
+msgid "No camera permission"
+msgstr "Chýba povolenie pre fotoaparát"
+
+msgid "No camera found"
+msgstr "Fotoaparát sa nenašiel"
+
+msgid "Cannot open the camera"
+msgstr "Fotoaparát sa nedá otvoriť"
+
+msgid "Cannot start the camera preview"
+msgstr "Náhľad fotoaparátu sa nedá spustiť"
+
+msgid "Camera not usable"
+msgstr "Fotoaparát sa nedá použiť"
+
+#, no-c-format
+msgid "Show the speed-to-fly as indicated airspeed."
+msgstr ""
+
+msgid "wrong email or password"
+msgstr "nesprávny e-mail alebo heslo"
+
+msgid "the subscription is not active"
+msgstr "predplatné nie je aktívne"
+
+msgid "too many devices use this account"
+msgstr "príliš veľa zariadení používa tento účet"
+
+msgid "login rejected:"
+msgstr "prihlásenie odmietnuté:"
+
+msgid "Deactivate"
+msgstr ""
+
+msgid "Deactivate the current plane?"
+msgstr ""
+
+msgid "Enter three to five ASCII letters or digits. Leave the code empty to clear it."
+msgstr ""
+
+msgid "[DEL]"
+msgstr ""
+
+msgid "Spoken climb rate"
+msgstr ""
+
+msgid "While circling, speak the average climb of the last 30 seconds every 30 seconds: \"one point five\"."
+msgstr ""
+
+msgid "Trail fade"
+msgstr ""
+
+msgid "Fades the snail trail with its age, a step every minute, so its most recent part stands out."
+msgstr ""
+
+msgid "The whole trail is drawn at full strength."
+msgstr ""
+
+msgid "In circling mode, the trail fades with its age, so the last circles stand out."
+msgstr ""
+
+msgid "Always"
+msgstr ""
+
+msgid "The trail fades with its age, also in cruise."
+msgstr ""
+
+msgid "Seek"
+msgstr ""
+
+msgid "Flight min"
+msgstr ""
+
+msgid "Position in the flight to jump to, in minutes since the recording started."
+msgstr ""
+
+msgid "Replay is not active."
+msgstr ""
+
+msgid "Could not seek replay."
+msgstr ""
+
+msgid "No further circling phase found."
+msgstr ""
+
+msgid "No further cruise phase found."
+msgstr ""
+
+msgid "+10'"
+msgstr ""
+
+msgid "Sim"
+msgstr ""
+
+#, no-c-format
+msgid "Public"
+msgstr "Verejné"
+#, no-c-format
+msgid "Everybody can see the track."
+msgstr "Trať vidí každý."
+#, no-c-format
+msgid "Friends only"
+msgstr "Len priatelia"
+#, no-c-format
+msgid "Only your LiveTrack24 friends can see the track."
+msgstr "Trať vidia len vaši priatelia na LiveTrack24."
+#, no-c-format
+msgid "Private"
+msgstr "Súkromné"
+#, no-c-format
+msgid "Only you can see the track."
+msgstr "Trať vidíte len vy."
+msgid "Your LiveTrack24 account.  Without an account, no position is sent."
+msgstr "Váš účet LiveTrack24. Bez účtu sa poloha neodosiela."
+msgid "Who can see your track on LiveTrack24."
+msgstr "Kto vidí vašu trať na LiveTrack24."
+msgid "Everything OK"
+msgstr ""
+msgid "Need retrieve"
+msgstr ""
+msgid "HELP needed"
+msgstr ""
+msgid "HELP needed, maybe something broken"
+msgstr ""
+msgid "HELP, SERIOUS INJURY"
+msgstr ""
+msgid "How did the flight end?"
+msgstr ""
+msgid "Ask for the end-of-flight status"
+msgstr ""
+msgid "After landing, ask how the flight ended and report the answer to LiveTrack24 (as the LiveTracker24 trackers do with their buttons).  When disabled, \"Everything OK\" is reported without asking."
+msgstr ""
+#, c-format
+msgid "When XCSoar starts, download the task declared on %s and set it as the active task. The task file stored on this device is kept."
+msgstr ""
+
+#, c-format
+msgid "Downloaded the task declared on %s."
+msgstr ""
+
+#, c-format
+msgid "Downloaded task \"%s\" declared on %s."
+msgstr ""
+
+msgid "Auto declare"
+msgstr ""
+
+msgid "When XCSoar starts, declare the active task to each logger once that logger is connected and has a GPS fix. XCSoar waits until a Download Declaration has finished."
+msgstr ""
+msgid "Could not activate the downloaded task."
 msgstr ""
