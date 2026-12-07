@@ -6,6 +6,8 @@
 #include "lib/curl/Setup.hxx"
 #include "lib/curl/CoStreamRequest.hxx"
 #include "io/DigestOutputStream.hxx"
+#include "io/LimitOutputStream.hxx"
+#include "io/OutputStream.hxx"
 #include "io/FileOutputStream.hxx"
 #include "system/FileUtil.hpp"
 #include "system/Path.hpp"
@@ -26,7 +28,8 @@ Co::EagerTask<Curl::CoResponse>
 CoDownloadToFile(CurlGlobal &curl, const char *url,
                  const char *username, const char *password,
                  Path path, std::array<std::byte, 32> *sha256,
-                 ProgressListener &progress)
+                 ProgressListener &progress,
+                 std::optional<uint_least64_t> max_size)
 {
   assert(url != nullptr);
   assert(path != nullptr);
@@ -38,8 +41,17 @@ CoDownloadToFile(CurlGlobal &curl, const char *url,
   if (sha256 != nullptr)
     os = &digest.emplace(*os);
 
+  /* CURLOPT_MAXFILESIZE_LARGE alone does not suffice: older libcurl
+     versions check it only against the announced Content-Length */
+  std::optional<LimitOutputStream> limit;
+  if (max_size)
+    os = &limit.emplace(*os, *max_size);
+
   CurlEasy easy{url};
   Curl::Setup(easy);
+  if (max_size)
+    /* fail early if the server announces a larger body */
+    easy.SetOption(CURLOPT_MAXFILESIZE_LARGE, curl_off_t(*max_size));
   easy.SetOption(CURLOPT_FOLLOWLOCATION, 1L);
   easy.SetOption(CURLOPT_MAXREDIRS, 10L);
   const Net::ProgressAdapter progress_adapter{easy, progress};
