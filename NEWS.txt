@@ -8,7 +8,8 @@ Version 7.48 - not yet released
 * WeGlide
   - fix Upload Flight failing with "Unreadable WeGlide server
     reply" when the upload succeeded but the server reply left
-    out optional fields
+    out optional fields; the flight was on WeGlide but XCSoar
+    showed no confirmation #3598
 
 Version 7.47 - 2026-12-06
 * highlights
