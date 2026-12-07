@@ -5,6 +5,11 @@ Version 7.48 - not yet released
     WeGlide and SoaringScoring task lists
   - add icons next to Filter, Export and Choose location
 
+* WeGlide
+  - fix Upload Flight failing with "Unreadable WeGlide server
+    reply" when the upload succeeded but the server reply left
+    out optional fields
+
 Version 7.47 - 2026-12-06
 * highlights
   - sign in to WeGlide with a QR code and approve it on your
