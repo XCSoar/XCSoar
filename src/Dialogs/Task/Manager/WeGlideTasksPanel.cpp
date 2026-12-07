@@ -150,7 +150,7 @@ WeGlideTasksPanel::OnPaintItem(Canvas &canvas, const PixelRect rc,
   if (info.kind != WeGlide::TaskKind::UNKNOWN) {
     if (!second_row.empty())
       second_row.append(", ");
-    second_row.append(WeGlide::ToString(info.kind));
+    second_row.append(gettext(WeGlide::ToString(info.kind)));
   }
 
   if (!info.turnpoints.empty()) {
