@@ -3576,6 +3576,7 @@ TEST_SCORING_DEPENDS = MATH
 $(eval $(call link-program,TestScoring,TEST_SCORING))
 
 TEST_PROCESS_SOURCES = \
+	$(SRC)/Update/Version.cpp \
 	$(TEST_SRC_DIR)/tap.c \
 	$(TEST_SRC_DIR)/TestProcess.cpp
 TEST_PROCESS_DEPENDS = OS IO UTIL
