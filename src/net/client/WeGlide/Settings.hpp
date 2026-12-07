@@ -50,8 +50,6 @@ struct WeGlideSettings {
     url.append(path);
     return url;
   }
-  static constexpr char gliderlist_uri[] = "https://raw.githubusercontent.com/"
-    "weglide/GliderList/master/gliderlist.csv";
 
   void SetDefaults() noexcept {
     enabled = false;
