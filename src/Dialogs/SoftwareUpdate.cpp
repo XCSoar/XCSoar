@@ -331,8 +331,18 @@ CheckSoftwareUpdateModal() noexcept
 
   try {
     /* the pilot asked: a repository which is not read is an error */
-    if (const auto record = FindCachedSoftwareUpdate(true))
-      ShowSoftwareUpdate(*record);
+    const auto record = FindCachedSoftwareUpdate(true);
+    if (!record)
+      return;
+
+#ifdef HAVE_SOFTWARE_INSTALL
+    /* the settings page offers "Download and install" */
+    if (CanInstallSoftware(*record))
+      return;
+#endif
+
+    /* only the download page, or nothing to install here */
+    ShowSoftwareUpdate(*record);
   } catch (...) {
     ShowError(std::current_exception(), _("Software Update"));
   }

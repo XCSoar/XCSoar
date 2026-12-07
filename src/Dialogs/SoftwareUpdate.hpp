@@ -73,7 +73,9 @@ OfferSoftwareUpdate() noexcept;
 
 /**
  * The manual check of the settings page: download the repository
- * indexes now.  Shows errors, and the message about a new release.
+ * indexes now.  Shows errors, and the message about a new release
+ * only if XCSoar cannot install it: the page shows the version and
+ * offers "Download and install" itself.
  */
 void
 CheckSoftwareUpdateModal() noexcept;

@@ -3,22 +3,39 @@
 
 #include "UpdateConfigPanel.hpp"
 #include "Dialogs/SoftwareUpdate.hpp"
+#ifdef HAVE_SOFTWARE_INSTALL
+#include "Dialogs/SoftwareInstall.hpp"
+#endif
 #include "Language/Language.hpp"
 #include "LogFile.hpp"
 #include "Profile/Keys.hpp"
+#include "Repository/FileRepository.hpp"
 #include "UIGlobals.hpp"
 #include "Version.hpp"
 #include "Widget/RowFormWidget.hpp"
 #include "system/Error.hxx"
 #include "util/Exception.hxx"
+#include "util/ScopeExit.hxx"
+
+#include <cassert>
+#include <optional>
 
 enum ControlIndex {
   VERSION,
   AVAILABLE,
   CHECK,
+  CHECK_NOW,
+#ifdef HAVE_SOFTWARE_INSTALL
+  INSTALL,
+#endif
 };
 
 class UpdateConfigPanel final : public RowFormWidget {
+#ifdef HAVE_SOFTWARE_INSTALL
+  /** The release "Available" shows, if XCSoar can install it. */
+  std::optional<SoftwareRecord> installable;
+#endif
+
   void UpdateAvailable() noexcept;
 
 public:
@@ -33,11 +50,24 @@ public:
 void
 UpdateConfigPanel::UpdateAvailable() noexcept
 {
+#ifdef HAVE_SOFTWARE_INSTALL
+  installable.reset();
+  /* on every return below */
+  AtScopeExit(this) { SetRowEnabled(INSTALL, installable.has_value()); };
+#endif
+
   try {
-    if (const auto record = FindCachedSoftwareUpdate())
-      SetText(AVAILABLE, FormatSoftwareVersion(record->version));
-    else
+    const auto record = FindCachedSoftwareUpdate();
+    if (!record) {
       SetText(AVAILABLE, _("XCSoar is up to date."));
+      return;
+    }
+
+    SetText(AVAILABLE, FormatSoftwareVersion(record->version));
+#ifdef HAVE_SOFTWARE_INSTALL
+    if (CanInstallSoftware(*record))
+      installable = *record;
+#endif
   } catch (...) {
     const auto error = std::current_exception();
     LogError(error, "Software update check failed");
@@ -61,7 +91,6 @@ UpdateConfigPanel::Prepare(ContainerWindow &parent,
   AddReadOnly(_("Version"), nullptr, XCSoar_VersionLong);
   AddReadOnly(_("Available"),
               _("The newest release, as of the last check."), "");
-  UpdateAvailable();
 
   AddBoolean(_("Check automatically"),
              _("At startup, download the list of XCSoar releases at most "
@@ -72,6 +101,17 @@ UpdateConfigPanel::Prepare(ContainerWindow &parent,
     CheckSoftwareUpdateModal();
     UpdateAvailable();
   });
+
+#ifdef HAVE_SOFTWARE_INSTALL
+  AddButton(_("Download and install"), [this]{
+    /* the row is disabled without one */
+    assert(installable);
+    RunSoftwareInstall([this]{ InstallSoftware(*installable); });
+  });
+#endif
+
+  /* only now that the "Download and install" row exists */
+  UpdateAvailable();
 }
 
 bool
