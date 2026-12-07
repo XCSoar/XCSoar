@@ -13,6 +13,7 @@
 #include "lib/curl/Slist.hxx"
 #include "lib/fmt/ToBuffer.hxx"
 #include "co/Task.hxx"
+#include "util/Macros.hpp"
 
 #include <boost/json.hpp>
 
@@ -23,18 +24,20 @@ namespace WeGlide {
 const char *
 ToString(TaskKind kind) noexcept
 {
+  /* Untranslated here: this library must not depend on gettext; the
+     UI translates the label. */
   switch (kind) {
   case TaskKind::UNKNOWN:
     return "";
 
   case TaskKind::FREE:
-    return "Free";
+    return N_("Free");
 
   case TaskKind::FREE4:
-    return "Free (4 TP)";
+    return N_("Free (4 TP)");
 
   case TaskKind::TRIANGLE:
-    return "Triangle";
+    return N_("Triangle");
   }
 
   return "";
