@@ -167,7 +167,7 @@ WeGlideWeatherReady() noexcept
   const auto &settings = CommonInterface::GetComputerSettings().weglide;
   if (!settings.enabled)
     return false;
-  return settings.IsConfigured() || WeGlideAccountConnected();
+  return WeGlideAccountConnected();
 }
 
 } // namespace

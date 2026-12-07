@@ -96,12 +96,11 @@ DownloadDeclaredTask(CurlGlobal &curl, const WeGlideSettings &settings,
                      std::string_view access_token,
                      uint32_t user_id)
 {
-  const uint32_t id = user_id != 0 ? user_id : settings.pilot_id;
-  if (id == 0)
+  if (user_id == 0)
     throw std::runtime_error{"No WeGlide user id"};
 
   const auto url = FmtBuffer<256>("{}/task/declaration/{}?cup=false&tsk=true",
-                                  settings.default_url, id);
+                                  settings.default_url, user_id);
   return DownloadTask(curl, CurlEasy{url}, BearerHeader(access_token),
                       task_behaviour, waypoints,
                       progress);
