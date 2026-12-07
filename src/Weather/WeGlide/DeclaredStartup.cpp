@@ -101,11 +101,10 @@ DeclaredStartup::Run()
   if (refresh.outcome == RefreshOutcome::FAILED)
     throw std::runtime_error("WeGlide sign-in refresh failed");
 
-  if (RequestUserId(settings.pilot_id, account.user_id) == 0)
+  if (account.user_id == 0)
     co_await EnsureUserId(curl, account);
 
-  const auto user_id = RequestUserId(settings.pilot_id, account.user_id);
-  if (user_id == 0) throw std::runtime_error("No WeGlide user id");
+  if (account.user_id == 0) throw std::runtime_error("No WeGlide user id");
 
   downloaded = co_await DownloadDeclaredTask(curl,
                                              settings,
@@ -119,7 +118,7 @@ DeclaredStartup::Run()
                                              nullptr,
                                              progress,
                                              account.access_token,
-                                             user_id);
+                                             account.user_id);
 }
 
 void
