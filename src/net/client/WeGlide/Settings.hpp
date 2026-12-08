@@ -3,8 +3,6 @@
 
 #pragma once
 
-#include "time/BrokenDate.hpp"
-
 #include <cstdint>
 #include <string>
 #include <string_view>
@@ -52,24 +50,8 @@ struct WeGlideSettings {
     url.append(path);
     return url;
   }
-  static constexpr char gliderlist_uri[] = "https://raw.githubusercontent.com/"
-    "weglide/GliderList/master/gliderlist.csv";
-
-  uint32_t pilot_id;
-  BrokenDate pilot_birthdate;
-
-  /**
-   * True when WeGlide is enabled and upload credentials are set.
-   */
-  [[nodiscard]] [[gnu::pure]]
-  constexpr bool IsConfigured() const noexcept {
-    return enabled && pilot_id != 0 && pilot_birthdate.IsPlausible();
-  }
 
   void SetDefaults() noexcept {
-    pilot_id = 0;
-    pilot_birthdate.Clear();
-
     enabled = false;
     automatic_upload = true; // after enabling WeGlide!
     download_declared = false;

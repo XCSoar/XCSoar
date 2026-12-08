@@ -23,14 +23,31 @@ namespace WeGlide {
 enum class TaskKind : uint_least8_t {
   UNKNOWN,
 
-  /** Free flight (FAI triangle) */
+  /** Free flight, any number of legs ("FR") */
   FREE,
 
-  /** Free flight with 4 turnpoints */
+  /** Free flight with 4 turnpoints ("FR4") */
   FREE4,
 
-  /** Triangle */
+  /** Straight line, a single leg ("GL" - "Gerade Linie") */
+  STRAIGHT_LINE,
+
+  /** Triangle, one round ("TR") */
   TRIANGLE,
+
+  /** Quadrilateral, one round ("RT" - "Rechteck"/"Viereck") */
+  QUADRILATERAL,
+
+  /** Out and return ("OR") */
+  OUT_AND_RETURN,
+
+  /** Multiple triangle rounds ("MTR" - "Mehrfachdreieck") */
+  MULTI_TRIANGLE,
+
+  /** Multiple quadrilateral rounds ("MRT" - "Mehrfachviereck") */
+  MULTI_QUADRILATERAL,
+
+  COUNT,
 };
 
 [[gnu::const]]

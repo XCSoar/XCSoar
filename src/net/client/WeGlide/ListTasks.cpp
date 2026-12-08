@@ -12,7 +12,9 @@
 #include "lib/curl/Setup.hxx"
 #include "lib/curl/Slist.hxx"
 #include "lib/fmt/ToBuffer.hxx"
+#include "Language/Language.hpp"
 #include "co/Task.hxx"
+#include "util/Macros.hpp"
 
 #include <boost/json.hpp>
 
@@ -23,21 +25,26 @@ namespace WeGlide {
 const char *
 ToString(TaskKind kind) noexcept
 {
-  switch (kind) {
-  case TaskKind::UNKNOWN:
-    return "";
+  /* indexed by TaskKind; checked against COUNT below.  Untranslated
+     here: this library must not depend on gettext; the UI translates
+     the label. */
+  static constexpr const char *const names[] = {
+    "",
+    N_("Free"),
+    N_("Free (4 TP)"),
+    N_("Straight line"),
+    N_("Triangle"),
+    N_("Quadrilateral"),
+    /* reuse the existing "Out and return" catalog entry */
+    N_("Out and return"),
+    N_("Multi-triangle"),
+    N_("Multi-quadrilateral"),
+  };
 
-  case TaskKind::FREE:
-    return "Free";
+  static_assert(ARRAY_SIZE(names) == unsigned(TaskKind::COUNT));
 
-  case TaskKind::FREE4:
-    return "Free (4 TP)";
-
-  case TaskKind::TRIANGLE:
-    return "Triangle";
-  }
-
-  return "";
+  const auto i = unsigned(kind);
+  return i < ARRAY_SIZE(names) ? names[i] : "";
 }
 
 TaskKind
@@ -47,8 +54,18 @@ ParseTaskKind(std::string_view kind) noexcept
     return TaskKind::FREE;
   else if (kind == "FR4"sv)
     return TaskKind::FREE4;
+  else if (kind == "GL"sv)
+    return TaskKind::STRAIGHT_LINE;
   else if (kind == "TR"sv)
     return TaskKind::TRIANGLE;
+  else if (kind == "RT"sv)
+    return TaskKind::QUADRILATERAL;
+  else if (kind == "OR"sv)
+    return TaskKind::OUT_AND_RETURN;
+  else if (kind == "MTR"sv)
+    return TaskKind::MULTI_TRIANGLE;
+  else if (kind == "MRT"sv)
+    return TaskKind::MULTI_QUADRILATERAL;
   else
     return TaskKind::UNKNOWN;
 }

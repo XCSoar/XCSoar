@@ -3681,10 +3681,13 @@ msgstr "Rūpija, kaip ekranas atkarpinantis su sklandytoju cirklingoje."
 msgid "Circling zoom"
 msgstr "Cirklingo zoomavimas"
 
-msgid ""
-"In a climb the map follows the turn being flown. Zooming by hand holds "
-"until the climb ends. Cruise and final glide show two minutes at minimum "
-"speed."
+msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
+msgstr ""
+
+msgid "Circling zoom change"
+msgstr ""
+
+msgid "How much the flown circle must grow or shrink before the map zoom follows it in a climb."
 msgstr ""
 
 msgid "Map shift reference"
@@ -12745,69 +12748,69 @@ msgstr ""
 #, no-c-format
 msgctxt "Observation"
 msgid "XCSoar"
-msgstr ""
+msgstr "XCSoar"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "Cloud"
-msgstr ""
+msgstr "Cloud"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "SkyLines"
-msgstr ""
+msgstr "SkyLines"
 
 #, c-format
 msgid "%s ago"
-msgstr ""
+msgstr "prieš %s"
 
 msgid "At startup, download a newer copy of each file already on this device. The progress bar shows the download."
-msgstr ""
+msgstr "Paleidžiant atsisiunčiama naujesnė kiekvieno failo, kuris jau yra šiame įrenginyje, kopija. Eigos juosta rodo atsisiuntimą."
 
 msgid "Data files have been updated"
-msgstr ""
+msgstr "Duomenų failai atnaujinti"
 
 msgid "No current contest entry."
-msgstr ""
+msgstr "Nėra dabartinės varžybų registracijos."
 
 
 msgid "Sign-in was denied."
-msgstr ""
+msgstr "Prisijungimas atmestas."
 
 msgid "Unfinished flight detected. Restore flight settings?"
-msgstr ""
+msgstr "Aptiktas nebaigtas skrydis. Atkurti skrydžio nustatymus?"
 
 msgid "Sharing is not available."
-msgstr ""
+msgstr "Bendrinimas nepasiekiamas."
 
 #, no-c-format
 msgctxt "Button"
 msgid "Share"
-msgstr ""
+msgstr "Bendrinti"
 
 msgid "Source"
-msgstr ""
+msgstr "Šaltinis"
 
 msgid "Starts"
-msgstr ""
+msgstr "Pradžia"
 
 msgid "undefined"
-msgstr ""
+msgstr "nenurodyta"
 
 msgid "Ends"
-msgstr ""
+msgstr "Pabaiga"
 
 msgid "active"
-msgstr ""
+msgstr "aktyvi"
 
 msgid "inactive"
-msgstr ""
+msgstr "neaktyvi"
 
 msgid ", dismissed"
-msgstr ""
+msgstr ", patvirtinta"
 
 msgid ", enabled"
-msgstr ""
+msgstr ", įjungta"
 
 #, c-format
 msgid "Do you want to upload this flight to %s?"
@@ -12819,7 +12822,7 @@ msgstr "Na %s se mogu prenijeti samo .igc failai."
 
 #, c-format
 msgid "Sign in from Services, %s."
-msgstr ""
+msgstr "Prisijunkite per Paslaugas, %s."
 
 #, c-format
 msgid "Asks whether to upload flight to %s, after flight is downloaded from external logger."
@@ -12827,10 +12830,10 @@ msgstr "Atrodo, ar norite išsiųsti lankstumą %s po jį atsiuntimo iš išorin
 
 #, no-c-format
 msgid "Altitude above mean sea level reported by the GPS. Tap to open the altitude panel. In simulation mode that panel can change this altitude."
-msgstr ""
+msgstr "Aukštis virš vidutinio jūros lygio pagal GPS. Palietus atidaromas aukščio skydelis. Simuliacijoje šis skydelis gali pakeisti šį aukštį."
 
 msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Hold Enter, or press it twice without moving, to choose a different InfoBox for that position."
-msgstr ""
+msgstr "Enter paima pasirinktą InfoBox, krypties klavišai jį perkelia, o Enter vėl jį padeda. Laikykite Enter arba paspauskite du kartus nejudindami, kad šiai vietai pasirinktumėte kitą InfoBox."
 
 
 msgid "Point the camera at a task QR code"
@@ -12853,7 +12856,7 @@ msgstr "Kamera netinkama naudoti"
 
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
-msgstr ""
+msgstr "Rodyti tikslinį greitį (speed-to-fly) kaip prietaisinį greitį."
 
 msgid "wrong email or password"
 msgstr "neteisingas el. paštas arba slaptažodis"
@@ -12868,67 +12871,67 @@ msgid "login rejected:"
 msgstr "prisijungimas atmestas:"
 
 msgid "Deactivate"
-msgstr ""
+msgstr "Išjungti"
 
 msgid "Deactivate the current plane?"
-msgstr ""
+msgstr "Išjungti dabartinį sklandytuvą?"
 
 msgid "Enter three to five ASCII letters or digits. Leave the code empty to clear it."
-msgstr ""
+msgstr "Įveskite nuo trijų iki penkių ASCII raidžių arba skaitmenų. Kodą ištrinsite palikę jį tuščią."
 
 msgid "[DEL]"
-msgstr ""
+msgstr "[TRINTI]"
 
 msgid "Spoken climb rate"
-msgstr ""
+msgstr "Ištariamas kopimas"
 
 msgid "While circling, speak the average climb of the last 30 seconds every 30 seconds: \"one point five\"."
-msgstr ""
+msgstr "Sukant kas 30 sekundžių ištaria vidutinį pastarųjų 30 sekundžių kopimą: \"one point five\"."
 
 msgid "Trail fade"
-msgstr ""
+msgstr "Pėdsako blukimas"
 
 msgid "Fades the snail trail with its age, a step every minute, so its most recent part stands out."
-msgstr ""
+msgstr "Pėdsakas blunka su amžiumi, po žingsnį per minutę, kad išsiskirtų naujausia dalis."
 
 msgid "The whole trail is drawn at full strength."
-msgstr ""
+msgstr "Visas pėdsakas brėžiamas visu stiprumu."
 
 msgid "In circling mode, the trail fades with its age, so the last circles stand out."
-msgstr ""
+msgstr "Sukimo režimu pėdsakas blunka su amžiumi, kad išsiskirtų paskutiniai ratai."
 
 msgid "Always"
-msgstr ""
+msgstr "Visada"
 
 msgid "The trail fades with its age, also in cruise."
-msgstr ""
+msgstr "Pėdsakas blunka su amžiumi ir tiesiame skrydyje."
 
 msgid "Seek"
-msgstr ""
+msgstr "Šokti"
 
 msgid "Flight min"
-msgstr ""
+msgstr "Skrydžio min"
 
 msgid "Position in the flight to jump to, in minutes since the recording started."
-msgstr ""
+msgstr "Skrydžio vieta, į kurią šokti, minutėmis nuo įrašo pradžios."
 
 msgid "Replay is not active."
-msgstr ""
+msgstr "Atkūrimas neaktyvus."
 
 msgid "Could not seek replay."
-msgstr ""
+msgstr "Atkūrime nepavyko peršokti į vietą."
 
 msgid "No further circling phase found."
-msgstr ""
+msgstr "Kitos sukimo fazės nerasta."
 
 msgid "No further cruise phase found."
-msgstr ""
+msgstr "Kitos tiesaus skrydžio fazės nerasta."
 
 msgid "+10'"
-msgstr ""
+msgstr "+10'"
 
 msgid "Sim"
-msgstr ""
+msgstr "Sim"
 
 #, no-c-format
 msgid "Public"
@@ -12953,37 +12956,51 @@ msgstr "Jūsų LiveTrack24 paskyra. Be paskyros padėtis nesiunčiama."
 msgid "Who can see your track on LiveTrack24."
 msgstr "Kas gali matyti jūsų taką LiveTrack24."
 msgid "Everything OK"
-msgstr ""
+msgstr "Viskas gerai"
 msgid "Need retrieve"
-msgstr ""
+msgstr "Reikia parvežti"
 msgid "HELP needed"
-msgstr ""
+msgstr "REIKIA PAGALBOS"
 msgid "HELP needed, maybe something broken"
-msgstr ""
+msgstr "REIKIA PAGALBOS, gal kas nors sulūžę"
 msgid "HELP, SERIOUS INJURY"
-msgstr ""
+msgstr "PAGALBA, SUNKI TRAUMA"
 msgid "How did the flight end?"
-msgstr ""
+msgstr "Kaip baigėsi skrydis?"
 msgid "Ask for the end-of-flight status"
-msgstr ""
+msgstr "Klausti skrydžio pabaigos būsenos"
 msgid "After landing, ask how the flight ended and report the answer to LiveTrack24 (as the LiveTracker24 trackers do with their buttons).  When disabled, \"Everything OK\" is reported without asking."
-msgstr ""
+msgstr "Po nusileidimo klausia, kaip baigėsi skrydis, ir atsakymą siunčia į LiveTrack24 (kaip LiveTracker24 įrenginių mygtukai). Išjungus be klausimo siunčiama \"Viskas gerai\"."
 #, c-format
 msgid "When XCSoar starts, download the task declared on %s and set it as the active task. The task file stored on this device is kept."
-msgstr ""
+msgstr "Kai XCSoar paleidžiamas, atsisiunčia %s paskelbtą užduotį ir nustato ją kaip aktyvią. Šiame įrenginyje saugomas užduoties failas lieka."
 
 #, c-format
 msgid "Downloaded the task declared on %s."
-msgstr ""
+msgstr "Užduotis, paskelbta %s, atsisiųsta."
 
 #, c-format
 msgid "Downloaded task \"%s\" declared on %s."
-msgstr ""
+msgstr "Užduotis \"%s\", paskelbta %s, atsisiųsta."
 
 msgid "Auto declare"
-msgstr ""
+msgstr "Skelbti automatiškai"
 
 msgid "When XCSoar starts, declare the active task to each logger once that logger is connected and has a GPS fix. XCSoar waits until a Download Declaration has finished."
-msgstr ""
+msgstr "Kai XCSoar paleidžiamas, aktyvią užduotį paskelbia kiekvienam registratoriui, kai tik jis prijungtas ir turi GPS vietą. XCSoar laukia, kol baigsis „Atsisiųsti deklaraciją“."
 msgid "Could not activate the downloaded task."
+msgstr "Atsisiųstos užduoties nepavyko suaktyvinti."
+msgid "Free"
+msgstr ""
+msgid "Free (4 TP)"
+msgstr ""
+msgid "Straight line"
+msgstr ""
+msgid "Triangle"
+msgstr ""
+msgid "Quadrilateral"
+msgstr ""
+msgid "Multi-triangle"
+msgstr ""
+msgid "Multi-quadrilateral"
 msgstr ""

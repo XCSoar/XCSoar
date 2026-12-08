@@ -88,7 +88,8 @@ public:
 
   void CreateButtons(ButtonPanel &buttons) noexcept {
     load_button = buttons.Add(_("Load"), [this](){ LoadTask(); });
-    buttons.Add(_("Refresh"), [this](){ ReloadList(); });
+    buttons.AddSymbol(SymbolRenderer::Icon::REFRESH,
+                      [this]() { ReloadList(); });
     buttons.EnableCursorSelection();
   }
 
@@ -150,7 +151,7 @@ WeGlideTasksPanel::OnPaintItem(Canvas &canvas, const PixelRect rc,
   if (info.kind != WeGlide::TaskKind::UNKNOWN) {
     if (!second_row.empty())
       second_row.append(", ");
-    second_row.append(WeGlide::ToString(info.kind));
+    second_row.append(gettext(WeGlide::ToString(info.kind)));
   }
 
   if (!info.turnpoints.empty()) {
@@ -196,14 +197,12 @@ LoadUserTasks(const WeGlideSettings &settings,
 {
   auto request = WeGlide::RefreshAccount(*Net::curl, account);
   refresh = co_await request;
-  if (WeGlide::RequestUserId(settings.pilot_id, account.user_id) == 0)
+  if (account.user_id == 0)
     co_await WeGlide::EnsureUserId(*Net::curl, account);
-  const auto user_id =
-    WeGlide::RequestUserId(settings.pilot_id, account.user_id);
-  if (user_id == 0)
+  if (account.user_id == 0)
     throw std::runtime_error{_("Failed")};
   auto tasks = WeGlide::ListTasksByUser(*Net::curl, settings,
-                                        user_id, progress,
+                                        account.user_id, progress,
                                         account.access_token);
   co_return co_await tasks;
 }

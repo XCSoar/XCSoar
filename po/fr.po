@@ -3714,10 +3714,13 @@ msgstr ""
 msgid "Circling zoom"
 msgstr "Zoom en spirale"
 
-msgid ""
-"In a climb the map follows the turn being flown. Zooming by hand holds "
-"until the climb ends. Cruise and final glide show two minutes at minimum "
-"speed."
+msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
+msgstr ""
+
+msgid "Circling zoom change"
+msgstr ""
+
+msgid "How much the flown circle must grow or shrink before the map zoom follows it in a climb."
 msgstr ""
 
 msgid "Map shift reference"
@@ -12893,69 +12896,69 @@ msgstr ""
 #, no-c-format
 msgctxt "Observation"
 msgid "XCSoar"
-msgstr ""
+msgstr "XCSoar"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "Cloud"
-msgstr ""
+msgstr "Cloud"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "SkyLines"
-msgstr ""
+msgstr "SkyLines"
 
 #, c-format
 msgid "%s ago"
-msgstr ""
+msgstr "il y a %s"
 
 msgid "At startup, download a newer copy of each file already on this device. The progress bar shows the download."
-msgstr ""
+msgstr "Au démarrage, télécharge une copie plus récente de chaque fichier déjà présent sur cet appareil. La barre de progression indique le téléchargement."
 
 msgid "Data files have been updated"
-msgstr ""
+msgstr "Les fichiers de données ont été mis à jour"
 
 msgid "No current contest entry."
-msgstr ""
+msgstr "Aucune participation en cours au concours."
 
 
 msgid "Sign-in was denied."
-msgstr ""
+msgstr "Connexion refusée."
 
 msgid "Unfinished flight detected. Restore flight settings?"
-msgstr ""
+msgstr "Vol inachevé détecté. Restaurer les paramètres du vol ?"
 
 msgid "Sharing is not available."
-msgstr ""
+msgstr "Le partage n'est pas disponible."
 
 #, no-c-format
 msgctxt "Button"
 msgid "Share"
-msgstr ""
+msgstr "Partager"
 
 msgid "Source"
-msgstr ""
+msgstr "Source"
 
 msgid "Starts"
-msgstr ""
+msgstr "Début"
 
 msgid "undefined"
-msgstr ""
+msgstr "indéfini"
 
 msgid "Ends"
-msgstr ""
+msgstr "Fin"
 
 msgid "active"
-msgstr ""
+msgstr "actif"
 
 msgid "inactive"
-msgstr ""
+msgstr "inactif"
 
 msgid ", dismissed"
-msgstr ""
+msgstr ", acquitté"
 
 msgid ", enabled"
-msgstr ""
+msgstr ", activé"
 
 #, c-format
 msgid "Do you want to upload this flight to %s?"
@@ -12967,7 +12970,7 @@ msgstr "Seuls les fichiers .igc peuvent être téléversés vers %s."
 
 #, c-format
 msgid "Sign in from Services, %s."
-msgstr ""
+msgstr "Connectez-vous via Services, %s."
 
 #, c-format
 msgid "Asks whether to upload flight to %s, after flight is downloaded from external logger."
@@ -12975,10 +12978,10 @@ msgstr "Demande si le fichier doit être chargé sur %s, après que le vol ait �
 
 #, no-c-format
 msgid "Altitude above mean sea level reported by the GPS. Tap to open the altitude panel. In simulation mode that panel can change this altitude."
-msgstr ""
+msgstr "Altitude au-dessus du niveau moyen de la mer indiquée par le GPS. Appuyer ouvre le panneau d'altitude. En simulation, ce panneau peut modifier cette altitude."
 
 msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Hold Enter, or press it twice without moving, to choose a different InfoBox for that position."
-msgstr ""
+msgstr "Entrée prend l'InfoBox choisie, les touches fléchées la déplacent, Entrée à nouveau la pose. Maintenir Entrée, ou l'appuyer deux fois sans bouger, pour choisir une autre InfoBox à cet emplacement."
 
 
 msgid "Point the camera at a task QR code"
@@ -13001,7 +13004,7 @@ msgstr "Caméra inutilisable"
 
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
-msgstr ""
+msgstr "Afficher la vitesse à voler en vitesse indiquée."
 
 msgid "wrong email or password"
 msgstr "adresse e-mail ou mot de passe incorrect"
@@ -13016,67 +13019,67 @@ msgid "login rejected:"
 msgstr "connexion refusée :"
 
 msgid "Deactivate"
-msgstr ""
+msgstr "Désactiver"
 
 msgid "Deactivate the current plane?"
-msgstr ""
+msgstr "Désactiver le planeur actuel ?"
 
 msgid "Enter three to five ASCII letters or digits. Leave the code empty to clear it."
-msgstr ""
+msgstr "Saisir trois à cinq lettres ou chiffres ASCII. Laisser vide pour effacer le code."
 
 msgid "[DEL]"
 msgstr "[SUPPR]"
 
 msgid "Spoken climb rate"
-msgstr ""
+msgstr "Taux de montée annoncé"
 
 msgid "While circling, speak the average climb of the last 30 seconds every 30 seconds: \"one point five\"."
-msgstr ""
+msgstr "En spirale, annonce toutes les 30 secondes la montée moyenne des 30 dernières secondes : \"one point five\"."
 
 msgid "Trail fade"
-msgstr ""
+msgstr "Estompage de la trace"
 
 msgid "Fades the snail trail with its age, a step every minute, so its most recent part stands out."
-msgstr ""
+msgstr "Estompe la trace de cheminement avec son âge, d'un cran par minute, pour faire ressortir la partie la plus récente."
 
 msgid "The whole trail is drawn at full strength."
-msgstr ""
+msgstr "Toute la trace est dessinée à pleine intensité."
 
 msgid "In circling mode, the trail fades with its age, so the last circles stand out."
-msgstr ""
+msgstr "En mode spirale, la trace s'estompe avec son âge, pour faire ressortir les derniers tours."
 
 msgid "Always"
-msgstr ""
+msgstr "Toujours"
 
 msgid "The trail fades with its age, also in cruise."
-msgstr ""
+msgstr "La trace s'estompe avec son âge, aussi en transition."
 
 msgid "Seek"
-msgstr ""
+msgstr "Atteindre"
 
 msgid "Flight min"
-msgstr ""
+msgstr "Min de vol"
 
 msgid "Position in the flight to jump to, in minutes since the recording started."
-msgstr ""
+msgstr "Position du vol où aller, en minutes depuis le début de l'enregistrement."
 
 msgid "Replay is not active."
-msgstr ""
+msgstr "Rejouer n'est pas actif."
 
 msgid "Could not seek replay."
-msgstr ""
+msgstr "Impossible d'atteindre cette position du vol."
 
 msgid "No further circling phase found."
-msgstr ""
+msgstr "Aucune autre phase de spirale trouvée."
 
 msgid "No further cruise phase found."
-msgstr ""
+msgstr "Aucune autre phase de transition trouvée."
 
 msgid "+10'"
-msgstr ""
+msgstr "+10'"
 
 msgid "Sim"
-msgstr ""
+msgstr "Sim"
 
 #, no-c-format
 msgid "Public"
@@ -13101,37 +13104,51 @@ msgstr "Votre compte LiveTrack24. Sans compte, aucune position n'est envoyée."
 msgid "Who can see your track on LiveTrack24."
 msgstr "Qui peut voir votre trace sur LiveTrack24."
 msgid "Everything OK"
-msgstr ""
+msgstr "Tout va bien"
 msgid "Need retrieve"
-msgstr ""
+msgstr "Récupération nécessaire"
 msgid "HELP needed"
-msgstr ""
+msgstr "AIDE nécessaire"
 msgid "HELP needed, maybe something broken"
-msgstr ""
+msgstr "AIDE nécessaire, peut-être quelque chose de cassé"
 msgid "HELP, SERIOUS INJURY"
-msgstr ""
+msgstr "AIDE, BLESSURE GRAVE"
 msgid "How did the flight end?"
-msgstr ""
+msgstr "Comment le vol s'est-il terminé ?"
 msgid "Ask for the end-of-flight status"
-msgstr ""
+msgstr "Demander l'état de fin de vol"
 msgid "After landing, ask how the flight ended and report the answer to LiveTrack24 (as the LiveTracker24 trackers do with their buttons).  When disabled, \"Everything OK\" is reported without asking."
-msgstr ""
+msgstr "Après l'atterrissage, demande comment le vol s'est terminé et transmet la réponse à LiveTrack24 (comme les boutons des traceurs LiveTracker24). Si désactivé, « Tout va bien » est transmis sans demander."
 #, c-format
 msgid "When XCSoar starts, download the task declared on %s and set it as the active task. The task file stored on this device is kept."
-msgstr ""
+msgstr "Au démarrage d'XCSoar, télécharge le circuit déclaré sur %s et le définit comme circuit actif. Le fichier de circuit enregistré sur cet appareil est conservé."
 
 #, c-format
 msgid "Downloaded the task declared on %s."
-msgstr ""
+msgstr "Circuit déclaré sur %s téléchargé."
 
 #, c-format
 msgid "Downloaded task \"%s\" declared on %s."
-msgstr ""
+msgstr "Circuit \"%s\" déclaré sur %s téléchargé."
 
 msgid "Auto declare"
-msgstr ""
+msgstr "Déclaration automatique"
 
 msgid "When XCSoar starts, declare the active task to each logger once that logger is connected and has a GPS fix. XCSoar waits until a Download Declaration has finished."
-msgstr ""
+msgstr "Au démarrage d'XCSoar, déclare le circuit actif à chaque logger dès qu'il est connecté et a un fix GPS. XCSoar attend la fin de « Télécharger la déclaration »."
 msgid "Could not activate the downloaded task."
+msgstr "Impossible d'activer le circuit téléchargé."
+msgid "Free"
+msgstr ""
+msgid "Free (4 TP)"
+msgstr ""
+msgid "Straight line"
+msgstr ""
+msgid "Triangle"
+msgstr ""
+msgid "Quadrilateral"
+msgstr ""
+msgid "Multi-triangle"
+msgstr ""
+msgid "Multi-quadrilateral"
 msgstr ""

@@ -3670,10 +3670,13 @@ msgstr ""
 msgid "Circling zoom"
 msgstr "Zoomaus termiikissä"
 
-msgid ""
-"In a climb the map follows the turn being flown. Zooming by hand holds "
-"until the climb ends. Cruise and final glide show two minutes at minimum "
-"speed."
+msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
+msgstr ""
+
+msgid "Circling zoom change"
+msgstr ""
+
+msgid "How much the flown circle must grow or shrink before the map zoom follows it in a climb."
 msgstr ""
 
 msgid "Map shift reference"
@@ -12706,69 +12709,69 @@ msgstr ""
 #, no-c-format
 msgctxt "Observation"
 msgid "XCSoar"
-msgstr ""
+msgstr "XCSoar"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "Cloud"
-msgstr ""
+msgstr "Cloud"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "SkyLines"
-msgstr ""
+msgstr "SkyLines"
 
 #, c-format
 msgid "%s ago"
-msgstr ""
+msgstr "%s sitten"
 
 msgid "At startup, download a newer copy of each file already on this device. The progress bar shows the download."
-msgstr ""
+msgstr "Käynnistyksessä ladataan uudempi kopio jokaisesta tiedostosta, joka on jo tällä laitteella. Edistymispalkki näyttää latauksen."
 
 msgid "Data files have been updated"
-msgstr ""
+msgstr "Datatiedostot on päivitetty"
 
 msgid "No current contest entry."
-msgstr ""
+msgstr "Ei käynnissä olevaa kilpailuosallistumista."
 
 
 msgid "Sign-in was denied."
-msgstr ""
+msgstr "Kirjautuminen hylättiin."
 
 msgid "Unfinished flight detected. Restore flight settings?"
-msgstr ""
+msgstr "Keskeneräinen lento havaittu. Palautetaanko lennon asetukset?"
 
 msgid "Sharing is not available."
-msgstr ""
+msgstr "Jakaminen ei ole käytettävissä."
 
 #, no-c-format
 msgctxt "Button"
 msgid "Share"
-msgstr ""
+msgstr "Jaa"
 
 msgid "Source"
-msgstr ""
+msgstr "Lähde"
 
 msgid "Starts"
-msgstr ""
+msgstr "Alkaa"
 
 msgid "undefined"
-msgstr ""
+msgstr "määrittämätön"
 
 msgid "Ends"
-msgstr ""
+msgstr "Päättyy"
 
 msgid "active"
-msgstr ""
+msgstr "aktiivinen"
 
 msgid "inactive"
-msgstr ""
+msgstr "passiivinen"
 
 msgid ", dismissed"
-msgstr ""
+msgstr ", kuitattu"
 
 msgid ", enabled"
-msgstr ""
+msgstr ", käytössä"
 
 #, c-format
 msgid "Do you want to upload this flight to %s?"
@@ -12780,7 +12783,7 @@ msgstr "%sen voi lähettää vain .igc-tiedostoja."
 
 #, c-format
 msgid "Sign in from Services, %s."
-msgstr ""
+msgstr "Kirjaudu Palveluista, %s."
 
 #, c-format
 msgid "Asks whether to upload flight to %s, after flight is downloaded from external logger."
@@ -12788,10 +12791,10 @@ msgstr "Kysyy, onko lentotapahtuma lähetettävä %s:lle, kun se on ladattu ulko
 
 #, no-c-format
 msgid "Altitude above mean sea level reported by the GPS. Tap to open the altitude panel. In simulation mode that panel can change this altitude."
-msgstr ""
+msgstr "GPS:n ilmoittama korkeus merenpinnasta. Napautus avaa korkeuspaneelin. Simuloinnissa paneeli voi muuttaa tätä korkeutta."
 
 msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Hold Enter, or press it twice without moving, to choose a different InfoBox for that position."
-msgstr ""
+msgstr "Enter ottaa valitun InfoBoxin, nuolinäppäimet siirtävät sitä ja Enter uudelleen laskee sen. Pidä Enter painettuna tai paina sitä kahdesti siirtämättä, kun haluat valita toisen InfoBoxin tähän paikkaan."
 
 
 msgid "Point the camera at a task QR code"
@@ -12814,7 +12817,7 @@ msgstr "Kameraa ei voi käyttää"
 
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
-msgstr ""
+msgstr "Näytä lennettävä nopeus indikoituna ilmanopeutena."
 
 msgid "wrong email or password"
 msgstr "väärä sähköposti tai salasana"
@@ -12829,67 +12832,67 @@ msgid "login rejected:"
 msgstr "kirjautuminen hylätty:"
 
 msgid "Deactivate"
-msgstr ""
+msgstr "Poista käytöstä"
 
 msgid "Deactivate the current plane?"
-msgstr ""
+msgstr "Poistetaanko nykyinen kone käytöstä?"
 
 msgid "Enter three to five ASCII letters or digits. Leave the code empty to clear it."
-msgstr ""
+msgstr "Kirjoita kolmesta viiteen ASCII-kirjainta tai numeroa. Jätä koodi tyhjäksi, jos haluat poistaa sen."
 
 msgid "[DEL]"
-msgstr ""
+msgstr "[POISTA]"
 
 msgid "Spoken climb rate"
-msgstr ""
+msgstr "Puhuttu nousunopeus"
 
 msgid "While circling, speak the average climb of the last 30 seconds every 30 seconds: \"one point five\"."
-msgstr ""
+msgstr "Kaarroissa sanotaan 30 sekunnin välein viimeisten 30 sekunnin keskimääräinen nousu: \"one point five\"."
 
 msgid "Trail fade"
-msgstr ""
+msgstr "Jäljen häivytys"
 
 msgid "Fades the snail trail with its age, a step every minute, so its most recent part stands out."
-msgstr ""
+msgstr "Häivyttää jälkeä iän mukaan, askel minuuttia kohden, jotta uusin osa erottuu."
 
 msgid "The whole trail is drawn at full strength."
-msgstr ""
+msgstr "Koko jälki piirretään täydellä voimakkuudella."
 
 msgid "In circling mode, the trail fades with its age, so the last circles stand out."
-msgstr ""
+msgstr "Kaartotilassa jälki häipyy iän mukaan, jotta viimeiset ympyrät erottuvat."
 
 msgid "Always"
-msgstr ""
+msgstr "Aina"
 
 msgid "The trail fades with its age, also in cruise."
-msgstr ""
+msgstr "Jälki häipyy iän mukaan myös liu'ussa."
 
 msgid "Seek"
-msgstr ""
+msgstr "Siirry"
 
 msgid "Flight min"
-msgstr ""
+msgstr "Lentomin"
 
 msgid "Position in the flight to jump to, in minutes since the recording started."
-msgstr ""
+msgstr "Kohta lennossa, johon siirrytään, minuutteina tallennuksen alusta."
 
 msgid "Replay is not active."
-msgstr ""
+msgstr "Toisto ei ole käynnissä."
 
 msgid "Could not seek replay."
-msgstr ""
+msgstr "Toistossa ei voitu siirtyä kohtaan."
 
 msgid "No further circling phase found."
-msgstr ""
+msgstr "Seuraavaa kaartovaihetta ei löytynyt."
 
 msgid "No further cruise phase found."
-msgstr ""
+msgstr "Seuraavaa liukuvaihetta ei löytynyt."
 
 msgid "+10'"
-msgstr ""
+msgstr "+10'"
 
 msgid "Sim"
-msgstr ""
+msgstr "Sim"
 
 #, no-c-format
 msgid "Public"
@@ -12914,37 +12917,51 @@ msgstr "LiveTrack24-tilisi. Ilman tiliä sijaintia ei lähetetä."
 msgid "Who can see your track on LiveTrack24."
 msgstr "Kuka näkee jälkesi LiveTrack24:ssä."
 msgid "Everything OK"
-msgstr ""
+msgstr "Kaikki kunnossa"
 msgid "Need retrieve"
-msgstr ""
+msgstr "Nouto tarvitaan"
 msgid "HELP needed"
-msgstr ""
+msgstr "APUA tarvitaan"
 msgid "HELP needed, maybe something broken"
-msgstr ""
+msgstr "APUA tarvitaan, ehkä jotain rikki"
 msgid "HELP, SERIOUS INJURY"
-msgstr ""
+msgstr "APUA, VAKAVA VAMMA"
 msgid "How did the flight end?"
-msgstr ""
+msgstr "Miten lento päättyi?"
 msgid "Ask for the end-of-flight status"
-msgstr ""
+msgstr "Kysy lennon päättymisen tila"
 msgid "After landing, ask how the flight ended and report the answer to LiveTrack24 (as the LiveTracker24 trackers do with their buttons).  When disabled, \"Everything OK\" is reported without asking."
-msgstr ""
+msgstr "Kysyy laskeutumisen jälkeen, miten lento päättyi, ja lähettää vastauksen LiveTrack24:lle (kuten LiveTracker24-laitteiden painikkeet). Kun asetus on pois, lähetetään \"Kaikki kunnossa\" kysymättä."
 #, c-format
 msgid "When XCSoar starts, download the task declared on %s and set it as the active task. The task file stored on this device is kept."
-msgstr ""
+msgstr "Kun XCSoar käynnistyy, se lataa kohteessa %s ilmoitetun tehtävän ja asettaa sen aktiiviseksi tehtäväksi. Tälle laitteelle tallennettu tehtävätiedosto säilytetään."
 
 #, c-format
 msgid "Downloaded the task declared on %s."
-msgstr ""
+msgstr "Kohteessa %s ilmoitettu tehtävä ladattiin."
 
 #, c-format
 msgid "Downloaded task \"%s\" declared on %s."
-msgstr ""
+msgstr "Tehtävä \"%s\", ilmoitettu kohteessa %s, ladattiin."
 
 msgid "Auto declare"
-msgstr ""
+msgstr "Ilmoita automaattisesti"
 
 msgid "When XCSoar starts, declare the active task to each logger once that logger is connected and has a GPS fix. XCSoar waits until a Download Declaration has finished."
-msgstr ""
+msgstr "Kun XCSoar käynnistyy, se ilmoittaa aktiivisen tehtävän kullekin loggerille heti, kun loggeri on yhdistetty ja sillä on GPS-paikka. XCSoar odottaa, kunnes „Lataa ilmoitus“ on valmis."
 msgid "Could not activate the downloaded task."
+msgstr "Ladattua tehtävää ei voitu aktivoida."
+msgid "Free"
+msgstr ""
+msgid "Free (4 TP)"
+msgstr ""
+msgid "Straight line"
+msgstr ""
+msgid "Triangle"
+msgstr ""
+msgid "Quadrilateral"
+msgstr ""
+msgid "Multi-triangle"
+msgstr ""
+msgid "Multi-quadrilateral"
 msgstr ""

@@ -2,18 +2,20 @@
 // Copyright The XCSoar Project
 
 #include "PortMonitor.hpp"
-#include "Dialogs/Message.hpp"
-#include "Look/Look.hpp"
-#include "ui/control/TerminalWindow.hpp"
-#include "Widget/WindowWidget.hpp"
-#include "Dialogs/WidgetDialog.hpp"
+
 #include "Device/Descriptor.hpp"
-#include "util/StaticFifoBuffer.hxx"
+#include "Dialogs/Message.hpp"
+#include "Dialogs/WidgetDialog.hpp"
 #include "Language/Language.hpp"
+#include "Look/Look.hpp"
 #include "Operation/MessageOperationEnvironment.hpp"
-#include "ui/event/DelayedNotify.hpp"
-#include "thread/Mutex.hxx"
+#include "Renderer/SymbolButtonRenderer.hpp"
 #include "UIGlobals.hpp"
+#include "Widget/WindowWidget.hpp"
+#include "thread/Mutex.hxx"
+#include "ui/control/TerminalWindow.hpp"
+#include "ui/event/DelayedNotify.hpp"
+#include "util/StaticFifoBuffer.hxx"
 
 /**
  * A bridge between DataHandler and TerminalWindow: copy all data
@@ -118,7 +120,8 @@ PortMonitorWidget::CreateButtons(WidgetDialog &dialog)
 {
   dialog.AddButton(_("Clear"), [this](){ Clear(); });
   dialog.AddButton(_("Reconnect"), [this](){ Reconnect(); });
-  pause_button = dialog.AddButton(_("Pause"), [this](){ TogglePause(); });
+  pause_button = dialog.AddSymbolButton(SymbolRenderer::Icon::PAUSE,
+                                        [this]() { TogglePause(); });
 }
 
 void
@@ -140,14 +143,12 @@ void
 PortMonitorWidget::TogglePause()
 {
   paused = !paused;
-
-  if (paused) {
-    pause_button->SetCaption(_("Resume"));
-    device.SetMonitor(nullptr);
-  } else {
-    pause_button->SetCaption(_("Pause"));
-    device.SetMonitor(bridge.get());
-  }
+  auto &renderer =
+    static_cast<SymbolButtonRenderer &>(pause_button->GetRenderer());
+  renderer.SetIcon(paused ? SymbolRenderer::Icon::PLAY
+                          : SymbolRenderer::Icon::PAUSE);
+  pause_button->Invalidate();
+  device.SetMonitor(paused ? nullptr : bridge.get());
 }
 
 void

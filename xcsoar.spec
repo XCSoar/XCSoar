@@ -23,7 +23,7 @@ Source6:        https://github.com/linuxdeploy/linuxdeploy/releases/download/1-a
 Source7:        https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-armhf
 
 Name:           xcsoar
-Version:        7.47
+Version:        7.47.1
 Release:        1%{?dist}
 Summary:        Tactical glide computer
 
@@ -122,5 +122,7 @@ make TARGET=WAYLAND DEBUG=n ICF=n install-bin install-mo \
 %{_bindir}/vali-xcs
 
 %changelog
+* Wed Dec 09 2026 XCSoar Project <maintainer@xcsoar.org> - 7.47.1-1
+- New patch release
 * Sun Dec 06 2026 XCSoar Project <maintainer@xcsoar.org> - 7.47-1
 - Package the Wayland target

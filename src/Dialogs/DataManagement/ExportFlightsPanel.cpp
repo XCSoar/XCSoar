@@ -271,12 +271,12 @@ PickFlightUploadService() noexcept
 static bool
 WeGlideIdentityReady() noexcept
 {
-  const auto &settings = CommonInterface::GetComputerSettings().weglide;
-  if (settings.IsConfigured())
-    return true;
 #ifdef HAVE_HTTP
+  const auto &settings = CommonInterface::GetComputerSettings().weglide;
+  if (!settings.enabled)
+    return false;
   const auto account = WeGlide::LoadAccountToken();
-  return settings.enabled && WeGlide::HasLogin(account);
+  return WeGlide::HasLogin(account);
 #else
   return false;
 #endif
@@ -868,11 +868,14 @@ OpenExportFlightsDialog(ExportFlightsMode mode,
     });
     dialog.AddButton(_("Cancel"), mrCancel);
   } else {
-    dialog.AddButton(C_("Button", "Choose location"), [&flight_container]() {
-      PickStorageLocationAndApply([&flight_container](AllocatedPath chosen) {
-        flight_container.SetTargetDevice(std::move(chosen));
-      });
-    });
+    dialog.AddButton(
+      C_("Button", "Choose location"),
+      [&flight_container]() {
+        PickStorageLocationAndApply([&flight_container](AllocatedPath chosen) {
+          flight_container.SetTargetDevice(std::move(chosen));
+        });
+      },
+      SymbolRenderer::Icon::FOLDER);
 
     if (CommonInterface::GetComputerSettings().weglide.enabled
 #ifdef HAVE_HTTP
@@ -896,9 +899,10 @@ OpenExportFlightsDialog(ExportFlightsMode mode,
       PerformShare(&file_list);
     });
 #endif
-    dialog.AddButton(C_("Button", "Export"), [&file_list]() {
-      PerformExport(&file_list);
-    });
+    dialog.AddButton(
+      C_("Button", "Export"),
+      [&file_list]() { PerformExport(&file_list); },
+      SymbolRenderer::Icon::EXPORT);
     dialog.AddButton(C_("Button", "Select all"), [&file_list]() {
       file_list.SelectAll();
     });

@@ -214,3 +214,81 @@ SymbolRenderer::DrawRotate(Canvas &canvas, PixelRect rc) noexcept
   };
   canvas.DrawPolygon(arrow, 3);
 }
+
+void
+SymbolRenderer::DrawIcon(Canvas &canvas, PixelRect rc, Icon icon) noexcept
+{
+  if (rc.IsEmpty()) return;
+
+  const int s = int(MinDimension(rc) / 3);
+  if (s < 2) return;
+
+  const auto [x, y] = rc.GetCenter();
+  const int stroke  = std::max(1, s / 4);
+
+  switch (icon) {
+  case Icon::PLAY: {
+    /* Same box as the stop square, shifted right by a third of its
+       half width so the triangle looks centred. */
+    const int half = int(DrawSize(rc, 0));
+    const int left = x - half + half / 3;
+    const BulkPixelPoint triangle[] = {
+      {left, y - half},
+      {left + 2 * half, y},
+      {left, y + half},
+    };
+    canvas.DrawTriangleFan(triangle, 3);
+    break;
+  }
+  case Icon::PAUSE: {
+    /* Same box as play and stop; keep the old bar proportions
+       (width 3/4, gap 1/2 of the half extent). */
+    const int half = int(DrawSize(rc, 0));
+    const int thick = std::max(1, half / 4);
+    canvas.DrawRectangle({x - half, y - half, x - thick, y + half});
+    canvas.DrawRectangle({x + thick, y - half, x + half, y + half});
+    break;
+  }
+  case Icon::STOP: {
+    /* A filled square needs less height to match the play triangle. */
+    const unsigned half = DrawSize(rc, 0);
+    DrawBarAt(canvas, {x, y}, {half, half});
+    break;
+  }
+  case Icon::REFRESH:
+    DrawRotate(canvas, rc);
+    break;
+  case Icon::FILTER: {
+    const BulkPixelPoint funnel[] = {
+      {x - s, y - s},
+      {x + s, y - s},
+      {x + stroke, y},
+      {x + stroke, y + s - stroke},
+      {x - stroke, y + s},
+      {x - stroke, y},
+    };
+    canvas.DrawPolygon(funnel, 6);
+    break;
+  }
+  case Icon::EXPORT: {
+    canvas.DrawRectangle({x - s, y - s, x - s + stroke, y + s});
+    canvas.DrawRectangle({x - s, y - s, x, y - s + stroke});
+    canvas.DrawRectangle({x - s, y + s - stroke, x, y + s});
+    canvas.DrawRectangle({x - s / 2, y - stroke, x + s / 2, y + stroke});
+    const BulkPixelPoint arrow[] = {
+      {x, y - s / 2},
+      {x + s, y},
+      {x, y + s / 2},
+    };
+    canvas.DrawTriangleFan(arrow, 3);
+    break;
+  }
+  case Icon::FOLDER:
+    canvas.DrawRectangle({x - s, y - s / 2, x + s, y + s * 3 / 4});
+    canvas.DrawRectangle({x - s, y - s, x, y - s / 2});
+    break;
+  case Icon::NONE:
+  case Icon::COUNT:
+    break;
+  }
+}

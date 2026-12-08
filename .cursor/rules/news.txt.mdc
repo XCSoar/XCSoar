@@ -176,6 +176,36 @@ leave; do not rewrite history.
 Driver names, file formats, and platform APIs are OK when that is what
 the user configures or sees.
 
+### Wording — voice
+
+The notes are written by a human for pilots. Dry and factual, like the
+7.46 block; never chatty:
+
+- One idea per sentence. Split a bullet that chains four or more
+  sentences into separate bullets
+- State what changed, not a walkthrough of what the pilot does. Keep
+  a "you" only where it is the natural wording (a QR code to approve
+  on the phone), not as the voice of every bullet
+- No padding asides that carry no information: "That stays off until
+  you turn it on", "XCSoar stores no password" as its own sentence,
+  "so the last circles stand out"
+- Purpose clauses only when they carry information, and short:
+  "so a gust spike does not take the brightest colours", not
+  "… away from the rest of the climb"
+
+```text
+# BAD (narrated walkthrough, one bullet telling five things)
+- sign in with a QR code from Connect, under Services, or from
+  Info → Weather. Approve it on your phone. XCSoar stores no
+  password. Disconnect from the same weather page
+
+# GOOD (split, each bullet one change)
+- sign in with a QR code from Connect under Services or from
+  Info → Weather, and approve it on your phone; XCSoar stores
+  no password
+- disconnect from the same weather page
+```
+
 Translation catalog refresh: `update translations for N languages`
 under `* ui` (`N` = number of `po/*.po` files). Do not rewrite older
 version blocks.

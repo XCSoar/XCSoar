@@ -1,3 +1,37 @@
+Version 7.47.1 - 2026-12-09
+* dialogs
+  - use one button to start or stop replay
+  - use icons for port monitor pause and resume and for refreshing the
+    WeGlide and SoaringScoring task lists
+  - add icons next to Filter, Export and Choose location
+
+* map
+  - leaving a climb with circling zoom on restores the saved cruise
+    zoom instead of zooming to two minutes at minimum speed #3599
+  - new "Circling zoom change" setting: how much the computed scale —
+    including wind drift — must differ from the displayed scale before
+    the circling zoom follows it (default 1.75), so a wind change alone
+    can move the map
+  - circling zoom adds only half a turn of wind drift instead of a
+    full turn, so strong wind no longer zooms the climb out as far
+
+* WeGlide
+  - fix Upload Flight failing with "Unreadable WeGlide server
+    reply" when the upload succeeded but the server reply left
+    out optional fields; the flight was on WeGlide but XCSoar
+    showed no confirmation #3598
+  - show straight line, quadrilateral, out and return, and the
+    multi-round task kinds in the WeGlide task list instead of a
+    blank kind
+  - let an account that still has a refresh token refresh again
+    from the WeGlide task download and weather panels
+
+* weather
+  - fix the EUMETNET OPERA rain radar overlay showing nothing: the
+    old cloud endpoint stopped serving the bucket, so the new
+    primary endpoint is used and the backup is tried when it fails
+    #3593
+
 Version 7.47 - 2026-12-06
 * highlights
   - sign in to WeGlide with a QR code and approve it on your

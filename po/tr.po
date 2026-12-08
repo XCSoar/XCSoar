@@ -3674,10 +3674,13 @@ msgstr "Göktaşın çevrim sırasında ekranın nasıl dönmesi belirlenir."
 msgid "Circling zoom"
 msgstr "Çevrim zoomu"
 
-msgid ""
-"In a climb the map follows the turn being flown. Zooming by hand holds "
-"until the climb ends. Cruise and final glide show two minutes at minimum "
-"speed."
+msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
+msgstr ""
+
+msgid "Circling zoom change"
+msgstr ""
+
+msgid "How much the flown circle must grow or shrink before the map zoom follows it in a climb."
 msgstr ""
 
 msgid "Map shift reference"
@@ -12721,69 +12724,69 @@ msgstr ""
 #, no-c-format
 msgctxt "Observation"
 msgid "XCSoar"
-msgstr ""
+msgstr "XCSoar"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "Cloud"
-msgstr ""
+msgstr "Cloud"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "SkyLines"
-msgstr ""
+msgstr "SkyLines"
 
 #, c-format
 msgid "%s ago"
-msgstr ""
+msgstr "%s önce"
 
 msgid "At startup, download a newer copy of each file already on this device. The progress bar shows the download."
-msgstr ""
+msgstr "Açılışta, bu cihazda zaten bulunan her dosyanın daha yeni bir kopyasını indirir. İlerleme çubuğu indirmeyi gösterir."
 
 msgid "Data files have been updated"
-msgstr ""
+msgstr "Veri dosyaları güncellendi"
 
 msgid "No current contest entry."
-msgstr ""
+msgstr "Güncel bir yarışma kaydı yok."
 
 
 msgid "Sign-in was denied."
-msgstr ""
+msgstr "Oturum açma reddedildi."
 
 msgid "Unfinished flight detected. Restore flight settings?"
-msgstr ""
+msgstr "Bitmemiş uçuş bulundu. Uçuş ayarları geri yüklensin mi?"
 
 msgid "Sharing is not available."
-msgstr ""
+msgstr "Paylaşım kullanılamıyor."
 
 #, no-c-format
 msgctxt "Button"
 msgid "Share"
-msgstr ""
+msgstr "Paylaş"
 
 msgid "Source"
-msgstr ""
+msgstr "Kaynak"
 
 msgid "Starts"
-msgstr ""
+msgstr "Başlangıç"
 
 msgid "undefined"
-msgstr ""
+msgstr "tanımsız"
 
 msgid "Ends"
-msgstr ""
+msgstr "Bitiş"
 
 msgid "active"
-msgstr ""
+msgstr "etkin"
 
 msgid "inactive"
-msgstr ""
+msgstr "etkin değil"
 
 msgid ", dismissed"
-msgstr ""
+msgstr ", onaylandı"
 
 msgid ", enabled"
-msgstr ""
+msgstr ", açık"
 
 #, c-format
 msgid "Do you want to upload this flight to %s?"
@@ -12795,7 +12798,7 @@ msgstr "%s'a yalnızca .igc dosyaları yüklenebilir."
 
 #, c-format
 msgid "Sign in from Services, %s."
-msgstr ""
+msgstr "Hizmetler üzerinden oturum açın, %s."
 
 #, c-format
 msgid "Asks whether to upload flight to %s, after flight is downloaded from external logger."
@@ -12803,10 +12806,10 @@ msgstr "Dış kaydediciden uçuşu indirdikten sonra %s'ye yüklenecek mi sordu�
 
 #, no-c-format
 msgid "Altitude above mean sea level reported by the GPS. Tap to open the altitude panel. In simulation mode that panel can change this altitude."
-msgstr ""
+msgstr "GPS'in bildirdiği ortalama deniz seviyesinden yükseklik. Dokunmak irtifa panelini açar. Simülasyonda bu panel bu irtifayı değiştirebilir."
 
 msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Hold Enter, or press it twice without moving, to choose a different InfoBox for that position."
-msgstr ""
+msgstr "Enter seçili InfoBox'ı alır, imleç tuşları onu taşır, Enter yeniden bırakır. Enter'a basılı tutun veya hareket etmeden iki kez basın; o konum için başka bir InfoBox seçilir."
 
 
 msgid "Point the camera at a task QR code"
@@ -12829,7 +12832,7 @@ msgstr "Kamera kullanılamıyor"
 
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
-msgstr ""
+msgstr "Uçulacak hızı alet hava hızı olarak göster."
 
 msgid "wrong email or password"
 msgstr "yanlış e-posta veya şifre"
@@ -12844,67 +12847,67 @@ msgid "login rejected:"
 msgstr "giriş reddedildi:"
 
 msgid "Deactivate"
-msgstr ""
+msgstr "Devre dışı bırak"
 
 msgid "Deactivate the current plane?"
-msgstr ""
+msgstr "Geçerli uçak devre dışı bırakılsın mı?"
 
 msgid "Enter three to five ASCII letters or digits. Leave the code empty to clear it."
-msgstr ""
+msgstr "Üç ile beş ASCII harf veya rakam girin. Kodu silmek için boş bırakın."
 
 msgid "[DEL]"
-msgstr ""
+msgstr "[SİL]"
 
 msgid "Spoken climb rate"
-msgstr ""
+msgstr "Sesli tırmanış"
 
 msgid "While circling, speak the average climb of the last 30 seconds every 30 seconds: \"one point five\"."
-msgstr ""
+msgstr "Termikte her 30 saniyede bir, son 30 saniyenin ortalama tırmanışını söyler: \"one point five\"."
 
 msgid "Trail fade"
-msgstr ""
+msgstr "İz solması"
 
 msgid "Fades the snail trail with its age, a step every minute, so its most recent part stands out."
-msgstr ""
+msgstr "İzi yaşıyla soldurur, dakikada bir adım, böylece en yeni kısım belirgin olur."
 
 msgid "The whole trail is drawn at full strength."
-msgstr ""
+msgstr "İzin tamamı tam yoğunlukta çizilir."
 
 msgid "In circling mode, the trail fades with its age, so the last circles stand out."
-msgstr ""
+msgstr "Termik modunda iz yaşıyla solar, böylece son daireler belirgin olur."
 
 msgid "Always"
-msgstr ""
+msgstr "Her zaman"
 
 msgid "The trail fades with its age, also in cruise."
-msgstr ""
+msgstr "İz yaşıyla solar, süzülüşte de."
 
 msgid "Seek"
-msgstr ""
+msgstr "Atla"
 
 msgid "Flight min"
-msgstr ""
+msgstr "Uçuş dk"
 
 msgid "Position in the flight to jump to, in minutes since the recording started."
-msgstr ""
+msgstr "Kaydın başlangıcından itibaren dakika olarak atlanacak uçuş konumu."
 
 msgid "Replay is not active."
-msgstr ""
+msgstr "Oynatma etkin değil."
 
 msgid "Could not seek replay."
-msgstr ""
+msgstr "Oynatmada konuma atlanamadı."
 
 msgid "No further circling phase found."
-msgstr ""
+msgstr "Başka bir termik evresi bulunamadı."
 
 msgid "No further cruise phase found."
-msgstr ""
+msgstr "Başka bir süzülüş evresi bulunamadı."
 
 msgid "+10'"
-msgstr ""
+msgstr "+10'"
 
 msgid "Sim"
-msgstr ""
+msgstr "Sim"
 
 #, no-c-format
 msgid "Public"
@@ -12929,37 +12932,51 @@ msgstr "LiveTrack24 hesabınız. Hesap olmadan konum gönderilmez."
 msgid "Who can see your track on LiveTrack24."
 msgstr "LiveTrack24 üzerinde izinizi kim görebilir."
 msgid "Everything OK"
-msgstr ""
+msgstr "Her şey yolunda"
 msgid "Need retrieve"
-msgstr ""
+msgstr "Alım gerekli"
 msgid "HELP needed"
-msgstr ""
+msgstr "YARDIM gerekli"
 msgid "HELP needed, maybe something broken"
-msgstr ""
+msgstr "YARDIM gerekli, belki bir şey kırık"
 msgid "HELP, SERIOUS INJURY"
-msgstr ""
+msgstr "YARDIM, AĞIR YARALANMA"
 msgid "How did the flight end?"
-msgstr ""
+msgstr "Uçuş nasıl bitti?"
 msgid "Ask for the end-of-flight status"
-msgstr ""
+msgstr "Uçuş sonu durumunu sor"
 msgid "After landing, ask how the flight ended and report the answer to LiveTrack24 (as the LiveTracker24 trackers do with their buttons).  When disabled, \"Everything OK\" is reported without asking."
-msgstr ""
+msgstr "İnişten sonra uçuşun nasıl bittiğini sorar ve yanıtı LiveTrack24'e bildirir (LiveTracker24 izleyicilerinin düğmeleri gibi). Kapalıyken sormadan \"Her şey yolunda\" bildirilir."
 #, c-format
 msgid "When XCSoar starts, download the task declared on %s and set it as the active task. The task file stored on this device is kept."
-msgstr ""
+msgstr "XCSoar başlarken %s üzerinde beyan edilen görevi indirir ve etkin görev yapar. Bu cihazda kayıtlı görev dosyası durur."
 
 #, c-format
 msgid "Downloaded the task declared on %s."
-msgstr ""
+msgstr "%s üzerinde beyan edilen görev indirildi."
 
 #, c-format
 msgid "Downloaded task \"%s\" declared on %s."
-msgstr ""
+msgstr "\"%s\" görevi, %s üzerinde beyan edilmiş, indirildi."
 
 msgid "Auto declare"
-msgstr ""
+msgstr "Otomatik beyan"
 
 msgid "When XCSoar starts, declare the active task to each logger once that logger is connected and has a GPS fix. XCSoar waits until a Download Declaration has finished."
-msgstr ""
+msgstr "XCSoar başlarken, bağlı ve GPS sabitlemesi olan her kayıtçıya etkin görevi beyan eder. XCSoar, „Deklarasyonu indir“ bitene kadar bekler."
 msgid "Could not activate the downloaded task."
+msgstr "İndirilen görev etkinleştirilemedi."
+msgid "Free"
+msgstr ""
+msgid "Free (4 TP)"
+msgstr ""
+msgid "Straight line"
+msgstr ""
+msgid "Triangle"
+msgstr ""
+msgid "Quadrilateral"
+msgstr ""
+msgid "Multi-triangle"
+msgstr ""
+msgid "Multi-quadrilateral"
 msgstr ""

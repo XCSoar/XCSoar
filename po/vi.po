@@ -3657,10 +3657,13 @@ msgstr "Xác định cách màn hình được xoay khi quay vòng."
 msgid "Circling zoom"
 msgstr "Phóng to vòng lượn"
 
-msgid ""
-"In a climb the map follows the turn being flown. Zooming by hand holds "
-"until the climb ends. Cruise and final glide show two minutes at minimum "
-"speed."
+msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
+msgstr ""
+
+msgid "Circling zoom change"
+msgstr ""
+
+msgid "How much the flown circle must grow or shrink before the map zoom follows it in a climb."
 msgstr ""
 
 msgid "Map shift reference"
@@ -12661,69 +12664,69 @@ msgstr ""
 #, no-c-format
 msgctxt "Observation"
 msgid "XCSoar"
-msgstr ""
+msgstr "XCSoar"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "Cloud"
-msgstr ""
+msgstr "Cloud"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "SkyLines"
-msgstr ""
+msgstr "SkyLines"
 
 #, c-format
 msgid "%s ago"
-msgstr ""
+msgstr "%s trước"
 
 msgid "At startup, download a newer copy of each file already on this device. The progress bar shows the download."
-msgstr ""
+msgstr "Khi khởi động, tải bản mới hơn của mỗi tệp đã có trên thiết bị này. Thanh tiến trình cho thấy việc tải."
 
 msgid "Data files have been updated"
-msgstr ""
+msgstr "Tệp dữ liệu đã được cập nhật"
 
 msgid "No current contest entry."
-msgstr ""
+msgstr "Không có bài đăng ký thi đấu hiện tại."
 
 
 msgid "Sign-in was denied."
-msgstr ""
+msgstr "Đăng nhập bị từ chối."
 
 msgid "Unfinished flight detected. Restore flight settings?"
-msgstr ""
+msgstr "Phát hiện chuyến bay chưa kết thúc. Khôi phục cài đặt chuyến bay?"
 
 msgid "Sharing is not available."
-msgstr ""
+msgstr "Không chia sẻ được."
 
 #, no-c-format
 msgctxt "Button"
 msgid "Share"
-msgstr ""
+msgstr "Chia sẻ"
 
 msgid "Source"
-msgstr ""
+msgstr "Nguồn"
 
 msgid "Starts"
-msgstr ""
+msgstr "Bắt đầu"
 
 msgid "undefined"
-msgstr ""
+msgstr "không xác định"
 
 msgid "Ends"
-msgstr ""
+msgstr "Kết thúc"
 
 msgid "active"
-msgstr ""
+msgstr "đang hoạt động"
 
 msgid "inactive"
-msgstr ""
+msgstr "không hoạt động"
 
 msgid ", dismissed"
-msgstr ""
+msgstr ", đã xác nhận"
 
 msgid ", enabled"
-msgstr ""
+msgstr ", đang bật"
 
 #, c-format
 msgid "Do you want to upload this flight to %s?"
@@ -12735,7 +12738,7 @@ msgstr "Na %s se mogu prenijeti samo .igc tệp."
 
 #, c-format
 msgid "Sign in from Services, %s."
-msgstr ""
+msgstr "Đăng nhập từ Dịch vụ, %s."
 
 #, c-format
 msgid "Asks whether to upload flight to %s, after flight is downloaded from external logger."
@@ -12743,10 +12746,10 @@ msgstr "Hỏi có nên tải lên chuyến bay đến %s sau khi tải xuống t
 
 #, no-c-format
 msgid "Altitude above mean sea level reported by the GPS. Tap to open the altitude panel. In simulation mode that panel can change this altitude."
-msgstr ""
+msgstr "Độ cao so với mực nước biển trung bình do GPS báo. Chạm để mở bảng độ cao. Trong mô phỏng, bảng đó có thể đổi độ cao này."
 
 msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Hold Enter, or press it twice without moving, to choose a different InfoBox for that position."
-msgstr ""
+msgstr "Enter lấy InfoBox đã chọn, phím mũi tên di chuyển, Enter lần nữa đặt xuống. Giữ Enter, hoặc nhấn hai lần mà không di chuyển, để chọn InfoBox khác cho vị trí đó."
 
 
 msgid "Point the camera at a task QR code"
@@ -12769,7 +12772,7 @@ msgstr "Không thể dùng máy ảnh"
 
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
-msgstr ""
+msgstr "Hiện tốc độ cần bay dưới dạng tốc độ khí chỉ thị."
 
 msgid "wrong email or password"
 msgstr "email hoặc mật khẩu sai"
@@ -12784,67 +12787,67 @@ msgid "login rejected:"
 msgstr "đăng nhập bị từ chối:"
 
 msgid "Deactivate"
-msgstr ""
+msgstr "Tắt"
 
 msgid "Deactivate the current plane?"
-msgstr ""
+msgstr "Tắt tàu lượn hiện tại?"
 
 msgid "Enter three to five ASCII letters or digits. Leave the code empty to clear it."
-msgstr ""
+msgstr "Nhập ba đến năm chữ hoặc chữ số ASCII. Để trống để xóa mã."
 
 msgid "[DEL]"
-msgstr ""
+msgstr "[XÓA]"
 
 msgid "Spoken climb rate"
-msgstr ""
+msgstr "Tốc độ lên được đọc"
 
 msgid "While circling, speak the average climb of the last 30 seconds every 30 seconds: \"one point five\"."
-msgstr ""
+msgstr "Khi lượn vòng, cứ 30 giây đọc độ lên trung bình của 30 giây vừa qua: \"one point five\"."
 
 msgid "Trail fade"
-msgstr ""
+msgstr "Vệt mờ dần"
 
 msgid "Fades the snail trail with its age, a step every minute, so its most recent part stands out."
-msgstr ""
+msgstr "Vệt bay mờ theo thời gian, mỗi phút một bậc, để phần mới nhất nổi bật."
 
 msgid "The whole trail is drawn at full strength."
-msgstr ""
+msgstr "Cả vệt được vẽ ở độ đậm đầy đủ."
 
 msgid "In circling mode, the trail fades with its age, so the last circles stand out."
-msgstr ""
+msgstr "Khi lượn vòng, vệt mờ theo thời gian để các vòng cuối nổi bật."
 
 msgid "Always"
-msgstr ""
+msgstr "Luôn"
 
 msgid "The trail fades with its age, also in cruise."
-msgstr ""
+msgstr "Vệt cũng mờ theo thời gian khi bay thẳng."
 
 msgid "Seek"
-msgstr ""
+msgstr "Nhảy tới"
 
 msgid "Flight min"
-msgstr ""
+msgstr "Phút bay"
 
 msgid "Position in the flight to jump to, in minutes since the recording started."
-msgstr ""
+msgstr "Vị trí trong chuyến bay để nhảy tới, tính bằng phút từ lúc bắt đầu ghi."
 
 msgid "Replay is not active."
-msgstr ""
+msgstr "Phát lại chưa bật."
 
 msgid "Could not seek replay."
-msgstr ""
+msgstr "Không nhảy được tới vị trí trong phát lại."
 
 msgid "No further circling phase found."
-msgstr ""
+msgstr "Không thấy pha lượn vòng tiếp theo."
 
 msgid "No further cruise phase found."
-msgstr ""
+msgstr "Không thấy pha bay thẳng tiếp theo."
 
 msgid "+10'"
-msgstr ""
+msgstr "+10'"
 
 msgid "Sim"
-msgstr ""
+msgstr "Mô ph."
 
 #, no-c-format
 msgid "Public"
@@ -12869,37 +12872,51 @@ msgstr "Tài khoản LiveTrack24 của bạn. Không có tài khoản thì khôn
 msgid "Who can see your track on LiveTrack24."
 msgstr "Ai xem được đường bay của bạn trên LiveTrack24."
 msgid "Everything OK"
-msgstr ""
+msgstr "Mọi thứ ổn"
 msgid "Need retrieve"
-msgstr ""
+msgstr "Cần đón"
 msgid "HELP needed"
-msgstr ""
+msgstr "CẦN GIÚP"
 msgid "HELP needed, maybe something broken"
-msgstr ""
+msgstr "CẦN GIÚP, có thể có chỗ hỏng"
 msgid "HELP, SERIOUS INJURY"
-msgstr ""
+msgstr "GIÚP, CHẤN THƯƠNG NẶNG"
 msgid "How did the flight end?"
-msgstr ""
+msgstr "Chuyến bay kết thúc thế nào?"
 msgid "Ask for the end-of-flight status"
-msgstr ""
+msgstr "Hỏi trạng thái khi kết thúc chuyến bay"
 msgid "After landing, ask how the flight ended and report the answer to LiveTrack24 (as the LiveTracker24 trackers do with their buttons).  When disabled, \"Everything OK\" is reported without asking."
-msgstr ""
+msgstr "Sau khi hạ cánh, hỏi chuyến bay kết thúc thế nào và gửi câu trả lời cho LiveTrack24 (như các nút trên bộ theo dõi LiveTracker24). Khi tắt, gửi \"Mọi thứ ổn\" mà không hỏi."
 #, c-format
 msgid "When XCSoar starts, download the task declared on %s and set it as the active task. The task file stored on this device is kept."
-msgstr ""
+msgstr "Khi XCSoar khởi động, tải bài thi đã khai trên %s và đặt làm bài thi đang dùng. Tệp bài thi lưu trên thiết bị này được giữ."
 
 #, c-format
 msgid "Downloaded the task declared on %s."
-msgstr ""
+msgstr "Đã tải bài thi khai trên %s."
 
 #, c-format
 msgid "Downloaded task \"%s\" declared on %s."
-msgstr ""
+msgstr "Đã tải bài thi \"%s\" khai trên %s."
 
 msgid "Auto declare"
-msgstr ""
+msgstr "Khai tự động"
 
 msgid "When XCSoar starts, declare the active task to each logger once that logger is connected and has a GPS fix. XCSoar waits until a Download Declaration has finished."
-msgstr ""
+msgstr "Khi XCSoar khởi động, khai bài thi đang dùng cho mỗi máy ghi ngay khi máy đó kết nối và có vị trí GPS. XCSoar chờ đến khi „Tải xuống tờ khai“ xong."
 msgid "Could not activate the downloaded task."
+msgstr "Không kích hoạt được bài thi đã tải."
+msgid "Free"
+msgstr ""
+msgid "Free (4 TP)"
+msgstr ""
+msgid "Straight line"
+msgstr ""
+msgid "Triangle"
+msgstr ""
+msgid "Quadrilateral"
+msgstr ""
+msgid "Multi-triangle"
+msgstr ""
+msgid "Multi-quadrilateral"
 msgstr ""

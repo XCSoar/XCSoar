@@ -32,13 +32,12 @@ WeGlideReady()
 {
   const auto &settings = CommonInterface::GetComputerSettings().weglide;
   if (settings.enabled &&
-      (settings.IsConfigured() || WeGlideAccountConnected()))
+      WeGlide::HasLogin(WeGlide::LoadAccountToken()))
     return true;
 
   ShowConfigPanel("WeGlide", CreateWeGlideConfigPanel);
   const auto &again = CommonInterface::GetComputerSettings().weglide;
-  return again.enabled &&
-    (again.IsConfigured() || WeGlideAccountConnected());
+  return again.enabled && WeGlide::HasLogin(WeGlide::LoadAccountToken());
 }
 
 class WeGlideActionsPanel final : public RowFormWidget {
@@ -70,19 +69,16 @@ DownloadDeclaredAuthorised(const ComputerSettings &settings,
                            ProgressListener &progress)
 {
   refresh = co_await WeGlide::RefreshAccount(*Net::curl, account);
-  if (WeGlide::RequestUserId(settings.weglide.pilot_id,
-                             account.user_id) == 0)
+  if (account.user_id == 0)
     co_await WeGlide::EnsureUserId(*Net::curl, account);
 
-  const auto user_id =
-    WeGlide::RequestUserId(settings.weglide.pilot_id, account.user_id);
-  if (user_id == 0)
+  if (account.user_id == 0)
     throw std::runtime_error{_("Failed")};
 
   auto task = WeGlide::DownloadDeclaredTask(*Net::curl, settings.weglide,
                                             settings.task, waypoints,
                                             progress, account.access_token,
-                                            user_id);
+                                            account.user_id);
   co_return co_await task;
 }
 
@@ -91,9 +87,7 @@ WeGlideActionsPanel::OnDownloadClicked() noexcept
 try {
   const auto &settings = CommonInterface::GetComputerSettings();
   WeGlide::AccountToken account = WeGlide::LoadAccountToken();
-  if (WeGlide::RequestUserId(settings.weglide.pilot_id,
-                             account.user_id) == 0 &&
-      !account.HasAccessToken()) {
+  if (!WeGlide::HasLogin(account)) {
     ShowConfigPanel("WeGlide", CreateWeGlideConfigPanel);
     return;
   }

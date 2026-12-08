@@ -6,6 +6,7 @@
 #include "Geo/GeoPoint.hpp"
 #include "time/BrokenDateTime.hpp"
 #include "TestUtil.hpp"
+#include "co/Task.hxx"
 
 #include <algorithm>
 #include <array>
@@ -13,7 +14,10 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <functional>
 #include <span>
+#include <stdexcept>
+#include <string>
 #include <vector>
 
 #include <string.h>
@@ -167,18 +171,66 @@ Contains(const std::string &haystack, const char *needle) noexcept
   return haystack.find(needle) != std::string::npos;
 }
 
+/**
+ * A fake for the network seam of OPERA::OpenCompositeWith(): records
+ * every URL it is asked to open and fails the ones whose host is in
+ * `failing`.  Never suspends, so the whole chain runs synchronously.
+ */
+struct FakeBucket {
+  std::vector<std::string> &attempted;
+  const std::vector<std::string> &failing;
+
+  Co::Task<void> operator()(const std::string &url) const {
+    attempted.push_back(url);
+    for (const auto &host : failing)
+      if (Contains(url, host.c_str()))
+        throw std::runtime_error("no answer from " + host);
+    co_return;
+  }
+};
+
+/**
+ * Drive a lazy task to completion and capture its exception, if any.
+ * An EagerTask starts at creation, and because the fake opener never
+ * suspends, the whole chain finishes before this returns.
+ */
+static Co::EagerTask<void>
+CaptureOutcome(Co::Task<void> task, std::exception_ptr &error)
+{
+  try {
+    co_await task;
+  } catch (...) {
+    error = std::current_exception();
+  }
+}
+
+static std::exception_ptr
+RunToCompletion(Co::Task<void> task)
+{
+  std::exception_ptr error;
+  CaptureOutcome(std::move(task), error);
+  return error;
+}
+
 int main()
 {
-  plan_tests(83);
+  plan_tests(101);
 
   /* 12:07:30 minus the seven minute dissemination margin is 12:00:30,
      which rounds down to the 12:00 composite */
   const BrokenDateTime noon{BrokenDate{2026, 8, 28}, BrokenTime{12, 7, 30}};
   const auto url = OPERA::MakeCompositeURL(noon);
 
-  ok1(Contains(url, "https://s3.waw3-1.cloudferro.com/openradar-24h/"));
+  /* bucket 0 is the primary endpoint of the migrated ORD service,
+     bucket 1 its backup */
+  ok1(Contains(url, "https://s3.r1.cloud.eumetsat.int/openradar-24h/"));
   ok1(Contains(url, "/2026/08/28/OPERA/COMP/"));
   ok1(Contains(url, "OPERA@20260828T1200@0@DBZH.tiff"));
+
+  const auto backup = OPERA::MakeCompositeURL(noon, 1);
+  ok1(Contains(backup,
+               "object-store.os-api.cci1.ecmwf.int/openradar-24h-backup/"));
+  ok1(Contains(backup, "OPERA@20260828T1200@0@DBZH.tiff"));
 
   /* the margin may cross midnight, and then the date has to follow */
   const BrokenDateTime after_midnight{BrokenDate{2026, 8, 28},
@@ -187,8 +239,10 @@ int main()
   ok1(Contains(wrapped, "/2026/08/27/OPERA/COMP/"));
   ok1(Contains(wrapped, "OPERA@20260827T2355@0@DBZH.tiff"));
 
-  /* without a clock we must not guess */
+  /* without a clock we must not guess, and neither may a bucket
+     outside the list */
   ok1(OPERA::MakeCompositeURL(BrokenDateTime::Invalid()).empty());
+  ok1(OPERA::MakeCompositeURL(noon, OPERA::BUCKET_URLS.size()).empty());
 
   /* CompositeTime() must name the very frame the URL points at, or
      the age of the picture on the map would be computed against the
@@ -475,6 +529,72 @@ int main()
   ok1(OPERA::CoveringSourceTiles(index.levels[0], far_away).empty());
   ok1(OPERA::CoveringSourceTiles(index.levels[0],
                                  GeoBounds::Invalid()).empty());
+
+  /* --- the bucket fallback policy -------------------------------- */
+
+  const std::string primary_url = OPERA::MakeCompositeURL(noon, 0);
+  const std::string backup_url = OPERA::MakeCompositeURL(noon, 1);
+
+  /* the primary endpoint is down: the backup is tried next, in
+     order, and its answer is the result */
+  std::vector<std::string> attempted;
+  const std::vector<std::string> primary_down{"s3.r1.cloud.eumetsat.int"};
+  const FakeBucket primary_fails{attempted, primary_down};
+  auto error = RunToCompletion(OPERA::OpenCompositeWith(noon, "",
+                                                         primary_fails));
+  ok1(!error);
+  ok1(attempted.size() == 2);
+  ok1(attempted[0] == primary_url);
+  ok1(attempted[1] == backup_url);
+
+  /* a frame already held -- from whichever bucket served it -- is
+     reused, even when both endpoints would fail if asked */
+  attempted.clear();
+  const std::vector<std::string> all_down{"cloud.eumetsat.int",
+                                          "ecmwf.int"};
+  const FakeBucket nothing_answers{attempted, all_down};
+  error = RunToCompletion(OPERA::OpenCompositeWith(noon, backup_url,
+                                                    nothing_answers));
+  ok1(!error);
+  ok1(attempted.empty());
+
+  error = RunToCompletion(OPERA::OpenCompositeWith(noon, primary_url,
+                                                    nothing_answers));
+  ok1(!error);
+  ok1(attempted.empty());
+
+  /* but a frame from a different time is not: it must be fetched
+     again */
+  error = RunToCompletion(OPERA::OpenCompositeWith(noon,
+                                                    OPERA::MakeCompositeURL(after_midnight),
+                                                    nothing_answers));
+  ok1(error != nullptr);
+  ok1(attempted.size() == 2);
+
+  /* when every endpoint fails, the last one's error is the one
+     reported */
+  attempted.clear();
+  error = RunToCompletion(OPERA::OpenCompositeWith(noon, "",
+                                                    nothing_answers));
+  bool backup_error = false;
+  if (error) {
+    try {
+      std::rethrow_exception(error);
+    } catch (const std::exception &e) {
+      backup_error = Contains(e.what(), "ecmwf.int");
+    }
+  }
+  ok1(error != nullptr);
+  ok1(attempted.size() == 2);
+  ok1(backup_error);
+
+  /* without a clock there is nothing to ask for, and no bucket is
+     contacted */
+  attempted.clear();
+  error = RunToCompletion(OPERA::OpenCompositeWith(BrokenDateTime::Invalid(),
+                                                    "", nothing_answers));
+  ok1(error != nullptr);
+  ok1(attempted.empty());
 
   return exit_status();
 }

@@ -3705,10 +3705,13 @@ msgstr ""
 msgid "Circling zoom"
 msgstr "Zoom thermieken"
 
-msgid ""
-"In a climb the map follows the turn being flown. Zooming by hand holds "
-"until the climb ends. Cruise and final glide show two minutes at minimum "
-"speed."
+msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
+msgstr ""
+
+msgid "Circling zoom change"
+msgstr ""
+
+msgid "How much the flown circle must grow or shrink before the map zoom follows it in a climb."
 msgstr ""
 
 msgid "Map shift reference"
@@ -5945,7 +5948,7 @@ msgstr ""
 
 #, no-c-format
 msgid "Airspeed IAS"
-msgstr "Aangewezen vliegsnelheid (IAS)"
+msgstr "Aangegeven luchtsnelheid (IAS)"
 
 #, no-c-format
 msgid "V IAS"
@@ -12837,69 +12840,69 @@ msgstr ""
 #, no-c-format
 msgctxt "Observation"
 msgid "XCSoar"
-msgstr ""
+msgstr "XCSoar"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "Cloud"
-msgstr ""
+msgstr "Cloud"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "SkyLines"
-msgstr ""
+msgstr "SkyLines"
 
 #, c-format
 msgid "%s ago"
-msgstr ""
+msgstr "%s geleden"
 
 msgid "At startup, download a newer copy of each file already on this device. The progress bar shows the download."
-msgstr ""
+msgstr "Bij het starten wordt een nieuwere kopie gedownload van elk bestand dat al op dit apparaat staat. De voortgangsbalk toont de download."
 
 msgid "Data files have been updated"
-msgstr ""
+msgstr "Gegevensbestanden zijn bijgewerkt"
 
 msgid "No current contest entry."
-msgstr ""
+msgstr "Geen huidige wedstrijddeelneming."
 
 
 msgid "Sign-in was denied."
-msgstr ""
+msgstr "Aanmelden geweigerd."
 
 msgid "Unfinished flight detected. Restore flight settings?"
-msgstr ""
+msgstr "Onvoltooide vlucht gevonden. Vluchtinstellingen herstellen?"
 
 msgid "Sharing is not available."
-msgstr ""
+msgstr "Delen is niet beschikbaar."
 
 #, no-c-format
 msgctxt "Button"
 msgid "Share"
-msgstr ""
+msgstr "Delen"
 
 msgid "Source"
-msgstr ""
+msgstr "Bron"
 
 msgid "Starts"
-msgstr ""
+msgstr "Begin"
 
 msgid "undefined"
-msgstr ""
+msgstr "ongedefinieerd"
 
 msgid "Ends"
-msgstr ""
+msgstr "Einde"
 
 msgid "active"
-msgstr ""
+msgstr "actief"
 
 msgid "inactive"
-msgstr ""
+msgstr "inactief"
 
 msgid ", dismissed"
-msgstr ""
+msgstr ", bevestigd"
 
 msgid ", enabled"
-msgstr ""
+msgstr ", ingeschakeld"
 
 #, c-format
 msgid "Do you want to upload this flight to %s?"
@@ -12911,7 +12914,7 @@ msgstr "Alleen .igc-bestanden kunnen naar %s worden geüpload."
 
 #, c-format
 msgid "Sign in from Services, %s."
-msgstr ""
+msgstr "Meld je aan via Diensten, %s."
 
 #, c-format
 msgid "Asks whether to upload flight to %s, after flight is downloaded from external logger."
@@ -12919,10 +12922,10 @@ msgstr "Vraagt of je een vliegprofiel wilt uploaden naar %s, nadat het vliegprof
 
 #, no-c-format
 msgid "Altitude above mean sea level reported by the GPS. Tap to open the altitude panel. In simulation mode that panel can change this altitude."
-msgstr ""
+msgstr "Hoogte boven gemiddeld zeeniveau volgens de GPS. Tikken opent het hoogtepaneel. In de simulator kan dat paneel deze hoogte wijzigen."
 
 msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Hold Enter, or press it twice without moving, to choose a different InfoBox for that position."
-msgstr ""
+msgstr "Enter pakt de gekozen InfoBox, de cursortoetsen verplaatsen hem en nogmaals Enter zet hem neer. Houd Enter ingedrukt, of druk twee keer zonder te bewegen, om een andere InfoBox voor die positie te kiezen."
 
 
 msgid "Point the camera at a task QR code"
@@ -12945,7 +12948,7 @@ msgstr "Camera niet bruikbaar"
 
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
-msgstr ""
+msgstr "Toon de te vliegen snelheid als aangewezen luchtsnelheid."
 
 msgid "wrong email or password"
 msgstr "verkeerd e-mailadres of wachtwoord"
@@ -12960,67 +12963,67 @@ msgid "login rejected:"
 msgstr "aanmelding geweigerd:"
 
 msgid "Deactivate"
-msgstr ""
+msgstr "Deactiveren"
 
 msgid "Deactivate the current plane?"
-msgstr ""
+msgstr "Huidig zweefvliegtuig deactiveren?"
 
 msgid "Enter three to five ASCII letters or digits. Leave the code empty to clear it."
-msgstr ""
+msgstr "Voer drie tot vijf ASCII-letters of cijfers in. Laat de code leeg om hem te wissen."
 
 msgid "[DEL]"
-msgstr ""
+msgstr "[WIS]"
 
 msgid "Spoken climb rate"
-msgstr ""
+msgstr "Gesproken stijgsnelheid"
 
 msgid "While circling, speak the average climb of the last 30 seconds every 30 seconds: \"one point five\"."
-msgstr ""
+msgstr "Tijdens het thermieken wordt elke 30 seconden de gemiddelde stijging van de laatste 30 seconden uitgesproken: \"one point five\"."
 
 msgid "Trail fade"
-msgstr ""
+msgstr "Spoor vervagen"
 
 msgid "Fades the snail trail with its age, a step every minute, so its most recent part stands out."
-msgstr ""
+msgstr "Laat het spoor vervagen met de leeftijd, een stap per minuut, zodat het jongste deel opvalt."
 
 msgid "The whole trail is drawn at full strength."
-msgstr ""
+msgstr "Het hele spoor wordt op volle sterkte getekend."
 
 msgid "In circling mode, the trail fades with its age, so the last circles stand out."
-msgstr ""
+msgstr "Tijdens het thermieken vervaagt het spoor met de leeftijd, zodat de laatste cirkels opvallen."
 
 msgid "Always"
-msgstr ""
+msgstr "Altijd"
 
 msgid "The trail fades with its age, also in cruise."
-msgstr ""
+msgstr "Het spoor vervaagt met de leeftijd, ook tijdens het steken."
 
 msgid "Seek"
-msgstr ""
+msgstr "Spring naar"
 
 msgid "Flight min"
-msgstr ""
+msgstr "Vlucht min"
 
 msgid "Position in the flight to jump to, in minutes since the recording started."
-msgstr ""
+msgstr "Positie in de vlucht om naartoe te springen, in minuten sinds het begin van de opname."
 
 msgid "Replay is not active."
-msgstr ""
+msgstr "Afspelen is niet actief."
 
 msgid "Could not seek replay."
-msgstr ""
+msgstr "Kon niet naar die positie in het afspelen springen."
 
 msgid "No further circling phase found."
-msgstr ""
+msgstr "Geen verdere thermiekfase gevonden."
 
 msgid "No further cruise phase found."
-msgstr ""
+msgstr "Geen verdere steekfase gevonden."
 
 msgid "+10'"
-msgstr ""
+msgstr "+10'"
 
 msgid "Sim"
-msgstr ""
+msgstr "Sim"
 
 #, no-c-format
 msgid "Public"
@@ -13045,37 +13048,51 @@ msgstr "Je LiveTrack24-account. Zonder account wordt geen positie verzonden."
 msgid "Who can see your track on LiveTrack24."
 msgstr "Wie je spoor op LiveTrack24 kan zien."
 msgid "Everything OK"
-msgstr ""
+msgstr "Alles in orde"
 msgid "Need retrieve"
-msgstr ""
+msgstr "Ophaling nodig"
 msgid "HELP needed"
-msgstr ""
+msgstr "HULP nodig"
 msgid "HELP needed, maybe something broken"
-msgstr ""
+msgstr "HULP nodig, misschien iets kapot"
 msgid "HELP, SERIOUS INJURY"
-msgstr ""
+msgstr "HULP, ERNSTIG LETSEL"
 msgid "How did the flight end?"
-msgstr ""
+msgstr "Hoe eindigde de vlucht?"
 msgid "Ask for the end-of-flight status"
-msgstr ""
+msgstr "Vraag om de status aan het einde van de vlucht"
 msgid "After landing, ask how the flight ended and report the answer to LiveTrack24 (as the LiveTracker24 trackers do with their buttons).  When disabled, \"Everything OK\" is reported without asking."
-msgstr ""
+msgstr "Vraagt na de landing hoe de vlucht eindigde en meldt het antwoord aan LiveTrack24 (zoals de knoppen van de LiveTracker24-trackers). Uitgeschakeld wordt \"Alles in orde\" gemeld zonder te vragen."
 #, c-format
 msgid "When XCSoar starts, download the task declared on %s and set it as the active task. The task file stored on this device is kept."
-msgstr ""
+msgstr "Bij het starten van XCSoar wordt de op %s gedeclareerde opdracht gedownload en als actieve opdracht gezet. Het opdrachtbestand op dit apparaat blijft bewaard."
 
 #, c-format
 msgid "Downloaded the task declared on %s."
-msgstr ""
+msgstr "De op %s gedeclareerde opdracht is gedownload."
 
 #, c-format
 msgid "Downloaded task \"%s\" declared on %s."
-msgstr ""
+msgstr "Opdracht \"%s\", gedeclareerd op %s, is gedownload."
 
 msgid "Auto declare"
-msgstr ""
+msgstr "Automatisch declareren"
 
 msgid "When XCSoar starts, declare the active task to each logger once that logger is connected and has a GPS fix. XCSoar waits until a Download Declaration has finished."
-msgstr ""
+msgstr "Bij het starten van XCSoar wordt de actieve opdracht aan elke logger gedeclareerd zodra die verbonden is en een GPS-fix heeft. XCSoar wacht tot „Download declaratie“ klaar is."
 msgid "Could not activate the downloaded task."
+msgstr "De gedownloade opdracht kon niet worden geactiveerd."
+msgid "Free"
+msgstr ""
+msgid "Free (4 TP)"
+msgstr ""
+msgid "Straight line"
+msgstr ""
+msgid "Triangle"
+msgstr ""
+msgid "Quadrilateral"
+msgstr ""
+msgid "Multi-triangle"
+msgstr ""
+msgid "Multi-quadrilateral"
 msgstr ""

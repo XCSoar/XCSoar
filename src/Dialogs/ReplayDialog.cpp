@@ -2,23 +2,25 @@
 // Copyright The XCSoar Project
 
 #include "ReplayDialog.hpp"
+
+#include "BackendComponents.hpp"
+#include "Components.hpp"
 #include "Dialogs/DataManagement/ExportFlightsPanel.hpp"
 #include "Dialogs/Error.hpp"
 #include "Dialogs/JobDialog.hpp"
 #include "Dialogs/Message.hpp"
 #include "Dialogs/WidgetDialog.hpp"
-#include "Widget/RowFormWidget.hpp"
-#include "UIGlobals.hpp"
-#include "Interface.hpp"
-
-#include "BackendComponents.hpp"
-#include "Components.hpp"
-#include "Replay/Replay.hpp"
-#include "NMEA/CirclingInfo.hpp"
 #include "Form/DataField/Base.hpp"
-#include "Language/Language.hpp"
-#include "Repository/FileType.hpp"
 #include "Form/DataField/File.hpp"
+#include "Interface.hpp"
+#include "Language/Language.hpp"
+#include "NMEA/CirclingInfo.hpp"
+#include "Renderer/SymbolButtonRenderer.hpp"
+#include "Replay/Replay.hpp"
+#include "Repository/FileType.hpp"
+#include "UIGlobals.hpp"
+#include "Widget/RowFormWidget.hpp"
+#include "ui/event/PeriodicTimer.hpp"
 
 class ReplayControlWidget final
   : public RowFormWidget
@@ -30,22 +32,17 @@ class ReplayControlWidget final
   };
 
   Replay &replay;
+  Button *play_stop_button = nullptr;
   Button *seek_buttons[4]{};
-
-  void UpdateSeekButtons() noexcept {
-    const bool active = replay.IsActive();
-    for (auto *button : seek_buttons)
-      if (button != nullptr)
-        button->SetEnabled(active);
-  }
+  bool showing_stop = false;
 
 public:
   ReplayControlWidget(Replay &_replay, const DialogLook &look) noexcept
     :RowFormWidget(look), replay(_replay) {}
 
   void CreateButtons(WidgetDialog &dialog) noexcept {
-    dialog.AddButton(_("Start"), [this](){ OnStartClicked(); });
-    dialog.AddButton(_("Stop"), [this](){ OnStopClicked(); });
+    play_stop_button = dialog.AddSymbolButton(
+      SymbolRenderer::Icon::PLAY, [this]() { OnPlayStopClicked(); });
     seek_buttons[0] =
       dialog.AddButton(_("+10'"), [this](){ OnSkipClicked(); });
     seek_buttons[1] =
@@ -54,12 +51,27 @@ public:
         _("Circling"), [this](){ OnSeekNextCirclingClicked(); });
     seek_buttons[3] =
       dialog.AddButton(_("Cruise"), [this](){ OnSeekNextCruiseClicked(); });
-    UpdateSeekButtons();
+    UpdateButtons();
+  }
+
+  void UpdateButtons() noexcept
+  {
+    const bool active = replay.IsActive();
+    if (showing_stop != active) {
+      showing_stop = active;
+      auto &renderer =
+        static_cast<SymbolButtonRenderer &>(play_stop_button->GetRenderer());
+      renderer.SetIcon(active ? SymbolRenderer::Icon::STOP
+                              : SymbolRenderer::Icon::PLAY);
+      play_stop_button->Invalidate();
+    }
+
+    for (auto *button : seek_buttons)
+      button->SetEnabled(active);
   }
 
 private:
-  void OnStopClicked() noexcept;
-  void OnStartClicked() noexcept;
+  void OnPlayStopClicked() noexcept;
   void OnSkipClicked() noexcept;
   void OnSeekClicked() noexcept;
   void OnSeekNextCirclingClicked() noexcept;
@@ -103,24 +115,20 @@ ReplayControlWidget::Prepare([[maybe_unused]] ContainerWindow &parent,
 }
 
 inline void
-ReplayControlWidget::OnStopClicked() noexcept
+ReplayControlWidget::OnPlayStopClicked() noexcept
 {
-  replay.Stop();
-  UpdateSeekButtons();
-}
-
-inline void
-ReplayControlWidget::OnStartClicked() noexcept
-{
-  const Path path = GetValueFile(FILE);
-
-  try {
-    replay.Start(path, CommonInterface::GetSystemSettings().devices[0]);
-  } catch (...) {
-    ShowError(std::current_exception(), _("Replay"));
+  if (showing_stop) {
+    replay.Stop();
+  } else if (!replay.IsActive()) {
+    try {
+      replay.Start(GetValueFile(FILE),
+                   CommonInterface::GetSystemSettings().devices[0]);
+    } catch (...) {
+      ShowError(std::current_exception(), _("Replay"));
+    }
   }
 
-  UpdateSeekButtons();
+  UpdateButtons();
 }
 
 inline void
@@ -255,5 +263,8 @@ ShowReplayDialog(Replay &replay) noexcept
   widget->CreateButtons(dialog);
   dialog.AddButton(_("Close"), mrOK);
 
+  /* Playback can stop at the end of the recording while this is open. */
+  UI::PeriodicTimer update_timer{[widget] { widget->UpdateButtons(); }};
+  update_timer.Schedule(std::chrono::milliseconds{250});
   dialog.ShowModal();
 }

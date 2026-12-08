@@ -8,7 +8,7 @@
 int
 main()
 {
-  plan_tests(12);
+  plan_tests(15);
 
   ok1(PhaseMapScale(0, false) == 0);
   ok1(PhaseMapScale(-1, true) == 0);
@@ -23,22 +23,29 @@ main()
   ok1(equals(PhaseMapScale(20, true), radius_30));
 
   /* 15 degrees at 8.5 m/s.  Four diameters, so the scale equals the
-     radius.  10 km/h of wind is the drift during one turn. */
+     radius.  10 km/h of wind is the drift during half a turn. */
   constexpr double tan_15 = 0.267949192431;
   const double omega = GRAVITY * tan_15 / 8.5;
   const double radius = 8.5 / omega;
   ok1(equals(PhaseMapScale(8.5, true, omega), radius));
   const double wind = 10. / 3.6;
-  const double drift = wind * 6.283185307179586 / omega;
+  const double drift = wind * 3.141592653589793 / omega;
   ok1(equals(PhaseMapScale(8.5, true, omega, wind),
              radius + drift / 8.));
 
-  ok1(!CirclingScaleChanged(100, 0));
-  ok1(CirclingScaleChanged(0, 100));
-  ok1(!CirclingScaleChanged(100, 130));
-  ok1(!CirclingScaleChanged(100, 150));
-  ok1(CirclingScaleChanged(100, 200));
-  ok1(CirclingScaleChanged(200, 100));
+  ok1(!CirclingScaleChanged(100, 0, 2.));
+  ok1(CirclingScaleChanged(0, 100, 2.));
+  ok1(!CirclingScaleChanged(100, 130, 2.));
+  ok1(!CirclingScaleChanged(100, 150, 2.));
+  ok1(CirclingScaleChanged(100, 200, 2.));
+  ok1(CirclingScaleChanged(200, 100, 2.));
+
+  /* A lower threshold follows smaller circle changes. */
+  ok1(!CirclingScaleChanged(100, 130, 1.5));
+  ok1(CirclingScaleChanged(100, 150, 1.5));
+
+  /* An unchanged scale is never a change, even at threshold 1.0. */
+  ok1(!CirclingScaleChanged(100, 100, 1.));
 
   return exit_status();
 }

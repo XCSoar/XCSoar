@@ -3694,10 +3694,13 @@ msgstr "回転方法の選択"
 msgid "Circling zoom"
 msgstr "旋回　ズーム"
 
-msgid ""
-"In a climb the map follows the turn being flown. Zooming by hand holds "
-"until the climb ends. Cruise and final glide show two minutes at minimum "
-"speed."
+msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
+msgstr ""
+
+msgid "Circling zoom change"
+msgstr ""
+
+msgid "How much the flown circle must grow or shrink before the map zoom follows it in a climb."
 msgstr ""
 
 msgid "Map shift reference"
@@ -12612,69 +12615,69 @@ msgstr "搭載中の水バラスト、リットル。コメントは翼面荷重
 #, no-c-format
 msgctxt "Observation"
 msgid "XCSoar"
-msgstr ""
+msgstr "XCSoar"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "Cloud"
-msgstr ""
+msgstr "Cloud"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "SkyLines"
-msgstr ""
+msgstr "SkyLines"
 
 #, c-format
 msgid "%s ago"
-msgstr ""
+msgstr "%s前"
 
 msgid "At startup, download a newer copy of each file already on this device. The progress bar shows the download."
-msgstr ""
+msgstr "起動時に、この機器に既にある各ファイルの新しいコピーをダウンロードします。進行状況バーがダウンロードを示します。"
 
 msgid "Data files have been updated"
-msgstr ""
+msgstr "データファイルを更新しました"
 
 msgid "No current contest entry."
-msgstr ""
+msgstr "現在の競技エントリーはありません。"
 
 
 msgid "Sign-in was denied."
-msgstr ""
+msgstr "サインインが拒否されました。"
 
 msgid "Unfinished flight detected. Restore flight settings?"
-msgstr ""
+msgstr "未完了の飛行が見つかりました。飛行の設定を復元しますか?"
 
 msgid "Sharing is not available."
-msgstr ""
+msgstr "共有は利用できません。"
 
 #, no-c-format
 msgctxt "Button"
 msgid "Share"
-msgstr ""
+msgstr "共有"
 
 msgid "Source"
-msgstr ""
+msgstr "ソース"
 
 msgid "Starts"
-msgstr ""
+msgstr "開始"
 
 msgid "undefined"
-msgstr ""
+msgstr "未定義"
 
 msgid "Ends"
-msgstr ""
+msgstr "終了"
 
 msgid "active"
-msgstr ""
+msgstr "有効"
 
 msgid "inactive"
-msgstr ""
+msgstr "無効"
 
 msgid ", dismissed"
-msgstr ""
+msgstr ", 確認済"
 
 msgid ", enabled"
-msgstr ""
+msgstr ", オン"
 
 #, c-format
 msgid "Do you want to upload this flight to %s?"
@@ -12686,7 +12689,7 @@ msgstr "%s には .igc ファイルのみアップロードできます。"
 
 #, c-format
 msgid "Sign in from Services, %s."
-msgstr ""
+msgstr "サービスからサインインしてください、%s。"
 
 #, c-format
 msgid "Asks whether to upload flight to %s, after flight is downloaded from external logger."
@@ -12694,10 +12697,10 @@ msgstr "フライトを%sにアップロードするかどうかを確認しま�
 
 #, no-c-format
 msgid "Altitude above mean sea level reported by the GPS. Tap to open the altitude panel. In simulation mode that panel can change this altitude."
-msgstr ""
+msgstr "GPSが報告する平均海面上の高度です。タップすると高度パネルが開きます。シミュレーションでは、そのパネルでこの高度を変更できます。"
 
 msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Hold Enter, or press it twice without moving, to choose a different InfoBox for that position."
-msgstr ""
+msgstr "Enterで選んだInfoBoxを取り、カーソルキーで動かし、もう一度Enterで置きます。Enterを押し続けるか、動かさずに二度押すと、その位置の別のInfoBoxを選べます。"
 
 
 msgid "Point the camera at a task QR code"
@@ -12720,7 +12723,7 @@ msgstr "カメラを使用できません"
 
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
-msgstr ""
+msgstr "speed-to-fly（目標対気速度）を指示対気速度として表示します。"
 
 msgid "wrong email or password"
 msgstr "メールアドレスまたはパスワードが間違っています"
@@ -12735,67 +12738,67 @@ msgid "login rejected:"
 msgstr "ログイン拒否:"
 
 msgid "Deactivate"
-msgstr ""
+msgstr "無効にする"
 
 msgid "Deactivate the current plane?"
-msgstr ""
+msgstr "現在の機体を無効にしますか?"
 
 msgid "Enter three to five ASCII letters or digits. Leave the code empty to clear it."
-msgstr ""
+msgstr "ASCIIの英数字を3文字から5文字入力します。空にするとコードを消します。"
 
 msgid "[DEL]"
-msgstr ""
+msgstr "[削除]"
 
 msgid "Spoken climb rate"
-msgstr ""
+msgstr "読み上げ上昇率"
 
 msgid "While circling, speak the average climb of the last 30 seconds every 30 seconds: \"one point five\"."
-msgstr ""
+msgstr "旋回中、30秒ごとに直前30秒の平均上昇を読み上げます: \"one point five\"。"
 
 msgid "Trail fade"
-msgstr ""
+msgstr "航跡のフェード"
 
 msgid "Fades the snail trail with its age, a step every minute, so its most recent part stands out."
-msgstr ""
+msgstr "航跡を経過時間で薄くします。1分ごとに一段、最新の部分が目立ちます。"
 
 msgid "The whole trail is drawn at full strength."
-msgstr ""
+msgstr "航跡全体を最大の濃さで描きます。"
 
 msgid "In circling mode, the trail fades with its age, so the last circles stand out."
-msgstr ""
+msgstr "旋回モードでは航跡が経過時間で薄くなり、最後の旋回が目立ちます。"
 
 msgid "Always"
-msgstr ""
+msgstr "常に"
 
 msgid "The trail fades with its age, also in cruise."
-msgstr ""
+msgstr "巡航中も、航跡は経過時間で薄くなります。"
 
 msgid "Seek"
-msgstr ""
+msgstr "移動"
 
 msgid "Flight min"
-msgstr ""
+msgstr "飛行分"
 
 msgid "Position in the flight to jump to, in minutes since the recording started."
-msgstr ""
+msgstr "記録開始からの分数で、移動する飛行中の位置です。"
 
 msgid "Replay is not active."
-msgstr ""
+msgstr "再生は有効ではありません。"
 
 msgid "Could not seek replay."
-msgstr ""
+msgstr "再生中の位置へ移動できませんでした。"
 
 msgid "No further circling phase found."
-msgstr ""
+msgstr "次の旋回区間が見つかりません。"
 
 msgid "No further cruise phase found."
-msgstr ""
+msgstr "次の巡航区間が見つかりません。"
 
 msgid "+10'"
-msgstr ""
+msgstr "+10'"
 
 msgid "Sim"
-msgstr ""
+msgstr "模擬"
 
 #, no-c-format
 msgid "Public"
@@ -12820,37 +12823,51 @@ msgstr "LiveTrack24のアカウントです。アカウントがないと位置�
 msgid "Who can see your track on LiveTrack24."
 msgstr "LiveTrack24で航跡を見られる人。"
 msgid "Everything OK"
-msgstr ""
+msgstr "すべて正常"
 msgid "Need retrieve"
-msgstr ""
+msgstr "回収が必要"
 msgid "HELP needed"
-msgstr ""
+msgstr "救助が必要"
 msgid "HELP needed, maybe something broken"
-msgstr ""
+msgstr "救助が必要、何かが壊れているかも"
 msgid "HELP, SERIOUS INJURY"
-msgstr ""
+msgstr "救助、重傷"
 msgid "How did the flight end?"
-msgstr ""
+msgstr "飛行はどのように終わりましたか?"
 msgid "Ask for the end-of-flight status"
-msgstr ""
+msgstr "飛行終了時の状態を尋ねる"
 msgid "After landing, ask how the flight ended and report the answer to LiveTrack24 (as the LiveTracker24 trackers do with their buttons).  When disabled, \"Everything OK\" is reported without asking."
-msgstr ""
+msgstr "着陸後、飛行の終わり方を尋ね、答えをLiveTrack24に送ります（LiveTracker24のボタンと同じです）。無効のときは尋ねずに「すべて正常」を送ります。"
 #, c-format
 msgid "When XCSoar starts, download the task declared on %s and set it as the active task. The task file stored on this device is kept."
-msgstr ""
+msgstr "XCSoarの起動時に、%sで宣言されたタスクをダウンロードし、アクティブなタスクにします。この機器に保存されたタスクファイルは残します。"
 
 #, c-format
 msgid "Downloaded the task declared on %s."
-msgstr ""
+msgstr "%sで宣言されたタスクをダウンロードしました。"
 
 #, c-format
 msgid "Downloaded task \"%s\" declared on %s."
-msgstr ""
+msgstr "タスク「%s」（%sで宣言）をダウンロードしました。"
 
 msgid "Auto declare"
-msgstr ""
+msgstr "自動宣言"
 
 msgid "When XCSoar starts, declare the active task to each logger once that logger is connected and has a GPS fix. XCSoar waits until a Download Declaration has finished."
-msgstr ""
+msgstr "XCSoarの起動時、ロガーが接続されGPSフィックスがあると、そのロガーにアクティブなタスクを宣言します。「宣言をダウンロード」が終わるまで待ちます。"
 msgid "Could not activate the downloaded task."
+msgstr "ダウンロードしたタスクを有効にできませんでした。"
+msgid "Free"
+msgstr ""
+msgid "Free (4 TP)"
+msgstr ""
+msgid "Straight line"
+msgstr ""
+msgid "Triangle"
+msgstr ""
+msgid "Quadrilateral"
+msgstr ""
+msgid "Multi-triangle"
+msgstr ""
+msgid "Multi-quadrilateral"
 msgstr ""

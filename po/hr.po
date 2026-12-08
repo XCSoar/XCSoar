@@ -3676,10 +3676,13 @@ msgstr ""
 msgid "Circling zoom"
 msgstr "Zum kruženja"
 
-msgid ""
-"In a climb the map follows the turn being flown. Zooming by hand holds "
-"until the climb ends. Cruise and final glide show two minutes at minimum "
-"speed."
+msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
+msgstr ""
+
+msgid "Circling zoom change"
+msgstr ""
+
+msgid "How much the flown circle must grow or shrink before the map zoom follows it in a climb."
 msgstr ""
 
 msgid "Map shift reference"
@@ -12716,69 +12719,69 @@ msgstr ""
 #, no-c-format
 msgctxt "Observation"
 msgid "XCSoar"
-msgstr ""
+msgstr "XCSoar"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "Cloud"
-msgstr ""
+msgstr "Cloud"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "SkyLines"
-msgstr ""
+msgstr "SkyLines"
 
 #, c-format
 msgid "%s ago"
-msgstr ""
+msgstr "prije %s"
 
 msgid "At startup, download a newer copy of each file already on this device. The progress bar shows the download."
-msgstr ""
+msgstr "Pri pokretanju preuzima noviju kopiju svake datoteke koja je već na ovom uređaju. Traka napretka prikazuje preuzimanje."
 
 msgid "Data files have been updated"
-msgstr ""
+msgstr "Datoteke podataka su ažurirane"
 
 msgid "No current contest entry."
-msgstr ""
+msgstr "Nema trenutačne prijave na natjecanje."
 
 
 msgid "Sign-in was denied."
-msgstr ""
+msgstr "Prijava je odbijena."
 
 msgid "Unfinished flight detected. Restore flight settings?"
-msgstr ""
+msgstr "Otkriven je nedovršen let. Vratiti postavke leta?"
 
 msgid "Sharing is not available."
-msgstr ""
+msgstr "Dijeljenje nije dostupno."
 
 #, no-c-format
 msgctxt "Button"
 msgid "Share"
-msgstr ""
+msgstr "Dijeli"
 
 msgid "Source"
-msgstr ""
+msgstr "Izvor"
 
 msgid "Starts"
-msgstr ""
+msgstr "Početak"
 
 msgid "undefined"
-msgstr ""
+msgstr "neodređeno"
 
 msgid "Ends"
-msgstr ""
+msgstr "Kraj"
 
 msgid "active"
-msgstr ""
+msgstr "aktivan"
 
 msgid "inactive"
-msgstr ""
+msgstr "neaktivan"
 
 msgid ", dismissed"
-msgstr ""
+msgstr ", potvrđeno"
 
 msgid ", enabled"
-msgstr ""
+msgstr ", uključeno"
 
 #, c-format
 msgid "Do you want to upload this flight to %s?"
@@ -12790,7 +12793,7 @@ msgstr "Na %s se mogu prenijeti samo .igc datoteke."
 
 #, c-format
 msgid "Sign in from Services, %s."
-msgstr ""
+msgstr "Prijavite se u Uslugama, %s."
 
 #, c-format
 msgid "Asks whether to upload flight to %s, after flight is downloaded from external logger."
@@ -12798,10 +12801,10 @@ msgstr "Pita treba li prenijeti let na %s nakon što je let preuzet s vanjskog l
 
 #, no-c-format
 msgid "Altitude above mean sea level reported by the GPS. Tap to open the altitude panel. In simulation mode that panel can change this altitude."
-msgstr ""
+msgstr "Visina iznad srednje razine mora prema GPS-u. Dodir otvara ploču visine. U simulaciji ta ploča može promijeniti ovu visinu."
 
 msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Hold Enter, or press it twice without moving, to choose a different InfoBox for that position."
-msgstr ""
+msgstr "Enter uzima odabrani InfoBox, tipke kursora ga pomiču, a ponovni Enter ga odlaže. Držite Enter ili ga pritisnite dvaput bez pomaka da za to mjesto odaberete drugi InfoBox."
 
 
 msgid "Point the camera at a task QR code"
@@ -12824,7 +12827,7 @@ msgstr "Kamera se ne može koristiti"
 
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
-msgstr ""
+msgstr "Prikaži ciljnu brzinu (speed-to-fly) kao indiciranu brzinu."
 
 msgid "wrong email or password"
 msgstr "pogrešan e-mail ili lozinka"
@@ -12839,67 +12842,67 @@ msgid "login rejected:"
 msgstr "prijava odbijena:"
 
 msgid "Deactivate"
-msgstr ""
+msgstr "Deaktiviraj"
 
 msgid "Deactivate the current plane?"
-msgstr ""
+msgstr "Deaktivirati trenutačnu letjelicu?"
 
 msgid "Enter three to five ASCII letters or digits. Leave the code empty to clear it."
-msgstr ""
+msgstr "Unesite tri do pet ASCII slova ili znamenki. Ostavite kôd praznim da ga obrišete."
 
 msgid "[DEL]"
-msgstr ""
+msgstr "[BRIŠI]"
 
 msgid "Spoken climb rate"
-msgstr ""
+msgstr "Izgovoreno penjanje"
 
 msgid "While circling, speak the average climb of the last 30 seconds every 30 seconds: \"one point five\"."
-msgstr ""
+msgstr "Tijekom kruženja svakih 30 sekundi izgovara prosječno penjanje zadnjih 30 sekundi: \"one point five\"."
 
 msgid "Trail fade"
-msgstr ""
+msgstr "Blijeđenje traga"
 
 msgid "Fades the snail trail with its age, a step every minute, so its most recent part stands out."
-msgstr ""
+msgstr "Trag blijedi sa starošću, jedan korak u minuti, da se najnoviji dio istakne."
 
 msgid "The whole trail is drawn at full strength."
-msgstr ""
+msgstr "Cijeli trag crta se punom jačinom."
 
 msgid "In circling mode, the trail fades with its age, so the last circles stand out."
-msgstr ""
+msgstr "U kruženju trag blijedi sa starošću, da se zadnji krugovi istaknu."
 
 msgid "Always"
-msgstr ""
+msgstr "Uvijek"
 
 msgid "The trail fades with its age, also in cruise."
-msgstr ""
+msgstr "Trag blijedi sa starošću i u preskoku."
 
 msgid "Seek"
-msgstr ""
+msgstr "Skoči"
 
 msgid "Flight min"
-msgstr ""
+msgstr "Min leta"
 
 msgid "Position in the flight to jump to, in minutes since the recording started."
-msgstr ""
+msgstr "Položaj u letu na koji skočiti, u minutama od početka snimanja."
 
 msgid "Replay is not active."
-msgstr ""
+msgstr "Reprodukcija nije aktivna."
 
 msgid "Could not seek replay."
-msgstr ""
+msgstr "U reprodukciji nije bilo moguće skočiti na položaj."
 
 msgid "No further circling phase found."
-msgstr ""
+msgstr "Nije pronađena daljnja faza kruženja."
 
 msgid "No further cruise phase found."
-msgstr ""
+msgstr "Nije pronađena daljnja faza preskoka."
 
 msgid "+10'"
-msgstr ""
+msgstr "+10'"
 
 msgid "Sim"
-msgstr ""
+msgstr "Sim."
 
 #, no-c-format
 msgid "Public"
@@ -12924,37 +12927,51 @@ msgstr "Vaš račun na LiveTrack24. Bez računa se položaj ne šalje."
 msgid "Who can see your track on LiveTrack24."
 msgstr "Tko može vidjeti vaš trag na LiveTrack24."
 msgid "Everything OK"
-msgstr ""
+msgstr "Sve u redu"
 msgid "Need retrieve"
-msgstr ""
+msgstr "Potreban prijevoz"
 msgid "HELP needed"
-msgstr ""
+msgstr "POTREBNA POMOĆ"
 msgid "HELP needed, maybe something broken"
-msgstr ""
+msgstr "POTREBNA POMOĆ, možda je nešto slomljeno"
 msgid "HELP, SERIOUS INJURY"
-msgstr ""
+msgstr "POMOĆ, TEŠKA OZLJEDA"
 msgid "How did the flight end?"
-msgstr ""
+msgstr "Kako je let završio?"
 msgid "Ask for the end-of-flight status"
-msgstr ""
+msgstr "Pitaj za stanje na kraju leta"
 msgid "After landing, ask how the flight ended and report the answer to LiveTrack24 (as the LiveTracker24 trackers do with their buttons).  When disabled, \"Everything OK\" is reported without asking."
-msgstr ""
+msgstr "Nakon slijetanja pita kako je let završio i odgovor šalje na LiveTrack24 (kao tipke uređaja LiveTracker24). Ako je isključeno, bez pitanja šalje \"Sve u redu\"."
 #, c-format
 msgid "When XCSoar starts, download the task declared on %s and set it as the active task. The task file stored on this device is kept."
-msgstr ""
+msgstr "Kad se XCSoar pokrene, preuzima zadatak deklariran na %s i postavlja ga kao aktivni zadatak. Datoteka zadatka na ovom uređaju ostaje."
 
 #, c-format
 msgid "Downloaded the task declared on %s."
-msgstr ""
+msgstr "Zadatak deklariran na %s je preuzet."
 
 #, c-format
 msgid "Downloaded task \"%s\" declared on %s."
-msgstr ""
+msgstr "Zadatak \"%s\", deklariran na %s, je preuzet."
 
 msgid "Auto declare"
-msgstr ""
+msgstr "Deklariraj automatski"
 
 msgid "When XCSoar starts, declare the active task to each logger once that logger is connected and has a GPS fix. XCSoar waits until a Download Declaration has finished."
-msgstr ""
+msgstr "Kad se XCSoar pokrene, deklarira aktivni zadatak svakom loggeru čim je spojen i ima GPS-fiks. XCSoar čeka da završi preuzimanje deklaracije."
 msgid "Could not activate the downloaded task."
+msgstr "Preuzeti zadatak nije bilo moguće aktivirati."
+msgid "Free"
+msgstr ""
+msgid "Free (4 TP)"
+msgstr ""
+msgid "Straight line"
+msgstr ""
+msgid "Triangle"
+msgstr ""
+msgid "Quadrilateral"
+msgstr ""
+msgid "Multi-triangle"
+msgstr ""
+msgid "Multi-quadrilateral"
 msgstr ""

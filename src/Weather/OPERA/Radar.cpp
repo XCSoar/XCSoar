@@ -18,6 +18,7 @@
 
 #include <algorithm>
 #include <bit>
+#include <cassert>
 #include <cstring>
 #include <stdexcept>
 #include <utility>
@@ -328,6 +329,17 @@ OPERA::RadarComposite::Render(unsigned level_index, const GeoBounds &bounds,
   return any;
 }
 
+Co::Task<void>
+OPERA::OpenComposite(RadarComposite &composite, const BrokenDateTime &utc,
+                     CurlGlobal &curl)
+{
+  co_await OpenCompositeWith(utc,
+                             composite.IsOpen() ? composite.GetURL() : "",
+                             [&composite, &curl](const std::string &url) {
+                               return composite.Open(url, curl);
+                             });
+}
+
 Co::Task<AllocatedPath>
 OPERA::DownloadArea(const GeoBounds &bounds, unsigned width, unsigned height,
                     CurlGlobal &curl, ProgressListener &progress)
@@ -338,12 +350,12 @@ OPERA::DownloadArea(const GeoBounds &bounds, unsigned width, unsigned height,
   width = std::clamp(width, 1u, MAX_AREA_PIXELS);
   height = std::clamp(height, 1u, MAX_AREA_PIXELS);
 
-  const auto url = MakeCompositeURL(BrokenDateTime::NowUTC());
-  if (url.empty())
+  const auto now = BrokenDateTime::NowUTC();
+  if (!CompositeTime(now).IsPlausible())
     throw std::runtime_error("The clock is not set");
 
   RadarComposite composite;
-  co_await composite.Open(url, curl);
+  co_await OpenComposite(composite, now, curl);
 
   const auto &index = composite.GetIndex();
   const auto level = SelectLevel(index, TileMetresPerPixel(bounds, width));

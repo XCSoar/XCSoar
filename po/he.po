@@ -3725,10 +3725,13 @@ msgstr "מגדיר איך המסך מזוזה עם הדאון Während סיבו�
 msgid "Circling zoom"
 msgstr "זOOM במהלך סיבוב"
 
-msgid ""
-"In a climb the map follows the turn being flown. Zooming by hand holds "
-"until the climb ends. Cruise and final glide show two minutes at minimum "
-"speed."
+msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
+msgstr ""
+
+msgid "Circling zoom change"
+msgstr ""
+
+msgid "How much the flown circle must grow or shrink before the map zoom follows it in a climb."
 msgstr ""
 
 msgid "Map shift reference"
@@ -12614,69 +12617,69 @@ msgstr ""
 #, no-c-format
 msgctxt "Observation"
 msgid "XCSoar"
-msgstr ""
+msgstr "XCSoar"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "Cloud"
-msgstr ""
+msgstr "Cloud"
 
 #, no-c-format
 msgctxt "Observation"
 msgid "SkyLines"
-msgstr ""
+msgstr "SkyLines"
 
 #, c-format
 msgid "%s ago"
-msgstr ""
+msgstr "לפני %s"
 
 msgid "At startup, download a newer copy of each file already on this device. The progress bar shows the download."
-msgstr ""
+msgstr "בהפעלה מורידים עותק חדש יותר של כל קובץ שכבר נמצא במכשיר הזה. פס ההתקדמות מציג את ההורדה."
 
 msgid "Data files have been updated"
-msgstr ""
+msgstr "קובצי הנתונים עודכנו"
 
 msgid "No current contest entry."
-msgstr ""
+msgstr "אין רישום נוכחי לתחרות."
 
 
 msgid "Sign-in was denied."
-msgstr ""
+msgstr "הכניסה נדחתה."
 
 msgid "Unfinished flight detected. Restore flight settings?"
-msgstr ""
+msgstr "זוהתה טיסה שלא הסתיימה. לשחזר את הגדרות הטיסה?"
 
 msgid "Sharing is not available."
-msgstr ""
+msgstr "השיתוף אינו זמין."
 
 #, no-c-format
 msgctxt "Button"
 msgid "Share"
-msgstr ""
+msgstr "שתף"
 
 msgid "Source"
-msgstr ""
+msgstr "מקור"
 
 msgid "Starts"
-msgstr ""
+msgstr "התחלה"
 
 msgid "undefined"
-msgstr ""
+msgstr "לא מוגדר"
 
 msgid "Ends"
-msgstr ""
+msgstr "סיום"
 
 msgid "active"
-msgstr ""
+msgstr "פעיל"
 
 msgid "inactive"
-msgstr ""
+msgstr "לא פעיל"
 
 msgid ", dismissed"
-msgstr ""
+msgstr ", אושר"
 
 msgid ", enabled"
-msgstr ""
+msgstr ", מופעל"
 
 #, c-format
 msgid "Do you want to upload this flight to %s?"
@@ -12688,7 +12691,7 @@ msgstr "ניתן להעלות ל־%s קבצי .igc בלבד."
 
 #, c-format
 msgid "Sign in from Services, %s."
-msgstr ""
+msgstr "היכנסו משירותים, %s."
 
 #, c-format
 msgid "Asks whether to upload flight to %s, after flight is downloaded from external logger."
@@ -12696,10 +12699,10 @@ msgstr "שואל האם להעלות את הטיסה ל-%s לאחר שהטיסה
 
 #, no-c-format
 msgid "Altitude above mean sea level reported by the GPS. Tap to open the altitude panel. In simulation mode that panel can change this altitude."
-msgstr ""
+msgstr "גובה מעל פני הים הממוצעים לפי ה-GPS. הקשה פותחת את לוח הגובה. בהדמיה הלוח הזה יכול לשנות את הגובה."
 
 msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Hold Enter, or press it twice without moving, to choose a different InfoBox for that position."
-msgstr ""
+msgstr "Enter לוקח את ה-InfoBox שנבחר, מקשי החצים מזיזים אותו, ו-Enter שוב מניח אותו. החזיקו את Enter, או לחצו עליו פעמיים בלי לזוז, כדי לבחור InfoBox אחר למקום הזה."
 
 
 msgid "Point the camera at a task QR code"
@@ -12722,7 +12725,7 @@ msgstr "לא ניתן להשתמש במצלמה"
 
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
-msgstr ""
+msgstr "הצג את המהירות לטיסה כמהירות מכשיר."
 
 msgid "wrong email or password"
 msgstr "אימייל או סיסמה שגויים"
@@ -12737,67 +12740,67 @@ msgid "login rejected:"
 msgstr "ההתחברות נדחתה:"
 
 msgid "Deactivate"
-msgstr ""
+msgstr "בטל הפעלה"
 
 msgid "Deactivate the current plane?"
-msgstr ""
+msgstr "לבטל את הפעלת הדאון הנוכחי?"
 
 msgid "Enter three to five ASCII letters or digits. Leave the code empty to clear it."
-msgstr ""
+msgstr "הזינו שלוש עד חמש אותיות או ספרות ASCII. השאירו את הקוד ריק כדי למחוק אותו."
 
 msgid "[DEL]"
-msgstr ""
+msgstr "[מחק]"
 
 msgid "Spoken climb rate"
-msgstr ""
+msgstr "קצב טיפוס מוקרא"
 
 msgid "While circling, speak the average climb of the last 30 seconds every 30 seconds: \"one point five\"."
-msgstr ""
+msgstr "בסיבובים אומר כל 30 שניות את הטיפוס הממוצע של 30 השניות האחרונות: \"one point five\"."
 
 msgid "Trail fade"
-msgstr ""
+msgstr "דהיית עקבות"
 
 msgid "Fades the snail trail with its age, a step every minute, so its most recent part stands out."
-msgstr ""
+msgstr "העקבות דועכים עם הגיל, מדרגה בכל דקה, כדי שהחלק החדש ביותר יבלוט."
 
 msgid "The whole trail is drawn at full strength."
-msgstr ""
+msgstr "כל העקבות מצוירים בעוצמה מלאה."
 
 msgid "In circling mode, the trail fades with its age, so the last circles stand out."
-msgstr ""
+msgstr "במצב סיבובים העקבות דועכים עם הגיל, כדי שהמעגלים האחרונים יבלטו."
 
 msgid "Always"
-msgstr ""
+msgstr "תמיד"
 
 msgid "The trail fades with its age, also in cruise."
-msgstr ""
+msgstr "העקבות דועכים עם הגיל גם בגלישה."
 
 msgid "Seek"
-msgstr ""
+msgstr "קפוץ"
 
 msgid "Flight min"
-msgstr ""
+msgstr "דק' טיסה"
 
 msgid "Position in the flight to jump to, in minutes since the recording started."
-msgstr ""
+msgstr "מיקום בטיסה שאליו לקפוץ, בדקות מתחילת ההקלטה."
 
 msgid "Replay is not active."
-msgstr ""
+msgstr "ההפעלה החוזרת אינה פעילה."
 
 msgid "Could not seek replay."
-msgstr ""
+msgstr "לא ניתן לקפוץ למיקום בהפעלה החוזרת."
 
 msgid "No further circling phase found."
-msgstr ""
+msgstr "לא נמצא שלב סיבובים נוסף."
 
 msgid "No further cruise phase found."
-msgstr ""
+msgstr "לא נמצא שלב גלישה נוסף."
 
 msgid "+10'"
-msgstr ""
+msgstr "+10'"
 
 msgid "Sim"
-msgstr ""
+msgstr "סימ"
 
 #, no-c-format
 msgid "Public"
@@ -12822,37 +12825,51 @@ msgstr "החשבון שלך ב-LiveTrack24. בלי חשבון לא נשלח מי
 msgid "Who can see your track on LiveTrack24."
 msgstr "מי יכול לראות את המסלול שלך ב-LiveTrack24."
 msgid "Everything OK"
-msgstr ""
+msgstr "הכול תקין"
 msgid "Need retrieve"
-msgstr ""
+msgstr "נדרש איסוף"
 msgid "HELP needed"
-msgstr ""
+msgstr "נדרשת עזרה"
 msgid "HELP needed, maybe something broken"
-msgstr ""
+msgstr "נדרשת עזרה, אולי משהו שבור"
 msgid "HELP, SERIOUS INJURY"
-msgstr ""
+msgstr "עזרה, פציעה חמורה"
 msgid "How did the flight end?"
-msgstr ""
+msgstr "איך הטיסה הסתיימה?"
 msgid "Ask for the end-of-flight status"
-msgstr ""
+msgstr "שאל על מצב סיום הטיסה"
 msgid "After landing, ask how the flight ended and report the answer to LiveTrack24 (as the LiveTracker24 trackers do with their buttons).  When disabled, \"Everything OK\" is reported without asking."
-msgstr ""
+msgstr "אחרי הנחיתה שואל איך הטיסה הסתיימה ומדווח את התשובה ל-LiveTrack24 (כמו הכפתורים של עוקבי LiveTracker24). כשכבוי, מדווח \"הכול תקין\" בלי לשאול."
 #, c-format
 msgid "When XCSoar starts, download the task declared on %s and set it as the active task. The task file stored on this device is kept."
-msgstr ""
+msgstr "כש-XCSoar מופעל, מורידים את המשימה שהוצהרה ב-%s וקובעים אותה כמשימה הפעילה. קובץ המשימה השמור במכשיר הזה נשמר."
 
 #, c-format
 msgid "Downloaded the task declared on %s."
-msgstr ""
+msgstr "המשימה שהוצהרה ב-%s הורדה."
 
 #, c-format
 msgid "Downloaded task \"%s\" declared on %s."
-msgstr ""
+msgstr "המשימה \"%s\" שהוצהרה ב-%s הורדה."
 
 msgid "Auto declare"
-msgstr ""
+msgstr "הצהרה אוטומטית"
 
 msgid "When XCSoar starts, declare the active task to each logger once that logger is connected and has a GPS fix. XCSoar waits until a Download Declaration has finished."
-msgstr ""
+msgstr "כש-XCSoar מופעל, מצהיר את המשימה הפעילה לכל לוגר ברגע שהוא מחובר ויש לו מיקום GPS. XCSoar ממתין עד ש„הורד הצהרה“ מסתיים."
 msgid "Could not activate the downloaded task."
+msgstr "לא ניתן היה להפעיל את המשימה שהורדה."
+msgid "Free"
+msgstr ""
+msgid "Free (4 TP)"
+msgstr ""
+msgid "Straight line"
+msgstr ""
+msgid "Triangle"
+msgstr ""
+msgid "Quadrilateral"
+msgstr ""
+msgid "Multi-triangle"
+msgstr ""
+msgid "Multi-quadrilateral"
 msgstr ""
