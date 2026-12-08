@@ -54,6 +54,12 @@ public:
 
   void Add(const char *label, unsigned location, unsigned event_id) noexcept;
 
+  void Set(unsigned location, const MenuItem &item) noexcept;
+
+  /** Exchange two locations.  The Quick Menu uses this the same way
+      InfoBox arrange exchanges two slots. */
+  void Exchange(unsigned a, unsigned b) noexcept;
+
   [[gnu::pure]]
   int FindByEvent(unsigned event) const noexcept;
 };

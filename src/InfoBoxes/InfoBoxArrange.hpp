@@ -7,6 +7,9 @@
 
 #include <chrono>
 
+class Canvas;
+class Color;
+struct InfoBoxLook;
 struct PixelRect;
 
 /**
@@ -69,6 +72,18 @@ LongPressFade(std::chrono::steady_clock::time_point start) noexcept
 [[gnu::pure]]
 bool
 PastTouchSlop(PixelPoint a, PixelPoint b) noexcept;
+
+/**
+ * Rounded arrange card: halo, hairline, fill, and the hold band
+ * growing from the bottom.  The caller draws the caption.
+ *
+ * @param hold_fade 0…256.  Zero draws no band.
+ * @param hold_rest colour above the band on the memory canvas
+ */
+void
+DrawArrangeCard(Canvas &canvas, const InfoBoxLook &look,
+                const PixelRect &rc, const Color &fill, bool halo,
+                unsigned hold_fade, const Color &hold_rest) noexcept;
 
 /**
  * Nearest slot in the screen direction of (@p dx, @p dy).  Left is

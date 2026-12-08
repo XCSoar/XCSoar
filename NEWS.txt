@@ -13,6 +13,15 @@ Version 7.48 - not yet released
   - use icons for port monitor pause and resume and for refreshing the
     WeGlide and SoaringScoring task lists
   - add icons next to Filter, Export and Choose location
+* ui
+  - hold a Quick Menu button until it fills, then lift, to
+    arrange it. The title shows Arrange Quick Menu, and the
+    button follows the finger. Drag it onto another to exchange
+    the two. Drag off the left or right edge, or onto the page
+    arrows, to reach another page. Cursor keys highlight the
+    selected button. Save keeps the order and leaves arranging.
+    Cancel, or Escape, puts the buttons back. Close returns
+    with normal taps
 
 * WeGlide
   - fix Upload Flight failing with "Unreadable WeGlide server

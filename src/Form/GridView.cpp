@@ -19,7 +19,7 @@ GridView::Create(ContainerWindow &parent, const PixelRect &rc,
 }
 
 void
-GridView::RefreshLayout()
+GridView::RefreshLayout(bool follow_focus)
 {
   const PixelRect rc = GetClientRect();
   const unsigned width = rc.GetWidth(), height = rc.GetHeight();
@@ -48,9 +48,11 @@ GridView::RefreshLayout()
   // Determine current page from item that has focus
   // If there is no item with focus or the item with focus is on current page,
   // the current page remains unchanged
-  signed focusPos = GetIndexOfItemInFocus();
-  if (focusPos != -1)
-    current_page = focusPos / pageSize;
+  if (follow_focus) {
+    const signed focus_pos = GetIndexOfItemInFocus();
+    if (focus_pos != -1)
+      current_page = focus_pos / pageSize;
+  }
 
   for (unsigned i = items.size(); i--;) {
     if (!IsItemValid(i))

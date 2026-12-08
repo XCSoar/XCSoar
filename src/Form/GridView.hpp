@@ -75,7 +75,13 @@ public:
 
   void MoveFocus(Direction direction);
   void ShowNextPage(Direction direction = Direction::RIGHT);
-  void RefreshLayout();
+
+  void SetCurrentPage(unsigned page) noexcept {
+    current_page = page;
+  }
+
+  /** @param follow_focus switch to the page of the focused item */
+  void RefreshLayout(bool follow_focus = true);
 
   [[gnu::const]]
   static bool IsHorizontal(Direction direction) noexcept {

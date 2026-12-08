@@ -39,27 +39,6 @@
 namespace {
 
 /**
- * How much of the map shines through the overlay?  Only a hint of it
- * is left, so that the text on the backdrop stays legible.
- */
-constexpr uint8_t OVERLAY_ALPHA = 0xe6;
-
-/** how long a displaced InfoBox takes to slide into its new slot */
-constexpr auto SHUFFLE_DURATION = std::chrono::milliseconds(250);
-
-
-/**
- * How much the card grows when it is picked up, relative to the slot
- * it came from.
- */
-[[gnu::pure]]
-int
-GetDragLift() noexcept
-{
-  return Layout::Scale(5);
-}
-
-/**
  * Vertical hold fill clipped to the card's rounded rectangle.
  */
 void
@@ -87,6 +66,76 @@ FillRoundedCard(Canvas &canvas, const PixelRect &inner, int radius,
     canvas.DrawFilledRectangle(top, rest);
   }
 #endif
+}
+
+} // namespace
+
+void
+InfoBoxArrange::DrawArrangeCard(Canvas &canvas, const InfoBoxLook &look,
+                                const PixelRect &rc, const Color &fill,
+                                bool halo, unsigned hold_fade,
+                                const Color &hold_rest) noexcept
+{
+  const int radius = (int)look.preview_radius;
+  canvas.SelectNullPen();
+
+  if (halo && look.preview_focus_width > 0) {
+    /* filled halo outside the hairline; a thick stroke on this path
+       is jagged */
+    const int halo_width = (int)look.preview_focus_width;
+    PixelRect outer = rc;
+    outer.Grow(halo_width);
+    const int outer_radius = radius + halo_width;
+    canvas.Select(Brush{look.preview_active_color});
+    canvas.DrawRoundRectangle(outer,
+                              {outer_radius * 2, outer_radius * 2});
+  }
+
+  /* filled hairline, not a thick stroke: iOS widens rounded outlines
+     and they look frayed (#2841) */
+  const int border = (int)look.preview_border_width;
+  if (border > 0) {
+    canvas.Select(Brush{look.preview_border_color});
+    canvas.DrawRoundRectangle(rc, {radius * 2, radius * 2});
+  }
+
+  PixelRect inner = rc;
+  if (border > 0)
+    inner.Grow(-border);
+  if (inner.GetWidth() <= 0 || inner.GetHeight() <= 0)
+    return;
+
+  const int inner_radius = std::max(0, radius - border);
+  canvas.Select(Brush{fill});
+  canvas.DrawRoundRectangle(inner, {inner_radius * 2, inner_radius * 2});
+
+  if (hold_fade > 0)
+    FillRoundedCard(canvas, inner, inner_radius,
+                    int(inner.GetHeight() * hold_fade / 256),
+                    look.GetPreviewGlowColor(), hold_rest);
+}
+
+namespace {
+
+/**
+ * How much of the map shines through the overlay?  Only a hint of it
+ * is left, so that the text on the backdrop stays legible.
+ */
+constexpr uint8_t OVERLAY_ALPHA = 0xe6;
+
+/** how long a displaced InfoBox takes to slide into its new slot */
+constexpr auto SHUFFLE_DURATION = std::chrono::milliseconds(250);
+
+
+/**
+ * How much the card grows when it is picked up, relative to the slot
+ * it came from.
+ */
+[[gnu::pure]]
+int
+GetDragLift() noexcept
+{
+  return Layout::Scale(5);
 }
 
 /**
@@ -359,7 +408,6 @@ InfoBoxArrangeWindow::DrawCard(Canvas &canvas, const PixelRect &rc,
                                unsigned slot, unsigned number,
                                CardState state) noexcept
 {
-  const int radius = look.preview_radius;
   const bool active = state == CardState::ACTIVE;
   /* keyboard focus is not ACTIVE, but a held Enter fills that card too */
   const bool held = picker_timer.IsPending() || picker_armed;
@@ -367,52 +415,20 @@ InfoBoxArrangeWindow::DrawCard(Canvas &canvas, const PixelRect &rc,
     (active || state == CardState::FOCUSED);
   const bool fade = picker_wait && !HasEPaper() && !IsSlowCPU();
 
-  int halo = 0;
-  if (state == CardState::FOCUSED)
-    halo = look.preview_focus_width;
+  /* e-paper skips the fade, so a full card before the hold is
+     armed would still be a short press */
+  unsigned hold_fade = 0;
+  if (picker_wait)
+    hold_fade = fade
+      ? InfoBoxArrange::LongPressFade(picker_start)
+      : picker_armed ? 256 : 0;
 
-  if (halo > 0) {
-    /* filled halo outside the hairline; a thick stroke on this path
-       is jagged */
-    PixelRect outer = rc;
-    outer.Grow(halo);
-    const int outer_radius = radius + halo;
-    canvas.SelectNullPen();
-    canvas.Select(Brush{look.preview_active_color});
-    canvas.DrawRoundRectangle(outer, {outer_radius * 2, outer_radius * 2});
-  }
-
-  /* filled hairline, not a thick stroke: iOS widens rounded outlines
-     and they look frayed (#2841) */
-  const int border = (int)look.preview_border_width;
-  canvas.SelectNullPen();
-  if (border > 0) {
-    canvas.Select(Brush{look.preview_border_color});
-    canvas.DrawRoundRectangle(rc, {radius * 2, radius * 2});
-  }
-
-  PixelRect inner = rc;
-  if (border > 0)
-    inner.Grow(-border);
-  if (inner.GetWidth() > 0 && inner.GetHeight() > 0) {
-    const int inner_radius = std::max(0, radius - border);
-    canvas.Select(Brush{active
-                        ? look.preview_active_color
-                        : look.background_color});
-    canvas.DrawRoundRectangle(inner, {inner_radius * 2, inner_radius * 2});
-
-    if (picker_wait) {
-      /* e-paper skips the fade, so a full card before the hold is
-         armed would still be a short press */
-      const unsigned t = fade
-        ? InfoBoxArrange::LongPressFade(picker_start)
-        : picker_armed ? 256 : 0;
-      FillRoundedCard(canvas, inner, inner_radius,
-                      int(inner.GetHeight() * t / 256),
-                      look.GetPreviewGlowColor(),
-                      look.preview_active_color);
-    }
-  }
+  InfoBoxArrange::DrawArrangeCard(canvas, look, rc,
+                                  active
+                                    ? look.preview_active_color
+                                    : look.background_color,
+                                  state == CardState::FOCUSED,
+                                  hold_fade, look.preview_active_color);
 
   /* the caption comes from the configuration and not from the InfoBox
      itself, because content providers overwrite the title at runtime
