@@ -12935,7 +12935,7 @@ msgid ", dismissed"
 msgstr ", επιβεβαιωμένη"
 
 msgid ", enabled"
-msgstr ", ειδοποίηση"
+msgstr ", ενεργό"
 
 #, c-format
 msgid "Do you want to upload this flight to %s?"
@@ -12981,7 +12981,7 @@ msgstr "Η κάμερα δεν μπορεί να χρησιμοποιηθεί"
 
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
-msgstr "Εμφάνιση της ταχύτητας πτήσης ως ενδεικνυόμενη ταχύτητα."
+msgstr "Εμφάνιση της ταχύτητας speed-to-fly ως ενδεικνυόμενη ταχύτητα."
 
 msgid "wrong email or password"
 msgstr "λάθος email ή κωδικός"

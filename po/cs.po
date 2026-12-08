@@ -12785,7 +12785,7 @@ msgstr "Fotoaparát nelze použít"
 
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
-msgstr "Zobrazit rychlost letu jako indikovanou rychlost."
+msgstr "Zobrazit rychlost STF jako indikovanou rychlost."
 
 msgid "wrong email or password"
 msgstr "nesprávný e-mail nebo heslo"

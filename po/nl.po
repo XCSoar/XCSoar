@@ -5948,7 +5948,7 @@ msgstr ""
 
 #, no-c-format
 msgid "Airspeed IAS"
-msgstr "Aangewezen vliegsnelheid (IAS)"
+msgstr "Aangegeven luchtsnelheid (IAS)"
 
 #, no-c-format
 msgid "V IAS"

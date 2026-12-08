@@ -12827,7 +12827,7 @@ msgstr "Kamera se ne može koristiti"
 
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
-msgstr "Prikaži brzinu leta kao indiciranu brzinu."
+msgstr "Prikaži ciljnu brzinu (speed-to-fly) kao indiciranu brzinu."
 
 msgid "wrong email or password"
 msgstr "pogrešan e-mail ili lozinka"

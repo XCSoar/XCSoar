@@ -12836,7 +12836,7 @@ msgstr "Fotoaparát sa nedá použiť"
 
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
-msgstr "Zobraziť rýchlosť letu ako indikovanú rýchlosť."
+msgstr "Zobraziť rýchlosť STF ako indikovanú rýchlosť."
 
 msgid "wrong email or password"
 msgstr "nesprávny e-mail alebo heslo"
