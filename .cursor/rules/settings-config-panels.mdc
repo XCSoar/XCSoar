@@ -39,6 +39,23 @@ Before collapsing a row, grep the setting. If it is still used for something els
 
 Expert-only rows are still applied; Expert is not a parent switch.
 
+## Unit-less numeric rows
+
+For a dimensionless value (ratio, factor), use the plain `AddFloat`
+overload without a `UnitGroup`. The unit-aware overload with
+`UnitGroup::NONE` maps to `Unit::NONE`, whose descriptor name is
+nullptr, and drawing the row aborts in `Units::GetUnitName()`
+(`src/Units/Descriptor.cpp`).
+
+```cpp
+// BAD: asserts in Units::GetUnitName(Unit::NONE)
+AddFloat(label, help, "%.1f", "%.1f", 1.0, 3.0, 0.1, false,
+         UnitGroup::NONE, value);
+
+// GOOD
+AddFloat(label, help, "%.1f", "%.1f", 1.0, 3.0, 0.1, false, value);
+```
+
 ## Translatable enums and helpers
 
 Translate the **unit**, not every numeric label (`_("%u sec")`, `_("%u min")`), matching `_("%u dpi")`.
