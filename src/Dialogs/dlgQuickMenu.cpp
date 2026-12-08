@@ -33,7 +33,6 @@
 #include "util/StaticString.hxx"
 
 #include <algorithm>
-#include <cstdlib>
 #include <string>
 
 #include <boost/container/static_vector.hpp>
@@ -173,6 +172,7 @@ protected:
   bool OnMouseUp(PixelPoint p) noexcept override;
   void OnCancelMode() noexcept override;
   void OnSetFocus() noexcept override;
+  void OnKillFocus() noexcept override;
   void OnPaint(Canvas &canvas) noexcept override;
 };
 
@@ -336,6 +336,8 @@ public:
   void Take(unsigned index) noexcept;
 
   void BeginKeyHold(unsigned index) noexcept;
+  /** Drop a hold whose card lost focus before the key came up. */
+  void CancelKeyHold(unsigned index) noexcept;
   /** @return true when the hold carried the card */
   bool FinishKeyHold(unsigned index) noexcept;
   void OnKeyHoldArmed() noexcept;
@@ -351,6 +353,10 @@ public:
 
   void NavigatePage(GridView::Direction direction) noexcept;
   void UpdateCaption() noexcept;
+  void ReleaseGridCapture() noexcept;
+  bool OnBarKey(unsigned key_code) noexcept;
+  bool DownLeavesPage() noexcept;
+  bool FocusAction() noexcept;
 
   bool Focus() noexcept {
     return SetFocus();
@@ -425,51 +431,7 @@ protected:
 static void
 ApplyQuickMenuOrder(Menu &menu) noexcept
 {
-  const char *order = Profile::Get(ProfileKeys::QuickMenuOrder);
-  if (order == nullptr || *order == '\0')
-    return;
-
-  unsigned slots[Menu::MAX_ITEMS];
-  MenuItem defined[Menu::MAX_ITEMS];
-  unsigned n = 0;
-  for (unsigned i = 0; i < Menu::MAX_ITEMS; ++i) {
-    if (!menu[i].IsDefined())
-      continue;
-    slots[n] = i;
-    defined[n] = menu[i];
-    ++n;
-  }
-  if (n == 0)
-    return;
-
-  bool used[Menu::MAX_ITEMS] = {};
-  MenuItem next[Menu::MAX_ITEMS];
-  unsigned n_next = 0;
-
-  const char *p = order;
-  while (*p != '\0' && n_next < n) {
-    char *end = nullptr;
-    const unsigned event = std::strtoul(p, &end, 10);
-    if (end == p)
-      break;
-
-    for (unsigned j = 0; j < n; ++j) {
-      if (!used[j] && defined[j].event == event) {
-        next[n_next++] = defined[j];
-        used[j] = true;
-        break;
-      }
-    }
-
-    p = *end == ',' ? end + 1 : end;
-  }
-
-  for (unsigned j = 0; j < n; ++j)
-    if (!used[j])
-      next[n_next++] = defined[j];
-
-  for (unsigned j = 0; j < n; ++j)
-    menu.Set(slots[j], next[j]);
+  menu.ApplyOrder(Profile::Get(ProfileKeys::QuickMenuOrder));
 }
 
 static void
@@ -513,10 +475,14 @@ QuickMenuButton::OnKeyDown(unsigned key_code) noexcept
 {
   if (key_code == KEY_RETURN) {
     if (owner.IsRearranging()) {
-      if (owner.IsCarried(index))
-        owner.DropCarry();
-      else
-        owner.Take(index);
+      /* A key repeat is another KEY_DOWN.  Take or drop once. */
+      if (!enter_down) {
+        enter_down = true;
+        if (owner.IsCarried(index))
+          owner.DropCarry();
+        else
+          owner.Take(index);
+      }
       return true;
     }
 
@@ -540,6 +506,9 @@ QuickMenuButton::OnKeyUp(unsigned key_code) noexcept
     return Button::OnKeyUp(key_code);
 
   enter_down = false;
+  if (owner.IsRearranging())
+    return true;
+
   if (!owner.FinishKeyHold(index) && IsEnabled())
     Click();
   return true;
@@ -593,6 +562,16 @@ QuickMenuButton::OnSetFocus() noexcept
 {
   Button::OnSetFocus();
   owner.Select(index);
+}
+
+void
+QuickMenuButton::OnKillFocus() noexcept
+{
+  if (enter_down) {
+    enter_down = false;
+    owner.CancelKeyHold(index);
+  }
+  Button::OnKillFocus();
 }
 
 void
@@ -934,6 +913,10 @@ QuickMenu::EnterRearrange(unsigned index) noexcept
 void
 QuickMenu::SaveRearrange() noexcept
 {
+  /* An unfinished drag is not a completed swap.  Restoring it
+     first keeps the profile and the cards on the same order. */
+  if (press_index >= 0)
+    CancelPointer();
   CommitOrder();
   LeaveRearrange();
 }
@@ -1065,6 +1048,12 @@ QuickMenu::EndPointer(bool inside) noexcept
   const bool moved = press_moved;
   const bool armed = hold_armed;
   const int index = press_index;
+  /* The timer may still be queued behind this release.  The
+     elapsed time is what makes a finished hold. */
+  const bool held = !moved && index >= 0 &&
+    (armed ||
+     std::chrono::steady_clock::now() - hold_start >=
+     InfoBoxArrange::LONG_PRESS);
 
   press_index = -1;
   press_moved = false;
@@ -1076,11 +1065,11 @@ QuickMenu::EndPointer(bool inside) noexcept
     ShowSlot(i);
 
   if (!rearranging) {
-    if (armed && inside && !moved && index >= 0)
+    if (held && inside)
       EnterRearrange(unsigned(index));
     /* a finished hold enters rearrange; movement cancelled it.
        Either way the command does not run.  A still short tap does. */
-    return armed || moved;
+    return held || moved;
   }
 
   if (index >= 0 && index < (int)n_slots) {
@@ -1135,6 +1124,10 @@ QuickMenu::CancelPointer() noexcept
   if (updating_slot)
     return;
 
+  /* Escape cancels the gesture without a mouse-up, and the grid
+     would keep the capture. */
+  ReleaseGridCapture();
+
   hold_timer.Cancel();
   hold_armed = false;
   StopHoldFade();
@@ -1153,6 +1146,19 @@ QuickMenu::CancelPointer() noexcept
   for (unsigned i = 0; i < n_slots; ++i)
     ShowSlot(i);
   ReleaseDrag();
+}
+
+void
+QuickMenu::CancelKeyHold(unsigned index) noexcept
+{
+  if (hold_index != (int)index)
+    return;
+
+  hold_timer.Cancel();
+  hold_armed = false;
+  hold_index = -1;
+  StopHoldFade();
+  ShowSlot(index);
 }
 
 void
@@ -1371,10 +1377,14 @@ QuickMenu::LayoutFrame() noexcept
 
   auto &grid = frame.GetGrid();
   if (grid.IsDefined()) {
+    const unsigned drag_page = grid.GetCurrentPage();
     grid.Move(grid_rc);
     if (column_width > 0)
       grid.SetColumnWidth(column_width);
-    /* follow_focus would pull a dragged card back to its old page */
+    /* Move() can resize the grid, and that follows focus back to
+       the grabbed card's page.  Keep the page the drag selected. */
+    if (card_floating)
+      grid.SetCurrentPage(drag_page);
     grid.RefreshLayout(!card_floating);
   }
 
@@ -1420,7 +1430,7 @@ QuickMenu::UpdateCaption() noexcept
 
   const char *title = rearranging
     ? _("Arrange Quick Menu")
-    : _("Quick Menu");
+    : _("Quick menu");
   if (lastPage > 1)
     buffer.Format("%s  %d/%d", title, currentPage + 1, lastPage);
   else
@@ -1537,6 +1547,86 @@ QuickMenu::FocusSelection() noexcept
   SetFocus();
 }
 
+void
+QuickMenu::ReleaseGridCapture() noexcept
+{
+  if (IsDefined())
+    GetGrid().ReleaseCapture();
+}
+
+bool
+QuickMenu::OnBarKey(unsigned key_code) noexcept
+{
+  Button *shown[4];
+  unsigned n = 0;
+  const auto add = [&](Button *button) noexcept {
+    if (button != nullptr && button->IsVisible())
+      shown[n++] = button;
+  };
+  add(previous_button.get());
+  add(next_button.get());
+  if (rearranging) {
+    add(save_button.get());
+    add(cancel_button.get());
+  } else
+    add(close_button.get());
+
+  unsigned index = n;
+  for (unsigned i = 0; i < n; ++i)
+    if (shown[i]->HasFocus())
+      index = i;
+  if (index == n)
+    return false;
+
+  switch (key_code) {
+  case KEY_LEFT:
+    if (index > 0)
+      shown[index - 1]->SetFocus();
+    return true;
+
+  case KEY_RIGHT:
+    if (index + 1 < n)
+      shown[index + 1]->SetFocus();
+    return true;
+
+  case KEY_UP:
+    FocusSelection();
+    return true;
+
+  case KEY_DOWN:
+    return true;
+
+  default:
+    return false;
+  }
+}
+
+bool
+QuickMenu::DownLeavesPage() noexcept
+{
+  auto &grid = GetGrid();
+  const int focus = grid.GetIndexOfItemInFocus();
+  if (focus < 0)
+    return false;
+
+  const unsigned cols = std::max(1u, grid.GetNumColumns());
+  const unsigned page_size = std::max(1u, grid.GetPageSize());
+  const unsigned page_end = std::min(
+    n_slots, (grid.GetCurrentPage() + 1) * page_size);
+  return (unsigned)focus + cols >= page_end;
+}
+
+bool
+QuickMenu::FocusAction() noexcept
+{
+  Button *button = rearranging ? save_button.get() : close_button.get();
+  if (button == nullptr || !button->IsVisible())
+    return false;
+
+  button->SetFocus();
+  return true;
+}
+
 bool
 QuickMenu::KeyPress(unsigned key_code) noexcept
 {
@@ -1545,6 +1635,14 @@ QuickMenu::KeyPress(unsigned key_code) noexcept
     CancelRearrange();
     return true;
   }
+
+  /* A carried card takes the arrows.  The widget sees them before
+     the focused button does. */
+  if (MoveCarried(key_code))
+    return true;
+
+  if (OnBarKey(key_code))
+    return true;
 
   switch (key_code) {
   case KEY_LEFT:
@@ -1558,8 +1656,13 @@ QuickMenu::KeyPress(unsigned key_code) noexcept
   }
 
   auto &grid_view = GetGrid();
-  /* Arrows move the highlighted card.  If Close has the window
-     focus, start again from that card. */
+  /* Arrows move the highlighted card.  Down from the last row
+     reaches Save or Close. */
+  if (key_code == KEY_DOWN && DownLeavesPage() && FocusAction()) {
+    UpdateCaption();
+    return true;
+  }
+
   if (grid_view.GetIndexOfItemInFocus() < 0)
     FocusSelection();
 
@@ -1697,6 +1800,11 @@ ShowQuickMenu(UI::SingleWindow &parent, Menu &menu) noexcept
   dialog.PrepareWidget();
 
   const int result = dialog.ShowModal();
+  /* Power and other modal exits skip Escape.  An unsaved arrange
+     session must not stay in the shared menu. */
+  auto &quick_menu = dialog.GetWidget();
+  if (quick_menu.IsRearranging())
+    quick_menu.CancelRearrange();
   if (result != mrOK)
     return -1;
 

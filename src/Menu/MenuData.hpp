@@ -60,6 +60,13 @@ public:
       InfoBox arrange exchanges two slots. */
   void Exchange(unsigned a, unsigned b) noexcept;
 
+  /**
+   * Reorder defined items by a comma-separated list of event ids.
+   * Unknown and repeated ids are ignored.  Items the list does not
+   * mention stay at the end, in their previous order.
+   */
+  void ApplyOrder(const char *order) noexcept;
+
   [[gnu::pure]]
   int FindByEvent(unsigned event) const noexcept;
 };
