@@ -128,8 +128,10 @@ GlueMapWindow::UpdateScreenBounds() noexcept
 void
 GlueMapWindow::PersistCurrentScale() noexcept
 {
-  /* Pan zoom is temporary; do not overwrite circling/cruise scales. */
-  if (IsPanning())
+  /* Pan zoom is temporary; do not overwrite circling/cruise scales.
+     A gesture spanning a climb exit must not save the climb scale
+     into cruise_scale either. */
+  if (IsPanning() || GestureOwnsMap())
     return;
 
   const bool circling =
@@ -417,6 +419,13 @@ GlueMapWindow::SwitchZoomClimb(bool follow) noexcept
   if (follow && !circling)
     return;
 
+  /* Leaving a climb restores the saved cruise scale; do not
+     recalculate from the polar (issue #3599). */
+  if (!circling) {
+    RestoreMapScale();
+    return;
+  }
+
   const auto &polar =
     CommonInterface::GetComputerSettings().polar.glide_polar_task;
   if (polar.IsValid()) {
@@ -453,14 +462,30 @@ GlueMapWindow::SwitchZoomClimb(bool follow) noexcept
 
     const double scale = PhaseMapScale(speed, circling, turn_rate, wind);
     if (scale > 0) {
+      /* compare against the animation target, not the mid-tween
+         scale, or the follow fires again on every frame of the tween */
       const double current = visible_projection.IsValid()
-        ? visible_projection.GetMapScale() : 0;
+        ? GetZoomStepScale() : 0;
       /* Straight flight shows two minutes at minimum speed.  A climb
          shows the turn being flown and follows it when the circle
          roughly doubles or halves.  A manual zoom stays until the
          climb ends. */
-      if (!follow || CirclingScaleChanged(current, scale))
-        SetFreeMapScale(scale);
+      /* A follow change needs the threshold ratio and a dwell time;
+         a wobble in the turn rate must not flap the map in and out. */
+      if (!follow ||
+          (CirclingScaleChanged(current, scale,
+                                settings.circling_zoom_threshold) &&
+           std::chrono::steady_clock::now() - climb_scale_change_time >=
+             std::chrono::seconds(3))) {
+        climb_scale_change_time = std::chrono::steady_clock::now();
+        if (follow)
+          /* smooth tween on OpenGL, instant on e-paper */
+          AnimateFreeMapScale(scale);
+        else
+          /* the phase switch itself snaps; only in-climb changes
+             follow the circle smoothly */
+          SetFreeMapScale(scale);
+      }
       return;
     }
   }

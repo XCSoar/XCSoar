@@ -3676,10 +3676,13 @@ msgstr "Určuje ako sa obrazovka s klzákom natáča počas krúženia."
 msgid "Circling zoom"
 msgstr "Priblíženie pri krúžení"
 
-msgid ""
-"In a climb the map follows the turn being flown. Zooming by hand holds "
-"until the climb ends. Cruise and final glide show two minutes at minimum "
-"speed."
+msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
+msgstr ""
+
+msgid "Circling zoom change"
+msgstr ""
+
+msgid "How much the flown circle must grow or shrink before the map zoom follows it in a climb."
 msgstr ""
 
 msgid "Map shift reference"

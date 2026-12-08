@@ -22,7 +22,8 @@ ClampUserMapScale(double scale) noexcept;
  *
  * Straight flight shows two minutes at @p speed.  A climb shows four
  * diameters of the turn being flown, plus how far the wind carries
- * that circle during one turn.  @p turn_rate is radians per second.
+ * that circle during half a turn (a full turn over-zooms in strong
+ * wind).  @p turn_rate is radians per second.
  * With no turn rate, the circle is minimum speed at 30 degrees of bank.
  *
  * @param speed  airspeed, or minimum speed when the turn is not known (m/s)
@@ -42,12 +43,12 @@ PhaseMapScale(double speed, bool circling,
     /* Below the circling detector's 4°/s, there is no measured turn. */
     constexpr double min_turn_rate = 4. * 0.01745329251994;
     constexpr double tan_bank_30 = 0.57735026919;
-    constexpr double two_pi = 6.283185307179586;
+    constexpr double pi = 3.141592653589793;
     const double omega = turn_rate >= min_turn_rate
       ? turn_rate
       : GRAVITY * tan_bank_30 / speed;
     const double radius = speed / omega;
-    const double drift = wind > 0 ? wind * two_pi / omega : 0.;
+    const double drift = wind > 0 ? wind * pi / omega : 0.;
     distance_m = 8. * radius + drift;
   } else
     distance_m = speed * 120.;
@@ -57,12 +58,13 @@ PhaseMapScale(double speed, bool circling,
 
 /**
  * True when a climb's scale should move to @p next.
- * The circle must roughly double or halve.  A smaller change stays
- * put so a wobble in the turn does not move the map.
+ * The circle must grow or shrink by at least @p threshold.  A smaller
+ * change stays put so a wobble in the turn does not move the map.
  */
 [[nodiscard]] [[gnu::const]]
 constexpr bool
-CirclingScaleChanged(double current, double next) noexcept
+CirclingScaleChanged(double current, double next,
+                     double threshold) noexcept
 {
   if (!(next > 0))
     return false;
@@ -70,7 +72,9 @@ CirclingScaleChanged(double current, double next) noexcept
     return true;
 
   const double ratio = next > current ? next / current : current / next;
-  return ratio >= 2.;
+  /* ratio > 1: an unchanged scale is never a "change", even at
+     threshold 1.0 (otherwise every follow frame would re-apply) */
+  return ratio > 1. && ratio >= threshold;
 }
 
 /**
