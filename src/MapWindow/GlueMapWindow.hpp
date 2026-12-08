@@ -220,6 +220,13 @@ private:
   /** Hand zoom during this climb.  Cleared on leaving the climb. */
   bool climb_zoom_held = false;
 
+  /**
+   * When the climb-follow zoom last changed.  A follow change needs
+   * the threshold ratio and a few seconds of dwell, so turn-rate
+   * wobble does not flap the map in and out.
+   */
+  std::chrono::steady_clock::time_point climb_scale_change_time{};
+
   OffsetHistory offset_history;
 
   /*
