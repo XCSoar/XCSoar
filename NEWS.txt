@@ -8,6 +8,10 @@ Version 7.47.1 - not yet released
 * map
   - leaving a climb with circling zoom on restores the saved cruise
     zoom instead of zooming to two minutes at minimum speed #3599
+  - new "Circling zoom change" setting: how much the computed scale —
+    including wind drift — must differ from the displayed scale before
+    the circling zoom follows it (default 1.75), so a wind change alone
+    can move the map
   - circling zoom adds only half a turn of wind drift instead of a
     full turn, so strong wind no longer zooms the climb out as far
 
