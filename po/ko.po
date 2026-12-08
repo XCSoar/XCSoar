@@ -12534,7 +12534,7 @@ msgstr "카메라를 사용할 수 없음"
 
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
-msgstr "비행 속도를 지시대기속도로 표시합니다."
+msgstr "speed-to-fly(목표 속도)를 지시대기속도로 표시합니다."
 
 msgid "wrong email or password"
 msgstr "이메일 또는 비밀번호가 잘못되었습니다"

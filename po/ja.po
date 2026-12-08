@@ -12723,7 +12723,7 @@ msgstr "カメラを使用できません"
 
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
-msgstr "フライト速度を指示対気速度として表示します。"
+msgstr "speed-to-fly（目標対気速度）を指示対気速度として表示します。"
 
 msgid "wrong email or password"
 msgstr "メールアドレスまたはパスワードが間違っています"
@@ -12829,7 +12829,7 @@ msgstr "回収が必要"
 msgid "HELP needed"
 msgstr "救助が必要"
 msgid "HELP needed, maybe something broken"
-msgstr "救助が必要、機体が壊れているかも"
+msgstr "救助が必要、何かが壊れているかも"
 msgid "HELP, SERIOUS INJURY"
 msgstr "救助、重傷"
 msgid "How did the flight end?"

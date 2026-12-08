@@ -12844,7 +12844,7 @@ msgstr "Kameraet kan ikke bruges"
 
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
-msgstr "Vis flyvehastigheden som indikeret flyvehastighed."
+msgstr "Vis speed-to-fly som indikeret flyvehastighed."
 
 msgid "wrong email or password"
 msgstr "forkert e-mail eller adgangskode"

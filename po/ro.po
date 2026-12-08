@@ -12891,7 +12891,7 @@ msgstr "Camera nu poate fi folosită"
 
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
-msgstr "Arată viteza de zbor ca viteză indicată."
+msgstr "Arată viteza optimă MacCready ca viteză indicată."
 
 msgid "wrong email or password"
 msgstr "email sau parolă greșite"
