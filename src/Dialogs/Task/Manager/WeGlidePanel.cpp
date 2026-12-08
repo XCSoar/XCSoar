@@ -31,12 +31,13 @@ static bool
 WeGlideReady()
 {
   const auto &settings = CommonInterface::GetComputerSettings().weglide;
-  if (settings.enabled && WeGlideAccountConnected())
+  if (settings.enabled &&
+      WeGlide::HasLogin(WeGlide::LoadAccountToken()))
     return true;
 
   ShowConfigPanel("WeGlide", CreateWeGlideConfigPanel);
   const auto &again = CommonInterface::GetComputerSettings().weglide;
-  return again.enabled && WeGlideAccountConnected();
+  return again.enabled && WeGlide::HasLogin(WeGlide::LoadAccountToken());
 }
 
 class WeGlideActionsPanel final : public RowFormWidget {
@@ -86,7 +87,7 @@ WeGlideActionsPanel::OnDownloadClicked() noexcept
 try {
   const auto &settings = CommonInterface::GetComputerSettings();
   WeGlide::AccountToken account = WeGlide::LoadAccountToken();
-  if (account.user_id == 0 && !account.HasAccessToken()) {
+  if (!WeGlide::HasLogin(account)) {
     ShowConfigPanel("WeGlide", CreateWeGlideConfigPanel);
     return;
   }
