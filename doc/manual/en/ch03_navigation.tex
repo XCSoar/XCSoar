@@ -85,18 +85,22 @@ Q-menu) the centre two front buttons become the up/down keys.
 \subsection*{Circling Zoom}
 When \emph{Circling zoom} is on, the map scale follows the phase of
 flight. Entering a climb shows about four diameters of the turn being
-flown, plus the distance the wind carries that circle during one
+flown, plus the distance the wind carries that circle during half a
 turn. The bank is whatever the turn is, not a fixed 30~degrees. Until
 a turn rate is known, the circle is minimum speed at 30~degrees.
-During the climb the scale stays put until the circle roughly doubles
-or halves. Leaving the climb, whether into cruise or final glide,
-shows the distance covered in two minutes at minimum speed. Zooming
+During the climb the scale stays put until the computed scale — four
+diameters plus the wind drift — grows or shrinks by the configured
+factor (\emph{Circling zoom change}, 1.75 by default; a wind change
+alone can move the map). Leaving the climb into cruise or final glide
+restores the saved cruise zoom (both phases share it). Zooming
 in or out by hand holds until the climb ends, and it may go closer
 than that distance, down to about 100\,m on the short side of the map. With no polar, the last scale used in that
 phase is kept. If \emph{Circling zoom} is off, there is only a single
 zoom level.
 This is the `\emph{Circling zoom}' option in the \config{circlingzoom}
-configuration settings.
+configuration settings. `\emph{Circling zoom change}' is an expert row
+on the same Map Display panel (enable Expert mode in the config to see
+it).
 This is independent of the following Auto Zoom settings.
 
 \subsection*{Auto Zoom}

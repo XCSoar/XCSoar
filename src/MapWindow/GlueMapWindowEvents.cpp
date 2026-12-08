@@ -481,6 +481,10 @@ void
 GlueMapWindow::BeginMultiTouchOwnership() noexcept
 {
   DiscardPendingFingerGesture();
+#ifdef ENABLE_OPENGL
+  /* a pending follow tween must not overwrite the pinch scale */
+  CancelZoomAnimation();
+#endif
   multi_touch_was_panning = IsPanning();
   multi_touch_pan_ui = false;
   resume_pan_after_pinch = false;

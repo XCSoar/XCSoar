@@ -119,6 +119,11 @@ enum class WindArrowStyle: uint8_t {
 struct MapSettings {
   /** Map zooms in on circling */
   bool circle_zoom_enabled;
+  /**
+   * Minimum ratio by which the flown circle must grow or shrink
+   * before the circling zoom follows it (1.75 = three quarters).
+   */
+  double circling_zoom_threshold;
   /** Maximum distance limit for AutoZoom */
   double max_auto_zoom_distance;
   /** Map will show topography */

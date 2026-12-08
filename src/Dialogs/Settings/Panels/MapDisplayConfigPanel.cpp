@@ -14,6 +14,7 @@ enum ControlIndex {
   OrientationCruise,
   OrientationCircling,
   CirclingZoom,
+  CirclingZoomThreshold,
   MAP_SHIFT_BIAS,
   GliderScreenPosition,
   MaxAutoZoomDistance,
@@ -104,8 +105,15 @@ MapDisplayConfigPanel::Prepare(ContainerWindow &parent,
   AddBoolean(_("Circling zoom"),
              _("In a climb the map follows the turn being flown. "
                "Zooming by hand holds until the climb ends. "
-               "Cruise and final glide show two minutes at minimum speed."),
+               "Cruise and final glide restore the saved cruise zoom."),
              settings_map.circle_zoom_enabled);
+
+  AddFloat(_("Circling zoom change"),
+           _("How much the flown circle must grow or shrink before the "
+             "map zoom follows it in a climb."),
+           "%.2f", "%.2f", 1.0, 3.0, 0.05, false,
+           settings_map.circling_zoom_threshold);
+  SetExpertRow(CirclingZoomThreshold);
 
   AddEnum(_("Map shift reference"),
           _("Determines what is used to shift the glider from the map center"),
@@ -157,6 +165,9 @@ MapDisplayConfigPanel::Save(bool &_changed) noexcept
 
   changed |= SaveValue(CirclingZoom, ProfileKeys::CircleZoom,
                        settings_map.circle_zoom_enabled);
+
+  changed |= SaveValue(CirclingZoomThreshold, ProfileKeys::CirclingZoomThreshold,
+                       settings_map.circling_zoom_threshold);
 
   changed |= SaveValue(MaxAutoZoomDistance, UnitGroup::DISTANCE,
                        ProfileKeys::MaxAutoZoomDistance,
