@@ -8,6 +8,13 @@ Authoritative API description:
 (OpenAPI at `/v1/openapi.json`). The Copilot tile endpoints are only
 sketched there; this note records the fields XCSoar relies on.
 
+Trust that document with care: it declares no security schemes and no
+path lists a `security` requirement, yet in practice everything except
+public reads needs the bearer token (checked 2026-12). `Task.kind` is
+typed as a plain string there; the `TaskKind` enum (`FR`, `FR4`,
+`GL`, `TR`, `RT`, `MTR`, `MRT`, `OR`) is a separate schema that no
+response field references.
+
 Auth and the tile-token call use `https://api.weglide.org`. Tile URLs
 use the `base_url` returned with the tile token.
 
