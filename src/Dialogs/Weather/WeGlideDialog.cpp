@@ -14,6 +14,7 @@
 #include "WeatherCredentialGateWidget.hpp"
 #include "WeatherOverlayDraft.hpp"
 #include "Widget/RowFormWidget.hpp"
+#include "net/client/WeGlide/Account.hpp"
 #include "net/client/WeGlide/Settings.hpp"
 
 #include <string>
@@ -167,7 +168,7 @@ WeGlideWeatherReady() noexcept
   const auto &settings = CommonInterface::GetComputerSettings().weglide;
   if (!settings.enabled)
     return false;
-  return WeGlideAccountConnected();
+  return WeGlide::HasLogin(WeGlide::LoadAccountToken());
 }
 
 } // namespace
