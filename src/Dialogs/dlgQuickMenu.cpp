@@ -358,6 +358,13 @@ public:
     return return_down && return_index == (int)index;
   }
 
+  /** ShowSlot() is applying a swap.  Its SetEnabled(false) must not
+      drop the Enter latch. */
+  [[gnu::pure]]
+  bool IsUpdatingSlot() const noexcept {
+    return updating_slot;
+  }
+
   void BeginKeyHold(unsigned index) noexcept;
   /** Drop a hold whose card lost focus before the key came up. */
   void CancelKeyHold(unsigned index) noexcept;
@@ -602,7 +609,9 @@ QuickMenuButton::OnMouseUp([[maybe_unused]] PixelPoint p) noexcept
 void
 QuickMenuButton::OnCancelMode() noexcept
 {
-  if (owner.ReturnOwns(index))
+  /* A swap disables the button that was left behind.  That cancel
+     is not the user letting go of Enter. */
+  if (!owner.IsUpdatingSlot() && owner.ReturnOwns(index))
     owner.ClearReturn();
   ReleaseCapture();
   owner.CancelPointer();
@@ -928,6 +937,7 @@ QuickMenu::Exchange(unsigned a, unsigned b) noexcept
   };
   follow(press_index);
   follow(carried);
+  follow(return_index);
 
   ShowSlot(a);
   ShowSlot(b);
