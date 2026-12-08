@@ -155,7 +155,6 @@ class QuickMenuGrid;
 class QuickMenuButton final : public Button {
   QuickMenu &owner;
   unsigned index;
-  bool enter_down = false;
 
 public:
   QuickMenuButton(QuickMenu &owner, unsigned index,
@@ -227,6 +226,10 @@ class QuickMenu final : public WindowWidget {
 
   /** Keyboard carry, or −1.  Only while #rearranging. */
   int carried = -1;
+  /** Enter is down.  A repeat must not take or drop after focus moves. */
+  bool return_down = false;
+  /** Card that received this Enter press, or −1. */
+  int return_index = -1;
   int hold_index = -1;
   bool hold_armed = false;
 
@@ -335,6 +338,26 @@ public:
   void CommitOrder() noexcept;
   void Take(unsigned index) noexcept;
 
+  void NoteReturn(int index) noexcept {
+    return_down = true;
+    return_index = index;
+  }
+
+  void ClearReturn() noexcept {
+    return_down = false;
+    return_index = -1;
+  }
+
+  [[gnu::pure]]
+  bool IsReturnDown() const noexcept {
+    return return_down;
+  }
+
+  [[gnu::pure]]
+  bool ReturnOwns(unsigned index) const noexcept {
+    return return_down && return_index == (int)index;
+  }
+
   void BeginKeyHold(unsigned index) noexcept;
   /** Drop a hold whose card lost focus before the key came up. */
   void CancelKeyHold(unsigned index) noexcept;
@@ -424,6 +447,36 @@ protected:
 };
 
 /**
+ * A bar button.  Enter's key-up clears the menu's held-Enter latch
+ * when focus has left the card that received the press.
+ */
+class QuickMenuActionButton final : public Button {
+  QuickMenu &owner;
+
+public:
+  QuickMenuActionButton(QuickMenu &_owner, ContainerWindow &parent,
+                        const PixelRect &rc, WindowStyle style,
+                        std::unique_ptr<ButtonRenderer> renderer,
+                        Callback callback) noexcept
+    :Button(parent, rc, style, std::move(renderer), std::move(callback)),
+     owner(_owner) {}
+
+  QuickMenuActionButton(QuickMenu &_owner, ContainerWindow &parent,
+                        const ButtonLook &look, const char *caption,
+                        const PixelRect &rc, WindowStyle style,
+                        Callback callback) noexcept
+    :Button(parent, look, caption, rc, style, std::move(callback)),
+     owner(_owner) {}
+
+protected:
+  bool OnKeyUp(unsigned key_code) noexcept override {
+    if (key_code == KEY_RETURN)
+      owner.ClearReturn();
+    return Button::OnKeyUp(key_code);
+  }
+};
+
+/**
  * Put the defined RemoteStick entries into the order stored in the
  * profile.  Entries the profile does not mention stay at the end, in
  * their file order.
@@ -474,22 +527,19 @@ bool
 QuickMenuButton::OnKeyDown(unsigned key_code) noexcept
 {
   if (key_code == KEY_RETURN) {
-    if (owner.IsRearranging()) {
-      /* A key repeat is another KEY_DOWN.  Take or drop once. */
-      if (!enter_down) {
-        enter_down = true;
-        if (owner.IsCarried(index))
-          owner.DropCarry();
-        else
-          owner.Take(index);
-      }
+    /* A key repeat is another KEY_DOWN.  Focus may already have
+       moved, so the latch lives on the menu, not on this button. */
+    if (owner.IsReturnDown())
       return true;
-    }
 
-    if (!enter_down) {
-      enter_down = true;
+    owner.NoteReturn(index);
+    if (owner.IsRearranging()) {
+      if (owner.IsCarried(index))
+        owner.DropCarry();
+      else
+        owner.Take(index);
+    } else
       owner.BeginKeyHold(index);
-    }
     return true;
   }
 
@@ -502,11 +552,12 @@ QuickMenuButton::OnKeyDown(unsigned key_code) noexcept
 bool
 QuickMenuButton::OnKeyUp(unsigned key_code) noexcept
 {
-  if (key_code != KEY_RETURN || !enter_down)
+  if (key_code != KEY_RETURN || !owner.IsReturnDown())
     return Button::OnKeyUp(key_code);
 
-  enter_down = false;
-  if (owner.IsRearranging())
+  const bool mine = owner.ReturnOwns(index);
+  owner.ClearReturn();
+  if (!mine || owner.IsRearranging())
     return true;
 
   if (!owner.FinishKeyHold(index) && IsEnabled())
@@ -551,7 +602,8 @@ QuickMenuButton::OnMouseUp([[maybe_unused]] PixelPoint p) noexcept
 void
 QuickMenuButton::OnCancelMode() noexcept
 {
-  enter_down = false;
+  if (owner.ReturnOwns(index))
+    owner.ClearReturn();
   ReleaseCapture();
   owner.CancelPointer();
   Button::OnCancelMode();
@@ -567,10 +619,9 @@ QuickMenuButton::OnSetFocus() noexcept
 void
 QuickMenuButton::OnKillFocus() noexcept
 {
-  if (enter_down) {
-    enter_down = false;
-    owner.CancelKeyHold(index);
-  }
+  /* Enter may still be down.  Leave the latch set so the next
+     repeat does not take or drop the newly focused card. */
+  owner.CancelKeyHold(index);
   Button::OnKillFocus();
 }
 
@@ -644,22 +695,22 @@ QuickMenu::Prepare(ContainerWindow &parent, [[maybe_unused]] const PixelRect &rc
   const PixelRect stub{0, 0, 1, 1};
   const auto &button_look = dialog_look.button;
 
-  previous_button = std::make_unique<Button>(
-    *frame_ptr, stub, button_style,
+  previous_button = std::make_unique<QuickMenuActionButton>(
+    *this, *frame_ptr, stub, button_style,
     std::make_unique<SymbolButtonRenderer>(button_look, "<"),
     [this]() { NavigatePage(GridView::Direction::LEFT); });
-  next_button = std::make_unique<Button>(
-    *frame_ptr, stub, button_style,
+  next_button = std::make_unique<QuickMenuActionButton>(
+    *this, *frame_ptr, stub, button_style,
     std::make_unique<SymbolButtonRenderer>(button_look, ">"),
     [this]() { NavigatePage(GridView::Direction::RIGHT); });
-  save_button = std::make_unique<Button>(
-    *frame_ptr, button_look, _("Save"), stub, button_style,
+  save_button = std::make_unique<QuickMenuActionButton>(
+    *this, *frame_ptr, button_look, _("Save"), stub, button_style,
     [this]() { SaveRearrange(); });
-  cancel_button = std::make_unique<Button>(
-    *frame_ptr, button_look, _("Cancel"), stub, button_style,
+  cancel_button = std::make_unique<QuickMenuActionButton>(
+    *this, *frame_ptr, button_look, _("Cancel"), stub, button_style,
     [this]() { CancelRearrange(); });
-  close_button = std::make_unique<Button>(
-    *frame_ptr, button_look, _("Close"), stub, button_style,
+  close_button = std::make_unique<QuickMenuActionButton>(
+    *this, *frame_ptr, button_look, _("Close"), stub, button_style,
     [this]() { dialog.SetModalResult(mrCancel); });
   save_button->Hide();
   cancel_button->Hide();
@@ -1635,6 +1686,11 @@ QuickMenu::KeyPress(unsigned key_code) noexcept
     CancelRearrange();
     return true;
   }
+
+  /* Swallow Enter while it is already down.  The focused card may
+     have changed, and that card must not see the repeat. */
+  if (key_code == KEY_RETURN && return_down)
+    return true;
 
   /* A carried card takes the arrows.  The widget sees them before
      the focused button does. */
