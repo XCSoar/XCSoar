@@ -12918,7 +12918,7 @@ msgstr "Камера непригодна для использования"
 
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
-msgstr "Показывать скорость полёта как приборную."
+msgstr "Показывать скорость StF как приборную."
 
 msgid "wrong email or password"
 msgstr "неверный email или пароль"

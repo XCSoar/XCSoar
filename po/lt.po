@@ -12856,7 +12856,7 @@ msgstr "Kamera netinkama naudoti"
 
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
-msgstr "Rodyti skridimo greitį kaip prietaisinį greitį."
+msgstr "Rodyti tikslinį greitį (speed-to-fly) kaip prietaisinį greitį."
 
 msgid "wrong email or password"
 msgstr "neteisingas el. paštas arba slaptažodis"
