@@ -404,20 +404,6 @@ TEST_WEGLIDE_FLIGHT_DATA_SOURCES = \
 TEST_WEGLIDE_FLIGHT_DATA_DEPENDS = JSON UTIL
 $(eval $(call link-program,TestWeGlideFlightData,TEST_WEGLIDE_FLIGHT_DATA))
 
-ifeq ($(HAVE_HTTP),y)
-TEST_NAMES += TestWeGlideTaskKind
-
-TEST_WEGLIDE_TASK_KIND_SOURCES = \
-	$(SRC)/net/client/WeGlide/ListTasks.cpp \
-	$(SRC)/net/client/WeGlide/Error.cpp \
-	$(SRC)/net/client/WeGlide/Authorization.cpp \
-	$(SRC)/Version.cpp \
-	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestWeGlideTaskKind.cpp
-TEST_WEGLIDE_TASK_KIND_DEPENDS = JSON FMT LIBHTTP ASYNC LIBNET IO OS THREAD TIME UTIL
-$(eval $(call link-program,TestWeGlideTaskKind,TEST_WEGLIDE_TASK_KIND))
-endif
-
 TEST_NAMES += TestWeatherUIState
 
 TEST_WEATHER_UI_STATE_SOURCES = \

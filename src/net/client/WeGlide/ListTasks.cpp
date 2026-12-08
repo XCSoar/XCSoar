@@ -12,6 +12,7 @@
 #include "lib/curl/Setup.hxx"
 #include "lib/curl/Slist.hxx"
 #include "lib/fmt/ToBuffer.hxx"
+#include "Language/Language.hpp"
 #include "co/Task.hxx"
 #include "util/Macros.hpp"
 

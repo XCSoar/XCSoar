@@ -1,4 +1,10 @@
 Version 7.47.1 - not yet released
+* map
+  - leaving a climb with circling zoom on restores the saved cruise
+    zoom instead of zooming to two minutes at minimum speed #3599
+  - circling zoom adds only half a turn of wind drift instead of a
+    full turn, so strong wind no longer zooms the climb out as far
+
 * WeGlide
   - fix Upload Flight failing with "Unreadable WeGlide server
     reply" when the upload succeeded but the server reply left
@@ -10,12 +16,6 @@ Version 7.47.1 - not yet released
     old cloud endpoint stopped serving the bucket, so the new
     primary endpoint is used and the backup is tried when it fails
     #3593
-
-* WeGlide
-  - fix Upload Flight failing with "Unreadable WeGlide server
-    reply" when the upload succeeded but the server reply left
-    out optional fields; the flight was on WeGlide but XCSoar
-    showed no confirmation #3598
 
 Version 7.47 - 2026-12-06
 * highlights
