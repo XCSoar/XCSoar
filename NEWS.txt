@@ -16,6 +16,8 @@ Version 7.48 - not yet released
   - fix Enter in list dialogs acting on a different button than the
     one Up or Down had moved the keyboard focus to, after Left or
     Right picked another button
+  - draw the vertical axis label of analysis charts above the chart,
+    so the charts have the same width on every page
 
 * WeGlide
   - fix Upload Flight failing with "Unreadable WeGlide server
