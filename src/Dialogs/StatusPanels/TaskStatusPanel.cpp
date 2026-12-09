@@ -49,7 +49,7 @@ TaskStatusPanel::Refresh() noexcept
   const DerivedInfo &calculated = CommonInterface::Calculated();
   const TaskStats &task_stats = calculated.ordered_task_stats;
 
-  SetRowVisible(TaskTime, task_stats.has_targets);
+  SetRowAvailable(TaskTime, task_stats.has_targets);
   if (task_stats.has_targets)
     SetText(TaskTime,
             FormatTimeHHMM(backend_components->protected_task_manager->GetOrderedTaskSettings().aat_min_time));

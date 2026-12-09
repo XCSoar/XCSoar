@@ -20,6 +20,8 @@ Version 7.48 - not yet released
     so the charts have the same width on every page
   - shorten the button labels in the Alternates list (Auto, Select,
     Act Freq, Stby Freq) to leave more room for the list
+  - fix an empty line at the top of the Task tab of the Status dialog
+    on tasks without assigned task time
 
 * WeGlide
   - fix Upload Flight failing with "Unreadable WeGlide server
