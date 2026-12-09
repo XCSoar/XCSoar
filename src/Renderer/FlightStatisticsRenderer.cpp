@@ -87,7 +87,11 @@ FlightStatisticsRenderer::RenderContest(Canvas &canvas, const PixelRect rc,
   }
 
   const PixelRect &rc_chart = chart.GetChartRect();
-  GeoBounds bounds(nmea_info.location);
+  /* without a fix, the location is stale or zero; the aircraft is
+     not drawn then, so it must not widen the chart either */
+  GeoBounds bounds = nmea_info.location_available
+    ? GeoBounds(nmea_info.location)
+    : GeoBounds::Invalid();
   trail_renderer.ScanBounds(bounds);
 
   /* scan all solutions to make sure they are all visible */
@@ -137,9 +141,11 @@ FlightStatisticsRenderer::RenderContest(Canvas &canvas, const PixelRect rc,
     }
   }
 
-  auto aircraft_pos = proj.GeoToScreen(nmea_info.location);
-  AircraftRenderer::Draw(canvas, settings_map, map_look.aircraft,
-                         nmea_info.attitude.heading, aircraft_pos);
+  if (nmea_info.location_available) {
+    auto aircraft_pos = proj.GeoToScreen(nmea_info.location);
+    AircraftRenderer::Draw(canvas, settings_map, map_look.aircraft,
+                           nmea_info.attitude.heading, aircraft_pos);
+  }
 
   trail_renderer.Draw(canvas, proj);
 
