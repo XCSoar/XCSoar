@@ -140,15 +140,17 @@ ContestDijkstra::SaveSolution() noexcept
 {
   solution.resize(num_stages);
 
-  for (unsigned i = 0; i < num_stages; ++i)
-    solution[i] =
-      NavDijkstra::solution[i] == predicted_index
-      ? (predicted.IsDefined()
-         ? predicted
-         /* fallback, just in case somebody has deleted the prediction
-            meanwhile */
-         : TraceManager::GetPoint(n_points - 1))
-      : TraceManager::GetPoint(NavDijkstra::solution[i]);
+  for (unsigned i = 0; i < num_stages; ++i) {
+    if (NavDijkstra::solution[i] != predicted_index)
+      solution[i] = TraceManager::GetPoint(NavDijkstra::solution[i]);
+    else if (predicted.IsDefined()) {
+      solution[i] = predicted;
+      solution[i].predicted = true;
+    } else
+      /* fallback, just in case somebody has deleted the prediction
+         meanwhile */
+      solution[i] = TraceManager::GetPoint(n_points - 1);
+  }
 
   return AbstractContest::SaveSolution();
 }
@@ -161,6 +163,7 @@ ContestDijkstra::CalculateResult(const ContestTraceVector &solution) const noexc
   ContestResult result;
   result.time = solution[num_stages - 1].DeltaTime(solution[0]);
   result.distance = result.score = 0;
+  result.triangle = false;
 
   GeoPoint previous = solution[0].GetLocation();
   for (unsigned i = 1; i < num_stages; ++i) {

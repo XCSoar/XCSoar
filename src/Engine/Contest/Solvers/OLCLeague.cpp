@@ -86,5 +86,6 @@ OLCLeague::CalculateResult() const noexcept
   for (unsigned i = 0; i < 4; ++i)
     result.distance += solution[i].DistanceTo(solution[i + 1].GetLocation());
   result.score = ApplyShiftedHandicap(result.distance / 2000);
+  result.triangle = false;
   return result;
 }

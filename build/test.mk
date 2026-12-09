@@ -107,6 +107,7 @@ TEST_NAMES = \
 	TestSpokenClips \
 	TestSkyLinesFix \
 	TestColorRamp TestXCThermBandQuery TestGeoPoint TestDiffFilter \
+	TestContestSolution \
 	TestFileUtil TestRepository TestFileType TestMarkdownCheckbox TestPath TestPolars TestCSVLine TestGlidePolar \
 	TestLXNAVPolarConversion \
 	test_replay_task TestProjection TestFlat \
@@ -1373,6 +1374,14 @@ TEST_GEO_POINT_SOURCES = \
 	$(TEST_SRC_DIR)/TestGeoPoint.cpp
 TEST_GEO_POINT_DEPENDS = GEO MATH
 $(eval $(call link-program,TestGeoPoint,TEST_GEO_POINT))
+
+TEST_CONTEST_SOLUTION_SOURCES = \
+	$(ENGINE_SRC_DIR)/Trace/Point.cpp \
+	$(ENGINE_SRC_DIR)/Trace/Trace.cpp \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestContestSolution.cpp
+TEST_CONTEST_SOLUTION_DEPENDS = CONTEST GEO MATH TIME UTIL
+$(eval $(call link-program,TestContestSolution,TEST_CONTEST_SOLUTION))
 
 TEST_DIFF_FILTER_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \

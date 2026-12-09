@@ -436,6 +436,7 @@ TriangleContest::CalculateResult() const noexcept
     ? CalcLegDistance(solution, 0) + CalcLegDistance(solution, 1) + CalcLegDistance(solution, 2)
     : 0.;
   result.score = ApplyHandicap(result.distance * 0.001);
+  result.triangle = true;
   return result;
 }
 
