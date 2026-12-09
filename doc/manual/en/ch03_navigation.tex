@@ -591,7 +591,7 @@ Reach polar is Task MC.
 \section{Status tabs `\emph{Flight}' and `\emph{Time}'}\label{sec:flight-status}
 
 The status dialogue is a multi-tabular dialogue giving overview information on the 
-flight, system, task, rules and times.
+flight, system, task, rules, times and contest.
 These are information, and hence cannot be modified by the user.
 It is accessed via the gesture ``S'', or with the button menu.
 \gesture{Left - Down - Right - Down - Left}
@@ -621,6 +621,34 @@ are static once the particular dialogue page is displayed.
 That is, position, times, etc.\ do not update while the page is displayed.
 To see the updated values, it is necessary to select a different tabular, 
 then return to the previous dialogue to see the new values.
+
+\subsection*{Contest}\label{sec:contest-status}
+Select the tabular page `\emph{Contest}', or tap \bmenuw{Details} on the
+contest analysis page.  It shows the configured contest, the handicap
+the score is calculated with, and the score, as the contest InfoBoxes
+do.  For OLC Plus and WeGlide FREE the score is followed by its parts
+in brackets: the distance score and the triangle or out-and-return
+bonus.  WeGlide does not count a flight below 50 points; until then the
+row shows the points so far and the minimum.
+
+Below, it lists each leg of the optimised path whose
+distance and speed the contest analysis page shows, with its distance,
+average speed and the altitude at its end.  The \emph{Total} row shows
+the distance and speed of that result, and the \emph{Time} row its
+duration.  For OLC Plus, XContest and DHV-XC this is the free flight,
+not the triangle.  With scoring turned off, or the contest set to
+\emph{None}, the tab shows no score and no legs.
+
+\begin{description}
+\item[Triangle] When the result is a closed triangle, the three rows
+  are its sides, with their distance only.
+\item[predicted] With \config{predictcontest} on, the last leg may end
+  at the predicted arrival at the next turn point.  That row shows
+  `predicted' instead of an altitude.
+\end{description}
+
+Unlike the other tabs, the values update while the tab is displayed, as
+the contest optimisation improves the path during the flight.
 
 
 \section{Route}\label{sec:route}

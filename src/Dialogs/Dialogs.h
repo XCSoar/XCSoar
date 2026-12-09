@@ -33,6 +33,7 @@ enum class StatusPage {
   TASK,
   RULES,
   TIMES,
+  CONTEST,
   COUNT
 };
 

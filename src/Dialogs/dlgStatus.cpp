@@ -5,6 +5,7 @@
 #include "Dialogs/WidgetDialog.hpp"
 #include "Widget/TabWidget.hpp"
 #include "Widget/ButtonWidget.hpp"
+#include "Widget/VScrollWidget.hpp"
 #include "UIGlobals.hpp"
 #include "Look/IconLook.hpp"
 #include "Look/DialogLook.hpp"
@@ -13,6 +14,7 @@
 #include "StatusPanels/RulesStatusPanel.hpp"
 #include "StatusPanels/SystemStatusPanel.hpp"
 #include "StatusPanels/TimesStatusPanel.hpp"
+#include "StatusPanels/ContestStatusPanel.hpp"
 #include "Components.hpp"
 #include "DataComponents.hpp"
 #include "Engine/Waypoint/Waypoints.hpp"
@@ -84,6 +86,14 @@ dlgStatusShowModal(std::optional<StatusPage> start_page)
 
   widget.AddTab(std::make_unique<TimesStatusPanel>(look),
                 _("Times"), TimesIcon);
+
+  /* up to eleven rows, more than a small screen has room for; the
+     rows are read-only and take no focus, so the scroll bar is
+     reserved to let Up and Down scroll them */
+  widget.AddTab(std::make_unique<VScrollWidget>(
+                  std::make_unique<ContestStatusPanel>(look), look, true,
+                  0, VScrollWidget::ScrollMode::MOVE),
+                _("Contest"));
 
   assert(widget.GetSize() == unsigned(StatusPage::COUNT));
 

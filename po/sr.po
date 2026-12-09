@@ -12965,3 +12965,25 @@ msgid "Multi-triangle"
 msgstr ""
 msgid "Multi-quadrilateral"
 msgstr ""
+
+#. TRANSLATORS: %u is the number of a leg of the contest path,
+#. counted from 1
+#, c-format
+msgid "Leg %u"
+msgstr ""
+
+#. TRANSLATORS: sum of all legs of the contest path
+msgid "Total"
+msgstr ""
+
+#. TRANSLATORS: in place of the altitude at the end of a contest
+#. leg whose end is the predicted arrival at the next task
+#. point, not a recorded fix
+msgid "predicted"
+msgstr ""
+
+#. TRANSLATORS: after a WeGlide score that is not counted yet;
+#. %u is the lowest score WeGlide counts
+#, c-format
+msgid "minimum %u pts"
+msgstr ""
