@@ -209,10 +209,10 @@ AlternatesListWidget::CreateButtons(WidgetDialog &dialog,
   }
 
   if (!select_mode && slot.has_value()) {
-    /* Alternate Mode: Auto returns a MANUAL slot to the computed
-       list. Pinning is Select as Alternate, which is always
-       available and sets MANUAL. */
-    auto_button = dialog.AddButton(C_("Button", "Alternate Mode: Auto"), [this](){
+    /* Auto returns a MANUAL slot to the computed list.  Pinning is
+       Select, which is always available and sets MANUAL.  Short
+       labels leave the list more room. */
+    auto_button = dialog.AddButton(_("Auto"), [this](){
       const auto slot = GetConfiguredSlot();
       if (GetAlternateInfoBoxMode(slot) != AlternateInfoBoxMode::MANUAL)
         return;
@@ -221,7 +221,7 @@ AlternatesListWidget::CreateButtons(WidgetDialog &dialog,
       UpdateButtons();
     });
 
-    manual_button = dialog.AddButton(C_("Button", "Select as Alternate"), [this](){
+    manual_button = dialog.AddButton(_("Select"), [this](){
       if (!HasValidSelection())
         return;
 
@@ -258,7 +258,7 @@ AlternatesListWidget::CreateButtons(WidgetDialog &dialog,
       });
   }
 
-  set_active_freq_button = dialog.AddButton(_("Set Active Frequency"), [this](){
+  set_active_freq_button = dialog.AddButton(_("Act Freq"), [this](){
     if (!HasValidSelection())
       return;
 
@@ -267,7 +267,7 @@ AlternatesListWidget::CreateButtons(WidgetDialog &dialog,
                                         waypoint.name.c_str());
   });
 
-  set_standby_freq_button = dialog.AddButton(_("Set Standby Frequency"), [this](){
+  set_standby_freq_button = dialog.AddButton(_("Stby Freq"), [this](){
     if (!HasValidSelection())
       return;
 
