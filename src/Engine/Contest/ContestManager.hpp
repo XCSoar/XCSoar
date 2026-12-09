@@ -87,8 +87,19 @@ public:
    */
   void SetPredicted(const TracePoint &predicted) noexcept;
 
+  /**
+   * Select the contest to solve.  A different one starts over from
+   * the trace: its solvers fill only some result slots, and the best
+   * result would otherwise be picked among the previous contest's,
+   * too.  Starting over clears the prediction: call SetPredicted()
+   * after this.
+   */
   void SetContest(Contest _contest) noexcept {
+    if (_contest == contest)
+      return;
+
     contest = _contest;
+    Reset();
   }
 
   void SetHandicap(unsigned handicap) noexcept;

@@ -22,6 +22,9 @@ Version 7.47.1 - not yet released
     can move the map
   - circling zoom adds only half a turn of wind drift instead of a
     full turn, so strong wind no longer zooms the climb out as far
+* glide computer
+  - fix the contest score of the previous contest still showing
+    after selecting another contest during a flight
 * WeGlide
   - fix Upload Flight failing with "Unreadable WeGlide server
     reply" when the upload succeeded but the server reply left
