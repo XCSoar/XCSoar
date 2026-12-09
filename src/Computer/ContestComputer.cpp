@@ -14,6 +14,7 @@ ContestComputer::ContestComputer(const Trace &trace_full,
 
 void
 ContestComputer::Solve(const ContestSettings &settings,
+                       const TracePoint &predicted,
                        ContestStatistics &contest_stats)
 {
   if (!settings.enable)
@@ -21,6 +22,7 @@ ContestComputer::Solve(const ContestSettings &settings,
 
   contest_manager.SetHandicap(settings.handicap);
   contest_manager.SetContest(settings.contest);
+  contest_manager.SetPredicted(predicted);
 
   contest_manager.UpdateIdle();
 
@@ -29,6 +31,7 @@ ContestComputer::Solve(const ContestSettings &settings,
 
 bool
 ContestComputer::SolveExhaustive(const ContestSettings &settings,
+                                 const TracePoint &predicted,
                                  ContestStatistics &contest_stats)
 {
   if (!settings.enable)
@@ -36,6 +39,7 @@ ContestComputer::SolveExhaustive(const ContestSettings &settings,
 
   contest_manager.SetHandicap(settings.handicap);
   contest_manager.SetContest(settings.contest);
+  contest_manager.SetPredicted(predicted);
 
   bool result = contest_manager.SolveExhaustive();
 
