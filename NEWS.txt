@@ -23,6 +23,10 @@ Version 7.48 - not yet released
   - fix an empty line at the top of the Task tab of the Status dialog
     on tasks without assigned task time
 
+* glide computer
+  - fix the contest score of the previous contest still showing
+    after selecting another contest during a flight
+
 * WeGlide
   - fix Upload Flight failing with "Unreadable WeGlide server
     reply" when the upload succeeded but the server reply left
