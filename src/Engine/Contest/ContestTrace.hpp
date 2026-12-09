@@ -20,6 +20,9 @@ struct ContestTracePoint {
 
   GeoPoint location;
 
+  /** altitude above MSL [m], as recorded in the trace */
+  double altitude;
+
   ContestTracePoint() = default;
   ContestTracePoint(const TracePoint &src) noexcept;
 
@@ -51,6 +54,10 @@ struct ContestTracePoint {
 
   constexpr const GeoPoint &GetLocation() const noexcept {
     return location;
+  }
+
+  constexpr double GetAltitude() const noexcept {
+    return altitude;
   }
 
   [[gnu::pure]]
