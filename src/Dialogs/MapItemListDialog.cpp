@@ -56,9 +56,6 @@
 #include "Dialogs/Weather/NOAADetails.hpp"
 #endif
 
-/* Matches tab order in dlgStatusShowModal(). */
-static constexpr int STATUS_PAGE_FLIGHT = 0;
-
 static bool
 ShowMapItemDialog(const MapItem &item,
                   Waypoints *waypoints,
@@ -763,7 +760,7 @@ ShowMapItemDialog(const MapItem &item,
     return false;
 
   case MapItem::Type::SELF:
-    dlgStatusShowModal(STATUS_PAGE_FLIGHT);
+    dlgStatusShowModal(StatusPage::FLIGHT);
     return true;
 
   case MapItem::Type::AIRSPACE:

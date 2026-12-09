@@ -848,7 +848,7 @@ InfoBoxContentCruiseEfficiency::Update(InfoBoxData &data) noexcept
 bool
 InfoBoxContentCruiseEfficiency::HandleClick() noexcept
 {
-  dlgStatusShowModal(2);
+  dlgStatusShowModal(StatusPage::TASK);
   return true;
 }
 
@@ -996,7 +996,7 @@ InfoBoxContentStartOpen::Update(InfoBoxData &data) noexcept
 bool
 InfoBoxContentStartOpen::HandleClick() noexcept
 {
-  dlgStatusShowModal(3);
+  dlgStatusShowModal(StatusPage::RULES);
   return true;
 }
 
@@ -1109,7 +1109,7 @@ InfoBoxContentStartOpenArrival::Update(InfoBoxData &data) noexcept
 bool
 InfoBoxContentStartOpenArrival::HandleClick() noexcept
 {
-  dlgStatusShowModal(3);
+  dlgStatusShowModal(StatusPage::RULES);
   return true;
 }
 

@@ -19,7 +19,9 @@
 #include "Interface.hpp"
 #include "Language/Language.hpp"
 
-static int status_page = 0;
+#include <cassert>
+
+static unsigned status_page = 0;
 
 static void
 SetTitle(WndForm &form, const TabWidget &pager)
@@ -31,7 +33,7 @@ SetTitle(WndForm &form, const TabWidget &pager)
 }
 
 void
-dlgStatusShowModal(int start_page)
+dlgStatusShowModal(std::optional<StatusPage> start_page)
 {
   const DialogLook &look = UIGlobals::GetDialogLook();
 
@@ -66,6 +68,7 @@ dlgStatusShowModal(int start_page)
   const auto *RulesIcon = enable_icons ? &icons.hBmpTabRules : nullptr;
   const auto *TimesIcon = enable_icons ? &icons.hBmpTabTimes : nullptr;
 
+  /* in the order of enum StatusPage */
   widget.AddTab(std::make_unique<FlightStatusPanel>(look,
                                                     std::move(nearest_waypoint)),
                 _("Flight"), FlightIcon);
@@ -82,11 +85,12 @@ dlgStatusShowModal(int start_page)
   widget.AddTab(std::make_unique<TimesStatusPanel>(look),
                 _("Times"), TimesIcon);
 
+  assert(widget.GetSize() == unsigned(StatusPage::COUNT));
+
   /* restore previous page */
 
-  if (start_page != -1) {
-    status_page = start_page;
-  }
+  if (start_page)
+    status_page = static_cast<unsigned>(*start_page);
 
   widget.SetCurrent(status_page);
 

@@ -322,13 +322,13 @@ void
 InputEvents::eventStatus(const char *misc)
 {
   if (StringIsEqual(misc, "system")) {
-    dlgStatusShowModal(1);
+    dlgStatusShowModal(StatusPage::SYSTEM);
   } else if (StringIsEqual(misc, "task")) {
-    dlgStatusShowModal(2);
+    dlgStatusShowModal(StatusPage::TASK);
   } else if (StringIsEqual(misc, "aircraft")) {
-    dlgStatusShowModal(0);
+    dlgStatusShowModal(StatusPage::FLIGHT);
   } else {
-    dlgStatusShowModal(-1);
+    dlgStatusShowModal(std::nullopt);
   }
 }
 

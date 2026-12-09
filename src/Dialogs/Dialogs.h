@@ -4,6 +4,7 @@
 #pragma once
 
 #include <memory>
+#include <optional>
 
 class Widget;
 namespace UI { class SingleWindow; }
@@ -25,7 +26,20 @@ void dlgConfigFontsShowModal();
 
 void ShowWindSettingsDialog();
 
-void dlgStatusShowModal(int page);
+/** The tabs of the status dialog, in their order. */
+enum class StatusPage {
+  FLIGHT,
+  SYSTEM,
+  TASK,
+  RULES,
+  TIMES,
+  COUNT
+};
+
+/**
+ * @param page the tab to open; std::nullopt opens the one shown last
+ */
+void dlgStatusShowModal(std::optional<StatusPage> page);
 
 void dlgCreditsShowModal(UI::SingleWindow &parent);
 

@@ -63,7 +63,7 @@ dlgAirspaceWarningsShowModal([[maybe_unused]] ProtectedAirspaceWarningManager &w
 }
 
 void
-dlgStatusShowModal([[maybe_unused]] int page)
+dlgStatusShowModal([[maybe_unused]] std::optional<StatusPage> page)
 {
 }
 

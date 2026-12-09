@@ -680,7 +680,7 @@ AnalysisWidget::OnCalcClicked()
   case AnalysisPage::CLIMB:
   case AnalysisPage::TASK:
   case AnalysisPage::TASK_SPEED:
-    dlgStatusShowModal(2);
+    dlgStatusShowModal(StatusPage::TASK);
     break;
 
   case AnalysisPage::WIND:

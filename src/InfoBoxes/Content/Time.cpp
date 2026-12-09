@@ -65,7 +65,7 @@ InfoBoxContentTimeFlight::Update(InfoBoxData &data) noexcept
 bool
 InfoBoxContentTimeFlight::HandleClick() noexcept
 {
-  dlgStatusShowModal(4);
+  dlgStatusShowModal(StatusPage::TIMES);
   return true;
 }
 
@@ -78,7 +78,7 @@ InfoBoxContentTimeLocal::Update(InfoBoxData &data) noexcept
 bool
 InfoBoxContentTimeLocal::HandleClick() noexcept
 {
-  dlgStatusShowModal(4);
+  dlgStatusShowModal(StatusPage::TIMES);
   return true;
 }
 
@@ -91,6 +91,6 @@ InfoBoxContentTimeUTC::Update(InfoBoxData &data) noexcept
 bool
 InfoBoxContentTimeUTC::HandleClick() noexcept
 {
-  dlgStatusShowModal(4);
+  dlgStatusShowModal(StatusPage::TIMES);
   return true;
 }

@@ -322,7 +322,7 @@ InfoBoxContentNbrSat::Update(InfoBoxData &data) noexcept
 bool
 InfoBoxContentNbrSat::HandleClick() noexcept
 {
-  dlgStatusShowModal(1);
+  dlgStatusShowModal(StatusPage::SYSTEM);
   return true;
 }
 
