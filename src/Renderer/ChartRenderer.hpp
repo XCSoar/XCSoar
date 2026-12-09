@@ -44,7 +44,7 @@ class ChartRenderer
     }
   } x, y;
 
-  int x_label_left, y_label_bottom;
+  int x_label_left;
 
   const int minor_tick_size;
 
