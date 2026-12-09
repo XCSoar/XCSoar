@@ -22,6 +22,8 @@ Version 7.48 - not yet released
     Act Freq, Stby Freq) to leave more room for the list
   - fix an empty line at the top of the Task tab of the Status dialog
     on tasks without assigned task time
+  - fix the contest analysis page zooming out to thousands of
+    kilometres without a GPS fix, e.g. after a replay ended
 
 * glide computer
   - fix the contest score of the previous contest still showing
