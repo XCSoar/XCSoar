@@ -14,6 +14,9 @@ Version 7.48 - not yet released
     WeGlide and SoaringScoring task lists
   - add icons next to Filter, Export and Choose location
 
+* task
+  - recognise an FAI triangle with the start on a leg
+
 * WeGlide
   - fix Upload Flight failing with "Unreadable WeGlide server
     reply" when the upload succeeded but the server reply left

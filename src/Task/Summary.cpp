@@ -62,6 +62,14 @@ TaskSummaryShape(const OrderedTask *task, char *text)
       strcpy(text, _("non-FAI triangle"));
     break;
 
+  case 5:
+    if (FAITriangleValidator::Validate(*task)) {
+      strcpy(text, _("FAI triangle"));
+      FAIShape = true;
+    } else
+      StringFormatUnsafe(text, _("%d legs"), task->TaskSize() - 1);
+    break;
+
   default:
     StringFormatUnsafe(text, _("%d legs"), task->TaskSize() - 1);
     break;

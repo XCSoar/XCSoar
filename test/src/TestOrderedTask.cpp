@@ -16,6 +16,7 @@
 #include "Engine/Task/ObservationZones/SectorZone.hpp"
 #include "Engine/Task/ObservationZones/SymmetricSectorZone.hpp"
 #include "Engine/Task/Shapes/FAITriangleRules.hpp"
+#include "Engine/Task/Shapes/FAITriangleTask.hpp"
 #include "Geo/Math.hpp"
 #include "Math/Constants.hpp"
 
@@ -1356,6 +1357,64 @@ TestTurnPointSampledNotEntered()
              1000));
 }
 
+/**
+ * Is the task through #points (a start, turn points and a finish) an
+ * FAI triangle?
+ */
+static bool
+IsFAITriangle(std::initializer_list<WaypointPtr> points) noexcept
+{
+  const OrderedTaskSettings &settings = task_behaviour.ordered_defaults;
+  OrderedTask task(task_behaviour);
+
+  for (auto i = points.begin(); i != points.end(); ++i) {
+    const WaypointPtr &wp = *i;
+    auto zone = std::make_unique<CylinderZone>(wp->location, 500);
+    if (i == points.begin())
+      task.Append(StartPoint(std::move(zone), WaypointPtr(wp),
+                             task_behaviour, settings.start_constraints));
+    else if (std::next(i) == points.end())
+      task.Append(FinishPoint(std::move(zone), WaypointPtr(wp),
+                              task_behaviour, settings.finish_constraints));
+    else
+      task.Append(ASTPoint(std::move(zone), WaypointPtr(wp),
+                           task_behaviour));
+  }
+
+  task.UpdateGeometry();
+  return FAITriangleValidator::Validate(task);
+}
+
+/**
+ * A closed task around three turn points is checked as the triangle
+ * of the turn points, wherever the start lies.
+ */
+static void
+TestFAITriangleThreeTurnPoints()
+{
+  /* three corners some 100 km apart */
+  const auto a = MakeWaypointPtr(0, 45, 50);
+  const auto b = MakeWaypointPtr(0.635, 45.78, 50);
+  const auto c = MakeWaypointPtr(1.27, 45, 50);
+  /* half way from c back to a */
+  const auto start = MakeWaypointPtr(0.635, 45, 50);
+  /* too close to the leg from a to c for the 28 % rule */
+  const auto flat = MakeWaypointPtr(0.635, 45.1, 50);
+  /* some 20 km off the leg from c back to a */
+  const auto off = MakeWaypointPtr(0.635, 44.82, 50);
+
+  ok1(IsFAITriangle({a, b, c, a}));
+  ok1(IsFAITriangle({start, a, b, c, start}));
+  ok1(!IsFAITriangle({start, a, flat, c, start}));
+  /* not closed */
+  ok1(!IsFAITriangle({start, a, b, c, a}));
+  /* the start off the leg does not count (Section 3, 1.4.2h) */
+  ok1(IsFAITriangle({off, a, b, c, off}));
+  /* the start waypoint declared again as the first corner */
+  ok1(IsFAITriangle({a, a, b, c, a}));
+  ok1(!IsFAITriangle({start, a, a, c, start}));
+}
+
 static void
 TestAll()
 {
@@ -1371,7 +1430,7 @@ TestAll()
 int main()
 {
   plan_tests(746 + 8 + 31 + 5 + 49 + 123 + 62 + 4 + 12 + 3 + 4 + 6 + 6 +
-             2);
+             2 + 7);
 
   task_behaviour.SetDefaults();
 
@@ -1407,6 +1466,7 @@ int main()
   TestAreaBeforeTurnPoint();
   TestTurnPointSampledNotEntered();
   TestFAITriangleNoSize();
+  TestFAITriangleThreeTurnPoints();
 
   return exit_status();
 }
