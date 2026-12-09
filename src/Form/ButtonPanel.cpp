@@ -382,9 +382,16 @@ ButtonPanel::SetSelectedIndex(unsigned _index) noexcept
   if (_index == (unsigned)selected_index)
     return;
 
+  const bool focused = HasFocus();
+
   buttons[selected_index]->SetSelected(false);
   selected_index = _index;
   buttons[selected_index]->SetSelected(true);
+
+  if (focused)
+    /* else the focused button stays highlighted next to the newly
+       selected one, and Enter acts on only one of them */
+    buttons[selected_index]->SetFocus();
 }
 
 bool
