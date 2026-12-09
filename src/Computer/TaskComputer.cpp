@@ -144,14 +144,16 @@ TaskComputer::ProcessIdle(const MoreData &basic, DerivedInfo &calculated,
                           const ComputerSettings &settings_computer,
                           bool exhaustive)
 {
-  contest.SetPredicted(Predicted(settings_computer.contest, basic,
-                                 calculated.task_stats.current_leg));
+  const TracePoint predicted =
+    Predicted(settings_computer.contest, basic,
+              calculated.task_stats.current_leg);
 
   if (exhaustive)
-    contest.SolveExhaustive(settings_computer.contest,
+    contest.SolveExhaustive(settings_computer.contest, predicted,
                             calculated.contest_stats);
   else
-    contest.Solve(settings_computer.contest, calculated.contest_stats);
+    contest.Solve(settings_computer.contest, predicted,
+                  calculated.contest_stats);
 
   const AircraftState as = ToAircraftState(basic, calculated);
 
