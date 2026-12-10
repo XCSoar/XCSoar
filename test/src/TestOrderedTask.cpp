@@ -18,6 +18,7 @@
 #include "Engine/Task/Shapes/FAITriangleRules.hpp"
 #include "Engine/Task/Shapes/FAITriangleTask.hpp"
 #include "Engine/Task/Factory/AbstractTaskFactory.hpp"
+#include "Engine/Task/Factory/Constraints.hpp"
 #include "Geo/Math.hpp"
 #include "Math/Constants.hpp"
 
@@ -1482,6 +1483,71 @@ TestConvertOptionalStart()
       ObservationZone::Shape::CYLINDER);
 }
 
+/** The radius of the cylinder #oz, or 0 if it is no cylinder [m]. */
+static double
+GetCylinderRadius(const ObservationZonePoint &oz) noexcept
+{
+  return oz.GetShape() == ObservationZone::Shape::CYLINDER
+    ? static_cast<const CylinderZone &>(oz).GetRadius()
+    : 0;
+}
+
+/**
+ * Converting a racing task to the DMSt type gives every point the
+ * DMSt zone, also a start cylinder of another size.
+ */
+static void
+TestDMStConvert()
+{
+  const auto a = MakeWaypointPtr(0, 45, 50);
+  const auto b = MakeWaypointPtr(0.635, 45.78, 50);
+  const auto c = MakeWaypointPtr(1.27, 45, 50);
+
+  const OrderedTaskSettings &settings = task_behaviour.ordered_defaults;
+  OrderedTask task(task_behaviour);
+  task.SetFactory(TaskFactoryType::RACING);
+  task.Append(StartPoint(std::make_unique<CylinderZone>(a->location, 3000),
+                         WaypointPtr(a), task_behaviour,
+                         settings.start_constraints));
+  task.Append(ASTPoint(std::make_unique<CylinderZone>(b->location, 2000),
+                       WaypointPtr(b), task_behaviour));
+  task.Append(FinishPoint(std::make_unique<LineSectorZone>(c->location),
+                          WaypointPtr(c), task_behaviour,
+                          settings.finish_constraints));
+
+  task.SetFactory(TaskFactoryType::DMST);
+  ok1(task.GetOrderedTaskSettings().finish_constraints.fai_finish);
+  ok1(task.GetFactoryConstraints().task_scored);
+  ok1(task.GetFactory().MutateTPsToTaskType());
+  ok1(task.TaskSize() == 3);
+  ok1(GetCylinderRadius(task.GetPoint(0).GetObservationZone()) == 1000);
+  ok1(task.GetPoint(1).GetObservationZone().GetShape() ==
+      ObservationZone::Shape::FAI_SECTOR);
+  ok1(GetCylinderRadius(task.GetPoint(2).GetObservationZone()) == 1000);
+
+  /* more points than the DMSt scores: the route stays */
+  OrderedTask long_task(task_behaviour);
+  long_task.SetFactory(TaskFactoryType::RACING);
+  long_task.Append(StartPoint(std::make_unique<CylinderZone>(a->location,
+                                                             3000),
+                              WaypointPtr(a), task_behaviour,
+                              settings.start_constraints));
+  for (unsigned i = 0; i < 13; ++i) {
+    const WaypointPtr &wp = i % 2 == 0 ? b : c;
+    long_task.Append(ASTPoint(std::make_unique<CylinderZone>(wp->location,
+                                                             500),
+                              WaypointPtr(wp), task_behaviour));
+  }
+  long_task.Append(FinishPoint(std::make_unique<CylinderZone>(a->location,
+                                                              3000),
+                               WaypointPtr(a), task_behaviour,
+                               settings.finish_constraints));
+
+  long_task.SetFactory(TaskFactoryType::DMST);
+  long_task.GetFactory().MutateTPsToTaskType();
+  ok1(long_task.TaskSize() == 15);
+}
+
 static void
 TestAll()
 {
@@ -1497,7 +1563,7 @@ TestAll()
 int main()
 {
   plan_tests(746 + 8 + 31 + 5 + 49 + 123 + 62 + 4 + 12 + 3 + 4 + 6 + 6 +
-             2 + 7 + 1 + 3);
+             2 + 7 + 1 + 3 + 8);
 
   task_behaviour.SetDefaults();
 
@@ -1536,6 +1602,7 @@ int main()
   TestFAITriangleThreeTurnPoints();
   TestConvertKeepsScoreExit();
   TestConvertOptionalStart();
+  TestDMStConvert();
 
   return exit_status();
 }

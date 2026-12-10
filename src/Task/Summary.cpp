@@ -84,7 +84,9 @@ OrderedTaskSummary(const OrderedTask *task, char *text, bool linebreaks)
   char summary_shape[100];
   bool FAIShape = TaskSummaryShape(task, summary_shape);
   TaskValidationErrorSet validation_errors;
-  if (FAIShape || task->GetFactoryType() == TaskFactoryType::FAI_GENERAL)
+  /* the DMSt asks for cylinders at start and finish, not FAI zones */
+  if (task->GetFactoryType() != TaskFactoryType::DMST &&
+      (FAIShape || task->GetFactoryType() == TaskFactoryType::FAI_GENERAL))
     validation_errors = task->GetFactory().ValidateFAIOZs();
 
   char linebreak[3];

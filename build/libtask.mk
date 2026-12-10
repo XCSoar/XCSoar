@@ -38,6 +38,7 @@ TASK_SOURCES = \
 	$(TASK_SRC_DIR)/Factory/MatTaskFactory.cpp \
 	$(TASK_SRC_DIR)/Factory/MixedTaskFactory.cpp \
 	$(TASK_SRC_DIR)/Factory/TouringTaskFactory.cpp \
+	$(TASK_SRC_DIR)/Factory/DMStTaskFactory.cpp \
 	$(TASK_SRC_DIR)/Factory/Create.cpp \
 	$(TASK_SRC_DIR)/Points/TaskPoint.cpp \
 	$(TASK_SRC_DIR)/Points/SampledTaskPoint.cpp \

@@ -21,6 +21,7 @@ Version 7.48 - not yet released
     non-FAI turn points"
   - fix task type conversion: turn points keep "Score exit", and
     alternative starts get zones the new type allows
+  - new task type "DMSt" with the DMSt zones
 
 * WeGlide
   - fix Upload Flight failing with "Unreadable WeGlide server

@@ -304,6 +304,8 @@ GetTaskFactoryType(const ConstDataNode &node)
     return TaskFactoryType::MIXED;
   else if (StringIsEqual(type, "Touring"))
     return TaskFactoryType::TOURING;
+  else if (StringIsEqual(type, "DMSt"))
+    return TaskFactoryType::DMST;
 
   return TaskFactoryType::FAI_GENERAL;
 }
@@ -318,6 +320,10 @@ LoadTask(OrderedTask &task, const ConstDataNode &node,
 
   OrderedTaskSettings beh = task.GetOrderedTaskSettings();
   Deserialise(beh, node);
+  if (task.GetFactoryType() == TaskFactoryType::DMST)
+    /* the DMSt rules are fixed, whatever the file says; the other
+       types keep the rules the pilot chose */
+    task.GetFactory().UpdateOrderedTaskSettings(beh);
   task.SetOrderedTaskSettings(beh);
 
   auto &fact = task.GetFactory();

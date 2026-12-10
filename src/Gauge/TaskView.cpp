@@ -38,6 +38,7 @@ IsFAITriangleApplicable(TaskFactoryType factory)
   case TaskFactoryType::RACING:
   case TaskFactoryType::MIXED:
   case TaskFactoryType::TOURING:
+  case TaskFactoryType::DMST:
     return true;
 
   case TaskFactoryType::FAI_OR:

@@ -242,6 +242,8 @@ GetTaskFactoryType(TaskFactoryType type)
     return "Mixed";
   case TaskFactoryType::TOURING:
     return "Touring";
+  case TaskFactoryType::DMST:
+    return "DMSt";
   case TaskFactoryType::COUNT:
     gcc_unreachable();
   }

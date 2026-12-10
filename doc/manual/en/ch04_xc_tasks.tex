@@ -422,7 +422,8 @@ Also, tapping on the \bmenuw{Rules} button again after it is highlighted allows
 toggling between a ``thumbnail'' view of the task map and a larger view of the task.
 
 \section{Task types}
-XCSoar currently defines three different task types: Racing, AAT, and FAI badges/records.
+XCSoar currently defines these task types: Racing, AAT and MAT, FAI
+badges/records, and DMSt.
 
 A brief description of the task types is included below, but this manual does
 not intend to rephrase FAI rules or contest task types. The reader is encouraged
@@ -490,6 +491,19 @@ The selection of this type of task allows to define the value of the following f
   \item [FAI start/finish rules] If set to ``On'', only the type of start, and the start and end times might be set.
   If set to ``Off'', all other racing task rules might be altered from the FAI standard.
   \end{description}
+
+\subsection*{DMSt}
+For a flight declared to the German decentralised contest (DMSt).
+Every point gets the zone of the DMSt rules: a cylinder of 1\,km
+around the start and the finish, and an FAI sector at each turn point.
+The DMSt limits neither start speed nor start altitude; its only height
+rule is the one of the FAI start/finish rules, which this task type
+always applies: the finish is at most 1000\,m below the start.  The
+task rules therefore offer no start limits, finish height or PEV start.
+The sizes cannot be changed, and converting a task to this type gives
+every point these zones.  The FAI sector of XCSoar is 10\,km long,
+the one of the DMSt has no limit, so a turn point that XCSoar counts
+as reached also counts for the DMSt.
 
 Once the appropriate task type has been selected and start and finish rules
 have been defined as described above, it is necessary to define the properties

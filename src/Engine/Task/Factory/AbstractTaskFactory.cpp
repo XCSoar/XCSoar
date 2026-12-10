@@ -1014,7 +1014,8 @@ AbstractTaskFactory::MutateTPsToTaskType() noexcept
   /* these types fix the zone sizes, so every point is remade */
   const bool remake_all =
     task.GetFactoryType() == TaskFactoryType::MAT ||
-    task.GetFactoryType() == TaskFactoryType::FAI_GENERAL;
+    task.GetFactoryType() == TaskFactoryType::FAI_GENERAL ||
+    task.GetFactoryType() == TaskFactoryType::DMST;
 
   for (unsigned int i = 0; i < task.TaskSize(); i++) {
     const OrderedTaskPoint &tp = task.GetPoint(i);

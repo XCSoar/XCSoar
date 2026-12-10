@@ -326,7 +326,7 @@ TaskPointWidget::Unprepare() noexcept
 }
 
 static std::unique_ptr<ObservationZoneEditWidget>
-CreateObservationZoneEditWidget(ObservationZonePoint &oz, bool is_fai_general)
+CreateObservationZoneEditWidget(ObservationZonePoint &oz, bool fixed_size)
 {
   switch (oz.GetShape()) {
   case ObservationZone::Shape::SECTOR:
@@ -335,10 +335,10 @@ CreateObservationZoneEditWidget(ObservationZonePoint &oz, bool is_fai_general)
     return std::make_unique<SectorZoneEditWidget>((SectorZone &)oz);
 
   case ObservationZone::Shape::LINE:
-    return std::make_unique<LineSectorZoneEditWidget>((LineSectorZone &)oz, !is_fai_general);
+    return std::make_unique<LineSectorZoneEditWidget>((LineSectorZone &)oz, !fixed_size);
 
   case ObservationZone::Shape::CYLINDER:
-    return std::make_unique<CylinderZoneEditWidget>((CylinderZone &)oz, !is_fai_general);
+    return std::make_unique<CylinderZoneEditWidget>((CylinderZone &)oz, !fixed_size);
 
   case ObservationZone::Shape::CUSTOM_KEYHOLE:
     return std::make_unique<KeyholeZoneEditWidget>((KeyholeZone &)oz);
@@ -363,9 +363,10 @@ TaskPointWidget::RecreateOzForm() noexcept
   properties_widget.Clear();
 
   ObservationZonePoint &oz = tp.GetObservationZone();
-  const bool is_fai_general =
-    ordered_task.GetFactoryType() == TaskFactoryType::FAI_GENERAL;
-  auto new_oz = CreateObservationZoneEditWidget(oz, is_fai_general);
+  const TaskFactoryType factory = ordered_task.GetFactoryType();
+  const bool fixed_size = factory == TaskFactoryType::FAI_GENERAL ||
+    factory == TaskFactoryType::DMST;
+  auto new_oz = CreateObservationZoneEditWidget(oz, fixed_size);
   if (new_oz != nullptr) {
     new_oz->SetListener(this);
     properties_widget.Set(std::move(new_oz));
