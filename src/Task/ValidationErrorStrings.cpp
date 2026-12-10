@@ -39,8 +39,9 @@ getTaskValidationErrors(const TaskValidationErrorSet v)
 
     const char *current = gettext(validation_error_strings[i]);
     if (strlen(err) + strlen(current) + 1 < MAX_PATH) {
+      if (err[0] != '\0')
+        strcat(err, "\n");
       strcat(err, current);
-      strcat(err, "\n");
     }
   }
 
