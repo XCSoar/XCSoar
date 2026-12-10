@@ -442,12 +442,48 @@ TestMacCreadyLimits()
   ok1(equals(settings.safety_mc, 3.2));
 }
 
+/**
+ * A default task type this version does not know, e.g. saved by a
+ * newer one, falls back to Racing instead of crashing at startup.
+ */
+static void
+TestTaskTypeDefault()
+{
+  TaskBehaviour settings{};
+  settings.task_type_default = TaskFactoryType::AAT;
+
+  ProfileMap map;
+  /* no key: the setting stays */
+  Profile::Load(map, settings);
+  ok1(settings.task_type_default == TaskFactoryType::AAT);
+
+  map.Set(ProfileKeys::TaskType, int(TaskFactoryType::DMST));
+  Profile::Load(map, settings);
+  ok1(settings.task_type_default == TaskFactoryType::DMST);
+
+  map.Set(ProfileKeys::TaskType, int(TaskFactoryType::COUNT));
+  Profile::Load(map, settings);
+  ok1(settings.task_type_default == TaskFactoryType::RACING);
+
+  map.Set(ProfileKeys::TaskType, -1);
+  settings.task_type_default = TaskFactoryType::AAT;
+  Profile::Load(map, settings);
+  ok1(settings.task_type_default == TaskFactoryType::RACING);
+
+  /* narrowed to the 8-bit enum, this would be a valid type */
+  map.Set(ProfileKeys::TaskType, 256 + int(TaskFactoryType::DMST));
+  settings.task_type_default = TaskFactoryType::AAT;
+  Profile::Load(map, settings);
+  ok1(settings.task_type_default == TaskFactoryType::RACING);
+}
+
 int main()
 try {
   plan_tests(50
              + 5 + 5 + 4
              + 15
              + 4
+             + 5
 #ifdef HAVE_HTTP
              + 8
 #endif
@@ -460,6 +496,7 @@ try {
   TestWeatherPageCursorRoundTrip();
   TestInfoBoxCustomText();
   TestMacCreadyLimits();
+  TestTaskTypeDefault();
   TestSaveBeforeLoad();
   TestLoadThenSave();
   TestFailedLoadThenSave();

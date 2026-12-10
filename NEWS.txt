@@ -24,6 +24,8 @@ Version 7.48 - not yet released
   - new task type "DMSt" with the DMSt zones: warn if the task will not
     score as planned, e.g. "Warning: Wrong shape", and name DMSt
     quadrilaterals and laps, e.g. "Multi-triangle"
+  - fix a crash at startup when the profile names a task type this
+    version does not know
 
 * WeGlide
   - fix Upload Flight failing with "Unreadable WeGlide server

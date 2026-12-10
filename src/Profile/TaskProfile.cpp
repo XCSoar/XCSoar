@@ -90,7 +90,14 @@ Profile::Load(const ProfileMap &map, TaskBehaviour &settings)
                                     0., TaskBehaviour::SAFETY_MC_MAX);
 
   map.Get(ProfileKeys::SafetyAltitudeArrival, settings.safety_height_arrival);
-  map.GetEnum(ProfileKeys::TaskType, settings.task_type_default);
+  if (int type; map.Get(ProfileKeys::TaskType, type))
+    /* check the stored number before it is narrowed to the enum: a
+       task type this version does not know, e.g. saved by a newer
+       one, falls back to the default */
+    settings.task_type_default =
+      type >= 0 && type < int(TaskFactoryType::COUNT)
+      ? TaskFactoryType(type)
+      : TaskFactoryType::RACING;
   Load(map, settings.start_margins);
 
   Load(map, settings.sector_defaults);
