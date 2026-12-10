@@ -19,6 +19,7 @@ Version 7.48 - not yet released
     areas on the task map
   - show a task summary warning on a line of its own, e.g. "Warning:
     non-FAI turn points"
+  - fix task type conversion: turn points keep "Score exit"
 
 * WeGlide
   - fix Upload Flight failing with "Unreadable WeGlide server

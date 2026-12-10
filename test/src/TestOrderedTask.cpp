@@ -17,6 +17,7 @@
 #include "Engine/Task/ObservationZones/SymmetricSectorZone.hpp"
 #include "Engine/Task/Shapes/FAITriangleRules.hpp"
 #include "Engine/Task/Shapes/FAITriangleTask.hpp"
+#include "Engine/Task/Factory/AbstractTaskFactory.hpp"
 #include "Geo/Math.hpp"
 #include "Math/Constants.hpp"
 
@@ -1415,6 +1416,38 @@ TestFAITriangleThreeTurnPoints()
   ok1(!IsFAITriangle({start, a, a, c, start}));
 }
 
+/**
+ * Converting a task to "FAI badges/records" remakes every point; a
+ * turn point keeps its score exit setting.
+ */
+static void
+TestConvertKeepsScoreExit()
+{
+  const auto a = MakeWaypointPtr(0, 45, 50);
+  const auto b = MakeWaypointPtr(0.635, 45.78, 50);
+  const auto c = MakeWaypointPtr(1.27, 45, 50);
+
+  const OrderedTaskSettings &settings = task_behaviour.ordered_defaults;
+  OrderedTask task(task_behaviour);
+  task.SetFactory(TaskFactoryType::RACING);
+  task.Append(StartPoint(std::make_unique<CylinderZone>(a->location, 1000),
+                         WaypointPtr(a), task_behaviour,
+                         settings.start_constraints));
+  ASTPoint turn(std::make_unique<CylinderZone>(b->location, 2000),
+                WaypointPtr(b), task_behaviour);
+  turn.SetScoreExit(true);
+  task.Append(turn);
+  task.Append(FinishPoint(std::make_unique<CylinderZone>(c->location, 1000),
+                          WaypointPtr(c), task_behaviour,
+                          settings.finish_constraints));
+
+  task.SetFactory(TaskFactoryType::FAI_GENERAL);
+  task.GetFactory().MutateTPsToTaskType();
+  const auto &tp = task.GetPoint(1);
+  ok1(tp.GetType() == TaskPointType::AST &&
+      static_cast<const ASTPoint &>(tp).GetScoreExit());
+}
+
 static void
 TestAll()
 {
@@ -1430,7 +1463,7 @@ TestAll()
 int main()
 {
   plan_tests(746 + 8 + 31 + 5 + 49 + 123 + 62 + 4 + 12 + 3 + 4 + 6 + 6 +
-             2 + 7);
+             2 + 7 + 1);
 
   task_behaviour.SetDefaults();
 
@@ -1467,6 +1500,7 @@ int main()
   TestTurnPointSampledNotEntered();
   TestFAITriangleNoSize();
   TestFAITriangleThreeTurnPoints();
+  TestConvertKeepsScoreExit();
 
   return exit_status();
 }

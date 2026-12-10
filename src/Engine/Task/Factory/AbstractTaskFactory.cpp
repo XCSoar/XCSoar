@@ -43,7 +43,16 @@ AbstractTaskFactory::CreateMutatedPoint(const OrderedTaskPoint &tp,
                                         const TaskPointFactoryType newtype) const noexcept
 {
   auto ozsize = GetOZSize(tp.GetObservationZone());
-  return CreatePoint(newtype, tp.GetWaypointPtr(), ozsize, ozsize, ozsize);
+  auto point = CreatePoint(newtype, tp.GetWaypointPtr(),
+                           ozsize, ozsize, ozsize);
+
+  /* the zone changes, the pilot's setting stays */
+  if (tp.GetType() == TaskPointType::AST &&
+      point->GetType() == TaskPointType::AST)
+    static_cast<ASTPoint &>(*point).SetScoreExit(
+      static_cast<const ASTPoint &>(tp).GetScoreExit());
+
+  return point;
 }
 
 TaskPointFactoryType
