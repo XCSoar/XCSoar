@@ -1448,6 +1448,40 @@ TestConvertKeepsScoreExit()
       static_cast<const ASTPoint &>(tp).GetScoreExit());
 }
 
+/**
+ * Converting a task converts its alternative starts too: a start
+ * line becomes the start cylinder of a touring task.
+ */
+static void
+TestConvertOptionalStart()
+{
+  const auto a = MakeWaypointPtr(0, 45, 50);
+  const auto b = MakeWaypointPtr(0.635, 45.78, 50);
+  const auto c = MakeWaypointPtr(1.27, 45, 50);
+  const auto alternative = MakeWaypointPtr(0.1, 45, 50);
+
+  const OrderedTaskSettings &settings = task_behaviour.ordered_defaults;
+  OrderedTask task(task_behaviour);
+  task.SetFactory(TaskFactoryType::RACING);
+  task.Append(StartPoint(std::make_unique<CylinderZone>(a->location, 1000),
+                         WaypointPtr(a), task_behaviour,
+                         settings.start_constraints));
+  task.Append(ASTPoint(std::make_unique<CylinderZone>(b->location, 1000),
+                       WaypointPtr(b), task_behaviour));
+  task.Append(FinishPoint(std::make_unique<CylinderZone>(c->location, 1000),
+                          WaypointPtr(c), task_behaviour,
+                          settings.finish_constraints));
+  task.AppendOptionalStart(StartPoint(
+    std::make_unique<LineSectorZone>(alternative->location),
+    WaypointPtr(alternative), task_behaviour, settings.start_constraints));
+
+  task.SetFactory(TaskFactoryType::TOURING);
+  ok1(task.GetFactory().MutateTPsToTaskType());
+  ok1(task.GetOptionalStartPointCount() == 1);
+  ok1(task.GetOptionalStartPoint(0).GetObservationZone().GetShape() ==
+      ObservationZone::Shape::CYLINDER);
+}
+
 static void
 TestAll()
 {
@@ -1463,7 +1497,7 @@ TestAll()
 int main()
 {
   plan_tests(746 + 8 + 31 + 5 + 49 + 123 + 62 + 4 + 12 + 3 + 4 + 6 + 6 +
-             2 + 7 + 1);
+             2 + 7 + 1 + 3);
 
   task_behaviour.SetDefaults();
 
@@ -1501,6 +1535,7 @@ int main()
   TestFAITriangleNoSize();
   TestFAITriangleThreeTurnPoints();
   TestConvertKeepsScoreExit();
+  TestConvertOptionalStart();
 
   return exit_status();
 }
