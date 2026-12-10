@@ -1548,6 +1548,118 @@ TestDMStConvert()
   ok1(long_task.TaskSize() == 15);
 }
 
+/** The DMSt warnings of a DMSt task through #points. */
+static TaskValidationErrorSet
+GetDMStWarnings(std::initializer_list<WaypointPtr> points) noexcept
+{
+  OrderedTask task(task_behaviour);
+  task.SetFactory(TaskFactoryType::DMST);
+  AbstractTaskFactory &factory = task.GetFactory();
+
+  for (auto i = points.begin(); i != points.end(); ++i) {
+    if (i == points.begin())
+      task.Append(*factory.CreateStart(WaypointPtr(*i)));
+    else if (std::next(i) == points.end())
+      task.Append(*factory.CreateFinish(WaypointPtr(*i)));
+    else
+      task.Append(*factory.CreateIntermediate(WaypointPtr(*i)));
+  }
+
+  /* as loading the task does; it must keep every point */
+  factory.MutateTPsToTaskType();
+  if (task.TaskSize() != points.size())
+    return TaskValidationErrorSet{TaskValidationErrorType::EMPTY_TASK};
+
+  return factory.Validate() & TaskValidationErrorSet{
+    TaskValidationErrorType::NO_DMST_SHAPE_BONUS,
+    TaskValidationErrorType::TOO_MANY_DMST_TURNPOINTS,
+  };
+}
+
+/** A DMSt task warns about what the DMSt will not score. */
+static void
+TestDMStWarnings()
+{
+  /* an equilateral triangle with legs of some 100 km */
+  const auto a = MakeWaypointPtr(0, 45, 50);
+  const auto b = MakeWaypointPtr(0.635, 45.78, 50);
+  const auto c = MakeWaypointPtr(1.27, 45, 50);
+  /* half way from c back to a */
+  const auto start = MakeWaypointPtr(0.635, 45, 50);
+  /* too close to the leg from a to c for the 28 % rule */
+  const auto flat = MakeWaypointPtr(0.635, 45.1, 50);
+  /* the fourth corner of a square with a and c */
+  const auto d = MakeWaypointPtr(1.27, 45.9, 50);
+  const auto e = MakeWaypointPtr(0, 45.9, 50);
+
+  constexpr auto no_bonus = TaskValidationErrorType::NO_DMST_SHAPE_BONUS;
+  constexpr auto too_many = TaskValidationErrorType::TOO_MANY_DMST_TURNPOINTS;
+
+  /* goal and out-and-return */
+  ok1(GetDMStWarnings({a, c}).IsEmpty());
+  ok1(GetDMStWarnings({a, b, a}).IsEmpty());
+  /* ... without distance */
+  ok1(GetDMStWarnings({a, MakeWaypointPtr(0, 45, 50)}).Contains(no_bonus));
+  ok1(GetDMStWarnings({a, MakeWaypointPtr(0, 45, 50),
+                       a}).Contains(no_bonus));
+  ok1(GetDMStWarnings({a, b, c}).Contains(no_bonus));
+  /* a triangle between three turn points */
+  ok1(GetDMStWarnings({start, a, b, c, start}).IsEmpty());
+  ok1(GetDMStWarnings({start, a, flat, c, start}).Contains(no_bonus));
+  /* the start as a corner of a triangle */
+  ok1(GetDMStWarnings({a, b, c, a}).IsEmpty());
+  ok1(GetDMStWarnings({a, flat, c, a}).Contains(no_bonus));
+  /* every corner on the same waypoint */
+  ok1(GetDMStWarnings({a, a, a, a}).Contains(no_bonus));
+  /* a quadrilateral, of the turn points or with the start as a
+     corner */
+  ok1(GetDMStWarnings({start, a, e, d, c, start}).IsEmpty());
+  ok1(GetDMStWarnings({a, e, d, c, a}).IsEmpty());
+  /* crossing legs ("bow tie"): the triangles lie on top of each
+     other */
+  ok1(GetDMStWarnings({start, a, d, e, c, start}).Contains(too_many));
+  /* 100 by 20 km: both triangles miss the 28 % rule */
+  ok1(GetDMStWarnings({start, a, MakeWaypointPtr(0, 45.18, 50),
+                       MakeWaypointPtr(1.27, 45.18, 50), c,
+                       start}).Contains(too_many));
+  /* one corner pushed inwards: only the diagonal from it qualifies */
+  ok1(GetDMStWarnings({start, MakeWaypointPtr(-0.629, 45.405, 50),
+                       MakeWaypointPtr(0, 45.9, 50),
+                       MakeWaypointPtr(0.629, 45.405, 50),
+                       MakeWaypointPtr(0, 45.45, 50),
+                       start}).IsEmpty());
+
+  /* legs of 26, 37 and 37 %: only from 500 km (rule b) */
+  const auto base0 = MakeWaypointPtr(0, 45, 50);
+  ok1(GetDMStWarnings({base0, MakeWaypointPtr(0.991, 46.869, 50),
+                       MakeWaypointPtr(1.982, 45, 50),
+                       base0}).IsEmpty());
+  ok1(GetDMStWarnings({base0, MakeWaypointPtr(0.4955, 45.935, 50),
+                       MakeWaypointPtr(0.991, 45, 50),
+                       base0}).Contains(no_bonus));
+
+  /* laps: twice with the start outside, three times with the start as
+     a corner, three quadrilaterals with twelve turn points */
+  ok1(GetDMStWarnings({start, a, b, c, a, b, c, start}).IsEmpty());
+  ok1(GetDMStWarnings({a, b, c, a, b, c, a, b, c, a}).IsEmpty());
+  ok1(GetDMStWarnings({start, a, e, d, c, a, e, d, c, a, e, d, c,
+                       start}).IsEmpty());
+  /* laps of a shape without a bonus are no laps for the DMSt */
+  ok1(GetDMStWarnings({start, a, flat, c, a, flat, c,
+                       start}).Contains(too_many));
+  ok1(GetDMStWarnings({start, a, b, flat, c, a, b, flat, c,
+                       start}).Contains(too_many));
+  /* more points than the DMSt scores */
+  ok1(GetDMStWarnings({start, a, b, c, a, b, c, a, b, c, a, b, c, a,
+                       start}).Contains(too_many));
+  /* a lap and a half */
+  ok1(GetDMStWarnings({start, a, b, c, a, b, start}).Contains(too_many));
+
+  /* four turn points that are no quadrilateral, and five */
+  ok1(GetDMStWarnings({start, a, b, flat, c, start}).Contains(too_many));
+  ok1(GetDMStWarnings({start, a, e, b, d, c, start}).Contains(too_many));
+}
+
 static void
 TestAll()
 {
@@ -1563,7 +1675,7 @@ TestAll()
 int main()
 {
   plan_tests(746 + 8 + 31 + 5 + 49 + 123 + 62 + 4 + 12 + 3 + 4 + 6 + 6 +
-             2 + 7 + 1 + 3 + 8);
+             2 + 7 + 1 + 3 + 8 + 26);
 
   task_behaviour.SetDefaults();
 
@@ -1603,6 +1715,7 @@ int main()
   TestConvertKeepsScoreExit();
   TestConvertOptionalStart();
   TestDMStConvert();
+  TestDMStWarnings();
 
   return exit_status();
 }

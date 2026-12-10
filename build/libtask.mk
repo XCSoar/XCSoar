@@ -6,6 +6,7 @@ TASK_SOURCES = \
 	$(TASK_SRC_DIR)/Shapes/FAITriangleArea.cpp \
 	$(TASK_SRC_DIR)/Shapes/FAITriangleTask.cpp \
 	$(TASK_SRC_DIR)/Shapes/FAITrianglePointValidator.cpp \
+	$(TASK_SRC_DIR)/Shapes/DMStShapeRules.cpp \
 	$(TASK_SRC_DIR)/TaskBehaviour.cpp \
 	$(TASK_SRC_DIR)/TaskManager.cpp \
 	$(TASK_SRC_DIR)/AbstractTask.cpp \

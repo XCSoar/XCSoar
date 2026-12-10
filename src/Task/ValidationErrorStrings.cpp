@@ -21,6 +21,10 @@ static const char *const validation_error_strings[] = {
   N_("non-FAI turn points"),
   N_("non-MAT turn points"),
   N_("Wrong shape"),
+  /* NO_DMST_SHAPE_BONUS */
+  N_("Wrong shape"),
+  /* TOO_MANY_DMST_TURNPOINTS */
+  N_("Too many turnpoints"),
 };
 
 static_assert(ARRAY_SIZE(validation_error_strings) == unsigned(TaskValidationErrorType::COUNT),

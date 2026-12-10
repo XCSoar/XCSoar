@@ -22,4 +22,10 @@ public:
                             double &start_radius,
                             double &turnpoint_radius,
                             double &finish_radius) const noexcept override;
+
+  /**
+   * Adds the warnings #NO_DMST_SHAPE_BONUS and
+   * #TOO_MANY_DMST_TURNPOINTS.
+   */
+  TaskValidationErrorSet Validate() const noexcept override;
 };

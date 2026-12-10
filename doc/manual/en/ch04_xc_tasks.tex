@@ -505,6 +505,25 @@ every point these zones.  The FAI sector of XCSoar is 10\,km long,
 the one of the DMSt has no limit, so a turn point that XCSoar counts
 as reached also counts for the DMSt.
 
+The task summary names a task that flies the same triangle or
+quadrilateral two or three times ``Multi-triangle'' or
+``Multi-quadrilateral''.  It warns about what the DMSt will not score
+as planned:
+  \begin{description}
+  \item [Wrong shape] The task gets the bonus for a declared flight
+    only.  The DMSt adds a bonus for a goal flight, an out and return
+    to another point, a closed triangle whose shortest leg is at least
+    28\,\% of its distance (from 500\,km at least 25\,\% with the
+    longest at most 45\,\%), a closed quadrilateral made of two such
+    triangles, and two or three laps of such a triangle or
+    quadrilateral.  The start may be a corner of the triangle or the
+    quadrilateral, or lie between two corners.
+  \item [Too many turnpoints] The DMSt scores a declared task over up
+    to three turn points, four only for a quadrilateral, and up to
+    twelve for two or three laps of a triangle or quadrilateral that
+    gets the bonus.
+  \end{description}
+
 Once the appropriate task type has been selected and start and finish rules
 have been defined as described above, it is necessary to define the properties
 of each waypoint in the task.
