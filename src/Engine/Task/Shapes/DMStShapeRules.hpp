@@ -7,6 +7,7 @@
 #include <span>
 
 struct GeoPoint;
+class OrderedTask;
 
 /**
  * The shapes the DMSt gives a bonus for (DMSt-Wettbewerbsordnung
@@ -38,6 +39,15 @@ IsTriangle(const GeoPoint &a, const GeoPoint &b, const GeoPoint &c) noexcept;
 [[gnu::pure]]
 bool
 IsQuadrilateral(std::span<const GeoPoint, 4> corners) noexcept;
+
+/**
+ * Is #task a closed DMSt task whose four points from #first make a
+ * DMSt quadrilateral ("Viereck")?  The task must have these four
+ * points.
+ */
+[[gnu::pure]]
+bool
+IsTaskQuadrilateral(const OrderedTask &task, unsigned first) noexcept;
 
 /**
  * Are start and finish of the task through #points on one point, as

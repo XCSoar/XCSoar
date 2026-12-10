@@ -15,6 +15,7 @@
 #include "Engine/Task/Ordered/OrderedTask.hpp"
 #include "Engine/Task/Ordered/Points/OrderedTaskPoint.hpp"
 #include "Engine/Task/Shapes/FAITriangleTask.hpp"
+#include "Engine/Task/Shapes/DMStShapeRules.hpp"
 #include "Look/TaskLook.hpp"
 #include "Look/MapLook.hpp"
 #include "MapSettings.hpp"
@@ -61,9 +62,10 @@ IsFAITriangleApplicable(const OrderedTask &task)
     return false;
 
   /* the triangle of three turn points does not depend on the start,
-     so an alternative start changes nothing */
+     so alternative starts do not matter; a DMSt quadrilateral with
+     the start as a corner gets none, as the summary names it so */
   if (FAITriangleValidator::HasThreeTurnPoints(task))
-    return true;
+    return !DMStShapeRules::IsTaskQuadrilateral(task, 0);
 
   /* the start is a corner here: an alternative start would move it */
   return !task.HasOptionalStarts() &&

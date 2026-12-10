@@ -100,10 +100,21 @@ TaskSummaryShape(const OrderedTask *task, char *text)
     break;
 
   case 5:
-    if (FAITriangleValidator::Validate(*task)) {
+    /* the start as a corner: the DMSt scores the perimeter, longer
+       than the triangle of the turn points */
+    if (DMStShapeRules::IsTaskQuadrilateral(*task, 0))
+      strcpy(text, _("Quadrilateral"));
+    else if (FAITriangleValidator::Validate(*task)) {
       strcpy(text, _("FAI triangle"));
       FAIShape = true;
     } else
+      StringFormatUnsafe(text, _("%d legs"), task->TaskSize() - 1);
+    break;
+
+  case 6:
+    if (DMStShapeRules::IsTaskQuadrilateral(*task, 1))
+      strcpy(text, _("Quadrilateral"));
+    else
       StringFormatUnsafe(text, _("%d legs"), task->TaskSize() - 1);
     break;
 

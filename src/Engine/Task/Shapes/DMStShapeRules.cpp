@@ -2,10 +2,16 @@
 // Copyright The XCSoar Project
 
 #include "DMStShapeRules.hpp"
+#include "Task/Ordered/OrderedTask.hpp"
+#include "Task/Ordered/Points/OrderedTaskPoint.hpp"
+#include "Task/Factory/AbstractTaskFactory.hpp"
+#include "Task/Factory/TaskFactoryType.hpp"
 #include "Geo/GeoPoint.hpp"
 #include "Math/Angle.hpp"
 
 #include <algorithm>
+#include <array>
+#include <cassert>
 
 namespace {
 
@@ -84,6 +90,23 @@ IsQuadrilateral(std::span<const GeoPoint, 4> corners) noexcept
   }
 
   return false;
+}
+
+bool
+IsTaskQuadrilateral(const OrderedTask &task, unsigned first) noexcept
+{
+  assert(first + 4 <= task.TaskSize());
+
+  if (task.GetFactoryType() != TaskFactoryType::DMST ||
+      !task.GetFactory().IsClosed())
+    return false;
+
+  return IsQuadrilateral(std::array{
+    task.GetPoint(first).GetLocation(),
+    task.GetPoint(first + 1).GetLocation(),
+    task.GetPoint(first + 2).GetLocation(),
+    task.GetPoint(first + 3).GetLocation(),
+  });
 }
 
 bool
