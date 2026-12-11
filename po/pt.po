@@ -13062,3 +13062,6 @@ msgid "Multi-triangle"
 msgstr ""
 msgid "Multi-quadrilateral"
 msgstr ""
+
+msgid "German decentralised contest (DMSt), uses 1 km start and finish cylinders and FAI sector turn points."
+msgstr ""
