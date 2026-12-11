@@ -25,6 +25,15 @@ enum class TaskValidationErrorType : uint8_t {
    * The task doesn't have the required shape, e.g. for FAI triangle.
    */
   WRONG_SHAPE,
+  /**
+   * DMSt: the task gets the bonus for a declared flight, but none for
+   * its shape.
+   */
+  NO_DMST_SHAPE_BONUS,
+  /**
+   * DMSt: too many turn points to score the task as declared.
+   */
+  TOO_MANY_DMST_TURNPOINTS,
 
   /**
    * This special value is used to determine the number of items
@@ -47,6 +56,8 @@ IsError(TaskValidationErrorSet set) noexcept
    */
   constexpr TaskValidationErrorSet warnings{
     TaskValidationErrorType::TURNPOINTS_NOT_UNIQUE,
+    TaskValidationErrorType::NO_DMST_SHAPE_BONUS,
+    TaskValidationErrorType::TOO_MANY_DMST_TURNPOINTS,
   };
 
   constexpr TaskValidationErrorSet errors = ~warnings;

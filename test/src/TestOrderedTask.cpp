@@ -15,6 +15,10 @@
 #include "Engine/Task/ObservationZones/LineSectorZone.hpp"
 #include "Engine/Task/ObservationZones/SectorZone.hpp"
 #include "Engine/Task/ObservationZones/SymmetricSectorZone.hpp"
+#include "Engine/Task/Shapes/FAITriangleRules.hpp"
+#include "Engine/Task/Shapes/FAITriangleTask.hpp"
+#include "Engine/Task/Factory/AbstractTaskFactory.hpp"
+#include "Engine/Task/Factory/Constraints.hpp"
 #include "Geo/Math.hpp"
 #include "Math/Constants.hpp"
 
@@ -1293,6 +1297,17 @@ TestAreaBeforeTurnPoint()
              1000));
 }
 
+/** Corners on one point make no FAI triangle. */
+static void
+TestFAITriangleNoSize()
+{
+  const FAITriangleSettings &settings =
+    task_behaviour.ordered_defaults.fai_triangle;
+
+  ok1(FAITriangleRules::TestDistances(100000, 100000, 100000, settings));
+  ok1(!FAITriangleRules::TestDistances(0, 0, 0, settings));
+}
+
 /**
  * A turn point the pilot advanced past by hand, without having flown
  * into it, has samples but was not entered.  Like GetLocationScored(),
@@ -1344,6 +1359,307 @@ TestTurnPointSampledNotEntered()
              1000));
 }
 
+/**
+ * Is the task through #points (a start, turn points and a finish) an
+ * FAI triangle?
+ */
+static bool
+IsFAITriangle(std::initializer_list<WaypointPtr> points) noexcept
+{
+  const OrderedTaskSettings &settings = task_behaviour.ordered_defaults;
+  OrderedTask task(task_behaviour);
+
+  for (auto i = points.begin(); i != points.end(); ++i) {
+    const WaypointPtr &wp = *i;
+    auto zone = std::make_unique<CylinderZone>(wp->location, 500);
+    if (i == points.begin())
+      task.Append(StartPoint(std::move(zone), WaypointPtr(wp),
+                             task_behaviour, settings.start_constraints));
+    else if (std::next(i) == points.end())
+      task.Append(FinishPoint(std::move(zone), WaypointPtr(wp),
+                              task_behaviour, settings.finish_constraints));
+    else
+      task.Append(ASTPoint(std::move(zone), WaypointPtr(wp),
+                           task_behaviour));
+  }
+
+  task.UpdateGeometry();
+  return FAITriangleValidator::Validate(task);
+}
+
+/**
+ * A closed task around three turn points is checked as the triangle
+ * of the turn points, wherever the start lies.
+ */
+static void
+TestFAITriangleThreeTurnPoints()
+{
+  /* three corners some 100 km apart */
+  const auto a = MakeWaypointPtr(0, 45, 50);
+  const auto b = MakeWaypointPtr(0.635, 45.78, 50);
+  const auto c = MakeWaypointPtr(1.27, 45, 50);
+  /* half way from c back to a */
+  const auto start = MakeWaypointPtr(0.635, 45, 50);
+  /* too close to the leg from a to c for the 28 % rule */
+  const auto flat = MakeWaypointPtr(0.635, 45.1, 50);
+  /* some 20 km off the leg from c back to a */
+  const auto off = MakeWaypointPtr(0.635, 44.82, 50);
+
+  ok1(IsFAITriangle({a, b, c, a}));
+  ok1(IsFAITriangle({start, a, b, c, start}));
+  ok1(!IsFAITriangle({start, a, flat, c, start}));
+  /* not closed */
+  ok1(!IsFAITriangle({start, a, b, c, a}));
+  /* the start off the leg does not count (Section 3, 1.4.2h) */
+  ok1(IsFAITriangle({off, a, b, c, off}));
+  /* the start waypoint declared again as the first corner */
+  ok1(IsFAITriangle({a, a, b, c, a}));
+  ok1(!IsFAITriangle({start, a, a, c, start}));
+}
+
+/**
+ * Converting a task to "FAI badges/records" remakes every point; a
+ * turn point keeps its score exit setting.
+ */
+static void
+TestConvertKeepsScoreExit()
+{
+  const auto a = MakeWaypointPtr(0, 45, 50);
+  const auto b = MakeWaypointPtr(0.635, 45.78, 50);
+  const auto c = MakeWaypointPtr(1.27, 45, 50);
+
+  const OrderedTaskSettings &settings = task_behaviour.ordered_defaults;
+  OrderedTask task(task_behaviour);
+  task.SetFactory(TaskFactoryType::RACING);
+  task.Append(StartPoint(std::make_unique<CylinderZone>(a->location, 1000),
+                         WaypointPtr(a), task_behaviour,
+                         settings.start_constraints));
+  ASTPoint turn(std::make_unique<CylinderZone>(b->location, 2000),
+                WaypointPtr(b), task_behaviour);
+  turn.SetScoreExit(true);
+  task.Append(turn);
+  task.Append(FinishPoint(std::make_unique<CylinderZone>(c->location, 1000),
+                          WaypointPtr(c), task_behaviour,
+                          settings.finish_constraints));
+
+  task.SetFactory(TaskFactoryType::FAI_GENERAL);
+  task.GetFactory().MutateTPsToTaskType();
+  const auto &tp = task.GetPoint(1);
+  ok1(tp.GetType() == TaskPointType::AST &&
+      static_cast<const ASTPoint &>(tp).GetScoreExit());
+}
+
+/**
+ * Converting a task converts its alternative starts too: a start
+ * line becomes the start cylinder of a touring task.
+ */
+static void
+TestConvertOptionalStart()
+{
+  const auto a = MakeWaypointPtr(0, 45, 50);
+  const auto b = MakeWaypointPtr(0.635, 45.78, 50);
+  const auto c = MakeWaypointPtr(1.27, 45, 50);
+  const auto alternative = MakeWaypointPtr(0.1, 45, 50);
+
+  const OrderedTaskSettings &settings = task_behaviour.ordered_defaults;
+  OrderedTask task(task_behaviour);
+  task.SetFactory(TaskFactoryType::RACING);
+  task.Append(StartPoint(std::make_unique<CylinderZone>(a->location, 1000),
+                         WaypointPtr(a), task_behaviour,
+                         settings.start_constraints));
+  task.Append(ASTPoint(std::make_unique<CylinderZone>(b->location, 1000),
+                       WaypointPtr(b), task_behaviour));
+  task.Append(FinishPoint(std::make_unique<CylinderZone>(c->location, 1000),
+                          WaypointPtr(c), task_behaviour,
+                          settings.finish_constraints));
+  task.AppendOptionalStart(StartPoint(
+    std::make_unique<LineSectorZone>(alternative->location),
+    WaypointPtr(alternative), task_behaviour, settings.start_constraints));
+
+  task.SetFactory(TaskFactoryType::TOURING);
+  ok1(task.GetFactory().MutateTPsToTaskType());
+  ok1(task.GetOptionalStartPointCount() == 1);
+  ok1(task.GetOptionalStartPoint(0).GetObservationZone().GetShape() ==
+      ObservationZone::Shape::CYLINDER);
+}
+
+/** The radius of the cylinder #oz, or 0 if it is no cylinder [m]. */
+static double
+GetCylinderRadius(const ObservationZonePoint &oz) noexcept
+{
+  return oz.GetShape() == ObservationZone::Shape::CYLINDER
+    ? static_cast<const CylinderZone &>(oz).GetRadius()
+    : 0;
+}
+
+/**
+ * Converting a racing task to the DMSt type gives every point the
+ * DMSt zone, also a start cylinder of another size.
+ */
+static void
+TestDMStConvert()
+{
+  const auto a = MakeWaypointPtr(0, 45, 50);
+  const auto b = MakeWaypointPtr(0.635, 45.78, 50);
+  const auto c = MakeWaypointPtr(1.27, 45, 50);
+
+  const OrderedTaskSettings &settings = task_behaviour.ordered_defaults;
+  OrderedTask task(task_behaviour);
+  task.SetFactory(TaskFactoryType::RACING);
+  task.Append(StartPoint(std::make_unique<CylinderZone>(a->location, 3000),
+                         WaypointPtr(a), task_behaviour,
+                         settings.start_constraints));
+  task.Append(ASTPoint(std::make_unique<CylinderZone>(b->location, 2000),
+                       WaypointPtr(b), task_behaviour));
+  task.Append(FinishPoint(std::make_unique<LineSectorZone>(c->location),
+                          WaypointPtr(c), task_behaviour,
+                          settings.finish_constraints));
+
+  task.SetFactory(TaskFactoryType::DMST);
+  ok1(task.GetOrderedTaskSettings().finish_constraints.fai_finish);
+  ok1(task.GetFactoryConstraints().task_scored);
+  ok1(task.GetFactory().MutateTPsToTaskType());
+  ok1(task.TaskSize() == 3);
+  ok1(GetCylinderRadius(task.GetPoint(0).GetObservationZone()) == 1000);
+  ok1(task.GetPoint(1).GetObservationZone().GetShape() ==
+      ObservationZone::Shape::FAI_SECTOR);
+  ok1(GetCylinderRadius(task.GetPoint(2).GetObservationZone()) == 1000);
+
+  /* more points than the DMSt scores: the route stays */
+  OrderedTask long_task(task_behaviour);
+  long_task.SetFactory(TaskFactoryType::RACING);
+  long_task.Append(StartPoint(std::make_unique<CylinderZone>(a->location,
+                                                             3000),
+                              WaypointPtr(a), task_behaviour,
+                              settings.start_constraints));
+  for (unsigned i = 0; i < 13; ++i) {
+    const WaypointPtr &wp = i % 2 == 0 ? b : c;
+    long_task.Append(ASTPoint(std::make_unique<CylinderZone>(wp->location,
+                                                             500),
+                              WaypointPtr(wp), task_behaviour));
+  }
+  long_task.Append(FinishPoint(std::make_unique<CylinderZone>(a->location,
+                                                              3000),
+                               WaypointPtr(a), task_behaviour,
+                               settings.finish_constraints));
+
+  long_task.SetFactory(TaskFactoryType::DMST);
+  long_task.GetFactory().MutateTPsToTaskType();
+  ok1(long_task.TaskSize() == 15);
+}
+
+/** The DMSt warnings of a DMSt task through #points. */
+static TaskValidationErrorSet
+GetDMStWarnings(std::initializer_list<WaypointPtr> points) noexcept
+{
+  OrderedTask task(task_behaviour);
+  task.SetFactory(TaskFactoryType::DMST);
+  AbstractTaskFactory &factory = task.GetFactory();
+
+  for (auto i = points.begin(); i != points.end(); ++i) {
+    if (i == points.begin())
+      task.Append(*factory.CreateStart(WaypointPtr(*i)));
+    else if (std::next(i) == points.end())
+      task.Append(*factory.CreateFinish(WaypointPtr(*i)));
+    else
+      task.Append(*factory.CreateIntermediate(WaypointPtr(*i)));
+  }
+
+  /* as loading the task does; it must keep every point */
+  factory.MutateTPsToTaskType();
+  if (task.TaskSize() != points.size())
+    return TaskValidationErrorSet{TaskValidationErrorType::EMPTY_TASK};
+
+  return factory.Validate() & TaskValidationErrorSet{
+    TaskValidationErrorType::NO_DMST_SHAPE_BONUS,
+    TaskValidationErrorType::TOO_MANY_DMST_TURNPOINTS,
+  };
+}
+
+/** A DMSt task warns about what the DMSt will not score. */
+static void
+TestDMStWarnings()
+{
+  /* an equilateral triangle with legs of some 100 km */
+  const auto a = MakeWaypointPtr(0, 45, 50);
+  const auto b = MakeWaypointPtr(0.635, 45.78, 50);
+  const auto c = MakeWaypointPtr(1.27, 45, 50);
+  /* half way from c back to a */
+  const auto start = MakeWaypointPtr(0.635, 45, 50);
+  /* too close to the leg from a to c for the 28 % rule */
+  const auto flat = MakeWaypointPtr(0.635, 45.1, 50);
+  /* the fourth corner of a square with a and c */
+  const auto d = MakeWaypointPtr(1.27, 45.9, 50);
+  const auto e = MakeWaypointPtr(0, 45.9, 50);
+
+  constexpr auto no_bonus = TaskValidationErrorType::NO_DMST_SHAPE_BONUS;
+  constexpr auto too_many = TaskValidationErrorType::TOO_MANY_DMST_TURNPOINTS;
+
+  /* goal and out-and-return */
+  ok1(GetDMStWarnings({a, c}).IsEmpty());
+  ok1(GetDMStWarnings({a, b, a}).IsEmpty());
+  /* ... without distance */
+  ok1(GetDMStWarnings({a, MakeWaypointPtr(0, 45, 50)}).Contains(no_bonus));
+  ok1(GetDMStWarnings({a, MakeWaypointPtr(0, 45, 50),
+                       a}).Contains(no_bonus));
+  ok1(GetDMStWarnings({a, b, c}).Contains(no_bonus));
+  /* a triangle between three turn points */
+  ok1(GetDMStWarnings({start, a, b, c, start}).IsEmpty());
+  ok1(GetDMStWarnings({start, a, flat, c, start}).Contains(no_bonus));
+  /* the start as a corner of a triangle */
+  ok1(GetDMStWarnings({a, b, c, a}).IsEmpty());
+  ok1(GetDMStWarnings({a, flat, c, a}).Contains(no_bonus));
+  /* every corner on the same waypoint */
+  ok1(GetDMStWarnings({a, a, a, a}).Contains(no_bonus));
+  /* a quadrilateral, of the turn points or with the start as a
+     corner */
+  ok1(GetDMStWarnings({start, a, e, d, c, start}).IsEmpty());
+  ok1(GetDMStWarnings({a, e, d, c, a}).IsEmpty());
+  /* crossing legs ("bow tie"): the triangles lie on top of each
+     other */
+  ok1(GetDMStWarnings({start, a, d, e, c, start}).Contains(too_many));
+  /* 100 by 20 km: both triangles miss the 28 % rule */
+  ok1(GetDMStWarnings({start, a, MakeWaypointPtr(0, 45.18, 50),
+                       MakeWaypointPtr(1.27, 45.18, 50), c,
+                       start}).Contains(too_many));
+  /* one corner pushed inwards: only the diagonal from it qualifies */
+  ok1(GetDMStWarnings({start, MakeWaypointPtr(-0.629, 45.405, 50),
+                       MakeWaypointPtr(0, 45.9, 50),
+                       MakeWaypointPtr(0.629, 45.405, 50),
+                       MakeWaypointPtr(0, 45.45, 50),
+                       start}).IsEmpty());
+
+  /* legs of 26, 37 and 37 %: only from 500 km (rule b) */
+  const auto base0 = MakeWaypointPtr(0, 45, 50);
+  ok1(GetDMStWarnings({base0, MakeWaypointPtr(0.991, 46.869, 50),
+                       MakeWaypointPtr(1.982, 45, 50),
+                       base0}).IsEmpty());
+  ok1(GetDMStWarnings({base0, MakeWaypointPtr(0.4955, 45.935, 50),
+                       MakeWaypointPtr(0.991, 45, 50),
+                       base0}).Contains(no_bonus));
+
+  /* laps: twice with the start outside, three times with the start as
+     a corner, three quadrilaterals with twelve turn points */
+  ok1(GetDMStWarnings({start, a, b, c, a, b, c, start}).IsEmpty());
+  ok1(GetDMStWarnings({a, b, c, a, b, c, a, b, c, a}).IsEmpty());
+  ok1(GetDMStWarnings({start, a, e, d, c, a, e, d, c, a, e, d, c,
+                       start}).IsEmpty());
+  /* laps of a shape without a bonus are no laps for the DMSt */
+  ok1(GetDMStWarnings({start, a, flat, c, a, flat, c,
+                       start}).Contains(too_many));
+  ok1(GetDMStWarnings({start, a, b, flat, c, a, b, flat, c,
+                       start}).Contains(too_many));
+  /* more points than the DMSt scores */
+  ok1(GetDMStWarnings({start, a, b, c, a, b, c, a, b, c, a, b, c, a,
+                       start}).Contains(too_many));
+  /* a lap and a half */
+  ok1(GetDMStWarnings({start, a, b, c, a, b, start}).Contains(too_many));
+
+  /* four turn points that are no quadrilateral, and five */
+  ok1(GetDMStWarnings({start, a, b, flat, c, start}).Contains(too_many));
+  ok1(GetDMStWarnings({start, a, e, b, d, c, start}).Contains(too_many));
+}
+
 static void
 TestAll()
 {
@@ -1358,7 +1674,8 @@ TestAll()
 
 int main()
 {
-  plan_tests(746 + 8 + 31 + 5 + 49 + 123 + 62 + 4 + 12 + 3 + 4 + 6 + 6);
+  plan_tests(746 + 8 + 31 + 5 + 49 + 123 + 62 + 4 + 12 + 3 + 4 + 6 + 6 +
+             2 + 7 + 1 + 3 + 8 + 26);
 
   task_behaviour.SetDefaults();
 
@@ -1393,6 +1710,12 @@ int main()
   TestStartCylinderExit();
   TestAreaBeforeTurnPoint();
   TestTurnPointSampledNotEntered();
+  TestFAITriangleNoSize();
+  TestFAITriangleThreeTurnPoints();
+  TestConvertKeepsScoreExit();
+  TestConvertOptionalStart();
+  TestDMStConvert();
+  TestDMStWarnings();
 
   return exit_status();
 }

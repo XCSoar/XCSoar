@@ -320,10 +320,34 @@ TestCupTaskQR()
   ok1(!EncodeCupTaskQRText(keyhole));
 }
 
+/**
+ * A task file cannot switch off the fixed rules of the DMSt task type;
+ * a rule the pilot may choose survives.
+ */
+static void
+TestDMStFileRules()
+{
+  const auto loaded =
+    DecodeXCSoarTaskQRText(R"(<Task type="DMSt" fai_finish="0" )"
+                           R"(start_max_speed="40" )"
+                           R"(finish_min_height="500" )"
+                           R"(navigate_nearest="1"/>)",
+                           task_behaviour);
+  ok1(loaded != nullptr);
+  ok1(loaded &&
+      loaded->GetOrderedTaskSettings().finish_constraints.fai_finish);
+  ok1(loaded &&
+      loaded->GetOrderedTaskSettings().start_constraints.max_speed == 0);
+  ok1(loaded &&
+      loaded->GetOrderedTaskSettings().finish_constraints.min_height == 0);
+  ok1(loaded && loaded->GetOrderedTaskSettings().navigate_nearest);
+}
+
 static void
 TestAll()
 {
   TestTaskSave();
+  TestDMStFileRules();
   TestTaskQR();
   TestCupTaskQR();
 }
@@ -333,7 +357,7 @@ main()
 {
   Directory::Create(Path{"output/results"});
 
-  plan_tests(11 + 13 + 23);
+  plan_tests(11 + 5 + 13 + 23);
   task_behaviour.SetDefaults();
   ordered_task_settings.SetDefaults();
   TestAll();

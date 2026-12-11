@@ -14,9 +14,12 @@
 #include "Look/AirspaceLook.hpp"
 #include "Engine/Task/Ordered/OrderedTask.hpp"
 #include "Engine/Task/Ordered/Points/OrderedTaskPoint.hpp"
+#include "Engine/Task/Shapes/FAITriangleTask.hpp"
+#include "Engine/Task/Shapes/DMStShapeRules.hpp"
 #include "Look/TaskLook.hpp"
 #include "Look/MapLook.hpp"
 #include "MapSettings.hpp"
+#include "util/StaticArray.hxx"
 
 #ifndef ENABLE_OPENGL
 #include "ui/canvas/BufferCanvas.hpp"
@@ -36,6 +39,7 @@ IsFAITriangleApplicable(TaskFactoryType factory)
   case TaskFactoryType::RACING:
   case TaskFactoryType::MIXED:
   case TaskFactoryType::TOURING:
+  case TaskFactoryType::DMST:
     return true;
 
   case TaskFactoryType::FAI_OR:
@@ -54,9 +58,17 @@ IsFAITriangleApplicable(TaskFactoryType factory)
 static bool
 IsFAITriangleApplicable(const OrderedTask &task)
 {
-  return IsFAITriangleApplicable(task.GetFactoryType()) &&
-    !task.HasOptionalStarts() &&
-    // TODO: allow start on first leg
+  if (!IsFAITriangleApplicable(task.GetFactoryType()))
+    return false;
+
+  /* the triangle of three turn points does not depend on the start,
+     so alternative starts do not matter; a DMSt quadrilateral with
+     the start as a corner gets none, as the summary names it so */
+  if (FAITriangleValidator::HasThreeTurnPoints(task))
+    return !DMStShapeRules::IsTaskQuadrilateral(task, 0);
+
+  /* the start is a corner here: an alternative start would move it */
+  return !task.HasOptionalStarts() &&
     task.TaskSize() >= 2 && task.TaskSize() <= 4;
 }
 
@@ -67,19 +79,26 @@ RenderFAISectors(Canvas &canvas, const WindowProjection &projection,
   const FAITriangleSettings &settings =
     task.GetOrderedTaskSettings().fai_triangle;
 
-  const unsigned size = task.TaskSize();
-  const unsigned end = size - 1;
+  /* the corners, the first one again at the end if closed; with
+     three turn points, the triangle is the one of the turn points */
+  StaticArray<GeoPoint, 4> corners;
+  if (task.TaskSize() == 5) {
+    for (unsigned i = 1; i <= 3; ++i)
+      corners.push_back(task.GetPoint(i).GetLocation());
+    corners.push_back(corners.front());
+  } else {
+    for (unsigned i = 0; i < task.TaskSize(); ++i)
+      corners.push_back(task.GetPoint(i).GetLocation());
+  }
+
+  const unsigned end = corners.size() - 1;
 
   for (unsigned i = 0; i != end; ++i)
-    RenderFAISector(canvas, projection,
-                    task.GetPoint(i).GetLocation(),
-                    task.GetPoint(i + 1).GetLocation(),
+    RenderFAISector(canvas, projection, corners[i], corners[i + 1],
                     true, settings);
 
   for (unsigned i = 0; i != end; ++i)
-    RenderFAISector(canvas, projection,
-                    task.GetPoint(i).GetLocation(),
-                    task.GetPoint(i + 1).GetLocation(),
+    RenderFAISector(canvas, projection, corners[i], corners[i + 1],
                     false, settings);
 }
 

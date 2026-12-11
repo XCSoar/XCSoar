@@ -11,6 +11,7 @@
 #include "MatTaskFactory.hpp"
 #include "MixedTaskFactory.hpp"
 #include "TouringTaskFactory.hpp"
+#include "DMStTaskFactory.hpp"
 #include "util/Compiler.h"
 
 std::unique_ptr<AbstractTaskFactory>
@@ -44,6 +45,8 @@ CreateTaskFactory(TaskFactoryType type, OrderedTask &task,
 
   case TaskFactoryType::TOURING:
     return std::make_unique<TouringTaskFactory>(task, task_behaviour);
+  case TaskFactoryType::DMST:
+    return std::make_unique<DMStTaskFactory>(task, task_behaviour);
 
   case TaskFactoryType::COUNT:
     gcc_unreachable();

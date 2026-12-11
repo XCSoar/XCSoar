@@ -6,6 +6,7 @@ TASK_SOURCES = \
 	$(TASK_SRC_DIR)/Shapes/FAITriangleArea.cpp \
 	$(TASK_SRC_DIR)/Shapes/FAITriangleTask.cpp \
 	$(TASK_SRC_DIR)/Shapes/FAITrianglePointValidator.cpp \
+	$(TASK_SRC_DIR)/Shapes/DMStShapeRules.cpp \
 	$(TASK_SRC_DIR)/TaskBehaviour.cpp \
 	$(TASK_SRC_DIR)/TaskManager.cpp \
 	$(TASK_SRC_DIR)/AbstractTask.cpp \
@@ -38,6 +39,7 @@ TASK_SOURCES = \
 	$(TASK_SRC_DIR)/Factory/MatTaskFactory.cpp \
 	$(TASK_SRC_DIR)/Factory/MixedTaskFactory.cpp \
 	$(TASK_SRC_DIR)/Factory/TouringTaskFactory.cpp \
+	$(TASK_SRC_DIR)/Factory/DMStTaskFactory.cpp \
 	$(TASK_SRC_DIR)/Factory/Create.cpp \
 	$(TASK_SRC_DIR)/Points/TaskPoint.cpp \
 	$(TASK_SRC_DIR)/Points/SampledTaskPoint.cpp \

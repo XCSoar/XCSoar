@@ -26,11 +26,18 @@ static constexpr LegalPointSet touring_finish_types{
   TaskPointFactoryType::FINISH_CYLINDER,
 };
 
-TouringTaskFactory::TouringTaskFactory(OrderedTask &_task,
-                                       const TaskBehaviour &tb) noexcept
-  :AbstractTaskFactory(touring_constraints, _task, tb,
+TouringTaskFactory::TouringTaskFactory(
+  const TaskFactoryConstraints &_constraints, OrderedTask &_task,
+  const TaskBehaviour &tb) noexcept
+  :AbstractTaskFactory(_constraints, _task, tb,
                        touring_start_types, touring_im_types,
                        touring_finish_types)
+{
+}
+
+TouringTaskFactory::TouringTaskFactory(OrderedTask &_task,
+                                       const TaskBehaviour &tb) noexcept
+  :TouringTaskFactory(touring_constraints, _task, tb)
 {
 }
 

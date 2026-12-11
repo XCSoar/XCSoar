@@ -14,6 +14,19 @@ Version 7.48 - not yet released
     WeGlide and SoaringScoring task lists
   - add icons next to Filter, Export and Choose location
 
+* task
+  - recognise an FAI triangle with the start on a leg and draw its
+    areas on the task map
+  - show a task summary warning on a line of its own, e.g. "Warning:
+    non-FAI turn points"
+  - fix task type conversion: turn points keep "Score exit", and
+    alternative starts get zones the new type allows
+  - new task type "DMSt" with the DMSt zones: warn if the task will not
+    score as planned, e.g. "Warning: Wrong shape", and name DMSt
+    quadrilaterals and laps, e.g. "Multi-triangle"
+  - fix a crash at startup when the profile names a task type this
+    version does not know
+
 * WeGlide
   - fix Upload Flight failing with "Unreadable WeGlide server
     reply" when the upload succeeded but the server reply left

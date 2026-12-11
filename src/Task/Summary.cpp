@@ -11,14 +11,48 @@
 #include "Task/ObservationZones/LineSectorZone.hpp"
 #include "Task/ObservationZones/KeyholeZone.hpp"
 #include "Task/Shapes/FAITriangleTask.hpp"
+#include "Task/Shapes/DMStShapeRules.hpp"
 #include "Engine/Task/Ordered/OrderedTask.hpp"
+#include "Engine/Task/Ordered/Points/OrderedTaskPoint.hpp"
 #include "Engine/Task/Points/Type.hpp"
 #include "Engine/Task/Factory/AbstractTaskFactory.hpp"
 #include "util/Compiler.h"
+#include "util/StaticArray.hxx"
 #include "util/StringFormat.hpp"
 
 #include <cassert>
 #include <cstring>
+
+/**
+ * Name a DMSt task that flies the same corners two or three times by
+ * the shape of a lap.  Only laps that get the DMSt bonus are named;
+ * the others are too many turn points.
+ *
+ * @return false if #task is no such task
+ */
+static bool
+DMStLapsSummary(const OrderedTask &task, char *text) noexcept
+{
+  StaticArray<GeoPoint, DMStShapeRules::MAX_POINTS> points;
+  if (task.GetFactoryType() != TaskFactoryType::DMST ||
+      task.TaskSize() > points.max_size())
+    return false;
+
+  for (unsigned i = 0; i < task.TaskSize(); ++i)
+    points.push_back(task.GetPoint(i).GetLocation());
+
+  const auto laps = DMStShapeRules::FindLaps(points);
+  if (!laps)
+    return false;
+
+  if (!DMStShapeRules::IsLapShape(points, *laps))
+    return false;
+
+  strcpy(text, laps->corners == 3
+         ? _("Multi-triangle")
+         : _("Multi-quadrilateral"));
+  return true;
+}
 
 /**
  * @return True if FAI shape
@@ -26,6 +60,9 @@
 static bool
 TaskSummaryShape(const OrderedTask *task, char *text)
 {
+  if (DMStLapsSummary(*task, text))
+    return false;
+
   bool FAIShape = false;
   switch (task->TaskSize()) {
   case 0:
@@ -62,6 +99,25 @@ TaskSummaryShape(const OrderedTask *task, char *text)
       strcpy(text, _("non-FAI triangle"));
     break;
 
+  case 5:
+    /* the start as a corner: the DMSt scores the perimeter, longer
+       than the triangle of the turn points */
+    if (DMStShapeRules::IsTaskQuadrilateral(*task, 0))
+      strcpy(text, _("Quadrilateral"));
+    else if (FAITriangleValidator::Validate(*task)) {
+      strcpy(text, _("FAI triangle"));
+      FAIShape = true;
+    } else
+      StringFormatUnsafe(text, _("%d legs"), task->TaskSize() - 1);
+    break;
+
+  case 6:
+    if (DMStShapeRules::IsTaskQuadrilateral(*task, 1))
+      strcpy(text, _("Quadrilateral"));
+    else
+      StringFormatUnsafe(text, _("%d legs"), task->TaskSize() - 1);
+    break;
+
   default:
     StringFormatUnsafe(text, _("%d legs"), task->TaskSize() - 1);
     break;
@@ -76,7 +132,16 @@ OrderedTaskSummary(const OrderedTask *task, char *text, bool linebreaks)
   char summary_shape[100];
   bool FAIShape = TaskSummaryShape(task, summary_shape);
   TaskValidationErrorSet validation_errors;
-  if (FAIShape || task->GetFactoryType() == TaskFactoryType::FAI_GENERAL)
+  if (task->GetFactoryType() == TaskFactoryType::DMST)
+    /* what the DMSt will not score; its start and finish are meant to
+       be cylinders, not FAI zones */
+    validation_errors = task->GetFactory().Validate() &
+      TaskValidationErrorSet{
+        TaskValidationErrorType::NO_DMST_SHAPE_BONUS,
+        TaskValidationErrorType::TOO_MANY_DMST_TURNPOINTS,
+      };
+  else if (FAIShape ||
+           task->GetFactoryType() == TaskFactoryType::FAI_GENERAL)
     validation_errors = task->GetFactory().ValidateFAIOZs();
 
   char linebreak[3];
@@ -94,10 +159,8 @@ OrderedTaskSummary(const OrderedTask *task, char *text, bool linebreaks)
                        OrderedTaskFactoryName(task->GetFactoryType()));
   } else {
     if (task->HasTargets())
-      StringFormatUnsafe(text, "%s%s%s%s%.0f %s%s%s %.0f %s%s%s %.0f %s (%s)",
+      StringFormatUnsafe(text, "%s%s%.0f %s%s%s %.0f %s%s%s %.0f %s (%s)",
                          summary_shape,
-                         validation_errors.IsEmpty() ? "" : " / ",
-                         validation_errors.IsEmpty() ? "" : getTaskValidationErrors(validation_errors),
                          linebreak,
                          (double)Units::ToUserDistance(stats.distance_nominal),
                          Units::GetDistanceName(),
@@ -111,15 +174,18 @@ OrderedTaskSummary(const OrderedTask *task, char *text, bool linebreaks)
                          Units::GetDistanceName(),
                          OrderedTaskFactoryName(task->GetFactoryType()));
     else
-      StringFormatUnsafe(text, "%s%s%s%s%s %.0f %s (%s)",
+      StringFormatUnsafe(text, "%s%s%s %.0f %s (%s)",
                          summary_shape,
-                         validation_errors.IsEmpty() ? "" : " / ",
-                         validation_errors.IsEmpty() ? "" : getTaskValidationErrors(validation_errors),
                          linebreak,
                          _("dist."),
                          (double)Units::ToUserDistance(stats.distance_nominal),
                          Units::GetDistanceName(),
                          OrderedTaskFactoryName(task->GetFactoryType()));
+
+    /* on a line of its own, so it is not lost in the summary */
+    if (!validation_errors.IsEmpty())
+      StringFormatUnsafe(text + strlen(text), "\n%s: %s", _("Warning"),
+                         getTaskValidationErrors(validation_errors));
   }
 }
 

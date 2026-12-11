@@ -43,7 +43,16 @@ AbstractTaskFactory::CreateMutatedPoint(const OrderedTaskPoint &tp,
                                         const TaskPointFactoryType newtype) const noexcept
 {
   auto ozsize = GetOZSize(tp.GetObservationZone());
-  return CreatePoint(newtype, tp.GetWaypointPtr(), ozsize, ozsize, ozsize);
+  auto point = CreatePoint(newtype, tp.GetWaypointPtr(),
+                           ozsize, ozsize, ozsize);
+
+  /* the zone changes, the pilot's setting stays */
+  if (tp.GetType() == TaskPointType::AST &&
+      point->GetType() == TaskPointType::AST)
+    static_cast<ASTPoint &>(*point).SetScoreExit(
+      static_cast<const ASTPoint &>(tp).GetScoreExit());
+
+  return point;
 }
 
 TaskPointFactoryType
@@ -1002,11 +1011,15 @@ AbstractTaskFactory::MutateTPsToTaskType() noexcept
 {
   bool changed = RemoveExcessTPsPerTaskType();
 
+  /* these types fix the zone sizes, so every point is remade */
+  const bool remake_all =
+    task.GetFactoryType() == TaskFactoryType::MAT ||
+    task.GetFactoryType() == TaskFactoryType::FAI_GENERAL ||
+    task.GetFactoryType() == TaskFactoryType::DMST;
+
   for (unsigned int i = 0; i < task.TaskSize(); i++) {
     const OrderedTaskPoint &tp = task.GetPoint(i);
-    if (!IsValidType(tp, i) ||
-        task.GetFactoryType() == TaskFactoryType::MAT ||
-        task.GetFactoryType() == TaskFactoryType::FAI_GENERAL) {
+    if (!IsValidType(tp, i) || remake_all) {
 
       TaskPointFactoryType newtype = GetMutatedPointType(tp);
       if (IsPositionFinish(i)) {
@@ -1035,6 +1048,24 @@ AbstractTaskFactory::MutateTPsToTaskType() noexcept
         if (Replace(*tpnew, i, true))
           changed = true;
       }
+    }
+  }
+
+  /* an alternative start may become the start, so it needs a start
+     zone of this type too */
+  for (unsigned i = 0; i < task.GetOptionalStartPointCount(); ++i) {
+    const OrderedTaskPoint &tp = task.GetOptionalStartPoint(i);
+    if (IsValidType(tp, 0) && !remake_all)
+      continue;
+
+    TaskPointFactoryType newtype = GetMutatedPointType(tp);
+    if (!IsValidStartType(newtype))
+      newtype = GetDefaultStartType();
+
+    const auto sp = CreateMutatedPoint(tp, newtype);
+    if (!tp.Equals(*sp)) {
+      task.ReplaceOptionalStart(*sp, i);
+      changed = true;
     }
   }
 

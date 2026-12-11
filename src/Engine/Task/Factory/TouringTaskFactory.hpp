@@ -21,5 +21,12 @@ public:
   TouringTaskFactory(OrderedTask &_task,
                      const TaskBehaviour &tb) noexcept;
 
+protected:
+  /** For a type with the zones of a touring task and other limits. */
+  TouringTaskFactory(const TaskFactoryConstraints &_constraints,
+                     OrderedTask &_task, const TaskBehaviour &tb) noexcept;
+
+public:
+
   void UpdateOrderedTaskSettings(OrderedTaskSettings &to) noexcept override;
 };

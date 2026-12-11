@@ -11,6 +11,11 @@ FAITriangleRules::TestDistances(const double d1, const double d2, const double d
 {
   const auto d_wp = d1 + d2 + d3;
 
+  /* corners on one point make no triangle, though each leg is 28% of
+     a total of 0 */
+  if (d_wp <= 0)
+    return false;
+
   /*
    * A triangle is a valid FAI-triangle, if no side is less than
    * 28% of the total length (total length less than 750 km), or no

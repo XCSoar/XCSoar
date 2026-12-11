@@ -1487,6 +1487,7 @@ OrderedTask::GetFactoryTypes([[maybe_unused]] bool all) const noexcept
   f_list.push_back(TaskFactoryType::AAT);
   f_list.push_back(TaskFactoryType::MAT);
   f_list.push_back(TaskFactoryType::FAI_GENERAL);
+  f_list.push_back(TaskFactoryType::DMST);
   return f_list;
 }
 

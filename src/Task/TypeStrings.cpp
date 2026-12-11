@@ -17,6 +17,8 @@ static const char *const task_factory_names[] = {
   N_("Modified area task (MAT)"),
   N_("Mixed"),
   N_("Touring"),
+  /* the contest's name, the same in every language */
+  "DMSt",
 };
 
 static_assert(ARRAY_SIZE(task_factory_names) == unsigned(TaskFactoryType::COUNT),
@@ -41,6 +43,8 @@ static const char *const task_factory_descriptions[] = {
   N_("Modified area task. Task with start, finish and at least one predefined 1 mile cylinder. Pilot can add additional points as needed. Minimum task time applies."),
   N_("Racing task with a mix of assigned areas and turn points, minimum task time applies."),
   N_("Casual touring task, uses start and finish cylinders and FAI sector turn points."),
+  N_("German decentralised contest (DMSt), uses 1 km start and finish "
+     "cylinders and FAI sector turn points."),
 };
 
 static_assert(ARRAY_SIZE(task_factory_descriptions) == unsigned(TaskFactoryType::COUNT),

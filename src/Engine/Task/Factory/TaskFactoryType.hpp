@@ -24,6 +24,10 @@ enum class TaskFactoryType: uint8_t {
 
   MIXED,
   TOURING,
+  /**
+   * A task declared to the DMSt (Germany).
+   */
+  DMST,
 
   /**
    * This special value is used to determine the number of items
