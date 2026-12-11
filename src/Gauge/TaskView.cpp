@@ -56,12 +56,17 @@ IsFAITriangleApplicable(TaskFactoryType factory)
 static bool
 IsFAITriangleApplicable(const OrderedTask &task)
 {
-  if (!IsFAITriangleApplicable(task.GetFactoryType()) ||
-      task.HasOptionalStarts())
+  if (!IsFAITriangleApplicable(task.GetFactoryType()))
     return false;
 
-  return (task.TaskSize() >= 2 && task.TaskSize() <= 4) ||
-    FAITriangleValidator::HasThreeTurnPoints(task);
+  /* the triangle of three turn points does not depend on the start,
+     so an alternative start changes nothing */
+  if (FAITriangleValidator::HasThreeTurnPoints(task))
+    return true;
+
+  /* the start is a corner here: an alternative start would move it */
+  return !task.HasOptionalStarts() &&
+    task.TaskSize() >= 2 && task.TaskSize() <= 4;
 }
 
 static void
