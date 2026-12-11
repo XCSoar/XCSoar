@@ -17,6 +17,8 @@ Version 7.48 - not yet released
 * task
   - recognise an FAI triangle with the start on a leg and draw its
     areas on the task map
+  - show a task summary warning on a line of its own, e.g. "Warning:
+    non-FAI turn points"
 
 * WeGlide
   - fix Upload Flight failing with "Unreadable WeGlide server

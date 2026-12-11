@@ -102,10 +102,8 @@ OrderedTaskSummary(const OrderedTask *task, char *text, bool linebreaks)
                        OrderedTaskFactoryName(task->GetFactoryType()));
   } else {
     if (task->HasTargets())
-      StringFormatUnsafe(text, "%s%s%s%s%.0f %s%s%s %.0f %s%s%s %.0f %s (%s)",
+      StringFormatUnsafe(text, "%s%s%.0f %s%s%s %.0f %s%s%s %.0f %s (%s)",
                          summary_shape,
-                         validation_errors.IsEmpty() ? "" : " / ",
-                         validation_errors.IsEmpty() ? "" : getTaskValidationErrors(validation_errors),
                          linebreak,
                          (double)Units::ToUserDistance(stats.distance_nominal),
                          Units::GetDistanceName(),
@@ -119,15 +117,18 @@ OrderedTaskSummary(const OrderedTask *task, char *text, bool linebreaks)
                          Units::GetDistanceName(),
                          OrderedTaskFactoryName(task->GetFactoryType()));
     else
-      StringFormatUnsafe(text, "%s%s%s%s%s %.0f %s (%s)",
+      StringFormatUnsafe(text, "%s%s%s %.0f %s (%s)",
                          summary_shape,
-                         validation_errors.IsEmpty() ? "" : " / ",
-                         validation_errors.IsEmpty() ? "" : getTaskValidationErrors(validation_errors),
                          linebreak,
                          _("dist."),
                          (double)Units::ToUserDistance(stats.distance_nominal),
                          Units::GetDistanceName(),
                          OrderedTaskFactoryName(task->GetFactoryType()));
+
+    /* on a line of its own, so it is not lost in the summary */
+    if (!validation_errors.IsEmpty())
+      StringFormatUnsafe(text + strlen(text), "\n%s: %s", _("Warning"),
+                         getTaskValidationErrors(validation_errors));
   }
 }
 
