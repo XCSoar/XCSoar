@@ -15,6 +15,7 @@
 #include "Engine/Task/ObservationZones/LineSectorZone.hpp"
 #include "Engine/Task/ObservationZones/SectorZone.hpp"
 #include "Engine/Task/ObservationZones/SymmetricSectorZone.hpp"
+#include "Engine/Task/Shapes/FAITriangleRules.hpp"
 #include "Geo/Math.hpp"
 #include "Math/Constants.hpp"
 
@@ -1293,6 +1294,17 @@ TestAreaBeforeTurnPoint()
              1000));
 }
 
+/** Corners on one point make no FAI triangle. */
+static void
+TestFAITriangleNoSize()
+{
+  const FAITriangleSettings &settings =
+    task_behaviour.ordered_defaults.fai_triangle;
+
+  ok1(FAITriangleRules::TestDistances(100000, 100000, 100000, settings));
+  ok1(!FAITriangleRules::TestDistances(0, 0, 0, settings));
+}
+
 /**
  * A turn point the pilot advanced past by hand, without having flown
  * into it, has samples but was not entered.  Like GetLocationScored(),
@@ -1358,7 +1370,8 @@ TestAll()
 
 int main()
 {
-  plan_tests(746 + 8 + 31 + 5 + 49 + 123 + 62 + 4 + 12 + 3 + 4 + 6 + 6);
+  plan_tests(746 + 8 + 31 + 5 + 49 + 123 + 62 + 4 + 12 + 3 + 4 + 6 + 6 +
+             2);
 
   task_behaviour.SetDefaults();
 
@@ -1393,6 +1406,7 @@ int main()
   TestStartCylinderExit();
   TestAreaBeforeTurnPoint();
   TestTurnPointSampledNotEntered();
+  TestFAITriangleNoSize();
 
   return exit_status();
 }
