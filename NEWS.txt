@@ -15,7 +15,8 @@ Version 7.48 - not yet released
   - add icons next to Filter, Export and Choose location
 
 * task
-  - recognise an FAI triangle with the start on a leg
+  - recognise an FAI triangle with the start on a leg and draw its
+    areas on the task map
 
 * WeGlide
   - fix Upload Flight failing with "Unreadable WeGlide server
