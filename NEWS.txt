@@ -8,6 +8,8 @@ Version 7.48 - not yet released
     can move the map
   - circling zoom adds only half a turn of wind drift instead of a
     full turn, so strong wind no longer zooms the climb out as far
+  - fix the glider symbol briefly using its old offset when map shift
+    resumes
 * dialogs
   - use one button to start or stop replay
   - use icons for port monitor pause and resume and for refreshing the
