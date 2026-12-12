@@ -3096,6 +3096,15 @@ msgstr "Barra de variòmetre"
 msgid "If set to \"On\" the vario bar will be shown."
 msgstr "Si està configurat a \"On\", es mostrarà la barra de variòmetre."
 
+msgid "Direction commander"
+msgstr "Indicador de direcció"
+
+msgid ""
+"Shows the bearing difference to the active task point at the top of the map."
+msgstr ""
+"Mostra la diferència de rumb fins al punt actiu de la tasca a la part "
+"superior del mapa."
+
 msgid "No position target"
 msgstr "Anar a objectiu"
 

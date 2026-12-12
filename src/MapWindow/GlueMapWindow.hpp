@@ -479,6 +479,8 @@ private:
                       const MapHudLayout &layout) const noexcept;
   void DrawVario(Canvas &canvas,
                  const MapHudLayout &layout) const noexcept;
+  void DrawBearingDifference(Canvas &canvas,
+                             const MapHudLayout &layout) const noexcept;
   void DrawStallRatio(Canvas &canvas,
                       const MapHudLayout &layout) const noexcept;
 

@@ -3088,6 +3088,14 @@ msgstr "Barra de Vario"
 msgid "If set to \"On\" the vario bar will be shown."
 msgstr "Se estiver ligado a barra de vario será mostrada"
 
+msgid "Direction commander"
+msgstr "Indicador de direção"
+
+msgid ""
+"Shows the bearing difference to the active task point at the top of the map."
+msgstr ""
+"Mostra a diferença de rumo para o ponto ativo da tarefa no topo do mapa."
+
 msgid "No position target"
 msgstr "Ir p alvo"
 

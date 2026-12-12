@@ -3148,6 +3148,13 @@ msgstr "ואריו"
 msgid "If set to \"On\" the vario bar will be shown."
 msgstr "אם הגדרת \"On\" קשת ה-Vario תישאר מוצגת."
 
+msgid "Direction commander"
+msgstr "מחוון כיוון"
+
+msgid ""
+"Shows the bearing difference to the active task point at the top of the map."
+msgstr "מציג את ההבדל בכיוון לנקודת המשימה הפעילה בחלק העליון של המפה."
+
 msgid "No position target"
 msgstr "אין יעד מיקום"
 

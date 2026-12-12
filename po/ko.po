@@ -3068,6 +3068,13 @@ msgstr "바리오바"
 msgid "If set to \"On\" the vario bar will be shown."
 msgstr "바리오바 표시"
 
+msgid "Direction commander"
+msgstr "방향 지시기"
+
+msgid ""
+"Shows the bearing difference to the active task point at the top of the map."
+msgstr "활성 타스크 포인트까지의 방위 차이를 지도 상단에 표시합니다."
+
 msgid "No position target"
 msgstr "타깃으로 이동"
 

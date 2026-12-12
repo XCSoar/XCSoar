@@ -190,6 +190,8 @@ struct MapSettings {
   /** Show Vario Bar arrow */
   bool vario_bar_enabled;
 
+  bool bearing_difference_enabled;
+
   /**
    * Overlay FAI triangle areas on the map while flying?
    */

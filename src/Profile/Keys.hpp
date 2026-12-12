@@ -235,6 +235,7 @@ constexpr std::string_view WindArrowStyle = "WindArrowStyle";
 constexpr std::string_view EnableFinalGlideBarMC0 = "EnableFinalGlideBarMC0";
 constexpr std::string_view FinalGlideBarDisplayMode = "FinalGlideBarDisplayMode";
 constexpr std::string_view EnableVarioBar = "EnableVarioBar";
+constexpr std::string_view EnableBearingDifference = "EnableBearingDifference";
 constexpr std::string_view ShowFAITriangleAreas = "ShowFAITriangleAreas";
 constexpr std::string_view FAITriangleThreshold = "FAITriangleThreshold";
 constexpr std::string_view AutoLogger = "AutoLogger";

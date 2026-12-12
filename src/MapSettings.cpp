@@ -49,6 +49,7 @@ MapSettings::SetDefaults() noexcept
   final_glide_bar_mc0_enabled = true;
   final_glide_bar_display_mode = FinalGlideBarDisplayMode::ON;
   vario_bar_enabled = false;
+  bearing_difference_enabled = true;
   show_fai_triangle_areas = false;
   online_traffic_map_mode = DisplayOnlineTrafficMapMode::SYMBOL;
   show_95_percent_rule_helpers = false;

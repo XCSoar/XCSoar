@@ -3029,6 +3029,14 @@ msgstr "వేరియోమీటర్ బార్"
 msgid "If set to \"On\" the vario bar will be shown."
 msgstr "అవ్వినా\" లేదా \"అట్మో\" ని పెరిగిన విలోమం తీసుకోవాలి, \"అట్మో\" ని పెరిగిన విలోమం తీసుకోవాలి."
 
+msgid "Direction commander"
+msgstr "దిశ సూచిక"
+
+msgid ""
+"Shows the bearing difference to the active task point at the top of the map."
+msgstr ""
+"క్రియాశీల టాస్క్ పాయింట్‌కు బేరింగ్ తేడాను మ్యాప్ పైభాగంలో చూపిస్తుంది."
+
 msgid "No position target"
 msgstr "స్థానం లక్ష్యం లేదు"
 

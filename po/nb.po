@@ -3083,6 +3083,13 @@ msgstr "Variometer-barr"
 msgid "If set to \"On\" the vario bar will be shown."
 msgstr "Hvis satt til \"På\" vil variometer-barr vises."
 
+msgid "Direction commander"
+msgstr "Retningsviser"
+
+msgid ""
+"Shows the bearing difference to the active task point at the top of the map."
+msgstr "Viser retningsavviket til det aktive oppgavepunktet øverst på kartet."
+
 msgid "No position target"
 msgstr "Gå til mål"
 

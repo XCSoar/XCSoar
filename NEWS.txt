@@ -227,6 +227,9 @@ Version 7.47 - 2026-12-06
     rounded buttons with a light shadow
   - place zoom at the bottom of the map when all four overlay
     buttons are on, so they stay clear of the final glide bar
+  - add a direction commander: the bearing difference at the top
+    of the map, with arrows on the side to turn to (Map, Overlays)
+    #3581
   - fix the value labels on the vario bar and the final glide bar
     overlapping those bars
   - fix the kinked and doubled snail trail while circling with
