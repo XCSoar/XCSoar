@@ -86,6 +86,7 @@ TEST_NAMES = \
 	TestPolylineDecoder \
 	TestTransponderCode \
 	TestMath \
+	TestMenuOrder \
 	TestAngle TestARange \
 	TestGrahamScan \
 	TestUnits TestHorizonReadout TestEarth TestSunEphemeris \
@@ -1445,6 +1446,12 @@ TEST_VALIDITY_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \
 	$(TEST_SRC_DIR)/TestValidity.cpp
 $(eval $(call link-program,TestValidity,TEST_VALIDITY))
+
+TEST_MENU_ORDER_SOURCES = \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestMenuOrder.cpp \
+	$(SRC)/Menu/MenuData.cpp
+$(eval $(call link-program,TestMenuOrder,TEST_MENU_ORDER))
 
 TEST_WAYPOINT_REACHABILITY_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \
