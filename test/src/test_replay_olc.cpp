@@ -455,12 +455,38 @@ test_sis_at(const ContestStatistics &stats, unsigned handicap)
                    SisAtScore(path, result.distance, handicap));
 }
 
+/**
+ * Switching the contest must not leave the results of the previous
+ * one: the best result would be picked among both.
+ */
+static bool
+test_switch_contest(const TraceComputer &trace_computer,
+                    unsigned handicap)
+{
+  ContestManager contest_manager(Contest::WEGLIDE_FREE,
+                                 trace_computer.GetFull(),
+                                 trace_computer.GetFull(),
+                                 trace_computer.GetSprint());
+  contest_manager.SetHandicap(handicap);
+  contest_manager.SolveExhaustive();
+  if (!contest_manager.GetStats().GetResult(3).IsDefined())
+    return false;
+
+  contest_manager.SetContest(Contest::OLC_CLASSIC);
+  contest_manager.SolveExhaustive();
+
+  const auto &stats = contest_manager.GetStats();
+  return stats.GetResult(0).IsDefined() &&
+    !stats.GetResult(3).IsDefined() &&
+    SameScore(stats.GetResult(-1).score, stats.GetResult(0).score);
+}
+
 int main(int argc, char** argv)
 try {
   if (!ParseArgs(argc, argv))
     return 0;
 
-  plan_tests(9);
+  plan_tests(10);
 
   unsigned handicap = 0;
   load_scores(handicap);
@@ -495,6 +521,9 @@ try {
 
   const auto sis_at = Solve(Contest::SIS_AT, trace_computer, handicap);
   ok(test_sis_at(sis_at, handicap), "replay sis-at", 0);
+
+  ok(test_switch_contest(trace_computer, handicap),
+     "switch contest", 0);
 
   return exit_status();
 } catch (const std::runtime_error &e) {

@@ -68,12 +68,17 @@ ChartRenderer::Begin() noexcept
   }
 
   if (!y_label.empty()) {
-    /* make room for Y axis labels left of the chart */
-    const auto size = look.axis_label_font.TextSize(y_label.c_str());
+    /* make room for the Y tick values left of the chart, and for the
+       Y axis label in a strip above it: the label's length then
+       changes neither the chart width from one page to the next nor
+       covers what the chart shows */
+    const unsigned padding = Layout::GetTextPadding();
+    const auto value_size = look.axis_value_font.TextSize("00000");
+    const auto label_size = look.axis_label_font.TextSize(y_label.c_str());
 
-    rc_chart.left += std::max(size.width + Layout::GetTextPadding() * 2,
+    rc_chart.left += std::max(value_size.width + padding * 2,
                               Layout::VptScale(30));
-    y_label_bottom = rc.top + size.height + Layout::GetTextPadding() * 2;
+    rc_chart.top += label_size.height + padding * 2;
   }
 
   if (!x_label.empty() || !y_label.empty())
@@ -104,7 +109,9 @@ ChartRenderer::Finish() noexcept
     canvas.SetBackgroundTransparent();
     canvas.SetTextColor(look.text_color);
 
-    canvas.DrawText(rc.WithPadding(Layout::GetTextPadding()).GetTopLeft(),
+    /* in the strip above the chart, aligned with its left edge */
+    const int padding = Layout::GetTextPadding();
+    canvas.DrawText({rc_chart.left + padding, rc.top + padding},
                     y_label.c_str());
   }
 }
@@ -574,11 +581,14 @@ ChartRenderer::DrawYGrid(double tic_step, double unit_step,
                               : ChartLook::STYLE_GRID));
     canvas.DrawLine(line[0], line[1]);
 
-    if (unit_format != UnitFormat::NONE &&
-        ymin > (int)(y_label_bottom + Layout::VptScale(30))) {
+    if (unit_format != UnitFormat::NONE) {
       const auto unit_text = FormatTicText(yval * unit_step / tic_step,
                                            unit_step, unit_format);
       const auto c = canvas.CalcTextSize(unit_text.c_str());
+      if (ymin - (int)c.height / 2 < rc.top)
+        /* would be cut off at the top */
+        continue;
+
       canvas.DrawText({std::max(x - (int)c.width, rc.left + (int)Layout::GetTextPadding()), ymin - (int)c.height / 2},
                       unit_text.c_str());
     }

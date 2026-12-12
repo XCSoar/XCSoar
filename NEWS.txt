@@ -15,6 +15,21 @@ Version 7.48 - not yet released
   - use icons for port monitor pause and resume and for refreshing the
     WeGlide and SoaringScoring task lists
   - add icons next to Filter, Export and Choose location
+  - fix Enter in list dialogs acting on a different button than the
+    one Up or Down had moved the keyboard focus to, after Left or
+    Right picked another button
+  - draw the vertical axis label of analysis charts above the chart,
+    so the charts have the same width on every page
+  - shorten the button labels in the Alternates list (Auto, Select,
+    Act Freq, Stby Freq) to leave more room for the list
+  - fix an empty line at the top of the Task tab of the Status dialog
+    on tasks without assigned task time
+  - fix the contest analysis page zooming out to thousands of
+    kilometres without a GPS fix, e.g. after a replay ended
+
+* glide computer
+  - fix the contest score of the previous contest still showing
+    after selecting another contest during a flight
 
 * WeGlide
   - fix Upload Flight failing with "Unreadable WeGlide server

@@ -26,15 +26,18 @@ public:
   }
 
   /**
-   * @see ContestDijkstra::SetPredicted()
+   * @param predicted the predicted finish location, see
+   * ContestDijkstra::SetPredicted(); applied after selecting the
+   * contest, because selecting another one clears it
    */
-  void SetPredicted(const TracePoint &predicted) {
-    contest_manager.SetPredicted(predicted);
-  }
-
   void Solve(const ContestSettings &settings_computer,
+             const TracePoint &predicted,
              ContestStatistics &contest_stats);
 
+  /**
+   * @param predicted see Solve()
+   */
   bool SolveExhaustive(const ContestSettings &settings_computer,
+                       const TracePoint &predicted,
                        ContestStatistics &contest_stats);
 };
