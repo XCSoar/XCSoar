@@ -1268,6 +1268,8 @@ Version 7.45.1 - 2026-08-28
   - fix XC Therm preload span to start at the current UTC hour instead
     of the previous one (e.g. at 14:50 with a 6 h span → 14–20 UTC)
 * map
+  - draw the distance rings thinner, so they no longer dominate the map
+    on high-DPI screens
   - fix the ragged white halo behind map labels on high-DPI screens
     #2879
   - fix the map scale arrows: draw them at the height of the scale box
