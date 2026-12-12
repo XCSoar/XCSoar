@@ -189,7 +189,7 @@ HandleInternalLink(const char *url)
   }
 
   if (StringIsEqual(path, "dialog/status")) {
-    dlgStatusShowModal(-1);
+    dlgStatusShowModal(std::nullopt);
     return true;
   }
 

@@ -8,4 +8,5 @@
 
 inline
 ContestTracePoint::ContestTracePoint(const TracePoint &src) noexcept
-  :time(src.GetTime()), location(src.GetLocation()) {}
+  :time(src.GetTime()), location(src.GetLocation()),
+   altitude(src.GetAltitude()), predicted(false) {}

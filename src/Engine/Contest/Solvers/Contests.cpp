@@ -36,3 +36,21 @@ ContestToString(Contest contest) noexcept
     ? contest_to_string[i]
     : nullptr;
 }
+
+int
+GetMainContestSolution(Contest contest) noexcept
+{
+  switch (contest) {
+  case Contest::OLC_LEAGUE:
+    /* the league result, not the classic one it is cut from */
+  case Contest::OLC_PLUS:
+    /* the classic path; the combined score adds the FAI triangle */
+  case Contest::XCONTEST:
+  case Contest::DHV_XC:
+    /* the free flight; the triangle is a separate result */
+    return 0;
+
+  default:
+    return -1;
+  }
+}

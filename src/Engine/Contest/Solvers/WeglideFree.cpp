@@ -56,8 +56,7 @@ WeglideFree::CalculateResult() const noexcept
   // Multiply by 100 and divide by DMSt index
   double score = ApplyHandicap(free_raw);
 
-  // Minimum score is 50 points
-  if (score < 50.0)
+  if (score < MIN_SCORE)
     score = 0.0;
 
   // Round to two digits

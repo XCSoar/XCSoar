@@ -15,6 +15,10 @@ Version 7.48 - not yet released
   - use icons for port monitor pause and resume and for refreshing the
     WeGlide and SoaringScoring task lists
   - add icons next to Filter, Export and Choose location
+  - add a Contest tab to the Status dialog: the contest, handicap, score
+    and how a combined score adds up, then distance, speed and end
+    altitude of each leg of the contest path, their total and the
+    time; Details on the contest analysis page opens it
 
 * WeGlide
   - fix Upload Flight failing with "Unreadable WeGlide server

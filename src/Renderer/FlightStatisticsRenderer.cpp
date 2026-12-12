@@ -17,6 +17,7 @@
 #include "Units/Units.hpp"
 #include "Language/Language.hpp"
 #include "Engine/Contest/Settings.hpp"
+#include "Engine/Contest/Solvers/Contests.hpp"
 #include "MapSettings.hpp"
 #include "Projection/ChartProjection.hpp"
 #include "Renderer/TaskRenderer.hpp"
@@ -241,19 +242,8 @@ FlightStatisticsRenderer::CaptionContest(char *sTmp,
                        _("Speed"),
                        FormatUserTaskSpeed(result_free.GetSpeed()).c_str());
   } else {
-    unsigned result_index;
-    switch (settings.contest) {
-    case Contest::OLC_LEAGUE:
-      result_index = 0;
-      break;
-
-    default:
-      result_index = -1;
-      break;
-    }
-
-    const ContestResult& result_olc =
-        derived.contest_stats.GetResult(result_index);
+    const ContestResult& result_olc = derived.contest_stats.GetResult(
+      GetMainContestSolution(settings.contest));
 
     StringFormatUnsafe(sTmp,
                        (Layout::landscape

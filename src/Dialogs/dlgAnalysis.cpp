@@ -566,7 +566,7 @@ AnalysisWidget::Update()
     StringFormatUnsafe(sTmp, "%s: %s", _("Analysis"),
                        ContestToString(settings_computer.contest.contest));
     dialog.SetCaption(sTmp);
-    SetCalcCaption("");
+    SetCalcCaption(_("Details"));
     FlightStatisticsRenderer::CaptionContest(sTmp, settings_computer.contest,
                                          calculated);
     info.SetText(sTmp);
@@ -680,7 +680,7 @@ AnalysisWidget::OnCalcClicked()
   case AnalysisPage::CLIMB:
   case AnalysisPage::TASK:
   case AnalysisPage::TASK_SPEED:
-    dlgStatusShowModal(2);
+    dlgStatusShowModal(StatusPage::TASK);
     break;
 
   case AnalysisPage::WIND:
@@ -703,9 +703,12 @@ AnalysisWidget::OnCalcClicked()
     dlgAirspaceWarningsShowModal(glide_computer.GetAirspaceWarnings());
     break;
 
+  case AnalysisPage::CONTEST:
+    dlgStatusShowModal(StatusPage::CONTEST);
+    break;
+
   case AnalysisPage::THERMAL_BAND:
   case AnalysisPage::VARIO_HISTOGRAM:
-  case AnalysisPage::CONTEST:
   case AnalysisPage::COUNT:
     break;
   }

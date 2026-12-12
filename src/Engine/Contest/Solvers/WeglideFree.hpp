@@ -18,6 +18,9 @@ class WeglideFree : public AbstractContest {
   ContestResult result_or;
 
 public:
+  /** a flight scoring less is not counted, and scores 0 */
+  static constexpr double MIN_SCORE = 50;
+
   WeglideFree() noexcept;
 
   /**

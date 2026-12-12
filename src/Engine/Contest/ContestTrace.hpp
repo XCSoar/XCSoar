@@ -20,6 +20,18 @@ struct ContestTracePoint {
 
   GeoPoint location;
 
+  /**
+   * Altitude above MSL [m], as recorded in the trace; for a
+   * #predicted point, the predicted arrival altitude.
+   */
+  double altitude;
+
+  /**
+   * Is this not a recorded fix but the predicted arrival at the next
+   * task point (ContestSettings::predict)?
+   */
+  bool predicted;
+
   ContestTracePoint() = default;
   ContestTracePoint(const TracePoint &src) noexcept;
 
@@ -51,6 +63,10 @@ struct ContestTracePoint {
 
   constexpr const GeoPoint &GetLocation() const noexcept {
     return location;
+  }
+
+  constexpr double GetAltitude() const noexcept {
+    return altitude;
   }
 
   [[gnu::pure]]
