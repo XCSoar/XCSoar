@@ -1,5 +1,7 @@
 Version 7.48 - not yet released
 * map
+  - keep a pinch zoom made before entering or leaving a climb with
+    the flight phase in which it was set
   - leaving a climb with circling zoom on restores the saved cruise
     zoom instead of zooming to two minutes at minimum speed #3599
   - new "Circling zoom change" setting: how much the computed scale —

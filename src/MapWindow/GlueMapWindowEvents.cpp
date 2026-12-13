@@ -306,7 +306,8 @@ GlueMapWindow::OnMouseUp(PixelPoint p) noexcept
 #ifdef HAVE_MULTI_TOUCH
   case DRAG_MULTI_TOUCH_PAN:
   case DRAG_MULTI_TOUCH_PINCH:
-    PersistCurrentScale();
+    if (pinch_zoom.changed)
+      PersistCurrentScale();
 
     resume_pan_after_pinch = false;
 
@@ -488,7 +489,7 @@ GlueMapWindow::BeginMultiTouchOwnership() noexcept
   multi_touch_was_panning = IsPanning();
   multi_touch_pan_ui = false;
   resume_pan_after_pinch = false;
-  pinch_scaling = false;
+  pinch_zoom = {};
   pinch_rotating = false;
 }
 
@@ -498,7 +499,7 @@ GlueMapWindow::ResetMultiTouchSessionState() noexcept
   resume_pan_after_pinch = false;
   multi_touch_pan_ui = false;
   multi_touch_was_panning = false;
-  pinch_scaling = false;
+  pinch_zoom = {};
   pinch_rotating = false;
 }
 
@@ -525,8 +526,8 @@ GlueMapWindow::RebasePinchAfterLayoutChange(PixelPoint a, PixelPoint b,
                                             double distance,
                                             PixelPoint centroid) noexcept
 {
-  pinch_start_distance = distance;
-  pinch_start_map_scale = visible_projection.GetMapScale();
+  pinch_zoom.start_distance = distance;
+  pinch_zoom.start_scale = visible_projection.GetMapScale();
   pinch_start_centroid = centroid;
   pinch_anchor_geo = visible_projection.ScreenToGeo(centroid);
   pinch_start_finger_angle =
@@ -556,13 +557,13 @@ GlueMapWindow::OnMultiTouchMove(PixelPoint a, PixelPoint b) noexcept
     drag_mode = DRAG_MULTI_TOUCH_PINCH;
     drag_projection = visible_projection;
     arm_mapitem_list = false;
-    pinch_start_distance = distance;
-    pinch_start_map_scale = visible_projection.GetMapScale();
+    pinch_zoom.start_distance = distance;
+    pinch_zoom.start_scale = visible_projection.GetMapScale();
     pinch_anchor_geo = visible_projection.ScreenToGeo(centroid);
     pinch_start_centroid = centroid;
     pinch_last_a = a;
     pinch_last_b = b;
-    pinch_scaling = false;
+    pinch_zoom.active = false;
     pinch_rotating = false;
     pinch_start_finger_angle =
       Angle::Radians(std::atan2(double(b.y - a.y), double(b.x - a.x)));
@@ -571,7 +572,7 @@ GlueMapWindow::OnMultiTouchMove(PixelPoint a, PixelPoint b) noexcept
     return true;
   }
 
-  if (pinch_start_distance < 1 || !pinch_anchor_geo.IsValid())
+  if (pinch_zoom.start_distance < 1 || !pinch_anchor_geo.IsValid())
     return true;
 
   if (a == pinch_last_a && b == pinch_last_b)
@@ -590,33 +591,17 @@ GlueMapWindow::OnMultiTouchMove(PixelPoint a, PixelPoint b) noexcept
     return true;
   }
 
-  if (!pinch_scaling) {
-    /* Require a noticeable change in finger separation before the map
-       is rescaled.  Fingers always wobble while panning, and rescaling
-       invalidates the cached terrain and topography rendering, which
-       is far more expensive than panning. */
-    constexpr double dead_zone = 0.1;
-    const double ratio = distance / pinch_start_distance;
-
-    if (ratio > 1 + dead_zone || ratio < 1 - dead_zone) {
-      /* re-base so that scaling starts from the current scale without
-         a jump */
-      pinch_scaling = true;
-      pinch_start_distance = distance;
-      pinch_start_map_scale = visible_projection.GetMapScale();
-    }
-  }
-
-  if (pinch_scaling) {
-    if (!IsPanning())
-      DisableAutoZoomForManualScale();
-    HoldClimbZoom();
-
+  const double scale = visible_projection.GetMapScale();
+  if (pinch_zoom.Update(distance, scale)) {
     const double new_scale = ClampUserMapScale(
-      pinch_start_map_scale * (pinch_start_distance / distance));
-
-    visible_projection.SetFreeMapScale(new_scale);
-    OnProjectionModified();
+      pinch_zoom.start_scale * (pinch_zoom.start_distance / distance));
+    if (pinch_zoom.RecordChange(scale, new_scale)) {
+      if (!IsPanning())
+        DisableAutoZoomForManualScale();
+      HoldClimbZoom();
+      visible_projection.SetFreeMapScale(new_scale);
+      OnProjectionModified();
+    }
   }
 
   /* two-finger twist rotates the map around the pinch centroid */
@@ -673,8 +658,6 @@ GlueMapWindow::OnMultiTouchUp() noexcept
 
   /* second finger lifted: keep current scale, fall back to single-
      finger pan with the remaining pointer */
-  PersistCurrentScale();
-
   drag_mode = DRAG_MULTI_TOUCH_PAN;
   resume_pan_after_pinch = true;
   return true;
@@ -733,7 +716,9 @@ GlueMapWindow::OnCancelMode() noexcept
 #ifdef HAVE_MULTI_TOUCH
     const bool was_multi_touch = GestureOwnsMap();
     if (was_multi_touch) {
-      PersistCurrentScale();
+      /* PersistCurrentScale() refuses while the gesture owns the map */
+      if (pinch_zoom.changed && !IsPanning())
+        SavePhaseScale(last_display_mode == DisplayMode::CIRCLING);
 
       /* multi_touch_pan_ui means pan mode has already been entered,
          and its user interface is visible */
@@ -874,7 +859,7 @@ GlueMapWindow::Render(Canvas &canvas, const PixelRect &rc) noexcept
      the scale.  Button zoom, and the pan after the pinch ends,
      take one fill. */
   background.SetScaleInFlux(drag_mode == DRAG_MULTI_TOUCH_PINCH &&
-                            pinch_scaling);
+                            pinch_zoom.active);
 #else
   background.SetScaleInFlux(false);
 #endif
