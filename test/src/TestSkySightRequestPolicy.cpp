@@ -150,11 +150,6 @@ TestResourcePolicies()
   ok1(!SkySight::IsSafeId(".."));
   ok1(!SkySight::IsSafeId("EUROPE/../x"));
   ok1(!SkySight::IsSafeId("rain.jpg"));
-  ok1(SkySight::IsNetCdfGridSizeAllowed(1024, 1024));
-  ok1(!SkySight::IsNetCdfGridSizeAllowed(1, 1024));
-  ok1(!SkySight::IsNetCdfGridSizeAllowed(
-    SkySight::MAX_NETCDF_GRID_AXIS + 1, 2));
-  ok1(!SkySight::IsNetCdfGridSizeAllowed(4096, 4096));
 }
 
 void

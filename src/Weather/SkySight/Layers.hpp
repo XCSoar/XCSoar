@@ -21,18 +21,6 @@ enum class ForecastTimeMode : uint8_t {
   Fixed,
 };
 
-struct LegendColor {
-  uint8_t red = 0;
-  uint8_t green = 0;
-  uint8_t blue = 0;
-
-  constexpr LegendColor() noexcept = default;
-
-  constexpr LegendColor(uint8_t _red, uint8_t _green,
-                         uint8_t _blue) noexcept
-    :red(_red), green(_green), blue(_blue) {}
-};
-
 /** How far a preload has come. */
 struct PreloadProgress {
   /** Tiles that were in the cache when the preload began. */
