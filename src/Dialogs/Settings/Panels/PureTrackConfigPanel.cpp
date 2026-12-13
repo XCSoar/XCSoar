@@ -22,6 +22,7 @@ enum ControlIndex {
   PT_INTERVAL,
   PT_VEHICLE_TYPE,
   PT_LABEL,
+  PT_REGO,
   PT_ENDPOINT,
   PT_APP_KEY,
   PT_DEVICE_ID,
@@ -62,6 +63,7 @@ PureTrackConfigPanel::SetEnabled(bool enabled)
   SetRowEnabled(PT_INTERVAL, enabled);
   SetRowEnabled(PT_VEHICLE_TYPE, enabled);
   SetRowEnabled(PT_LABEL, enabled);
+  SetRowEnabled(PT_REGO, enabled);
   SetRowEnabled(PT_ENDPOINT, enabled);
   SetRowEnabled(PT_APP_KEY, enabled);
   SetRowEnabled(PT_DEVICE_ID, enabled);
@@ -93,6 +95,9 @@ PureTrackConfigPanel::Prepare(ContainerWindow &parent,
           (unsigned)settings.puretrack.vehicle_type);
   AddText(_("Vehicle Name"), _("Name shown by PureTrack."),
           settings.puretrack.label);
+  AddText(_("Registration"),
+          _("Aircraft registration, e.g. ZK-ABC. Sent to PureTrack to link this device to a registered aircraft."),
+          settings.puretrack.rego);
   AddText(_("Server"), _("PureTrack Insert API endpoint URL."),
           settings.puretrack.endpoint);
   AddPassword(C_("Setting", "Key"),
@@ -124,6 +129,9 @@ PureTrackConfigPanel::Save(bool &_changed) noexcept
 
   changed |= SaveValue(PT_LABEL, ProfileKeys::PureTrackInsertLabel,
                        settings.puretrack.label);
+
+  changed |= SaveValue(PT_REGO, ProfileKeys::PureTrackInsertRego,
+                       settings.puretrack.rego);
 
   changed |= SaveValue(PT_ENDPOINT, ProfileKeys::PureTrackInsertEndpoint,
                        settings.puretrack.endpoint);

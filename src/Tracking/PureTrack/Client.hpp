@@ -24,6 +24,13 @@ struct Sample {
   double speed = 0;
   double course = 0;
   double vertical_speed = 0;
+
+  /* The Insert API treats every present field as data, so unknown
+     values must be omitted rather than sent as 0. */
+  bool altitude_available = false;
+  bool speed_available = false;
+  bool course_available = false;
+  bool vertical_speed_available = false;
 };
 
 class Client final {

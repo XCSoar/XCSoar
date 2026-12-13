@@ -46,10 +46,14 @@ BuildPoint(const Sample &sample)
                   sample.timestamp));
   point.emplace("lat", sample.location.latitude.Degrees());
   point.emplace("lng", sample.location.longitude.Degrees());
-  point.emplace("alt", sample.altitude);
-  point.emplace("speed", sample.speed);
-  point.emplace("course", sample.course);
-  point.emplace("vspeed", sample.vertical_speed);
+  if (sample.altitude_available)
+    point.emplace("alt", sample.altitude);
+  if (sample.speed_available)
+    point.emplace("speed", sample.speed);
+  if (sample.course_available)
+    point.emplace("course", sample.course);
+  if (sample.vertical_speed_available)
+    point.emplace("vspeed", sample.vertical_speed);
 
   return point;
 }
@@ -101,7 +105,10 @@ ParseInsertResponse(unsigned status, const boost::json::value &body)
   if (auto i = o.find("success"sv); i != o.end() && i->value().is_bool())
     response.success = i->value().as_bool();
 
-  response.http_code = GetUnsigned(o, "http_code"sv);
+  /* The body's http_code is informational; keep the real HTTP status
+     when the body does not carry one. */
+  if (const auto http_code = GetUnsigned(o, "http_code"sv); http_code != 0)
+    response.http_code = http_code;
   response.trackers_received = GetUnsigned(o, "trackers_received"sv);
   /* PureTrack spells this response field "recieved". */
   response.total_points_received = GetUnsigned(o, "total_points_recieved"sv);

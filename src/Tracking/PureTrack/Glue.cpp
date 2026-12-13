@@ -57,18 +57,18 @@ Glue::OnTimer(const MoreData &basic,
     ? basic.date_time_utc.ToTimePoint()
     : std::chrono::system_clock::now();
   sample.location = basic.location;
-  sample.altitude = basic.NavAltitudeAvailable()
-    ? basic.nav_altitude
-    : 0;
-  sample.speed = basic.ground_speed_available
-    ? basic.ground_speed
-    : 0;
-  sample.course = basic.track_available
-    ? basic.track.AsBearing().Degrees()
-    : 0;
-  sample.vertical_speed = basic.brutto_vario_available
-    ? basic.brutto_vario
-    : 0;
+  sample.altitude_available = basic.NavAltitudeAvailable();
+  if (sample.altitude_available)
+    sample.altitude = basic.nav_altitude;
+  sample.speed_available = basic.ground_speed_available;
+  if (sample.speed_available)
+    sample.speed = basic.ground_speed;
+  sample.course_available = basic.track_available;
+  if (sample.course_available)
+    sample.course = basic.track.AsBearing().Degrees();
+  sample.vertical_speed_available = basic.brutto_vario_available;
+  if (sample.vertical_speed_available)
+    sample.vertical_speed = basic.brutto_vario;
 
   task.Start(Tick(settings, sample), BIND_THIS_METHOD(OnCompletion));
 }

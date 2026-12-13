@@ -16,4 +16,7 @@ namespace Profile {
    * has one already.
    */
   void InitLiveTrack24DeviceID(ProfileMap &map);
+
+  /** Generate a random PureTrack device ID if the profile has none. */
+  void InitPureTrackDeviceID(ProfileMap &map);
 };

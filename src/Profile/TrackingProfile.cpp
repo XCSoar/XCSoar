@@ -113,4 +113,17 @@ Profile::InitLiveTrack24DeviceID(ProfileMap &map)
           fmt::format("{:016x}", id).c_str());
 }
 
+void
+Profile::InitPureTrackDeviceID(ProfileMap &map)
+{
+  if (map.Get(ProfileKeys::PureTrackInsertDeviceID) != nullptr)
+    return;
+
+  /* 16 random hexadecimal digits, derived from no hardware number */
+  std::random_device random;
+  const uint64_t id = (uint64_t(random()) << 32) | random();
+  map.Set(ProfileKeys::PureTrackInsertDeviceID,
+          fmt::format("{:016x}", id).c_str());
+}
+
 #endif /* HAVE_TRACKING */

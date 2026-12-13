@@ -35,6 +35,10 @@ InsertBody(PureTrack::Settings &settings)
   sample.speed = 25;
   sample.course = 270;
   sample.vertical_speed = 1.5;
+  sample.altitude_available = true;
+  sample.speed_available = true;
+  sample.course_available = true;
+  sample.vertical_speed_available = true;
 
   return boost::json::parse(PureTrack::BuildInsertRequestBody(settings,
                                                               sample))
@@ -44,7 +48,7 @@ InsertBody(PureTrack::Settings &settings)
 int
 main()
 {
-  plan_tests(27);
+  plan_tests(36);
 
   PureTrack::Settings settings;
   settings.SetDefaults();
@@ -71,6 +75,24 @@ main()
   settings.label.clear();
   const auto unlabeled = InsertBody(settings);
   ok1(unlabeled.find("label") == unlabeled.end());
+
+  /* Unknown telemetry values must be omitted, not sent as 0. */
+  {
+    PureTrack::Sample sparse;
+    sparse.timestamp = std::chrono::system_clock::from_time_t(1713563621);
+    sparse.location = GeoPoint(Angle::Degrees(174.348365),
+                               Angle::Degrees(-41.2334745));
+    const auto body = boost::json::parse(
+      PureTrack::BuildInsertRequestBody(settings, sparse)).as_object();
+    const auto &point = body.at("points").as_array().at(0).as_object();
+    ok1(point.find("alt") == point.end());
+    ok1(point.find("speed") == point.end());
+    ok1(point.find("course") == point.end());
+    ok1(point.find("vspeed") == point.end());
+    ok1(point.find("ts") != point.end());
+    ok1(point.find("lat") != point.end());
+    ok1(point.find("lng") != point.end());
+  }
 
   const PureTrack::Settings::VehicleType types[] = {
     PureTrack::Settings::VehicleType::GLIDER,
@@ -103,6 +125,12 @@ main()
                                                     boost::json::parse("[]"));
   ok1(!empty.success);
   ok1(empty.http_code == 500);
+
+  /* A body object without http_code must not erase the HTTP status. */
+  const auto no_http_code = PureTrack::ParseInsertResponse(
+    200, boost::json::parse(R"({"success":true})"));
+  ok1(no_http_code.success);
+  ok1(no_http_code.http_code == 200);
 
   const auto error = PureTrack::ResponseToException(
     403, boost::json::parse(R"({"message":"nope"})"));
