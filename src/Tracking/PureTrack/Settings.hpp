@@ -57,7 +57,6 @@ struct Settings {
    */
   unsigned interval;
 
-  StaticString<64> app_key;
   StaticString<64> device_id;
   StaticString<64> label;
   StaticString<32> rego;
@@ -65,12 +64,13 @@ struct Settings {
   VehicleType vehicle_type;
 
   static constexpr unsigned DEFAULT_INTERVAL = 60;
+  static constexpr const char *DEFAULT_ENDPOINT =
+    "https://puretrack.io/api/insert";
 
   void SetDefaults() {
     enabled = false;
-    endpoint = "https://puretrack.io/api/insert";
+    endpoint = DEFAULT_ENDPOINT;
     interval = DEFAULT_INTERVAL;
-    app_key.clear();
     device_id.clear();
     label.clear();
     rego.clear();

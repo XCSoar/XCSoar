@@ -35,6 +35,10 @@ InsertBody(PureTrack::Settings &settings)
   sample.speed = 25;
   sample.course = 270;
   sample.vertical_speed = 1.5;
+  sample.altitude_available = true;
+  sample.speed_available = true;
+  sample.course_available = true;
+  sample.vertical_speed_available = true;
 
   return boost::json::parse(PureTrack::BuildInsertRequestBody(settings,
                                                               sample))
@@ -44,18 +48,17 @@ InsertBody(PureTrack::Settings &settings)
 int
 main()
 {
-  plan_tests(27);
+  plan_tests(60);
 
   PureTrack::Settings settings;
   settings.SetDefaults();
-  settings.app_key = "app-key";
   settings.device_id = "d7ry390";
   settings.label = "Nimbus";
   settings.vehicle_type = PureTrack::Settings::VehicleType::PARAGLIDER;
 
   const auto body = InsertBody(settings);
   ok1(std::string_view{body.at("deviceID").as_string()} == "d7ry390");
-  ok1(std::string_view{body.at("key").as_string()} == "app-key");
+  ok1(std::string_view{body.at("key").as_string()} == "xcsoar");
   ok1(std::string_view{body.at("label").as_string()} == "Nimbus");
   ok1(body.find("rego") == body.end());
 
@@ -72,6 +75,24 @@ main()
   const auto unlabeled = InsertBody(settings);
   ok1(unlabeled.find("label") == unlabeled.end());
 
+  /* Unknown telemetry values must be omitted, not sent as 0. */
+  {
+    PureTrack::Sample sparse;
+    sparse.timestamp = std::chrono::system_clock::from_time_t(1713563621);
+    sparse.location = GeoPoint(Angle::Degrees(174.348365),
+                               Angle::Degrees(-41.2334745));
+    const auto body = boost::json::parse(
+      PureTrack::BuildInsertRequestBody(settings, sparse)).as_object();
+    const auto &point = body.at("points").as_array().at(0).as_object();
+    ok1(point.find("alt") == point.end());
+    ok1(point.find("speed") == point.end());
+    ok1(point.find("course") == point.end());
+    ok1(point.find("vspeed") == point.end());
+    ok1(point.find("ts") != point.end());
+    ok1(point.find("lat") != point.end());
+    ok1(point.find("lng") != point.end());
+  }
+
   const PureTrack::Settings::VehicleType types[] = {
     PureTrack::Settings::VehicleType::GLIDER,
     PureTrack::Settings::VehicleType::PARAGLIDER,
@@ -79,10 +100,40 @@ main()
     PureTrack::Settings::VehicleType::HOT_AIR_BALLOON,
     PureTrack::Settings::VehicleType::HANGGLIDER_FLEX,
     PureTrack::Settings::VehicleType::HANGGLIDER_RIGID,
+    PureTrack::Settings::VehicleType::TOW,
+    PureTrack::Settings::VehicleType::HELICOPTER,
+    PureTrack::Settings::VehicleType::PARACHUTE,
+    PureTrack::Settings::VehicleType::DROP_PLANE,
+    PureTrack::Settings::VehicleType::JET,
+    PureTrack::Settings::VehicleType::UFO,
+    PureTrack::Settings::VehicleType::AIRSHIP,
+    PureTrack::Settings::VehicleType::DRONE,
+    PureTrack::Settings::VehicleType::GYROCOPTER,
+    PureTrack::Settings::VehicleType::PARAMOTOR,
+    PureTrack::Settings::VehicleType::CROPDUSTER,
+    PureTrack::Settings::VehicleType::ROCKET,
+    PureTrack::Settings::VehicleType::SEA_PLANE,
+    PureTrack::Settings::VehicleType::AMPHIBIAN,
+    PureTrack::Settings::VehicleType::TILTROTOR,
+    PureTrack::Settings::VehicleType::JET_SUPER,
+    PureTrack::Settings::VehicleType::JET_HEAVY,
+    PureTrack::Settings::VehicleType::JET_MEDIUM,
+    PureTrack::Settings::VehicleType::JET_LIGHT,
+    PureTrack::Settings::VehicleType::TURBOPROP_HEAVY,
+    PureTrack::Settings::VehicleType::TURBOPROP_MEDIUM,
+    PureTrack::Settings::VehicleType::TURBOPROP_LIGHT,
+    PureTrack::Settings::VehicleType::PLANE_TWIN_ENGINE,
+    PureTrack::Settings::VehicleType::PARAGLIDER_HIKER,
     PureTrack::Settings::VehicleType::COUNT,
   };
-  const unsigned ids[] = { 1, 7, 8, 11, 6, 6, 1 };
+  const unsigned ids[] = {
+    1, 7, 8, 11, 6, 6, 2, 3, 4, 5, 9, 10, 12, 13, 16,
+    17, 18, 19, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 82,
+    1,
+  };
   static_assert(ARRAY_SIZE(types) == ARRAY_SIZE(ids));
+  static_assert(ARRAY_SIZE(types) - 1 ==
+                unsigned(PureTrack::Settings::VehicleType::COUNT));
   for (unsigned i = 0; i < ARRAY_SIZE(types); ++i) {
     settings.vehicle_type = types[i];
     ok1(JsonInt(InsertBody(settings).at("type")) == ids[i]);
@@ -103,6 +154,12 @@ main()
                                                     boost::json::parse("[]"));
   ok1(!empty.success);
   ok1(empty.http_code == 500);
+
+  /* A body object without http_code must not erase the HTTP status. */
+  const auto no_http_code = PureTrack::ParseInsertResponse(
+    200, boost::json::parse(R"({"success":true})"));
+  ok1(no_http_code.success);
+  ok1(no_http_code.http_code == 200);
 
   const auto error = PureTrack::ResponseToException(
     403, boost::json::parse(R"({"message":"nope"})"));

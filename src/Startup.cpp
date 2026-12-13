@@ -193,6 +193,7 @@ LoadProfile()
 #ifdef HAVE_TRACKING
   Profile::InitLiveTrack24DeviceID(Profile::map);
   Profile::InitLoctomeDeviceID(Profile::map);
+  Profile::InitPureTrackDeviceID(Profile::map);
 #endif
   Profile::Use(Profile::map);
 

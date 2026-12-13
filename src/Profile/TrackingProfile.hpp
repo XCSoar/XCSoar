@@ -22,4 +22,7 @@ namespace Profile {
    * has one already.
    */
   void InitLoctomeDeviceID(ProfileMap &map);
+
+  /** Generate a random PureTrack device ID if the profile has none. */
+  void InitPureTrackDeviceID(ProfileMap &map);
 };

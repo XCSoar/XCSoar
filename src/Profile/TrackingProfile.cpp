@@ -131,18 +131,26 @@ static void Load(const ProfileMap &map,
                  PureTrack::Settings &settings) {
   map.Get(ProfileKeys::PureTrackEnabled, settings.enabled);
   map.Get(ProfileKeys::PureTrackInsertEndpoint, settings.endpoint);
+  if (settings.endpoint.empty())
+    settings.endpoint = PureTrack::Settings::DEFAULT_ENDPOINT;
   map.Get(ProfileKeys::PureTrackInsertInterval, settings.interval);
   if (settings.interval == 0)
     settings.interval = PureTrack::Settings::DEFAULT_INTERVAL;
 
-  map.Get(ProfileKeys::PureTrackInsertAppKey, settings.app_key);
   map.Get(ProfileKeys::PureTrackInsertDeviceID, settings.device_id);
   map.Get(ProfileKeys::PureTrackInsertLabel, settings.label);
   map.Get(ProfileKeys::PureTrackInsertRego, settings.rego);
-  map.GetEnum(ProfileKeys::PureTrackInsertVehicleType, settings.vehicle_type);
+  /* Validate the profile integer before converting it to uint8_t. */
+  int vehicle_type;
+  if (map.Get(ProfileKeys::PureTrackInsertVehicleType, vehicle_type)) {
+    if (vehicle_type < 0 ||
+        vehicle_type >= int(PureTrack::Settings::VehicleType::COUNT))
+      vehicle_type = int(PureTrack::Settings::VehicleType::GLIDER);
+    settings.vehicle_type =
+      static_cast<PureTrack::Settings::VehicleType>(vehicle_type);
+  }
   if (settings.vehicle_type >= PureTrack::Settings::VehicleType::COUNT)
     settings.vehicle_type = PureTrack::Settings::VehicleType::GLIDER;
-}
 }
 
 } // namespace Profile
@@ -192,6 +200,18 @@ void
 Profile::InitLoctomeDeviceID(ProfileMap &map)
 {
   InitDeviceID(map, ProfileKeys::LoctomeDeviceID);
+}
+
+void
+Profile::InitPureTrackDeviceID(ProfileMap &map)
+{
+  /* Regenerate also when the stored value is empty (e.g. the pilot
+     cleared the Device ID field in the settings panel). */
+  const char *existing = map.Get(ProfileKeys::PureTrackInsertDeviceID);
+  if (existing != nullptr && *existing == '\0')
+    map.Remove(ProfileKeys::PureTrackInsertDeviceID);
+
+  InitDeviceID(map, ProfileKeys::PureTrackInsertDeviceID);
 }
 
 #endif /* HAVE_TRACKING */

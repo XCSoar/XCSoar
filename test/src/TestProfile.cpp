@@ -482,6 +482,16 @@ TestTrackingProfile()
   map.Set(ProfileKeys::LoctomeAskStatus, false);
   map.Set(ProfileKeys::LoctomeDeviceID, "loctome-device-id");
 
+  /* Load PureTrack settings from the profile. */
+  map.Set(ProfileKeys::PureTrackEnabled, true);
+  map.Set(ProfileKeys::PureTrackInsertEndpoint, "https://example.com/insert");
+  map.Set(ProfileKeys::PureTrackInsertInterval, 30u);
+  map.Set(ProfileKeys::PureTrackInsertDeviceID, "pt-device-id");
+  map.Set(ProfileKeys::PureTrackInsertLabel, "PT glider");
+  map.Set(ProfileKeys::PureTrackInsertRego, "ZK-ABC");
+  map.Set(ProfileKeys::PureTrackInsertVehicleType,
+          unsigned(PureTrack::Settings::VehicleType::PARAGLIDER));
+
   Profile::Load(map, settings);
 
   ok1(settings.livetrack24.enabled);
@@ -506,6 +516,15 @@ TestTrackingProfile()
   ok1(!settings.loctome.ask_status);
   ok1(settings.loctome.device_id == "loctome-device-id");
 
+  ok1(settings.puretrack.enabled);
+  ok1(settings.puretrack.endpoint == "https://example.com/insert");
+  ok1(settings.puretrack.interval == 30);
+  ok1(settings.puretrack.device_id == "pt-device-id");
+  ok1(settings.puretrack.label == "PT glider");
+  ok1(settings.puretrack.rego == "ZK-ABC");
+  ok1(settings.puretrack.vehicle_type ==
+      PureTrack::Settings::VehicleType::PARAGLIDER);
+
   /* Missing keys must leave the service defaults intact. */
   ProfileMap empty_map;
   TrackingSettings defaults;
@@ -523,7 +542,14 @@ TestTrackingProfile()
   ok1(defaults.livetrack24.vehicle_name.empty());
   ok1(defaults.livetrack24.device_id.empty());
 
-
+  ok1(!defaults.puretrack.enabled);
+  ok1(defaults.puretrack.interval == PureTrack::Settings::DEFAULT_INTERVAL);
+  ok1(defaults.puretrack.vehicle_type ==
+      PureTrack::Settings::VehicleType::GLIDER);
+  ok1(defaults.puretrack.endpoint == PureTrack::Settings::DEFAULT_ENDPOINT);
+  ok1(defaults.puretrack.device_id.empty());
+  ok1(defaults.puretrack.label.empty());
+  ok1(defaults.puretrack.rego.empty());
 
   /* The initializer creates an ID once and preserves it thereafter. */
   ProfileMap ids;
@@ -552,6 +578,31 @@ TestTrackingProfile()
   StaticString<20> loctome_id_again;
   ok1(loctome_ids.Get(ProfileKeys::LoctomeDeviceID, loctome_id_again) &&
       loctome_id_again == loctome_id);
+
+  /* The PureTrack initializer creates an ID once and preserves it. */
+  ProfileMap puretrack_ids;
+  Profile::InitPureTrackDeviceID(puretrack_ids);
+
+  StaticString<20> puretrack_id;
+  ok1(puretrack_ids.Get(ProfileKeys::PureTrackInsertDeviceID, puretrack_id) &&
+      !puretrack_id.empty());
+
+  Profile::InitPureTrackDeviceID(puretrack_ids);
+
+  StaticString<20> puretrack_id_again;
+  ok1(puretrack_ids.Get(ProfileKeys::PureTrackInsertDeviceID,
+                        puretrack_id_again) &&
+      puretrack_id_again == puretrack_id);
+
+  /* An empty Device ID must be regenerated on the next start. */
+  puretrack_ids.Set(ProfileKeys::PureTrackInsertDeviceID, "");
+  Profile::InitPureTrackDeviceID(puretrack_ids);
+
+  StaticString<20> puretrack_id_regenerated;
+  ok1(puretrack_ids.Get(ProfileKeys::PureTrackInsertDeviceID,
+                        puretrack_id_regenerated) &&
+      !puretrack_id_regenerated.empty() &&
+      puretrack_id_regenerated != puretrack_id);
 
   /* Invalid Loctome enum values must fall back to their defaults. */
   ProfileMap invalid_enums;
@@ -586,6 +637,26 @@ TestTrackingProfile()
       Loctome::Settings::VehicleType::GLIDER);
   ok1(invalid_settings.loctome.privacy ==
       Loctome::Settings::Privacy::PUBLIC);
+
+  /* Invalid PureTrack enum values must fall back to their defaults. */
+  ProfileMap invalid_pt;
+  invalid_pt.Set(ProfileKeys::PureTrackInsertInterval, 0u);
+
+  const int invalid_vehicle_types[] = {
+    int(PureTrack::Settings::VehicleType::COUNT), 257, -255,
+  };
+  for (int vehicle_type : invalid_vehicle_types) {
+    invalid_pt.Set(ProfileKeys::PureTrackInsertVehicleType, vehicle_type);
+    invalid_settings.puretrack.vehicle_type =
+      PureTrack::Settings::VehicleType::PARAGLIDER;
+
+    Profile::Load(invalid_pt, invalid_settings);
+
+    ok1(invalid_settings.puretrack.vehicle_type ==
+        PureTrack::Settings::VehicleType::GLIDER);
+  }
+  ok1(invalid_settings.puretrack.interval ==
+      PureTrack::Settings::DEFAULT_INTERVAL);
 }
 #endif
 
@@ -599,7 +670,7 @@ try {
              + 8
 #endif
 #ifdef HAVE_TRACKING
-             + 35
+             + 56
 #endif
              );
 

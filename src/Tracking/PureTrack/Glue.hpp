@@ -25,9 +25,7 @@ public:
 
   void BeginShutdown() noexcept;
 
-  void SetSettings(const Settings &_settings) noexcept {
-    settings = _settings;
-  }
+  void SetSettings(const Settings &_settings) noexcept;
 
   void OnTimer(const MoreData &basic, const DerivedInfo &calculated);
 
