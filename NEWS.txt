@@ -33,7 +33,8 @@ Version 7.48 - not yet released
     a clean start also create a new pilot, region and device file and
     choose them at startup
   - choose the pilot, region and device file at startup when there is
-    more than one of them
+    more than one of them, and manage them from the submenu behind
+    the Profiles menu button
   - choose the plane at startup when there is more than one plane
     file. A profile from an older version still selects its own
     plane the first time it is loaded
