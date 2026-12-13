@@ -5,11 +5,15 @@
 #include "Weather/SkySight/Layers.hpp"
 #include "Weather/SkySight/Parse.hpp"
 #include "Weather/SkySight/Tiles.hpp"
+#include "Geo/GeoPoint.hpp"
 #include "TestUtil.hpp"
 
+#include <algorithm>
 #include <span>
 #include <string>
 #include <string_view>
+#include <tuple>
+#include <vector>
 
 using namespace SkySight;
 
@@ -190,6 +194,32 @@ TestFileName()
   ok1(!ParseTileFileName(""));
 }
 
+[[nodiscard]] static unsigned
+CountZoom(const std::vector<GeoBitmap::TileData> &tiles, unsigned zoom)
+{
+  return std::count_if(tiles.begin(), tiles.end(),
+                       [zoom](const auto &tile) {
+                         return tile.zoom == zoom;
+                       });
+}
+
+[[nodiscard]] static bool
+Contains(const std::vector<GeoBitmap::TileData> &tiles,
+         const GeoBitmap::TileData &tile)
+{
+  return std::find(tiles.begin(), tiles.end(), tile) != tiles.end();
+}
+
+[[nodiscard]] static bool
+HasDuplicates(std::vector<GeoBitmap::TileData> tiles)
+{
+  const auto less = [](const auto &a, const auto &b) {
+    return std::tie(a.zoom, a.x, a.y) < std::tie(b.zoom, b.x, b.y);
+  };
+  std::sort(tiles.begin(), tiles.end(), less);
+  return std::adjacent_find(tiles.begin(), tiles.end()) != tiles.end();
+}
+
 [[nodiscard]] static bool
 IsImage(std::string_view file, uint64_t size) noexcept
 {
@@ -226,6 +256,116 @@ TestTileImage()
   ok1(!IsImage({}, 0));
 }
 
+static void
+TestPreloadTiles()
+{
+  const auto at = [](double latitude, double longitude) {
+    return GeoPoint{Angle::Degrees(longitude), Angle::Degrees(latitude)};
+  };
+
+  ok1(GetPreloadTiles(GeoPoint::Invalid(), 1, 7, 500).empty());
+
+  /* central New South Wales; the numbers are from the usual
+     "slippy map" formula */
+  const auto nsw = at(-33.36, 148.1);
+  auto tiles = GetPreloadTiles(nsw, 1, 7, 500);
+  ok1(tiles.size() == 18);
+  ok1(!HasDuplicates(tiles));
+  ok1(CountZoom(tiles, 7) == 9);
+  ok1(CountZoom(tiles, 6) == 4);
+  ok1(CountZoom(tiles, 5) == 4);
+  ok1(CountZoom(tiles, 4) == 1);
+  ok1(tiles.front().zoom == 7);
+  ok1(Contains(tiles, {7, 115, 75}));
+  ok1(Contains(tiles, {7, 117, 77}));
+  ok1(!Contains(tiles, {7, 114, 75}));
+  ok1(!Contains(tiles, {7, 117, 78}));
+  ok1(Contains(tiles, {6, 57, 37}));
+  ok1(Contains(tiles, {5, 29, 19}));
+  ok1(Contains(tiles, {4, 14, 9}));
+
+  /* only the zoom levels the layer has */
+  tiles = GetPreloadTiles(nsw, 1, 5, 500);
+  ok1(tiles.size() == 5);
+  ok1(tiles.front().zoom == 5);
+
+  tiles = GetPreloadTiles(nsw, 6, 12, 500);
+  ok1(tiles.size() == 13);
+  ok1(CountZoom(tiles, 6) == 4);
+
+  ok1(GetPreloadTiles(nsw, 8, 12, 500).empty());
+
+  /* a smaller square */
+  tiles = GetPreloadTiles(nsw, 1, 7, 250);
+  ok1(tiles.size() == 7);
+  ok1(CountZoom(tiles, 7) == 4);
+  ok1(Contains(tiles, {7, 116, 76}));
+  ok1(Contains(tiles, {7, 117, 77}));
+  ok1(!Contains(tiles, {7, 115, 75}));
+
+  /* however small: the tile the centre is in stays, at each zoom
+     level */
+  tiles = GetPreloadTiles(nsw, 1, 7, 0);
+  ok1(tiles.size() == 4);
+  ok1(Contains(tiles, {7, 116, 76}));
+  ok1(Contains(tiles, {6, 58, 38}));
+  ok1(Contains(tiles, {5, 29, 19}));
+  ok1(Contains(tiles, {4, 14, 9}));
+
+  /* across the antimeridian */
+  tiles = GetPreloadTiles(at(0, 179.9), 1, 7, 500);
+  ok1(tiles.size() == 16);
+  ok1(!HasDuplicates(tiles));
+  ok1(Contains(tiles, {7, 127, 63}));
+  ok1(Contains(tiles, {7, 0, 64}));
+  ok1(Contains(tiles, {4, 15, 7}));
+  ok1(Contains(tiles, {4, 0, 8}));
+
+  /* a few dozen tiles wherever gliders fly */
+  bool bounded = true;
+  for (int latitude = -60; latitude <= 60; latitude += 5)
+    for (int longitude = -180; longitude < 180; longitude += 15) {
+      tiles = GetPreloadTiles(at(latitude, longitude), 1, 7, 500);
+      bounded = bounded && !tiles.empty() && tiles.size() <= 42 &&
+        !HasDuplicates(tiles);
+    }
+  ok1(bounded);
+
+  /* and not the whole world near the pole */
+  tiles = GetPreloadTiles(at(89, 0), 1, 7, 500);
+  ok1(!tiles.empty() && tiles.size() <= 250);
+}
+
+static void
+TestPreloadSide()
+{
+  /* the whole square if its tiles are not too many */
+  ok1(ChoosePreloadSide([](unsigned) { return std::size_t(5000); },
+                        5000) == PRELOAD_SIDE_KM);
+
+  /* or else the widest one whose tiles are not */
+  ok1(ChoosePreloadSide([](unsigned side_km) {
+    return std::size_t(side_km) * 20;
+  }, 5000) == 250);
+  ok1(ChoosePreloadSide([](unsigned side_km) {
+    return std::size_t(side_km) * 20 + 1;
+  }, 5000) == 225);
+
+  /* the tiles the centre is in are the least there is */
+  ok1(ChoosePreloadSide([](unsigned) { return std::size_t(5001); },
+                        5000) == 0);
+
+  /* 20 layers and 17 forecast steps in central New South Wales: 18
+     tiles for each are too many, 11 are not */
+  const GeoPoint nsw{Angle::Degrees(148.1), Angle::Degrees(-33.36)};
+  const auto count_tiles = [&nsw](unsigned side_km) {
+    return GetPreloadTiles(nsw, 1, 7, side_km).size() * 20 * 17;
+  };
+  const unsigned side_km = ChoosePreloadSide(count_tiles, 5000);
+  ok1(side_km == 325);
+  ok1(count_tiles(side_km) == 11 * 20 * 17);
+}
+
 void
 TestSkySightTiles()
 {
@@ -233,4 +373,6 @@ TestSkySightTiles()
   TestUrl();
   TestFileName();
   TestTileImage();
+  TestPreloadTiles();
+  TestPreloadSide();
 }
