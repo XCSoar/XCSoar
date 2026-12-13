@@ -61,7 +61,7 @@ install_linux() {
     libsodium-dev \
     libfreetype-dev \
     libpng-dev libjpeg-dev libwebp-dev \
-    libtiff5-dev libgeotiff-dev libnetcdf-dev \
+    libtiff5-dev libgeotiff-dev \
     libssl-dev \
     libcurl4-openssl-dev \
     libc-ares-dev \
