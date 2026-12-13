@@ -4,106 +4,86 @@
 #include "DeviceFile.hpp"
 #include "LocalPath.hpp"
 #include "LogFile.hpp"
+#include "Profile/File.hpp"
 #include "Profile/Map.hpp"
-#include "io/BufferedOutputStream.hxx"
-#include "io/FileLineReader.hpp"
-#include "io/FileOutputStream.hxx"
-#include "io/KeyValueFileReader.hpp"
-#include "io/KeyValueFileWriter.hpp"
 #include "system/FileUtil.hpp"
 #include "system/Path.hpp"
 
-#include <string_view>
-
-#define DEVICE_FILE "device.xcd"
-
 namespace DeviceFile {
 
-namespace Keys {
-constexpr std::string_view StartupMode = "StartupMode";
-} // namespace Keys
+static AllocatedPath device_path = nullptr;
 
-/** the in-memory copy of device.xcd */
 static ProfileMap state;
 
-[[gnu::pure]]
-static AllocatedPath
-GetPath() noexcept
+/** was #state read from the 7.47 file, which Save() has to remove? */
+static bool loaded_from_legacy = false;
+
+void
+SetPath(Path path) noexcept
 {
-  return LocalPath(DEVICE_FILE);
+  device_path = path;
 }
+
+/**
+ * The file exists but could not be read: written, it would lose what
+ * it holds.
+ */
+static bool read_failed = false;
 
 void
 Load() noexcept
 {
   state.Clear();
+  state.SetModified(false);
+  loaded_from_legacy = false;
+  read_failed = false;
 
-  const auto path = GetPath();
-  if (!File::Exists(path)) {
+  const auto legacy_path = LocalPath(LEGACY_FILENAME);
+  const bool exists = device_path != nullptr && File::Exists(device_path);
+  if (!exists && !File::Exists(legacy_path))
     /* no device file yet; the first Save() call will create it */
-    state.SetModified(false);
     return;
-  }
 
   try {
-    FileLineReaderA reader(path);
-    KeyValueFileReader kv_reader(reader);
-    KeyValuePair pair;
-    while (kv_reader.Read(pair))
-      state.Set(pair.key, pair.value);
+    Profile::LoadFile(state, exists ? Path(device_path) : Path(legacy_path));
+    loaded_from_legacy = !exists;
   } catch (...) {
-    LogError(std::current_exception(), "Failed to load " DEVICE_FILE);
+    LogError(std::current_exception(), "Failed to load device file");
+    read_failed = true;
   }
 
-  state.SetModified(false);
+  state.SetModified(loaded_from_legacy);
 }
 
 void
 Save() noexcept
 {
-  if (!state.IsModified())
+  if (device_path == nullptr || !state.IsModified())
     return;
 
-  const auto path = GetPath();
+  if (read_failed) {
+    LogString("Not saving the device file: it could not be read");
+    return;
+  }
 
   try {
-    if (const auto parent = path.GetParent(); parent != nullptr)
-      Directory::CreateRecursive(parent);
-
-    FileOutputStream file(path);
-    BufferedOutputStream buffered(file);
-    KeyValueFileWriter kv_writer(buffered);
-
-    for (const auto &i : state)
-      kv_writer.Write(i.first.c_str(), i.second.c_str());
-
-    buffered.Flush();
-    file.Commit();
-
+    Profile::SaveFile(state, device_path);
     state.SetModified(false);
   } catch (...) {
-    LogError(std::current_exception(), "Failed to save " DEVICE_FILE);
+    LogError(std::current_exception(), "Failed to save device file");
+    return;
+  }
+
+  if (loaded_from_legacy) {
+    File::Delete(LocalPath(LEGACY_FILENAME));
+    loaded_from_legacy = false;
   }
 }
 
-StartupMode
-GetStartupMode() noexcept
+ProfileMap &
+Map() noexcept
 {
-  int value;
-  if (!state.Get(Keys::StartupMode, value) ||
-      value < int(StartupMode::ASK) ||
-      value > int(StartupMode::SIMULATOR))
-    /* missing, or a value that does not fit the enum */
-    return StartupMode::ASK;
-
-  return StartupMode(value);
-}
-
-void
-SetStartupMode(StartupMode mode) noexcept
-{
-  state.SetEnum(Keys::StartupMode, mode);
-  Save();
+  return state;
 }
 
 } // namespace DeviceFile

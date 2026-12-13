@@ -240,14 +240,96 @@ StartDistance=1000
 All values that have physical dimensions are expressed in SI units
 (meters, meters/second, seconds etc).
 
-When a profile file is saved, it contains all configuration settings.
-Profile files may be edited with a text editor to produce a smaller
-set of configuration settings that can be given to other pilots to
-load.  
-
 When a profile file is loaded, only the settings present in that file
 overwrite the configuration settings in XCSoar; all other settings are
 unaffected.
+
+\subsection*{Profile, pilot, region and device files}\label{sec:setting-files}
+
+The settings are kept in four kinds of files, all in the same format:
+
+\begin{description}
+\item[Profile] (\verb|profiles| folder, extension \verb|.prf|)  The
+  screens and the glide computer: pages, InfoBoxes, map display, safety
+  heights, task rules, sounds.  A profile holds nothing personal and
+  nothing that belongs to one computer, so it can be copied to your
+  other computers, used on every glider of a club or given to other
+  pilots.  Only the profile password, if you set one, is stored in it
+  as plain text.
+\item[Pilot file] (\verb|pilots| folder, extension \verb|.xpl|)  The
+  pilot's name, crew weight, units, language and the logins for
+  tracking and weather services.
+\item[Region file] (\verb|regions| folder, extension \verb|.xcr|)  Where
+  you fly: the map, waypoint, airspace and airfield files, the home
+  waypoint, the time zone and the weather stations.  A region file can
+  be given to other pilots of the same airfield together with the
+  data files it names.
+\item[Device file] (\verb|devices| folder, extension \verb|.xcd|)
+  This computer and the glider it is used in: display and sound
+  settings, logger ID and the device list.
+\end{description}
+
+One computer can have several region and device files.  A panel-mounted
+computer that goes to a camp in the mountains keeps its device file
+and gets a second region file.  A phone that is flown in a club glider
+and also used with a flight simulator has a device file for each, with
+their own devices, and a region file for each scenery.  The
+two seats of a two-seater share a profile and a region file and each
+have their own pilot and device file.
+
+When there is more than one file of a kind, XCSoar asks at startup
+which one to use.  The lists shown there also create, copy and delete
+these files.
+
+The plane is not part of any of these files.  When there is more than
+one plane file, XCSoar asks at startup which plane to fly, with the
+one used last preselected; one computer can so be moved between
+gliders, or follow a change of wing span, without touching its other
+settings.  Choose the empty entry to fly without a plane file, for
+example when the vario supplies the polar.
+
+What merely follows your hands in flight is not stored in these
+files either, so that flying does not rewrite a shared profile: the
+zoom of the map and of the FLARM radar, whether auto zoom and auto
+MacCready are on, and the forecast time shown on weather pages.
+XCSoar remembers them for this computer from one start to the next,
+together with the startup mode (Fly, Simulator or Ask), which it needs
+before a profile is chosen.
+
+\subsection*{Coming from an older version}
+
+\begin{itemize}
+\item \textbf{Going back to an older version.}  Older versions read
+  only the profile.  The settings that have moved --- units, language,
+  devices, the map, waypoint and airspace files, the home waypoint and
+  the logins --- are at their defaults there.  Check the units before
+  you fly, and set up the devices again.  Changes made in the older
+  version to these settings are not taken over when you return.
+\item \textbf{Backup.}  A copy of the profile alone no longer holds
+  all settings.  Make a backup in \button{Data Management}, or copy the
+  \verb|profiles|, \verb|pilots|, \verb|regions|, \verb|devices| and
+  \verb|planes| folders, and \verb|xcsoar-session.txt| if the plane and
+  files used last should come along.  A backup holds only the data
+  directory: copy a file given with \verb|-profile=...| or another
+  command line option from elsewhere separately.
+\item \textbf{Starting afresh.}  Deleting a profile used to reset
+  everything.  It now resets the screens and the glide computer only.
+  For a clean start, also create a new pilot, region and device file
+  from the \button{Profiles} menu button and choose them at startup:
+  without them, XCSoar takes the files used last.
+\item \textbf{One profile per glider.}  A profile from an older
+  version still selects its own plane the first time it is loaded.
+  After that the plane is chosen at startup, with the one used last
+  preselected.
+\end{itemize}
+
+A profile that was saved by an older version of XCSoar holds all
+settings in one file.  The first time it is loaded, the pilot, region
+and device settings are moved to a pilot file, a region file and a
+device file with the name of the profile.  Each of the three is
+created, also when the profile had nothing for it: what it lacked
+was at the default then, and it does not take over the file of
+another pilot or computer.  Older versions do not read these files.
 
 The default profile file is generated automatically when configuration
 settings are changed or when the program exits; this has the
@@ -258,8 +340,12 @@ directory.  A profile that is already inside the current data
 directory leaves that directory unchanged.  A profile from outside
 it brings its own directory: one stored in a \verb|profiles| folder
 uses the directory above that folder, and one stored anywhere else
-uses the directory that contains the file.  The maps and waypoints
-are then taken from that directory.
+uses the directory that contains the file.  The maps and waypoints,
+and the pilot, region, device and plane files, are then taken from
+that directory, so the startup screen hides the rows for them while
+such a profile is selected.  A profile given with \verb|-profile=...|
+is loaded where it is and does not change the data directory; use
+\verb|-datapath=...| for that.
 
 The easiest way to create a new profile is to copy a previous one,
 such as the default profile.  Copy the file, give it a logical name,

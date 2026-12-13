@@ -12,13 +12,15 @@
 #include "system/FileUtil.hpp"
 #include "system/Path.hpp"
 #include "LocalPath.hpp"
+#include "DeviceFile.hpp"
 #include "Profile/Map.hpp"
 #include "Profile/File.hpp"
-#include "Repository/FileType.hpp"
+#include "Profile/Profile.hpp"
 #include "UIGlobals.hpp"
 #include "Language/Language.hpp"
 #include "util/StaticString.hxx"
 
+#include <string>
 #include <vector>
 #include <cassert>
 
@@ -45,20 +47,31 @@ class ProfileListWidget final
     ProfileFileVisitor(std::vector<ListItem> &_list):list(_list) {}
 
     void Visit(Path path, Path filename) override {
-      list.emplace_back(filename.c_str(), path);
+      if (DeviceFile::IsLegacyFile(path))
+        return;
+
+      /* all files of a list have the same suffix; do not show it */
+      const char *suffix = filename.GetSuffix();
+      const std::string name = suffix != nullptr
+        ? std::string(filename.c_str(), suffix)
+        : std::string(filename.c_str());
+      list.emplace_back(name.c_str(), path);
     }
   };
 
+  const FileType type;
   const bool select;
 
   WndForm *form;
-  Button *password_button;
+
+  Button *password_button = nullptr;
   Button *copy_button, *delete_button;
 
   std::vector<ListItem> list;
 
 public:
-  ProfileListWidget(bool _select):select(_select) {}
+  ProfileListWidget(FileType _type, bool _select)
+    :type(_type), select(_select) {}
 
   void CreateButtons(WidgetDialog &dialog);
 
@@ -77,6 +90,12 @@ private:
 
   [[gnu::pure]]
   int FindPath(Path path) const;
+
+  /**
+   * Ask for the name of a new file and return its path, or nullptr
+   * if the user has cancelled.
+   */
+  AllocatedPath AskNewPath();
 
   void NewClicked();
   void PasswordClicked();
@@ -110,7 +129,7 @@ ProfileListWidget::UpdateList()
   list.clear();
 
   ProfileFileVisitor pfv(list);
-  VisitDataFiles(GetFileTypePatterns(FileType::PROFILE), pfv);
+  VisitDataFiles(GetFileTypePatterns(type), pfv);
 
   unsigned len = list.size();
 
@@ -122,7 +141,8 @@ ProfileListWidget::UpdateList()
   list_control.Invalidate();
 
   const bool empty = list.empty();
-  password_button->SetEnabled(!empty);
+  if (password_button != nullptr)
+    password_button->SetEnabled(!empty);
   copy_button->SetEnabled(!empty);
   delete_button->SetEnabled(!empty);
 }
@@ -151,7 +171,10 @@ ProfileListWidget::CreateButtons(WidgetDialog &dialog)
   form = &dialog;
 
   dialog.AddButton(_("New"), [this](){ NewClicked(); });
-  password_button = dialog.AddButton(_("Password"), [this](){ PasswordClicked(); });
+  if (type == FileType::PROFILE)
+    password_button = dialog.AddButton(_("Password"), [this](){
+      PasswordClicked();
+    });
   copy_button = dialog.AddButton(_("Copy"), [this](){ CopyClicked(); });
   delete_button = dialog.AddButton(C_("Button", "Delete"), [this](){ DeleteClicked(); });
 }
@@ -164,25 +187,54 @@ ProfileListWidget::Prepare(ContainerWindow &parent,
   UpdateList();
 }
 
-inline void
-ProfileListWidget::NewClicked()
+static const char *
+GetNamePrompt(FileType type) noexcept
+{
+  switch (type) {
+  case FileType::PILOT:
+    return _("Pilot name");
+
+  case FileType::PROFILE:
+    return _("Profile name");
+
+  default:
+    return _("Name");
+  }
+}
+
+AllocatedPath
+ProfileListWidget::AskNewPath()
 {
   StaticString<64> name;
   name.clear();
-  if (!TextEntryDialog(name, _("Profile name")))
-      return;
+  if (!TextEntryDialog(name, GetNamePrompt(type)) || name.empty())
+    return nullptr;
 
   StaticString<80> filename;
   filename = name;
-  filename += ".prf";
+  filename += GetFileTypeSuffix(type);
+  if (!Path(filename).IsValidFilename() ||
+      !Path(filename).IsBase())
+    /* a name, not a path: the file would not be found again */
+    return nullptr;
 
-  const auto path = LocalPath(AllocatedPath::Build(
-    GetFileTypeDefaultDir(FileType::PROFILE), filename));
+  return LocalPath(AllocatedPath::Build(GetFileTypeDefaultDir(type),
+                                        filename));
+}
+
+inline void
+ProfileListWidget::NewClicked()
+{
+  const auto path = AskNewPath();
+  if (path == nullptr)
+    return;
+
   if (const auto parent = path.GetParent(); parent != nullptr)
     Directory::CreateRecursive(parent);
 
   if (!File::CreateExclusive(path)) {
-    ShowMessageBox(name, _("File exists already."), MB_OK|MB_ICONEXCLAMATION);
+    ShowMessageBox(path.GetBase().c_str(), _("File exists already."),
+                   MB_OK|MB_ICONEXCLAMATION);
     return;
   }
 
@@ -238,20 +290,12 @@ ProfileListWidget::CopyClicked()
   if (!CheckProfilePasswordResult(CheckProfilePassword(data)))
     return;
 
-  StaticString<64> new_name;
-  new_name.clear();
-  if (!TextEntryDialog(new_name, _("Profile name")) || new_name.empty())
-      return;
-
-  StaticString<80> new_filename;
-  new_filename = new_name;
-  new_filename += ".prf";
-
-  const auto new_path = LocalPath(AllocatedPath::Build(
-    GetFileTypeDefaultDir(FileType::PROFILE), new_filename));
+  const auto new_path = AskNewPath();
+  if (new_path == nullptr)
+    return;
 
   if (File::ExistsAny(new_path)) {
-    ShowMessageBox(new_name, _("File exists already."),
+    ShowMessageBox(new_path.GetBase().c_str(), _("File exists already."),
                    MB_OK|MB_ICONEXCLAMATION);
     return;
   }
@@ -271,12 +315,7 @@ static bool
 ConfirmDeleteProfile(const char *name)
 {
   StaticString<256> tmp;
-  StaticString<256> tmp_name(name);
-  if (tmp_name.length() > 4)
-    tmp_name.Truncate(tmp_name.length() - 4);
-
-  tmp.Format(_("Delete \"%s\"?"),
-             tmp_name.c_str());
+  tmp.Format(_("Delete \"%s\"?"), name);
   return ShowMessageBox(tmp, C_("Button", "Delete"), MB_YESNO) == IDYES;
 }
 
@@ -286,6 +325,13 @@ ProfileListWidget::DeleteClicked()
   assert(GetList().GetCursorIndex() < list.size());
 
   const auto &item = list[GetList().GetCursorIndex()];
+
+  if (Profile::IsFileInUse(item.path)) {
+    /* the next save would write it again */
+    ShowMessageBox(_("This file is in use."), item.name,
+                   MB_OK|MB_ICONEXCLAMATION);
+    return;
+  }
 
   try {
     const auto password_result = CheckProfileFilePassword(item.path);
@@ -313,14 +359,33 @@ ProfileListWidget::DeleteClicked()
   UpdateList();
 }
 
+static const char *
+GetListCaption(FileType type) noexcept
+{
+  switch (type) {
+  case FileType::PILOT:
+    return _("Pilots");
+
+  case FileType::REGION:
+    return _("Regions");
+
+  case FileType::DEVICE:
+    return _("Devices");
+
+  default:
+    return _("Profiles");
+  }
+}
+
 void
-ProfileListDialog()
+ProfileListDialog(FileType type)
 {
   TWidgetDialog<ProfileListWidget>
     dialog(WidgetDialog::Full{}, UIGlobals::GetMainWindow(),
-           UIGlobals::GetDialogLook(), _("Profiles"));
-  dialog.SetWidget(false);
+           UIGlobals::GetDialogLook(), GetListCaption(type));
+  dialog.SetWidget(type, false);
   dialog.GetWidget().CreateButtons(dialog);
+
   dialog.AddButton(_("Close"), mrOK);
   dialog.EnableCursorSelection();
 
@@ -328,12 +393,15 @@ ProfileListDialog()
 }
 
 AllocatedPath
-SelectProfileDialog(Path selected_path)
+SelectProfileDialog(Path selected_path, FileType type)
 {
   TWidgetDialog<ProfileListWidget>
     dialog(WidgetDialog::Full{}, UIGlobals::GetMainWindow(),
-           UIGlobals::GetDialogLook(), _("Select profile"));
-  dialog.SetWidget(true);
+           UIGlobals::GetDialogLook(),
+           type == FileType::PROFILE
+           ? _("Select profile")
+           : GetListCaption(type));
+  dialog.SetWidget(type, true);
   dialog.AddButton(_("Select"), mrOK);
   dialog.GetWidget().CreateButtons(dialog);
   dialog.AddButton(_("Cancel"), mrCancel);

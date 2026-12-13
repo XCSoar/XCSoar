@@ -672,6 +672,7 @@ InputEvents::eventBeep([[maybe_unused]] const char *misc)
 //  Task: Task editor
 //  Airspace: Airspace filter settings
 //  Replay: IGC replay dialog
+//  Profile, Pilot, Region, DeviceFile: manage the files of that kind
 void
 InputEvents::eventSetup(const char *misc)
 {
@@ -699,7 +700,13 @@ InputEvents::eventSetup(const char *misc)
   else if (StringIsEqual(misc, "Plane"))
     dlgPlanesShowModal();
   else if (StringIsEqual(misc, "Profile"))
-    ProfileListDialog();
+    ProfileListDialog(FileType::PROFILE);
+  else if (StringIsEqual(misc, "Pilot"))
+    ProfileListDialog(FileType::PILOT);
+  else if (StringIsEqual(misc, "Region"))
+    ProfileListDialog(FileType::REGION);
+  else if (StringIsEqual(misc, "DeviceFile"))
+    ProfileListDialog(FileType::DEVICE);
   else if (StringIsEqual(misc, "Alternates")) {
     dlgAlternatesListShowModal(data_components->waypoints.get(),
                                AlternateInfoBoxSlot::FIRST);

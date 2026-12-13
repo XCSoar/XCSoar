@@ -14,7 +14,7 @@ struct AvailableFile;
  * same countries and the same search text apply whether a map, a
  * waypoint file or an airspace file is being picked.
  *
- * The country selection is kept in the profile
+ * The country selection is kept in the region file
  * (ProfileKeys::DownloadAreaFilter, the area codes separated by
  * commas); the search text lives only for the session.
  */

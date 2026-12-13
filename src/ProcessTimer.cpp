@@ -30,6 +30,7 @@
 #include "BackendComponents.hpp"
 #include "LogFile.hpp"
 #include "Session/SessionState.hpp"
+#include "Profile/Profile.hpp"
 #include "Engine/Task/TaskType.hpp"
 
 #ifdef _WIN32
@@ -212,6 +213,9 @@ SessionProcessTimer() noexcept
      start still asks, and still has the Goto from before. */
   if (!Session::IsReady() || is_simulator())
     return;
+
+  Session::NoteFlightGlider(Profile::GetPath("PlanePath"),
+                            Profile::GetPath("DeviceFile"));
 
   const auto &settings = CommonInterface::GetComputerSettings();
   const auto &polar = settings.polar;

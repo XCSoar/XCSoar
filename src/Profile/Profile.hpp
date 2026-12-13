@@ -6,8 +6,10 @@
 // IWYU pragma: begin_exports
 #include "Profile/Keys.hpp"
 #include "Profile/ProfileMap.hpp"
+#include "Repository/FileType.hpp"
 // IWYU pragma: end_exports
 
+#include <optional>
 #include <string_view>
 #include <vector>
 
@@ -24,10 +26,104 @@ Path
 GetPath() noexcept;
 
 /**
- * Loads the profile files.
+ * The files that are chosen along with the profile: who is flying,
+ * where, and with which computer (see #Store).
+ */
+constexpr FileType companion_types[] = {
+  FileType::PILOT, FileType::REGION, FileType::DEVICE,
+};
+
+/**
+ * Returns the file of this companion type that was used at the last
+ * start, or nullptr if that is not known.
+ */
+[[gnu::pure]]
+AllocatedPath
+GetLastStorePath(FileType type) noexcept;
+
+/**
+ * Is this the profile or one of the companion files that Load() has
+ * read, which the next Save() would write again?
+ */
+[[gnu::pure]]
+bool
+IsFileInUse(Path path) noexcept;
+
+/**
+ * Returns the companion file that is named like this profile, e.g.
+ * "pilots/club.xpl" for "profiles/club.prf".  For a profile outside
+ * "profiles/", it is the file next to it.
+ */
+[[gnu::pure]]
+AllocatedPath
+GetStorePathLike(Path profile, FileType type) noexcept;
+
+/**
+ * Was this profile saved before the split into several files, with
+ * no file of this companion type named like it yet?  Load() then
+ * creates that file, unless SetStoreFile() names another one.
+ */
+[[gnu::pure]]
+bool
+NeedsStoreFile(Path profile, FileType type) noexcept;
+
+/**
+ * Choose the file of this companion type for the next Load().  With
+ * nullptr, Load() takes the file named like the profile, the one used
+ * last, or the only one there is.
+ *
+ * With #FileType::PLANE, choose the active plane, or none with an
+ * empty path; with nullptr, the plane used last stays, unless the
+ * profile still names its own.
+ */
+void
+SetStoreFile(FileType type, Path path) noexcept;
+
+/**
+ * Returns what SetStoreFile() has chosen, or nullptr.
+ */
+[[gnu::pure]]
+Path
+GetChosenStoreFile(FileType type) noexcept;
+
+/**
+ * What a file name given by the user means: "club" and "club.xpl"
+ * are files in the directory of their type, anything else is a path.
+ */
+[[gnu::pure]]
+AllocatedPath
+ResolveFileName(Path name, FileType type) noexcept;
+
+/**
+ * The plane named by a profile that was saved before the plane was
+ * chosen at startup.  Such a profile, typically one per glider,
+ * selects its plane when it is loaded the first time; nullptr means
+ * it has none, because the vario supplies the polar.  Returns
+ * std::nullopt for a profile from after the split.
+ */
+[[gnu::pure]]
+std::optional<AllocatedPath>
+GetLegacyPlanePath(Path profile) noexcept;
+
+/**
+ * A file has moved.  If it is a companion file in use or chosen for
+ * the next Load(), continue with it at its new place.
+ *
+ * @return true if it was one of them
+ */
+bool
+StoreFileMoved(Path old_path, Path new_path) noexcept;
+
+/**
+ * Loads the profile, and with it its companion files and the session
+ * settings (see #Store).  Session::Load() must have been
+ * called.
  *
  * Marks the in-memory map as loaded so Save() may write it.  A failed
  * or missing file still counts as loaded (first-run / empty profile).
+ *
+ * The map is left modified if a file holds keys that belong to
+ * another one, so that the next Save() moves them.
  */
 void
 Load() noexcept;
@@ -39,7 +135,8 @@ void
 LoadFile(Path path) noexcept;
 
 /**
- * Saves the profile into the profile files.
+ * Saves the profile: each key goes to the file that owns it, and only
+ * the files whose contents changed are written.
  *
  * No-op if Load() has not run, even when the map is marked modified.
  * That keeps an unused -profile= path from being overwritten with an
@@ -51,7 +148,7 @@ void
 Save() noexcept;
 
 /**
- * Saves the profile into the given profile file
+ * Saves the settings that a profile file holds into the given file
  */
 void
 SaveFile(Path path);
