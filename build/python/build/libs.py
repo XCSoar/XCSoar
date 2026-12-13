@@ -463,6 +463,27 @@ libjpeg = github_tarball(
     },
 )
 
+libwebp = CmakeProject(
+    "https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-1.6.0.tar.gz",
+    "e4ab7009bf0629fd11982d4c2aa83964cf244cffba7347ecd39019a9e38c4564",
+    "lib/libwebpdecoder.a",
+    [
+        "-DBUILD_SHARED_LIBS=OFF",
+
+        # only the decoder library is used
+        "-DWEBP_BUILD_ANIM_UTILS=OFF",
+        "-DWEBP_BUILD_CWEBP=OFF",
+        "-DWEBP_BUILD_DWEBP=OFF",
+        "-DWEBP_BUILD_GIF2WEBP=OFF",
+        "-DWEBP_BUILD_IMG2WEBP=OFF",
+        "-DWEBP_BUILD_VWEBP=OFF",
+        "-DWEBP_BUILD_WEBPINFO=OFF",
+        "-DWEBP_BUILD_LIBWEBPMUX=OFF",
+        "-DWEBP_BUILD_WEBPMUX=OFF",
+        "-DWEBP_BUILD_EXTRAS=OFF",
+    ],
+)
+
 libusb = github_tarball(
     AutotoolsProject,
     "libusb/libusb", "v1.0.30",

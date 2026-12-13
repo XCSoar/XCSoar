@@ -60,7 +60,7 @@ install_linux() {
     libdbus-1-dev \
     libsodium-dev \
     libfreetype-dev \
-    libpng-dev libjpeg-dev \
+    libpng-dev libjpeg-dev libwebp-dev \
     libtiff5-dev libgeotiff-dev libnetcdf-dev \
     libssl-dev \
     libcurl4-openssl-dev \

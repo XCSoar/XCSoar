@@ -69,6 +69,7 @@ thirdparty_projects = {
     'curl': curl,
     'libpng': libpng,
     'libjpeg': libjpeg,
+    'libwebp': libwebp,
     'lua': lua,
     'sqlite': sqlite3,
     'proj': proj,
@@ -103,6 +104,7 @@ if toolchain.is_windows:
             freetype,
             libpng,
             libjpeg,
+            libwebp,
             sdl2,
         ])
 
