@@ -67,6 +67,13 @@ public:
     /** The map as it is now.  These tiles are downloaded first. */
     VIEW,
 
+    /**
+     * What the pilot is likely to look at next, such as the forecast
+     * steps before and after the one on the map.  These tiles come
+     * after those for the map and before a preload.
+     */
+    NEIGHBOUR,
+
     /** A flight without a network. */
     PRELOAD,
   };
@@ -104,26 +111,43 @@ private:
     /** Wanted for TilePurpose::VIEW? */
     bool view = false;
 
+    /** Wanted for TilePurpose::NEIGHBOUR? */
+    bool neighbour = false;
+
     /** Wanted for TilePurpose::PRELOAD? */
     bool preload = false;
 
     explicit QueuedTile(TileRequest &&request) noexcept
       :TileRequest(std::move(request)), key(path.c_str()) {}
 
+    [[nodiscard]] bool &Wanted(TilePurpose purpose) noexcept {
+      switch (purpose) {
+      case TilePurpose::VIEW:
+        return view;
+
+      case TilePurpose::NEIGHBOUR:
+        return neighbour;
+
+      case TilePurpose::PRELOAD:
+        break;
+      }
+
+      return preload;
+    }
+
     /**
      * @return false if the tile was wanted for this already
      */
     bool Want(TilePurpose purpose) noexcept {
-      bool &wanted = purpose == TilePurpose::VIEW ? view : preload;
-      return !std::exchange(wanted, true);
+      return !std::exchange(Wanted(purpose), true);
     }
 
     /**
      * @return false if the tile is not wanted for anything else
      */
     bool Unwant(TilePurpose purpose) noexcept {
-      (purpose == TilePurpose::VIEW ? view : preload) = false;
-      return view || preload;
+      Wanted(purpose) = false;
+      return view || neighbour || preload;
     }
   };
 
@@ -148,7 +172,10 @@ private:
    */
   static constexpr unsigned MAX_ACTIVE_DOWNLOADS = 4;
 
-  /** Leave room for the tiles the map is waiting for. */
+  /**
+   * Of these, how many may fetch what the map is not waiting for?
+   * The rest is room for the tiles it will ask for.
+   */
   static constexpr unsigned MAX_ACTIVE_PRELOADS = 2;
 
   /**
@@ -226,6 +253,8 @@ private:
   SkySight::InteractiveRequestPacer interactive_request_pacer;
   /** Every tile the map asked for, to forget its failures with it. */
   std::set<std::string, std::less<>> tile_keys;
+  /** The same for the tiles asked for with TilePurpose::NEIGHBOUR. */
+  std::set<std::string, std::less<>> neighbour_keys;
   std::map<std::string, unsigned> tile_http_error_count;
   time_t availability_day = 0;
   time_t availability_retry_at = 0;
@@ -241,6 +270,12 @@ private:
 
   /** No preload download starts before this. */
   time_t preload_resume_at = 0;
+
+  /**
+   * Holds back the tiles asked for with TilePurpose::NEIGHBOUR only:
+   * without a network, each of them would be tried again and again.
+   */
+  SkySight::BackgroundDownloadPacer neighbour_pacer;
 
   /** The token lacks a scope this client needs. */
   bool scope_rejected = false;
@@ -330,6 +365,13 @@ public:
    * @p desired_keys, which are cache file paths.
    */
   void ReconcileTileDownloads(
+    const std::set<std::string, std::less<>> &desired_keys) noexcept;
+
+  /**
+   * Forget the tiles asked for with TilePurpose::NEIGHBOUR that are
+   * not in @p desired_keys, which are cache file paths.
+   */
+  void ReconcileNeighbourTiles(
     const std::set<std::string, std::less<>> &desired_keys) noexcept;
 
   [[nodiscard]] bool HasPendingTileDownloads() const noexcept;

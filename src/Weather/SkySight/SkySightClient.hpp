@@ -51,6 +51,18 @@ class SkySightClient final {
   GeoBounds planned_bounds = GeoBounds::Invalid();
   std::vector<GeoBitmap::TileData> planned_tiles;
 
+  /**
+   * The forecast time the pilot has chosen on the page; 0 if the
+   * page follows the clock.  See ApplyPageOverlay().
+   */
+  time_t page_time = 0;
+
+  /** What SkySightAPI::SetNeighbourTiles() was last told. */
+  std::vector<SkySight::ForecastTile> planned_neighbours;
+
+  /** Is #planned_neighbours still what the downloads are for? */
+  bool neighbours_planned = false;
+
   unsigned logged_tile_count = 0;
   std::array<std::string, TILE_OVERLAY_COUNT> tile_filenames;
   std::array<GeoBitmap::TileData, TILE_OVERLAY_COUNT> tile_coordinates;
@@ -221,5 +233,17 @@ private:
 
   bool UpdateActiveLayer(unsigned index, Path path,
                          const GeoBitmap::TileData &tile, time_t time);
+
+  /**
+   * Have the tiles fetched that one press of an arrow on the time
+   * row or the layer row of the weather controls would put on the
+   * map: the forecast steps before and after, and the layers before
+   * and after in the pilot's list.  Only the tiles on the screen
+   * are fetched.  Stepping through a forecast then shows each
+   * picture at once.
+   */
+  void UpdateNeighbourTiles(const MapWindowProjection &projection,
+                            const GeoBounds &map_bounds) noexcept;
+
   bool DisplayTileLayer();
 };

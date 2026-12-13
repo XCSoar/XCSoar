@@ -255,6 +255,48 @@ TestLayerState()
 }
 
 void
+TestAdjacentForecastFrames()
+{
+  SkySight::Layer layer{"thermal-height", "Thermal height", "", false};
+  layer.frames = {{300, 13}, {100, 11}, {0, 9}, {400, 14}, {200, 12}};
+
+  /* the steps on either side, whatever the order of the list */
+  auto frames = SkySight::GetAdjacentForecastFrames(layer, 200);
+  ok1(frames.size() == 2);
+  ok1(frames[0].time == 100 && frames[0].updated == 11);
+  ok1(frames[1].time == 300 && frames[1].updated == 13);
+
+  /* the ends of the forecast */
+  frames = SkySight::GetAdjacentForecastFrames(layer, 100);
+  ok1(frames.size() == 1 && frames[0].time == 200);
+  frames = SkySight::GetAdjacentForecastFrames(layer, 400);
+  ok1(frames.size() == 1 && frames[0].time == 300);
+
+  /* a time that is no step */
+  frames = SkySight::GetAdjacentForecastFrames(layer, 250);
+  ok1(frames.size() == 2 && frames[0].time == 200 &&
+      frames[1].time == 300);
+  frames = SkySight::GetAdjacentForecastFrames(layer, 50);
+  ok1(frames.size() == 1 && frames[0].time == 100);
+  frames = SkySight::GetAdjacentForecastFrames(layer, 900);
+  ok1(frames.size() == 1 && frames[0].time == 400);
+
+  layer.frames = {{200, 12}};
+  ok1(SkySight::GetAdjacentForecastFrames(layer, 200).empty());
+  layer.frames.clear();
+  ok1(SkySight::GetAdjacentForecastFrames(layer, 200).empty());
+
+  /* the same tile of the same step of the same level, or not */
+  using Tile = SkySight::ForecastTile;
+  const Tile tile{&layer, 1, {200, 12}, {7, 116, 75}};
+  ok1((tile == Tile{&layer, 1, {200, 12}, {7, 116, 75}}));
+  ok1((!(tile == Tile{&layer, 2, {200, 12}, {7, 116, 75}})));
+  ok1((!(tile == Tile{&layer, 1, {300, 12}, {7, 116, 75}})));
+  ok1((!(tile == Tile{&layer, 1, {200, 13}, {7, 116, 75}})));
+  ok1((!(tile == Tile{&layer, 1, {200, 12}, {7, 117, 75}})));
+}
+
+void
 TestPreloadProgress()
 {
   /* everything was in the cache already */
@@ -366,5 +408,6 @@ TestSkySightForecastUtils()
   TestForecastPreloadFrames();
   TestPreloadProgress();
   TestLayerState();
+  TestAdjacentForecastFrames();
   TestLayerLevels();
 }

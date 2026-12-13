@@ -345,9 +345,11 @@ SkySightRequest::CancelAll() noexcept
   pending_keys.clear();
   download_failures.Clear();
   tile_keys.clear();
+  neighbour_keys.clear();
   tile_http_error_count.clear();
   preload_failures = 0;
   preload_resume_at = 0;
+  neighbour_pacer.Reset();
 }
 
 void
@@ -410,6 +412,27 @@ SkySightRequest::ReconcileTileDownloads(
 
     download_failures.Erase(*i);
     i = tile_keys.erase(i);
+  }
+}
+
+void
+SkySightRequest::ReconcileNeighbourTiles(
+  const std::set<std::string, std::less<>> &desired_keys) noexcept
+{
+  UnwantTiles(TilePurpose::NEIGHBOUR, &desired_keys);
+
+  for (auto i = neighbour_keys.begin(); i != neighbour_keys.end();) {
+    if (desired_keys.contains(*i)) {
+      ++i;
+      continue;
+    }
+
+    /* the map may have taken this tile over in the meantime; its
+       failures are then forgotten when the map lets go of it */
+    if (!tile_keys.contains(*i))
+      download_failures.Erase(*i);
+
+    i = neighbour_keys.erase(i);
   }
 }
 
@@ -666,6 +689,8 @@ SkySightRequest::EnsureGrant()
             [this](std::exception_ptr) {
               /* without a grant, nothing is downloaded, and nothing
                  fails either */
+              neighbour_pacer.OnTrouble(std::time(nullptr));
+
               const auto preload = [](const QueuedTile &tile) {
                 return tile.preload;
               };
@@ -792,7 +817,20 @@ SkySightRequest::PumpQueue()
   if (throttle_until != 0)
     SetThrottleUntil(0);
 
-  if (pending_tiles.empty() || !EnsureGrant())
+  if (pending_tiles.empty())
+    return;
+
+  /* tiles nobody is waiting for pause after a failure, and the grant
+     is not renewed for them alone */
+  const bool neighbours_allowed = neighbour_pacer.CanStart(now);
+  if (!neighbours_allowed &&
+      std::none_of(pending_tiles.begin(), pending_tiles.end(),
+                   [](const auto &tile) {
+                     return tile.view || tile.preload;
+                   }))
+    return;
+
+  if (!EnsureGrant())
     return;
 
   unsigned active_preloads = std::count_if(
@@ -807,13 +845,26 @@ SkySightRequest::PumpQueue()
                                return tile.view && now >= tile.ready_at;
                              });
     if (next == pending_tiles.end()) {
-      if (now < preload_resume_at ||
-          active_preloads >= MAX_ACTIVE_PRELOADS)
+      if (active_preloads >= MAX_ACTIVE_PRELOADS)
+        break;
+
+      /* then what the pilot may look at next */
+      if (neighbours_allowed)
+        next = std::find_if(pending_tiles.begin(), pending_tiles.end(),
+                            [now](const auto &tile) {
+                              return tile.neighbour &&
+                                now >= tile.ready_at;
+                            });
+    }
+
+    if (next == pending_tiles.end()) {
+      /* all that is left is a preload */
+      if (now < preload_resume_at)
         break;
 
       next = std::find_if(pending_tiles.begin(), pending_tiles.end(),
                           [now](const auto &tile) {
-                            return now >= tile.ready_at;
+                            return tile.preload && now >= tile.ready_at;
                           });
       if (next == pending_tiles.end())
         break;
@@ -888,6 +939,8 @@ SkySightRequest::DownloadTile(TileRequest &&request, TilePurpose purpose)
      its failures would outlive the interest in it */
   if (view)
     tile_keys.insert(tile.key);
+  else if (purpose == TilePurpose::NEIGHBOUR)
+    neighbour_keys.insert(tile.key);
 
   bool added;
   if (const auto i = tile_jobs.find(tile.key); i != tile_jobs.end())
@@ -1149,10 +1202,12 @@ SkySightRequest::OnTileSuccess(const std::string &key,
     job.finished = true;
     download_failures.OnSuccess(key);
     tile_keys.erase(key);
+    neighbour_keys.erase(key);
 
     /* whatever was wrong with the network is over */
     preload_failures = 0;
     preload_resume_at = 0;
+    neighbour_pacer.Reset();
 
     if (job.preload)
       FinishPreloadTile(job, true);
@@ -1226,21 +1281,31 @@ SkySightRequest::OnTileError(const std::string &key,
       LogError(error, "SkySight tile download failed");
   }
 
+  /* does anything the pilot sees depend on this tile? */
+  bool shown = true;
+
   if (failed_job != nullptr) {
     const bool preload = failed_job->preload;
     const bool view = failed_job->view;
+    shown = view || preload;
 
     if (retry && RequeueTileJob(*failed_job, ready_at)) {
       /* the map keeps trying for as long as it shows this place; a
-         preload must come to an end */
-      if (preload && !view && trouble)
-        OnPreloadTrouble();
+         preload must come to an end, and the tiles nobody is waiting
+         for must not be tried again and again without a network */
+      if (trouble && !view) {
+        if (preload)
+          OnPreloadTrouble();
+        else
+          neighbour_pacer.OnTrouble(now);
+      }
     } else if (preload)
       FinishPreloadTile(*failed_job, false);
   }
 
   TryPumpQueue();
-  api.OnTileDownloadStateChanged();
+  if (shown)
+    api.OnTileDownloadStateChanged();
 }
 
 AllocatedPath

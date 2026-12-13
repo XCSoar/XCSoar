@@ -658,6 +658,10 @@ SkySightClient::OnLayerCatalogChanged(std::string_view active_id,
     ? nullptr
     : api->GetLayer(displayed_id);
 
+  /* these point into the old catalogue */
+  planned_neighbours.clear();
+  neighbours_planned = false;
+
   if (active_layer == nullptr) {
     ResetTiles();
   }
@@ -685,6 +689,7 @@ SkySightClient::ResetTiles() noexcept
   planned_updated = 0;
   planned_bounds.SetInvalid();
   planned_tiles.clear();
+  neighbours_planned = false;
   logged_tile_count = 0;
   displayed_layer = nullptr;
 }
@@ -754,6 +759,14 @@ SkySightClient::ApplyPageOverlay(const PageLayout &page) noexcept
       return;
 
     const time_t fixed = time_t(page.skysight_time);
+
+    /* the layers next to this one in the list are fetched for the
+       time they would show on this page */
+    page_time = page.skysight_time == PageLayout::SKYSIGHT_TIME_AUTO ||
+      int64_t(fixed) != page.skysight_time
+      ? 0
+      : fixed;
+
     const bool automatic = layer->SupportsLiveTiles() ||
       page.skysight_time == PageLayout::SKYSIGHT_TIME_AUTO ||
       int64_t(fixed) != page.skysight_time;
@@ -829,6 +842,8 @@ void
 SkySightClient::DeactivateLayer()
 {
   api->CancelTileDownloads();
+  planned_neighbours.clear();
+  (void)api->SetNeighbourTiles(planned_neighbours);
   active_layer = nullptr;
   manual_update_requested = false;
   ResetTiles();
@@ -840,6 +855,7 @@ SkySightClient::OnDataUpdated() noexcept
 {
   /* plan the tiles on the map again */
   planned_tiles.clear();
+  neighbours_planned = false;
 
   if (auto *map = UIGlobals::GetMapIfActive())
     map->DeferRedraw();
@@ -1000,6 +1016,99 @@ SkySightClient::UpdateActiveLayer(unsigned index, Path path,
 #endif
 }
 
+void
+SkySightClient::UpdateNeighbourTiles(
+  [[maybe_unused]] const MapWindowProjection &projection,
+  [[maybe_unused]] const GeoBounds &map_bounds) noexcept
+{
+#ifdef ENABLE_OPENGL
+  std::vector<SkySight::ForecastTile> tiles;
+
+  try {
+    if (active_layer != nullptr && IsAutoUpdateEnabled()) {
+      /* the tiles on the screen and no others, by zoom level;
+         forecast layers usually have the same ones */
+      std::map<unsigned, std::vector<GeoBitmap::TileData>> visible;
+      const auto add = [&](const SkySight::Layer &layer, unsigned level,
+                           const SkySight::ForecastFrame &frame) {
+        const unsigned zoom = GeoBitmap::GetTile(
+          projection, layer.zoom_min, layer.zoom_max).zoom;
+        const auto [i, inserted] = visible.try_emplace(zoom);
+        if (inserted)
+          i->second = CollectVisibleTiles(
+            map_bounds, GeoBitmap::GetTile(map_bounds, zoom),
+            GeoBounds::Invalid(), TILE_RANGE_OFFSET);
+
+        for (const auto &tile : i->second)
+          tiles.push_back({&layer, level, frame, tile});
+      };
+
+      const auto &layer = *active_layer;
+      if (const auto *frame = layer.SupportsLiveTiles()
+            ? nullptr
+            : layer.FindFrame(layer.forecast_time);
+          frame != nullptr) {
+        /* where the arrows of the time row lead */
+        for (const auto &i :
+               SkySight::GetAdjacentForecastFrames(layer, frame->time))
+          add(layer, layer.level, i);
+      }
+
+      /* where the arrows of the layer row lead; see
+         SkySight::StepLayer() */
+      const int count = int(api->NumSelectedLayers());
+      int current = 0;
+      for (int i = 0; i < count; ++i)
+        if (api->GetSelectedLayer(std::size_t(i)) == active_layer) {
+          current = i;
+          break;
+        }
+
+      const auto now = std::time(nullptr);
+      const auto utc_offset = GetForecastDisplayOffset();
+      const SkySight::Layer *seen = nullptr;
+      for (const int delta : {-1, 1}) {
+        const auto *other = count > 0
+          ? api->GetSelectedLayer(std::size_t((current + delta + count) %
+                                              count))
+          : nullptr;
+
+        /* an observation is out of date before the pilot gets to
+           it */
+        if (other == nullptr || other == active_layer || other == seen ||
+            other->SupportsLiveTiles())
+          continue;
+
+        seen = other;
+
+        /* the step ApplyPageOverlay() would choose */
+        const time_t time = page_time > 0
+          ? SkySight::GetForecastStepTime(*other, page_time, utc_offset)
+          : SkySight::ChooseAutomaticForecastTime(*other, now, utc_offset);
+        if (const auto *frame = other->FindFrame(time); frame != nullptr)
+          add(*other, other->HasLevels() ? GetWantedLevel(*other) : 0,
+              *frame);
+      }
+    }
+  } catch (...) {
+    LogError(std::current_exception(),
+             "SkySight neighbour tile planning failed");
+    return;
+  }
+
+  if (neighbours_planned && tiles == planned_neighbours)
+    return;
+
+  planned_neighbours = std::move(tiles);
+  neighbours_planned = true;
+
+  if (const unsigned added = api->SetNeighbourTiles(planned_neighbours);
+      added > 0)
+    LogFmt("SkySight tiles: fetching {} tiles next to '{}'", added,
+           active_layer->GetTileLayerId());
+#endif
+}
+
 bool
 SkySightClient::DisplayTileLayer()
 {
@@ -1067,6 +1176,7 @@ SkySightClient::DisplayTileLayer()
 
     planned_tiles.clear();
     api->ReconcileTileDownloads({});
+    UpdateNeighbourTiles(projection, map_bounds);
     return false;
   }
 
@@ -1253,9 +1363,14 @@ SkySightClient::DisplayTileLayer()
     logged_tile_count = 0;
   }
 
+  /* this cancels the downloads of the step the pilot has just left,
+     although UpdateNeighbourTiles() asks for them again: the
+     connections go to what is on the map now */
   api->ReconcileTileDownloads(desired_keys);
   for (const auto &tile : missing_target_tiles)
     api->EnsureTile(layer, refresh_time, updated, tile);
+
+  UpdateNeighbourTiles(projection, map_bounds);
 
   if (manual_update_requested && target_view_complete)
     manual_update_requested = false;
