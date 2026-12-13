@@ -434,6 +434,7 @@ TEST_SKYSIGHT_SOURCES = \
 	$(SRC)/Weather/SkySight/FieldImage.cpp \
 	$(SRC)/Weather/SkySight/Parse.cpp \
 	$(SRC)/Weather/SkySight/Tiles.cpp \
+	$(SRC)/ui/canvas/custom/GeoBitmapTile.cpp \
 	$(SRC)/Formatter/TimeFormatter.cpp \
 	$(TEST_SRC_DIR)/FakeLogFile.cpp \
 	$(TEST_SRC_DIR)/TestSkySightForecastUtils.cpp \
