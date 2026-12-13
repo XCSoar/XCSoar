@@ -86,7 +86,8 @@ PrintHelp() noexcept;
 /**
  * Apply a pending @c -profile= value after the data path is known
  * (@c -datapath= and/or InitialiseDataPath()).  Basename profiles are
- * resolved under the primary data path / @c profiles/.
+ * resolved under the primary data path / @c profiles/.  The same for
+ * @c -pilot=, @c -region=, @c -device= and @c -plane=.
  */
   void ApplyPendingProfile() noexcept;
 }

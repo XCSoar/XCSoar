@@ -470,9 +470,14 @@ desktop.  The location of the executable file may be found using
 \verb|which xcsoar|.  Only landscape mode is  supported for now.
 
 Useful options include \verb|-datapath=...| for the data directory,
-\verb|-profile=...| to load a profile file, \verb|-simulator| or \verb|-fly|
+\verb|-profile=...| to load a profile file, \verb|-pilot=...|,
+\verb|-region=...|, \verb|-device=...| and \verb|-plane=...| to name the
+files that go with it (see Section~\ref{sec:setting-files}) so that XCSoar
+does not ask for them, \verb|-simulator| or \verb|-fly|
 when available to skip the startup mode prompt, and geometry switches such as
 \verb|-portrait|, \verb|-square|, and \verb|-small|.
+With \verb|-profile=...| alone, XCSoar still asks for the other files
+when there is more than one of a kind.
 The window cannot be resized below 320$\times$240 pixels, or
 240$\times$320 when it is taller than it is wide.
 On desktop Unix/macOS builds, \verb|-replay=PATH| may load flight replay data.
@@ -496,7 +501,12 @@ will be loaded automatically at run time.
 When XCSoar starts up, it will check for existing profiles. If multiple
 profiles are detected it will display a small window asking you which profile
 to load. To proceed, choose the desired profile and press Enter. If no
-profile is chosen the settings from the last session are loaded again. Profiles
+profile is chosen the settings from the last session are loaded again. When
+there is more than one pilot, region or device file
+(see Section~\ref{sec:setting-files}) or more than one plane, the same
+window also asks for those;
+the ones used at the last start are preselected. A row is only shown when
+there is more than one file to choose from. Profiles
 can be useful for example in the following cases:
 \begin{itemize}
 \item Different pilots

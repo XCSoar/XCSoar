@@ -61,6 +61,10 @@ Version 7.48 - not yet released
     file. Each device file remembers its plane, so a profile and a
     device file for each glider also choose its plane, as a profile
     from an older version did
+  - new command line options -pilot=, -region=, -device= and -plane=
+    name these files like -profile= does, for setups that must start
+    without asking. With -profile= alone, XCSoar still asks for the
+    pilot, region, device and plane file when there is more than one
   - keep the map and FLARM radar zoom, auto zoom, auto MacCready and
     the forecast time of weather pages out of the profile, so that
     flying with a shared profile does not rewrite it
