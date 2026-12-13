@@ -3,7 +3,7 @@
 
 #pragma once
 
-static constexpr unsigned N_SKYSIGHT_FORECAST_UTILS = 44;
+static constexpr unsigned N_SKYSIGHT_FORECAST_UTILS = 44 + 24;
 void TestSkySightForecastUtils();
 
 static constexpr unsigned N_SKYSIGHT_CONTOUR_RASTER =
@@ -19,3 +19,7 @@ void TestSkySightRequestPolicy();
 
 static constexpr unsigned N_SKYSIGHT_LIVE_TILE_UTILS = 26;
 void TestSkySightLiveTileUtils();
+
+static constexpr unsigned N_SKYSIGHT_PARSE =
+  20 + 31 + 25 + 22 + 15 + 13 + 11 + 5;
+void TestSkySightParse();
