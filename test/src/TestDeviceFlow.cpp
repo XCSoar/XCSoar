@@ -158,6 +158,26 @@ TestForms()
 }
 
 static void
+TestErrorText()
+{
+  using Net::Client::Auth::ErrorText;
+
+  ok1(ErrorText(R"({"error":"invalid_client"})") == "invalid_client");
+  ok1(ErrorText(R"({"error":"invalid_client",)"
+                R"("error_description":"Client authentication failed."})") ==
+      "Client authentication failed.");
+  ok1(ErrorText(R"({"error":"invalid_client","error_description":""})") ==
+      "invalid_client");
+  ok1(ErrorText(R"({"error":"invalid_client","error_description":7})") ==
+      "invalid_client");
+  ok1(ErrorText(R"({"error":{"message":"No such pilot","code":"x"}})") ==
+      "No such pilot");
+  ok1(ErrorText(R"({"error":{"code":"not_found"}})") == "not_found");
+  ok1(ErrorText(R"({"error_description":"orphan"})").empty());
+  ok1(ErrorText("not-json").empty());
+}
+
+static void
 TestAccountSavePolicy()
 {
   using WeGlide::AccessTokenUsableAt;
@@ -197,11 +217,12 @@ TestAccountSavePolicy()
 int
 main()
 {
-  plan_tests(25 + 9 + 19 + 19);
+  plan_tests(25 + 9 + 19 + 19 + 8);
   TestAuthorizeAndPoll();
   TestDeniedAndExpired();
   TestRefresh();
   TestForms();
+  TestErrorText();
   TestAccountSavePolicy();
   return exit_status();
 }
