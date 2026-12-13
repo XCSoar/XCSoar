@@ -77,7 +77,9 @@ enum class ControlsUpdate : uint8_t {
  * Overlay-specific behaviour for the shared weather cursor bar.
  *
  * Primary axis is forecast time; secondary is level (EDL), layer
- * (RASP / XCTherm), or another overlay-specific axis.
+ * (RASP / XCTherm), or another overlay-specific axis.  An overlay
+ * whose layers come in levels (SkySight) has a level axis on top of
+ * these two.
  */
 class ControlsModel {
   std::function<void(ControlsUpdate)> notify;
@@ -161,6 +163,38 @@ public:
   virtual SecondaryPickerResult OpenSecondaryPicker() noexcept {
     return SecondaryPickerResult::NONE;
   }
+
+  /**
+   * May this overlay have a level axis?  Then the cursor bar keeps a
+   * row for it, which is on screen while HasLevelAxis() is true.
+   */
+  [[nodiscard]]
+  virtual bool SupportsLevelAxis() const noexcept {
+    return false;
+  }
+
+  /** Does what the overlay shows now come in levels? */
+  [[nodiscard]]
+  virtual bool HasLevelAxis() const noexcept {
+    return false;
+  }
+
+  virtual void FormatLevelLabel(StaticString<64> &text) const noexcept {
+    text.clear();
+  }
+
+  /**
+   * Step the level axis.  The model refreshes the map itself.
+   *
+   * @return false if there is no such level
+   */
+  virtual bool StepLevel(int delta) noexcept {
+    (void)delta;
+    return false;
+  }
+
+  /** Let the level follow the altitude of the aircraft again. */
+  virtual void ResumeLevelAuto() noexcept {}
 
   /** Map-side refresh only; labels are updated by #ControlsWidget. */
   virtual void RefreshOverlay() noexcept = 0;
