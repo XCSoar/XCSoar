@@ -28,7 +28,7 @@ install_macOS() {
   brew install fmt \
     libsodium freetype \
     libpng libjpeg-turbo \
-    libtiff libgeotiff netcdf \
+    libtiff libgeotiff \
     proj c-ares \
     curl lua
   echo
