@@ -323,6 +323,17 @@ RefreshForm(std::string_view client_id, std::string_view refresh_token)
 }
 
 std::string
+RevokeForm(std::string_view client_id, std::string_view token,
+           std::string_view token_type_hint)
+{
+  std::string body;
+  AppendField(body, "client_id", client_id);
+  AppendField(body, "token", token);
+  AppendField(body, "token_type_hint", token_type_hint);
+  return body;
+}
+
+std::string
 ErrorText(std::string_view json) noexcept
 {
   try {
