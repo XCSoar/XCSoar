@@ -5,6 +5,7 @@
 
 #include "MapWindow.hpp"
 #include "MapHudLayout.hpp"
+#include "UserMapScale.hpp"
 #include "time/PeriodClock.hpp"
 #include "UIUtil/TrackingGestureManager.hpp"
 #include "UIUtil/KineticManager.hpp"
@@ -181,14 +182,10 @@ private:
 #endif
 
 #ifdef HAVE_MULTI_TOUCH
-  double pinch_start_distance = 0;
-  double pinch_start_map_scale = 0;
+  PinchZoom pinch_zoom;
   GeoPoint pinch_anchor_geo = GeoPoint::Invalid();
   PixelPoint pinch_start_centroid{};
   PixelPoint pinch_last_a{}, pinch_last_b{};
-
-  /** True after finger separation crosses the scale dead zone. */
-  bool pinch_scaling = false;
 
   /** Pan UI was already active at multi-touch down. */
   bool multi_touch_was_panning = false;
@@ -517,6 +514,7 @@ private:
    * scale, depending on the active display mode.
    */
   void PersistCurrentScale() noexcept;
+  void SavePhaseScale(bool circling) noexcept;
 
   /**
    * The attribute visible_projection has been edited.

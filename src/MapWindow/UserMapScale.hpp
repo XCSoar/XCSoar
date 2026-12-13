@@ -5,6 +5,54 @@
 
 #include "Geo/Gravity.hpp"
 
+#include <cmath>
+
+/** Restart the pinch dead zone when the flight phase changes. */
+struct PinchZoom {
+  double start_distance = 0;
+  double start_scale = 0;
+  bool active = false;
+  bool changed = false;
+
+  bool RecordChange(double scale, double next) noexcept {
+    // Ignore round-off when the projection is already at a zoom limit.
+    if (std::abs(next - scale) <= scale * 1e-9)
+      return false;
+
+    changed = true;
+    return true;
+  }
+
+  void Restart(double distance, double scale) noexcept {
+    *this = {distance, scale};
+  }
+
+  /**
+   * Require a noticeable change in finger separation before the map
+   * is rescaled.  Fingers always wobble while panning, and rescaling
+   * invalidates the cached terrain and topography rendering, which is
+   * far more expensive than panning.
+   *
+   * @return true if the map shall be rescaled; false inside the dead
+   * zone and for the event that leaves it, which only sets the new
+   * reference
+   */
+  bool Update(double distance, double scale) noexcept {
+    if (active)
+      return true;
+
+    const double ratio = distance / start_distance;
+    if (ratio > 1.1 || ratio < 0.9) {
+      // Rebase without jumping when the fingers cross the dead zone.
+      active = true;
+      start_distance = distance;
+      start_scale = scale;
+    }
+
+    return false;
+  }
+};
+
 /**
  * Clamp a continuous user map scale (keyboard, mouse wheel, pinch,
  * Lua) to the same min/max used by InputEvents::sub_SetZoom().
