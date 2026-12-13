@@ -5,155 +5,256 @@
 #include "Weather/SkySight/ForecastUtils.hpp"
 #include "TestUtil.hpp"
 
-static void
-TestForecastPreloadSelection()
+namespace {
+
+constexpr time_t HOUR = 60 * 60;
+constexpr time_t DAY = 24 * HOUR;
+
+/** Half-hourly steps, as the server publishes them. */
+[[nodiscard]] std::vector<SkySight::ForecastFrame>
+MakeSteps(time_t begin, time_t end, time_t updated)
 {
-  constexpr time_t DAY = 24 * 60 * 60;
-  constexpr time_t NOW = 10 * DAY + 7 * 60 * 60;
-
-  SkySight::Layer layer;
-  layer.forecast_datafiles = {
-    {9 * DAY + 23 * 60 * 60, "previous"},
-    {10 * DAY + 12 * 60 * 60, "later"},
-    {10 * DAY + 6 * 60 * 60, "earlier"},
-    {11 * DAY + 6 * 60 * 60, "tomorrow"},
-    {10 * DAY + 8 * 60 * 60, ""},
-  };
-
-  auto selected = SkySight::GetForecastPreloadDatafiles(layer, NOW);
-  ok1(selected.size() == 3);
-  ok1(selected[0]->time == 10 * DAY + 6 * 60 * 60);
-  ok1(selected[1]->time == 10 * DAY + 12 * 60 * 60);
-  ok1(selected[2]->time == 11 * DAY + 6 * 60 * 60);
-
-  layer.id = "pfdtot";
-  selected = SkySight::GetForecastPreloadDatafiles(layer, NOW);
-  ok1(selected.size() == 2);
-  ok1(selected[0]->time == 10 * DAY + 6 * 60 * 60);
-  ok1(selected[1]->time == 11 * DAY + 6 * 60 * 60);
-
-  ok1(SkySight::GetForecastCatalogStart(NOW) == NOW);
-  ok1(SkySight::GetForecastCatalogStart(DAY / 2) == DAY / 2);
-
-  ok1(SkySight::HasForecastCatalogLinks(layer));
-  const auto selectable = SkySight::GetSelectableForecastTimes(layer);
-  ok1(selectable.size() == 3);
-  ok1(selectable[0] == 9 * DAY + 23 * 60 * 60);
-  ok1(selectable[1] == 10 * DAY + 6 * 60 * 60);
-  ok1(selectable[2] == 11 * DAY + 6 * 60 * 60);
-
-  for (auto &datafile : layer.forecast_datafiles)
-    datafile.link.clear();
-  ok1(!SkySight::HasForecastCatalogLinks(layer));
+  std::vector<SkySight::ForecastFrame> frames;
+  for (time_t time = begin; time < end; time += HOUR / 2)
+    frames.push_back({time, updated});
+  return frames;
 }
 
-static void
-TestForecastBusyState()
+void
+TestLocalForecastDay()
 {
-  SkySight::Layer layer;
+  const RoughTimeDelta utc{};
 
-  ok1(!layer.HasPendingForecastMetadata());
-  ok1(!layer.ShouldShowUpdating());
-  layer.RequestForecastMetadata(SkySight::ForecastMetadataIntent::Refresh);
-  ok1(layer.HasPendingForecastMetadata());
-  ok1(layer.ShouldShowUpdating());
-  layer.forecast_datafiles.emplace_back(1, "cached");
-  ok1(!layer.ShouldShowUpdating());
-  layer.RequestForecastMetadata(
-    SkySight::ForecastMetadataIntent::ActiveDefault);
-  ok1(layer.forecast_metadata_intent ==
-      SkySight::ForecastMetadataIntent::ActiveDefault);
-  layer.RequestForecastMetadata(SkySight::ForecastMetadataIntent::Refresh);
-  ok1(layer.forecast_metadata_intent ==
-      SkySight::ForecastMetadataIntent::ActiveDefault);
-  layer.RequestForecastMetadata(SkySight::ForecastMetadataIntent::PreloadAll);
-  ok1(layer.forecast_metadata_intent ==
-      SkySight::ForecastMetadataIntent::PreloadAll);
-  layer.ClearForecastMetadataRequest();
-  ok1(!layer.HasPendingForecastMetadata());
-  layer.decoding = true;
-  ok1(layer.ShouldShowUpdating());
-  layer.decoding = false;
-  layer.pending_downloads = 1;
-  ok1(layer.ShouldShowUpdating());
+  ok1(SkySight::GetLocalForecastDay(10 * DAY + 5 * HOUR, utc) == 10 * DAY);
+
+  /* late evening UTC is already tomorrow in eastern Australia */
+  ok1(SkySight::GetLocalForecastDay(10 * DAY + 15 * HOUR,
+                                    RoughTimeDelta::FromHours(10)) ==
+      11 * DAY);
+
+  /* and early morning UTC is still yesterday in Hawaii */
+  ok1(SkySight::GetLocalForecastDay(10 * DAY + 5 * HOUR,
+                                    RoughTimeDelta::FromHours(-10)) ==
+      9 * DAY);
+
+  ok1(SkySight::GetLocalForecastDay(0, RoughTimeDelta::FromHours(-10)) == 0);
 }
 
-static void
-TestCachedForecastMerge()
+void
+TestChosenForecastTime()
+{
+  const auto sydney = RoughTimeDelta::FromHours(11);
+  const auto california = RoughTimeDelta::FromHours(-8);
+
+  /* a step every half hour is chosen as it is */
+  SkySight::Layer layer;
+  ok1(SkySight::GetForecastStepTime(layer, 10 * DAY + HOUR, sydney) ==
+      10 * DAY + HOUR);
+  ok1(SkySight::GetChosenForecastTime(layer, 10 * DAY + HOUR, sydney) ==
+      10 * DAY + HOUR);
+
+  layer.daily = true;
+
+  /* 17:00 in California is 01:00 UTC of the next date, and still
+     the flight of this date */
+  ok1(SkySight::GetForecastStepTime(layer, 11 * DAY + HOUR, california) ==
+      10 * DAY);
+
+  /* 10:00 in Sydney is 23:00 UTC of the date before */
+  ok1(SkySight::GetForecastStepTime(layer, 10 * DAY - HOUR, sydney) ==
+      10 * DAY);
+
+  /* midnight UTC is a time of day like any other */
+  ok1(SkySight::GetForecastStepTime(layer, 11 * DAY, california) ==
+      10 * DAY);
+  ok1(SkySight::GetForecastStepTime(layer, 0, california) == 0);
+
+  /* a chosen day is remembered as noon on the pilot's clock, which
+     leads back to that day */
+  ok1(SkySight::GetChosenForecastTime(layer, 10 * DAY, california) ==
+      10 * DAY + 20 * HOUR);
+  ok1(SkySight::GetChosenForecastTime(layer, 10 * DAY, sydney) ==
+      10 * DAY + HOUR);
+  ok1(SkySight::GetChosenForecastTime(layer, 0, sydney) == 0);
+
+  for (const int hours : {-11, -8, 0, 11, 13}) {
+    const auto offset = RoughTimeDelta::FromHours(hours);
+    ok1(SkySight::GetForecastStepTime(
+          layer, SkySight::GetChosenForecastTime(layer, 10 * DAY, offset),
+          offset) == 10 * DAY);
+  }
+}
+
+void
+TestAutomaticForecastTime()
+{
+  const RoughTimeDelta utc{};
+  const time_t now = 10 * DAY + 7 * HOUR + 40 * 60;
+
+  SkySight::Layer layer;
+  ok1(SkySight::ChooseAutomaticForecastTime(layer, now, utc) == 0);
+
+  layer.frames = MakeSteps(10 * DAY + 6 * HOUR, 10 * DAY + 12 * HOUR, 1);
+  ok1(SkySight::ChooseAutomaticForecastTime(layer, now, utc) ==
+      10 * DAY + 7 * HOUR + 30 * 60);
+
+  /* the local time zone does not move an instant */
+  ok1(SkySight::ChooseAutomaticForecastTime(
+        layer, now, RoughTimeDelta::FromHours(10)) ==
+      10 * DAY + 7 * HOUR + 30 * 60);
+
+  /* before the first step: the first one to come */
+  ok1(SkySight::ChooseAutomaticForecastTime(layer, 10 * DAY, utc) ==
+      10 * DAY + 6 * HOUR);
+
+  /* after the last step: the last one */
+  ok1(SkySight::ChooseAutomaticForecastTime(layer, 11 * DAY, utc) ==
+      10 * DAY + 11 * HOUR + 30 * 60);
+
+  layer.frames.push_back({0, 1});
+  ok1(SkySight::ChooseAutomaticForecastTime(layer, 10 * DAY, utc) ==
+      10 * DAY + 6 * HOUR);
+}
+
+void
+TestAutomaticDailyForecastTime()
 {
   SkySight::Layer layer;
-  layer.forecast_datafiles = {
-    {300, "three-hundred"},
-    {100, "one-hundred"},
-  };
+  layer.daily = true;
+  layer.frames = {{10 * DAY, 1}, {11 * DAY, 1}};
+
+  const time_t evening = 10 * DAY + 15 * HOUR;
+  ok1(SkySight::ChooseAutomaticForecastTime(layer, evening,
+                                            RoughTimeDelta{}) == 10 * DAY);
+
+  /* the pilot's date counts, not the UTC date */
+  ok1(SkySight::ChooseAutomaticForecastTime(
+        layer, evening, RoughTimeDelta::FromHours(10)) == 11 * DAY);
+
+  /* the pilot's day is not published: the nearest one there is */
+  ok1(SkySight::ChooseAutomaticForecastTime(
+        layer, 10 * DAY + 5 * HOUR, RoughTimeDelta::FromHours(-10)) ==
+      10 * DAY);
+  ok1(SkySight::ChooseAutomaticForecastTime(
+        layer, 12 * DAY + 5 * HOUR, RoughTimeDelta{}) == 11 * DAY);
+}
+
+void
+TestSelectableForecastTimes()
+{
+  SkySight::Layer layer;
+  ok1(SkySight::GetSelectableForecastTimes(layer).empty());
+
+  layer.frames = {{300, 1}, {100, 1}, {0, 1}, {300, 2}, {200, 1}};
+  const auto times = SkySight::GetSelectableForecastTimes(layer);
+  ok1(times.size() == 3);
+  ok1(times[0] == 100);
+  ok1(times[1] == 200);
+  ok1(times[2] == 300);
+}
+
+void
+TestForecastPreloadFrames()
+{
+  const time_t now = 10 * DAY + 7 * HOUR + 10 * 60;
+
+  SkySight::Layer layer;
+  ok1(SkySight::GetForecastPreloadFrames(layer, now,
+                                         RoughTimeDelta{}).empty());
+
+  layer.frames = MakeSteps(10 * DAY, 11 * DAY + 12 * HOUR, 7);
+
+  /* from the current step to the one that will be current in eight
+     hours */
+  auto frames = SkySight::GetForecastPreloadFrames(layer, now,
+                                                   RoughTimeDelta{});
+  ok1(frames.size() == 17);
+  ok1(frames.front().time == 10 * DAY + 7 * HOUR);
+  ok1(frames.front().updated == 7);
+  ok1(frames.back().time == 10 * DAY + 15 * HOUR);
+
+  /* the same wherever the pilot is: at 17:10 in eastern Australia,
+     the eight hours pass midnight there */
+  frames = SkySight::GetForecastPreloadFrames(
+    layer, now, RoughTimeDelta::FromHours(10));
+  ok1(frames.size() == 17);
+  ok1(frames.front().time == 10 * DAY + 7 * HOUR);
+  ok1(frames.back().time == 10 * DAY + 15 * HOUR);
+
+  /* into the next UTC day */
+  frames = SkySight::GetForecastPreloadFrames(
+    layer, 10 * DAY + 20 * HOUR, RoughTimeDelta{});
+  ok1(frames.size() == 17);
+  ok1(frames.front().time == 10 * DAY + 20 * HOUR);
+  ok1(frames.back().time == 11 * DAY + 4 * HOUR);
+
+  /* no further than the forecast reaches */
+  frames = SkySight::GetForecastPreloadFrames(
+    layer, 11 * DAY + 9 * HOUR, RoughTimeDelta{});
+  ok1(frames.size() == 6);
+  ok1(frames.back().time == 11 * DAY + 11 * HOUR + 30 * 60);
+
+  /* nothing is published for the next eight hours */
+  ok1(SkySight::GetForecastPreloadFrames(layer, 8 * DAY,
+                                         RoughTimeDelta{}).empty());
+
+  SkySight::Layer daily;
+  daily.daily = true;
+  daily.frames = {{10 * DAY, 3}, {11 * DAY, 4}};
+
+  frames = SkySight::GetForecastPreloadFrames(daily, now,
+                                              RoughTimeDelta{});
+  ok1(frames.size() == 1);
+  ok1(frames.front().time == 10 * DAY);
+  ok1(frames.front().updated == 3);
+
+  frames = SkySight::GetForecastPreloadFrames(
+    daily, 10 * DAY + 15 * HOUR, RoughTimeDelta::FromHours(10));
+  ok1(frames.size() == 1);
+  ok1(frames.front().time == 11 * DAY);
+
+  ok1(SkySight::GetForecastPreloadFrames(daily, 12 * DAY + HOUR,
+                                         RoughTimeDelta{}).empty());
+}
+
+void
+TestLayerState()
+{
+  SkySight::Layer layer{"wind-surface", "Surface wind", "", false, 1, 7};
+  ok1(layer == "wind-surface");
+  ok1(!(layer == "wind"));
+  ok1(!(SkySight::Layer{} == ""));
+  ok1(!layer.SupportsLiveTiles());
+  ok1(!layer.ShouldShowUpdating());
+  ok1(layer.FindFrame(100) == nullptr);
+
+  layer.frames = {{100, 1}, {200, 2}};
+  ok1(layer.FindFrame(150) == nullptr);
+  ok1(layer.FindFrame(200) != nullptr &&
+      layer.FindFrame(200)->updated == 2);
+
+  layer.pending_downloads = 3;
+  ok1(layer.ShouldShowUpdating());
+
   layer.forecast_time = 200;
-
-  const std::vector<time_t> cached_times{400, 300, 200};
-  SkySight::MergeCachedForecastTimes(layer, cached_times, 250);
-
-  ok1(layer.forecast_datafiles.size() == 4);
-  ok1(layer.forecast_datafiles[0].time == 400);
-  ok1(layer.forecast_datafiles[1].time == 300);
-  ok1(layer.forecast_datafiles[2].time == 200);
-  ok1(layer.forecast_datafiles[3].time == 100);
-  ok1(layer.forecast_datafiles[1].link == "three-hundred");
-  ok1(layer.forecast_datafiles[2].link.empty());
-  ok1(layer.forecast_time == 200);
-  ok1(layer.from == 100);
-  ok1(layer.to == 400);
-
-  layer.forecast_time = 999;
-  SkySight::MergeCachedForecastTimes(layer, cached_times, 250);
-  ok1(layer.forecast_time == 200);
-  ok1(layer.forecast_datafiles.size() == 4);
-
-  layer.forecast_time = 100;
-  SkySight::MergeCachedForecastTimes(layer, cached_times, 250);
-  ok1(layer.forecast_time == 200);
-
   layer.forecast_time_mode = SkySight::ForecastTimeMode::Fixed;
-  layer.forecast_time = 100;
-  SkySight::MergeCachedForecastTimes(layer, cached_times, 250);
-  ok1(layer.forecast_time == 100);
+
+  /* a new catalogue keeps what the pilot has chosen */
+  SkySight::Layer replacement{"wind-surface", "Wind (surface)", "", false,
+                              1, 7};
+  replacement.revision = 2;
+  replacement.CopyRuntimeStateFrom(layer);
+  ok1(replacement.name == "Wind (surface)");
+  ok1(replacement.revision == 2);
+  ok1(replacement.frames.size() == 2);
+  ok1(replacement.forecast_time == 200);
+  ok1(!replacement.UsesAutomaticForecastTime());
+
+  SkySight::Layer satellite{"satellite", "Satellite", "", true};
+  ok1(satellite.SupportsLiveTiles());
 }
 
-static void
-TestAutomaticForecastSelection()
-{
-  constexpr time_t DAY = 24 * 60 * 60;
-  constexpr time_t NOW = 10 * DAY + 7 * 60 * 60;
-
-  SkySight::Layer layer;
-  layer.forecast_datafiles = {
-    {9 * DAY + 12 * 60 * 60, "yesterday"},
-    {10 * DAY + 12 * 60 * 60, "today"},
-    {11 * DAY + 12 * 60 * 60, "tomorrow"},
-  };
-
-  ok1(SkySight::ChooseAutomaticForecastTime(layer, NOW) ==
-      9 * DAY + 12 * 60 * 60);
-
-  layer.id = "pfdtot";
-  ok1(SkySight::ChooseAutomaticForecastTime(layer, NOW) ==
-      10 * DAY + 12 * 60 * 60);
-
-  layer.forecast_datafiles.emplace_back(10 * DAY + 6 * 60 * 60,
-                                        "today-earlier");
-  ok1(SkySight::ChooseAutomaticForecastTime(layer, NOW) ==
-      10 * DAY + 6 * 60 * 60);
-
-  layer.forecast_datafiles.erase(
-    std::remove_if(layer.forecast_datafiles.begin(),
-                   layer.forecast_datafiles.end(),
-                   [](const auto &datafile) {
-                     return SkySight::GetForecastDayBucket(datafile.time) == 10;
-                   }),
-    layer.forecast_datafiles.end());
-  ok1(SkySight::ChooseAutomaticForecastTime(layer, NOW) ==
-      9 * DAY + 12 * 60 * 60);
-}
-
-static void
+void
 TestLayerLevels()
 {
   const std::vector<SkySight::LayerLevel> levels{
@@ -221,12 +322,17 @@ TestLayerLevels()
   ok1(other.level == 0);
 }
 
+} // namespace
+
 void
 TestSkySightForecastUtils()
 {
-  TestForecastPreloadSelection();
-  TestForecastBusyState();
-  TestCachedForecastMerge();
-  TestAutomaticForecastSelection();
+  TestLocalForecastDay();
+  TestChosenForecastTime();
+  TestAutomaticForecastTime();
+  TestAutomaticDailyForecastTime();
+  TestSelectableForecastTimes();
+  TestForecastPreloadFrames();
+  TestLayerState();
   TestLayerLevels();
 }

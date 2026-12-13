@@ -3,7 +3,8 @@
 
 #pragma once
 
-static constexpr unsigned N_SKYSIGHT_FORECAST_UTILS = 44 + 24;
+static constexpr unsigned N_SKYSIGHT_FORECAST_UTILS =
+  4 + 14 + 6 + 4 + 5 + 20 + 15 + 24;
 void TestSkySightForecastUtils();
 
 static constexpr unsigned N_SKYSIGHT_CONTOUR_RASTER =
@@ -14,10 +15,10 @@ void TestSkySightContourRaster();
 static constexpr unsigned N_SKYSIGHT_REGION_TIME = 2;
 void TestSkySightRegionTime();
 
-static constexpr unsigned N_SKYSIGHT_REQUEST_POLICY = 68;
+static constexpr unsigned N_SKYSIGHT_REQUEST_POLICY = 60;
 void TestSkySightRequestPolicy();
 
-static constexpr unsigned N_SKYSIGHT_LIVE_TILE_UTILS = 26;
+static constexpr unsigned N_SKYSIGHT_LIVE_TILE_UTILS = 12;
 void TestSkySightLiveTileUtils();
 
 static constexpr unsigned N_SKYSIGHT_PARSE =

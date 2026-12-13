@@ -4,9 +4,9 @@
 #pragma once
 
 #include "Layers.hpp"
-#include "Regions.hpp"
-#include "SkySightFileDecoder.hpp"
+#include "Parse.hpp"
 #include "SkySightCache.hpp"
+#include "Geo/GeoPoint.hpp"
 #include "system/Path.hpp"
 #include "ui/canvas/custom/GeoBitmap.hpp"
 
@@ -25,51 +25,85 @@ class CurlGlobal;
 class SkySightClient;
 class SkySightRequest;
 
+/**
+ * What the SkySight client knows: the layer catalogue, the forecast
+ * steps published where the map is, and the latest observations.
+ * It decides when to ask the server again; #SkySightRequest does the
+ * asking.
+ */
 class SkySightAPI final {
   SkySightClient &owner;
   std::unique_ptr<SkySightRequest> request;
-  std::unique_ptr<SkySightFileDecodeJob> decode_job;
-  struct PendingDecodeJob {
-    SkySightPreparedData prepared;
-    std::string variable_name;
-    std::string layer_id;
-    time_t forecast_time = 0;
-  };
-  std::deque<PendingDecodeJob> pending_decode_jobs;
   std::vector<SkySight::Layer> layers;
   std::vector<std::string> selected_layer_ids;
-  std::vector<SkySightRegionEntry> regions = GetDefaultSkySightRegions();
   const AllocatedPath cache_path;
-  std::string region = GetDefaultSkySightRegion().id;
 
-  bool PreloadDatafiles(std::string_view layer_id,
-                        bool begin_progress) noexcept;
+  /**
+   * What FindSupersededTile() found in the cache for the forecast
+   * step it was asked about last.  The map asks for every tile it
+   * draws, and listing the cache directory each time would be too
+   * slow.
+   */
+  struct SupersededTiles {
+    std::string layer_id;
+    unsigned revision = 0;
+    time_t time = 0, updated = 0;
+    std::map<SkySightCache::TileKey, time_t> publications;
+  } superseded_tiles;
+
+  /** What is published, by UTC day (its 00:00). */
+  std::map<time_t, SkySight::ForecastAvailability> availability;
+
+  /** The UTC days the current round has yet to ask about. */
+  std::deque<time_t> availability_queue;
+
+  /** Where the current or last round asked about. */
+  GeoPoint availability_location = GeoPoint::Invalid();
+
+  /** When the current or last round began. */
+  time_t last_availability_request = 0;
+
+  /** Failed requests of the current round. */
+  unsigned availability_failures = 0;
+
+  bool availability_loaded = false;
+
+  /** The pilot has asked for something that needs a fresh list. */
+  bool availability_refresh_requested = false;
+
+  std::vector<SkySight::ObservationSource> observation_sources;
+  time_t last_observation_request = 0;
+  bool observations_loaded = false;
 
 public:
   SkySightAPI(SkySightClient &_owner, CurlGlobal &curl, Path _cache_path);
   ~SkySightAPI();
 
-  /** Cancel downloads and decode work before UI/curl teardown. */
+  /** Cancel downloads before UI/curl teardown. */
   void BeginShutdown() noexcept;
 
-  void Configure(std::string_view email, std::string_view password,
-                 std::string_view new_region);
+  /** Take the account from the profile (again). */
+  void Configure();
 
-  bool HasCredentials() const noexcept;
+  bool IsConnected() const noexcept;
+  bool NeedsReconnect() const noexcept;
+  const SkySight::AccountStatus &GetAccountStatus() const noexcept;
   bool IsThrottled() const noexcept;
-  unsigned GetLoginRejectedStatus() const noexcept;
 
   time_t GetThrottleRemainingSeconds() const noexcept;
-  time_t GetDatafilesRetryRemainingSeconds() const noexcept;
+
+  /**
+   * Seconds until the list of forecast steps is asked for again
+   * after a failure; 0 if no retry is pending.
+   */
+  time_t GetAvailabilityRetryRemainingSeconds() const noexcept;
+
+  /** Is the list of forecast steps being loaded? */
+  bool IsLoadingAvailability() const noexcept {
+    return !availability_queue.empty();
+  }
+
   void Poll() noexcept;
-
-  const std::vector<SkySightRegionEntry> &GetRegions() const noexcept {
-    return regions;
-  }
-
-  std::string_view GetRegion() const noexcept {
-    return region;
-  }
 
   std::size_t NumLayers() const noexcept;
 
@@ -89,55 +123,78 @@ public:
   bool RemoveSelectedLayer(std::string_view id) noexcept;
   void ClearSelectedLayers() noexcept;
 
-  AllocatedPath GetTilePath(const SkySight::Layer &layer, time_t timestamp,
+  /**
+   * The cache file of a tile.
+   *
+   * @param level which of SkySight::Layer::levels; ignored for a
+   * layer without levels
+   * @param time the valid time of the forecast step or the time of
+   * the observation
+   * @param updated the publication time of the forecast step; 0 for
+   * an observation
+   */
+  AllocatedPath GetTilePath(const SkySight::Layer &layer, unsigned level,
+                            time_t time, time_t updated,
                             const GeoBitmap::TileData &tile) const;
-  AllocatedPath GetDatafilePath(const SkySight::Layer &layer,
-                                time_t forecast_time,
-                                std::string_view suffix) const;
-  void EnsureTile(const SkySight::Layer &layer, time_t timestamp,
-                  const GeoBitmap::TileData &tile);
-  void OnLiveTileProbeSucceeded(std::string_view layer_id,
-                                time_t timestamp) noexcept;
+
+  /** GetTilePath() for the level on the map. */
+  AllocatedPath GetTilePath(const SkySight::Layer &layer, time_t time,
+                            time_t updated,
+                            const GeoBitmap::TileData &tile) const {
+    return GetTilePath(layer, layer.level, time, updated, tile);
+  }
+
+  /**
+   * The cache file of the same tile from a publication of the
+   * forecast step that has been superseded.  The map shows it
+   * until the tile of the publication @p updated has been
+   * downloaded: an earlier forecast for the same time of day is
+   * better than none.
+   *
+   * @return nullptr if there is no such file
+   */
+  [[nodiscard]] AllocatedPath
+  FindSupersededTile(const SkySight::Layer &layer, time_t time,
+                     time_t updated,
+                     const GeoBitmap::TileData &tile) noexcept;
+
+  /**
+   * A tile in the cache could not be put on the map.  If its file
+   * does not even begin like an image, delete it: for as long as it
+   * is there, the tile is taken for downloaded and never asked for
+   * again.  Any other file stays.  The fault may be with the
+   * graphics system, and a file that is deleted whenever it cannot
+   * be shown may be downloaded over and over.
+   *
+   * @param path a cache file, see GetTilePath()
+   */
+  void DiscardUnreadableTile(Path path) noexcept;
+
+  /** Download a tile unless it is on its way; see GetTilePath(). */
+  void EnsureTile(const SkySight::Layer &layer, time_t time, time_t updated,
+                  const GeoBitmap::TileData &tile) noexcept;
   void CancelTileDownloads() noexcept;
   void ReconcileTileDownloads(
     const std::set<std::string, std::less<>> &desired_keys) noexcept;
   [[nodiscard]] bool HasPendingTileDownloads() const noexcept;
-  bool QueuePreloadDatafile(SkySight::Layer &layer, time_t forecast_time,
-                            std::string_view link) noexcept;
-  bool QueueForecastDatafile(std::string_view layer_id, time_t forecast_time,
-                             std::string_view link) noexcept;
-  bool PreloadDefaultDatafile(std::string_view layer_id) noexcept;
-  void RequestForecastMetadata(std::string_view layer_id) noexcept;
-  bool PreloadDatafiles(std::string_view layer_id) noexcept;
-  bool PreloadAllDatafiles() noexcept;
-  void BeginPreloadProgress() noexcept;
-  void ResetPreloadProgress() noexcept;
-  void AddPreloadTarget(std::string_view layer_id, time_t forecast_time) noexcept;
-  void FinishPreloadTarget(std::string_view layer_id, time_t forecast_time,
-                           bool failed=false) noexcept;
-  void FinishPreloadMetadata(std::string_view layer_id, bool failed=false) noexcept;
-  void UpdatePreloadProgress() noexcept;
-  void PollRegions() noexcept;
+
+  /** Ask for the list of forecast steps again soon. */
+  void RequestAvailabilityRefresh() noexcept {
+    availability_refresh_requested = true;
+  }
+
   void PollLayers() noexcept;
-  void PollLastUpdates() noexcept;
-  void PollSelectedDatafiles() noexcept;
-  void ResetRegions() noexcept;
-  void ResetLastUpdates() noexcept;
   [[nodiscard]] SkySightCache::Usage ClearDownloadedData() noexcept;
 
+  /* called by SkySightRequest */
   void OnAuthenticated() noexcept;
-  void OnLoginRejected() noexcept;
-  void OnRegions(boost::json::value value) noexcept;
+  void OnAccountRejected() noexcept;
+  void OnAccountStatus() noexcept;
   void OnLayers(boost::json::value value) noexcept;
-  void OnLastUpdates(std::string_view requested_layer_id,
-                     boost::json::value value) noexcept;
-  void OnDatafiles(std::string_view layer_id, boost::json::value value) noexcept;
-  void OnDatafilesRetry(std::string_view layer_id) noexcept;
-  void OnDatafilesError(std::string_view layer_id) noexcept;
-  void OnDatafileDownloaded(std::string_view layer_id, time_t forecast_time,
-                            SkySightPreparedData prepared) noexcept;
-  void OnDatafileError(std::string_view layer_id, time_t forecast_time,
-                       bool preparation_failed=false) noexcept;
+  void OnAvailability(time_t day, boost::json::value value) noexcept;
+  void OnAvailabilityError(time_t day) noexcept;
+  void OnTileGrant() noexcept;
+  void OnObservationStatus(boost::json::value value) noexcept;
   void OnTileDownloadStateChanged() noexcept;
   void OnThrottle() noexcept;
   void OnThrottleEnded() noexcept;
@@ -145,48 +202,44 @@ public:
 private:
   static constexpr std::size_t MAX_SELECTED_LAYERS = 8;
 
-  struct PreloadTarget {
-    std::string layer_id;
-    time_t forecast_time;
-    bool finished = false;
-  };
-
-  std::vector<PreloadTarget> preload_targets;
-  std::vector<std::string> preload_metadata_layers;
-  unsigned preload_failures = 0;
-  bool preload_progress_active = false;
-  bool preload_progress_initializing = false;
-
-  bool regions_loaded = false;
-  time_t last_regions_request = 0;
-  time_t last_regions_refresh = 0;
   bool layers_loaded = false;
   time_t last_layers_request = 0;
   time_t last_layers_refresh = 0;
   bool shutting_down = false;
-  [[gnu::pure]] AllocatedPath GetRegionsCachePath() const noexcept;
   [[gnu::pure]] AllocatedPath GetLayersCachePath() const noexcept;
-  void LoadCachedRegions() noexcept;
+  [[gnu::pure]] AllocatedPath
+  GetAvailabilityCachePath(time_t day) const noexcept;
   void LoadCachedLayers() noexcept;
-  bool ParseRegions(const boost::json::value &value,
-                    const char *error_context) noexcept;
+  void LoadCachedAvailability() noexcept;
   bool ParseLayers(const boost::json::value &value,
                    const char *error_context) noexcept;
   void StoreMetadataCache(Path path,
                           const boost::json::value &value) const noexcept;
-  bool QueueForecastDatafile(SkySight::Layer &layer, time_t forecast_time,
-                             std::string_view link) noexcept;
-  bool QueueDecodeJob(SkySightPreparedData prepared,
-                      const SkySight::Layer &layer,
-                      time_t forecast_time) noexcept;
-  void StartNextDecodeJob() noexcept;
   static void InitialiseLayers(std::vector<SkySight::Layer> &layers);
-  /** Format a UTC instant for a SkySight URL path segment
-   * (@c YYYY/MM/DD/HHMM). */
-  static std::string FormatUrlTimestamp(time_t timestamp);
-  /** Cache filenames always use UTC. */
-  static std::string FormatFileTimestamp(time_t timestamp);
-  std::string MakeTileUrl(const SkySight::Layer &layer,
-                          time_t timestamp,
-                          const GeoBitmap::TileData &tile) const;
+
+  [[nodiscard]] bool HasSelectedForecastLayer() const noexcept;
+  void PollAvailability() noexcept;
+  void RequestNextAvailability() noexcept;
+
+  /** Give every forecast layer the steps from #availability. */
+  void RebuildFrames();
+
+  /**
+   * Move the layers that follow the clock to the current step.
+   *
+   * @return true if the layer on the map has moved
+   */
+  bool UpdateAutomaticForecastTimes() noexcept;
+
+  void PollObservations() noexcept;
+
+  /**
+   * Take the newest observation where the map is from
+   * #observation_sources.
+   *
+   * @return true if the layer has changed
+   */
+  bool UpdateLiveLayer(SkySight::Layer &layer) const noexcept;
+
+  void UpdatePendingDownloads() noexcept;
 };

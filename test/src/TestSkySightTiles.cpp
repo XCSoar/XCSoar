@@ -46,10 +46,10 @@ TestKind()
   layer.daily = true;
   ok1(GetTileKind(layer) == TileKind::DAILY);
 
-  const Layer satellite{"satellite", "Satellite", "", true, true, true};
+  const Layer satellite{"satellite", "Satellite", "", true};
   ok1(GetTileKind(satellite) == TileKind::SATELLITE);
 
-  const Layer rain{"rain", "Rain", "", true, true, true};
+  const Layer rain{"rain", "Rain", "", true};
   ok1(GetTileKind(rain) == TileKind::RADAR);
 }
 

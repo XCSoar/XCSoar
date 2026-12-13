@@ -214,7 +214,7 @@ ParseLayers(const boost::json::value &body)
     const auto name = String(entry, "name");
     Layer layer{
       std::string{id}, std::string{name.empty() ? id : name}, {},
-      true, false, true,
+      false,
       unsigned(zoom_min), unsigned(zoom_max),
     };
     layer.units = String(entry, "units");
