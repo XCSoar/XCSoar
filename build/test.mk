@@ -467,6 +467,7 @@ TEST_SKYSIGHT_SOURCES = \
 	$(SRC)/Weather/SkySight/ContourRaster.cpp \
 	$(SRC)/Weather/SkySight/FieldImage.cpp \
 	$(SRC)/Weather/SkySight/Parse.cpp \
+	$(SRC)/Weather/SkySight/Tiles.cpp \
 	$(SRC)/Formatter/TimeFormatter.cpp \
 	$(TEST_SRC_DIR)/FakeLogFile.cpp \
 	$(TEST_SRC_DIR)/TestSkySightForecastUtils.cpp \
@@ -475,6 +476,7 @@ TEST_SKYSIGHT_SOURCES = \
 	$(TEST_SRC_DIR)/TestSkySightRequestPolicy.cpp \
 	$(TEST_SRC_DIR)/TestSkySightLiveTileUtils.cpp \
 	$(TEST_SRC_DIR)/TestSkySightParse.cpp \
+	$(TEST_SRC_DIR)/TestSkySightTiles.cpp \
 	$(TEST_SRC_DIR)/TestSkySight.cpp
 TEST_SKYSIGHT_DEPENDS = JSON TIME UTIL GEO MATH FMT
 TEST_SKYSIGHT_LDLIBS = $(LIBTIFF_LDLIBS)
