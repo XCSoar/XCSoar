@@ -11,8 +11,10 @@
 #include "lib/curl/Setup.hxx"
 #include "lib/curl/Slist.hxx"
 #include "co/Task.hxx"
+#include "Version.hpp"
 
 #include <stdexcept>
+#include <string>
 
 namespace PureTrack {
 
@@ -21,9 +23,6 @@ Client::Insert(const Settings &settings, const Sample &sample)
 {
   if (settings.endpoint.empty())
     throw std::invalid_argument("PureTrack endpoint missing");
-
-  if (settings.app_key.empty())
-    throw std::invalid_argument("PureTrack app key missing");
 
   if (settings.device_id.empty())
     throw std::invalid_argument("PureTrack device id missing");
@@ -38,6 +37,7 @@ Client::Insert(const Settings &settings, const Sample &sample)
   CurlSlist headers;
   headers.Append("Accept: application/json");
   headers.Append("Content-Type: application/json");
+  headers.Append((std::string{"User-Agent: "} + XCSoar_ProductToken).c_str());
   easy.SetRequestHeaders(headers.Get());
   easy.SetRequestBody(body_string);
 

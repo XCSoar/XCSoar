@@ -15,6 +15,10 @@ using std::string_view_literals::operator""sv;
 
 namespace PureTrack {
 
+/* Application key issued by PureTrack for XCSoar.
+ * See https://github.com/XCSoar/XCSoar/issues/1626 */
+static constexpr char APP_KEY[] = "xcsoar";
+
 static unsigned
 MapVehicleType(Settings::VehicleType type) noexcept
 {
@@ -94,10 +98,14 @@ BuildPoint(const Sample &sample)
                   sample.timestamp));
   point.emplace("lat", sample.location.latitude.Degrees());
   point.emplace("lng", sample.location.longitude.Degrees());
-  point.emplace("alt", sample.altitude);
-  point.emplace("speed", sample.speed);
-  point.emplace("course", sample.course);
-  point.emplace("vspeed", sample.vertical_speed);
+  if (sample.altitude_available)
+    point.emplace("alt", sample.altitude);
+  if (sample.speed_available)
+    point.emplace("speed", sample.speed);
+  if (sample.course_available)
+    point.emplace("course", sample.course);
+  if (sample.vertical_speed_available)
+    point.emplace("vspeed", sample.vertical_speed);
 
   return point;
 }
@@ -106,7 +114,7 @@ std::string
 BuildInsertRequestBody(const Settings &settings, const Sample &sample)
 {
   boost::json::object request;
-  request.emplace("key", std::string_view{settings.app_key});
+  request.emplace("key", std::string_view{APP_KEY});
   request.emplace("deviceID", std::string_view{settings.device_id});
   request.emplace("type", MapVehicleType(settings.vehicle_type));
 
@@ -149,7 +157,10 @@ ParseInsertResponse(unsigned status, const boost::json::value &body)
   if (auto i = o.find("success"sv); i != o.end() && i->value().is_bool())
     response.success = i->value().as_bool();
 
-  response.http_code = GetUnsigned(o, "http_code"sv);
+  /* The body's http_code is informational; keep the real HTTP status
+     when the body does not carry one. */
+  if (const auto http_code = GetUnsigned(o, "http_code"sv); http_code != 0)
+    response.http_code = http_code;
   response.trackers_received = GetUnsigned(o, "trackers_received"sv);
   /* PureTrack spells this response field "recieved". */
   response.total_points_received = GetUnsigned(o, "total_points_recieved"sv);

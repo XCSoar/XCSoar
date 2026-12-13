@@ -1019,7 +1019,8 @@ generated once; it is not derived from any hardware number.
   your position to `{\em LiveTrack24}'.
 \item[Tracking Interval]  The time interval for which one position is sent to
   the tracking service.  LiveTrack24 takes at most one position every
-  5 seconds; a shorter interval sends every 5 seconds.
+  5 seconds; a shorter interval sends every 5 seconds.  A custom value
+  already stored in the profile is preserved when this page is saved.
 \item[Vehicle Type]  Type of vehicle used.
 \item[Vehicle Name]  Name of the vehicle, shown with your track.  If it
   is empty, XCSoar sends the registration from the plane setup, or
@@ -1058,7 +1059,8 @@ generated once; it is not derived from any hardware number.
   your position to `{\em Loctome}'.
 \item[Tracking Interval]  The time interval for which one position is sent to
   the tracking service.  Loctome takes at most one position every
-  5 seconds; a shorter interval sends every 5 seconds.
+  5 seconds; a shorter interval sends every 5 seconds.  A custom value
+  already stored in the profile is preserved when this page is saved.
 \item[Vehicle Type]  Type of vehicle used.
 \item[Vehicle Name]  Name of the vehicle, shown with your track.  If it
   is empty, XCSoar sends the registration from the plane setup, or
@@ -1088,21 +1090,23 @@ generated once; it is not derived from any hardware number.
 
 `{\em PureTrack}' receives a live position stream at
 \url{https://puretrack.io/api/insert}.
-PureTrack issues the application key. The device ID is how PureTrack
-attaches this stream to a map marker. Keep it short, and keep it
-where the pilot can read it.
+The device ID is how PureTrack attaches this stream to a map marker.
 
 \begin{description}
 \item[Enable]  Switch this {\bf On} to enable the live stream of
   your position to `{\em PureTrack}'.
 \item[Tracking Interval]  The time interval for which one position is sent to
-  the tracking service.
-\item[Vehicle Type]  Type of vehicle used.
+  the tracking service.  A custom value already stored in the profile is
+  preserved when this page is saved.
+\item[Vehicle Type]  Type of vehicle used. All air types from
+  \url{https://puretrack.io/types.json} are available.
 \item[Vehicle Name]  Name shown on PureTrack when no aircraft
   registration is linked to this device.
-\item[Key]  Application key issued by PureTrack.
-\item[Device ID]  Short identifier for this device. The pilot needs
-  this value to link the stream to a PureTrack map marker.
+\item[Registration]  Aircraft registration (e.g. ZK-ABC). Sent to PureTrack
+  to link this device to a registered aircraft.
+\item[Device ID]  Short identifier for this device, generated automatically
+  on first start. The pilot needs this value to link the stream to a
+  PureTrack map marker.
 \end{description}
 
 
@@ -1124,6 +1128,8 @@ service have a look at \url{https://skylines.aero}.
 \item[Tracking Interval]  The time interval for which one position is sent to
   the tracking service. `{\em SkyLines}' implements a very lean protocol, so that even
   a 30 sec.\ interval does not exhaust a plain GPRS connection (ca.\ 12~kbit/sec).
+  A custom value already stored in the profile is preserved when this page is
+  saved.
 \item[Key]  Create a key on the page \url{https://skylines.aero/tracking/info} 
   and enter it here, to identify your positions at the tracking service.
 \end{description}

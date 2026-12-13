@@ -14,6 +14,7 @@
 #include "Widget/RowFormWidget.hpp"
 #include "Interface.hpp"
 #include "UIGlobals.hpp"
+#include "util/Macros.hpp"
 
 #ifdef HAVE_PURETRACK
 
@@ -22,7 +23,7 @@ enum ControlIndex {
   PT_INTERVAL,
   PT_VEHICLE_TYPE,
   PT_LABEL,
-  PT_APP_KEY,
+  PT_REGO,
   PT_DEVICE_ID,
 };
 
@@ -69,6 +70,9 @@ static constexpr StaticEnumChoice vehicle_type_list[] = {
   nullptr,
 };
 
+static_assert(ARRAY_SIZE(vehicle_type_list) - 1 ==
+              unsigned(PureTrack::Settings::VehicleType::COUNT));
+
 class PureTrackConfigPanel final
   : public RowFormWidget, DataFieldListener {
 public:
@@ -90,7 +94,7 @@ PureTrackConfigPanel::SetEnabled(bool enabled)
   SetRowEnabled(PT_INTERVAL, enabled);
   SetRowEnabled(PT_VEHICLE_TYPE, enabled);
   SetRowEnabled(PT_LABEL, enabled);
-  SetRowEnabled(PT_APP_KEY, enabled);
+  SetRowEnabled(PT_REGO, enabled);
   SetRowEnabled(PT_DEVICE_ID, enabled);
 }
 
@@ -120,9 +124,9 @@ PureTrackConfigPanel::Prepare(ContainerWindow &parent,
           (unsigned)settings.puretrack.vehicle_type);
   AddText(_("Vehicle Name"), _("Name shown by PureTrack."),
           settings.puretrack.label);
-  AddPassword(C_("Setting", "Key"),
-              _("PureTrack Insert API application key."),
-              settings.puretrack.app_key);
+  AddText(_("Registration"),
+          _("Aircraft registration, e.g. ZK-ABC. Sent to PureTrack to link this device to a registered aircraft."),
+          settings.puretrack.rego);
   AddText(_("Device ID"), _("Unique device identifier sent to PureTrack."),
           settings.puretrack.device_id);
 
@@ -150,8 +154,8 @@ PureTrackConfigPanel::Save(bool &_changed) noexcept
   changed |= SaveValue(PT_LABEL, ProfileKeys::PureTrackInsertLabel,
                        settings.puretrack.label);
 
-  changed |= SaveValue(PT_APP_KEY, ProfileKeys::PureTrackInsertAppKey,
-                       settings.puretrack.app_key);
+  changed |= SaveValue(PT_REGO, ProfileKeys::PureTrackInsertRego,
+                       settings.puretrack.rego);
 
   changed |= SaveValue(PT_DEVICE_ID, ProfileKeys::PureTrackInsertDeviceID,
                        settings.puretrack.device_id);

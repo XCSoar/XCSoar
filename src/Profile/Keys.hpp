@@ -314,7 +314,6 @@ constexpr std::string_view LoctomeDeviceID = "LoctomeDeviceID";
 constexpr std::string_view PureTrackEnabled = "PureTrackEnabled";
 constexpr std::string_view PureTrackInsertEndpoint = "PureTrackInsertEndpoint";
 constexpr std::string_view PureTrackInsertInterval = "PureTrackInsertInterval";
-constexpr std::string_view PureTrackInsertAppKey = "PureTrackInsertAppKey";
 constexpr std::string_view PureTrackInsertDeviceID = "PureTrackInsertDeviceID";
 constexpr std::string_view PureTrackInsertLabel = "PureTrackInsertLabel";
 constexpr std::string_view PureTrackInsertRego = "PureTrackInsertRego";
