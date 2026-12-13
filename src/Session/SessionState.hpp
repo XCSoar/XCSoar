@@ -198,6 +198,17 @@ Load() noexcept;
 void
 Flush() noexcept;
 
+/**
+ * The file was replaced behind our back (a backup was restored): do
+ * not write it again, so that the next start reads the new one.
+ */
+void
+StopSaving() noexcept;
+
+/** A restore has replaced nothing after all: undo StopSaving(). */
+void
+ResumeSaving() noexcept;
+
 /** ProcessTimer may call this after startup has applied the file. */
 [[nodiscard]] bool
 IsReady() noexcept;

@@ -5,6 +5,8 @@
 #include "StorageLocationPickerDialog.hpp"
 #include "Formatter/FileMetadataFormatter.hpp"
 #include "io/TarBackup.hpp"
+#include "Profile/Profile.hpp"
+#include "Repository/FileType.hpp"
 #include "io/OutputStream.hxx"
 #include "io/Reader.hxx"
 #include "Dialogs/Message.hpp"
@@ -16,6 +18,7 @@
 #include "Look/DialogLook.hpp"
 #include "Widget/PropertyWidgetContainer.hpp"
 #include "Widget/ListWidget.hpp"
+#include "system/FileUtil.hpp"
 #include "util/StaticString.hxx"
 #include "Language/Language.hpp"
 #include "Language/FormatText.hpp"
@@ -130,14 +133,18 @@ struct BackupJob final : public Job {
 struct RestoreJob final : public Job {
   AllocatedPath device_path;
   AllocatedPath tar_name;
-  unsigned &restored_files;
-  unsigned &failed_files;
+
+  /** where the files from the backup were put */
+  std::vector<AllocatedPath> restored_paths;
+
+  /** where the files that could not be restored should have gone */
+  std::vector<AllocatedPath> failed_paths;
+
   bool aborted{false};
   std::string error_message;
 
-  RestoreJob(Path device, Path name, unsigned &r, unsigned &f) noexcept
-    : device_path(device), tar_name(name),
-      restored_files(r), failed_files(f) {}
+  RestoreJob(Path device, Path name) noexcept
+    : device_path(device), tar_name(name) {}
 
   void Run(OperationEnvironment &env) override {
     env.SetText(_("Restoring backup"));
@@ -162,7 +169,7 @@ struct RestoreJob final : public Job {
       auto reader = dev->OpenRead(tar_name);
 
       if (!RestoreBackup(*reader, primary, IsBackupExcludedPath, env,
-                         restored_files, failed_files, error_message))
+                         restored_paths, failed_paths, error_message))
         aborted = true;
     } catch (const std::exception &e) {
       aborted = true;
@@ -170,6 +177,61 @@ struct RestoreJob final : public Job {
     }
   }
 };
+
+/**
+ * A profile from before the split loses against the newer files
+ * named like it.  Offer to delete those.
+ */
+static void
+OfferToDropStoreFilesOverRestoredProfiles(
+  const std::vector<AllocatedPath> &restored,
+  const std::vector<AllocatedPath> &failed) noexcept
+{
+  /* one that could not be restored is the backup's, too: what is
+     there now is all that is left of it */
+  std::vector<AllocatedPath> in_backup;
+  for (const auto *list : {&restored, &failed})
+    for (const auto &path : *list)
+      in_backup.emplace_back(Path(path));
+
+  std::vector<AllocatedPath> over;
+  const char *profile_suffix = GetFileTypeSuffix(FileType::PROFILE);
+  for (const auto &path : restored)
+    if (path.EndsWithIgnoreCase(profile_suffix))
+      for (auto &i : Profile::FindStoreFilesOverRestoredProfile(path,
+                                                                in_backup))
+        over.push_back(std::move(i));
+
+  if (over.empty())
+    return;
+
+  std::string message =
+    _("The backup holds complete profiles from an older version, and "
+      "these newer files would override them. Delete these files, and "
+      "the settings they hold now, so that the backup's settings apply?");
+  message += "\n";
+  for (const auto &path : over) {
+    message += "\n";
+    message += path.GetBase().c_str();
+  }
+
+  if (ShowMessageBox(message.c_str(), C_("Button", "Restore"),
+                     MB_YESNO | MB_ICONWARNING) != IDYES)
+    return;
+
+  std::string undeleted;
+  for (const auto &path : over) {
+    if (!File::Delete(path)) {
+      undeleted += "\n";
+      undeleted += path.c_str();
+    }
+  }
+
+  if (!undeleted.empty())
+    ShowMessageBox((std::string(_("Could not delete file:")) +
+                    "\n" + undeleted).c_str(),
+                   C_("Button", "Restore"), MB_OK | MB_ICONERROR);
+}
 
 static void
 RunRestoreJob(Path device_root, Path tar_name)
@@ -186,19 +248,46 @@ RunRestoreJob(Path device_root, Path tar_name)
   if (rr != IDYES)
     return;
 
-  unsigned restored = 0, failed = 0;
-  RestoreJob job(device_root, tar_name, restored, failed);
-  if (!JobDialog(UIGlobals::GetMainWindow(), UIGlobals::GetDialogLook(),
-                 _("Restoring backup"), job, true))
-    return;
+  /* from the start: timers keep running while the job replaces the
+     files, and a cancelled or failed restore has put some back, too;
+     nothing in memory may be written over them */
+  Profile::StopSaving();
 
-  if (job.aborted) {
-    const std::string fullmsg = std::string(_("Restore failed.")) +
+  RestoreJob job(device_root, tar_name);
+  const bool finished =
+    JobDialog(UIGlobals::GetMainWindow(), UIGlobals::GetDialogLook(),
+              _("Restoring backup"), job, true);
+
+  /* a restore before this one waits for the restart, too */
+  static bool restart_needed = false;
+  const bool any_restored = !job.restored_paths.empty();
+  restart_needed |= any_restored;
+  if (!any_restored) {
+    if (!restart_needed)
+      Profile::ResumeSaving();
+    if (!finished)
+      return;
+  }
+
+  /* only a restore that has read the whole archive tells which files
+     the backup did not have */
+  if (finished && !job.aborted)
+    OfferToDropStoreFilesOverRestoredProfiles(job.restored_paths,
+                                              job.failed_paths);
+
+  if (job.aborted || !finished) {
+    std::string fullmsg = std::string(_("Restore failed.")) +
       "\n\n" + job.error_message;
+    if (any_restored) {
+      fullmsg += "\n\n";
+      fullmsg += _("Restart XCSoar to apply restored settings.");
+    }
+
     ShowMessageBox(fullmsg.c_str(), C_("Button", "Restore"), MB_OK | MB_ICONERROR);
-  } else if (failed > 0) {
+  } else if (!job.failed_paths.empty()) {
     StaticString<256> msg;
-    msg.Format(_("Restore finished with %u failed files. Restart XCSoar to apply restored settings."), failed);
+    msg.Format(_("Restore finished with %u failed files. Restart XCSoar to apply restored settings."),
+               unsigned(job.failed_paths.size()));
     ShowMessageBox(msg, C_("Button", "Restore"), MB_OK | MB_ICONINFORMATION);
   } else {
     ShowMessageBox(_("Restore complete. Restart XCSoar to apply restored settings."),

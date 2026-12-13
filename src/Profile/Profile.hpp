@@ -10,6 +10,7 @@
 // IWYU pragma: end_exports
 
 #include <optional>
+#include <span>
 #include <string_view>
 #include <vector>
 
@@ -104,6 +105,31 @@ ResolveFileName(Path name, FileType type) noexcept;
 [[gnu::pure]]
 std::optional<AllocatedPath>
 GetLegacyPlanePath(Path profile) noexcept;
+
+/**
+ * A backup has put this profile back.  If it is from before the
+ * split, it holds settings that the files named like it override.
+ * Returns those files; once they are deleted, the next Load() splits
+ * the profile again.
+ *
+ * @param restored all files the backup brought; one of these belongs
+ * to the profile and is not returned
+ */
+[[nodiscard]]
+std::vector<AllocatedPath>
+FindStoreFilesOverRestoredProfile(
+  Path profile, std::span<const AllocatedPath> restored) noexcept;
+
+/**
+ * A backup has replaced the files: do not write any of them again,
+ * so that the next start reads what was restored.
+ */
+void
+StopSaving() noexcept;
+
+/** A restore has replaced nothing after all: undo StopSaving(). */
+void
+ResumeSaving() noexcept;
 
 /**
  * A file has moved.  If it is a companion file in use or chosen for

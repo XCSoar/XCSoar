@@ -314,6 +314,13 @@ before a profile is chosen.
   files used last should come along.  A backup holds only the data
   directory: copy a file given with \verb|-profile=...| or another
   command line option from elsewhere separately.
+\item \textbf{Restoring a backup.}  The backup manager saves and
+  restores all of these files.  A backup made by an older version
+  holds complete profiles; the pilot, region and device file with the
+  name of a restored profile take precedence over it, so XCSoar offers
+  to delete them after the restore.  After any restore, XCSoar does
+  not save settings until it is restarted, so that nothing overwrites
+  what was restored.
 \item \textbf{Starting afresh.}  Deleting a profile used to reset
   everything.  It now resets the screens and the glide computer only.
   For a clean start, also create a new pilot, region and device file

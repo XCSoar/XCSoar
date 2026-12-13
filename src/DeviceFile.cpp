@@ -55,10 +55,24 @@ Load() noexcept
   state.SetModified(loaded_from_legacy);
 }
 
+static bool saving_stopped = false;
+
+void
+StopSaving() noexcept
+{
+  saving_stopped = true;
+}
+
+void
+ResumeSaving() noexcept
+{
+  saving_stopped = false;
+}
+
 void
 Save() noexcept
 {
-  if (device_path == nullptr || !state.IsModified())
+  if (saving_stopped || device_path == nullptr || !state.IsModified())
     return;
 
   if (read_failed) {

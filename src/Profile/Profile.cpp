@@ -8,6 +8,8 @@
 #include "File.hpp"
 #include "KeyStore.hpp"
 #include "LocalPath.hpp"
+#include "Compatibility/path.h"
+#include "util/CharUtil.hxx"
 #include "LogFile.hpp"
 #include "Repository/FileType.hpp"
 #include "Map.hpp"
@@ -440,6 +442,70 @@ Profile::GetChosenStoreFile(FileType type) noexcept
   return chosen != nullptr ? Path(*chosen) : nullptr;
 }
 
+/**
+ * The same file?  A path that comes from an archive has '/' where
+ * one built here has '\\' on Windows, and a file system that
+ * ignores case may have kept another spelling; a file that only
+ * looks the same is left alone, which loses nothing.
+ */
+[[gnu::pure]]
+static bool
+IsSameFile(Path a, Path b) noexcept
+{
+  const char *p = a.c_str(), *q = b.c_str();
+  for (;; ++p, ++q) {
+    if (IsDirSeparator(*p)
+        ? !IsDirSeparator(*q)
+        : ToLowerASCII(*p) != ToLowerASCII(*q))
+      return false;
+
+    if (*p == '\0')
+      return true;
+  }
+}
+
+std::vector<AllocatedPath>
+Profile::FindStoreFilesOverRestoredProfile(
+  Path profile, std::span<const AllocatedPath> restored) noexcept
+{
+  std::vector<AllocatedPath> result;
+
+  ProfileMap image;
+  if (!PeekFile(image, profile))
+    return result;
+
+  for (const auto &i : companions) {
+    if (!HasKeysOf(image, i.store))
+      continue;
+
+    auto path = GetStorePathLike(profile, i.type);
+    if (File::Exists(path) &&
+        std::none_of(restored.begin(), restored.end(),
+                     [&path](const auto &r){ return IsSameFile(r, path); }))
+      result.push_back(std::move(path));
+  }
+
+  return result;
+}
+
+static bool saving_stopped = false;
+
+void
+Profile::StopSaving() noexcept
+{
+  saving_stopped = true;
+  DeviceFile::StopSaving();
+  Session::StopSaving();
+}
+
+void
+Profile::ResumeSaving() noexcept
+{
+  saving_stopped = false;
+  DeviceFile::ResumeSaving();
+  Session::ResumeSaving();
+}
+
 bool
 Profile::StoreFileMoved(Path old_path, Path new_path) noexcept
 {
@@ -626,6 +692,11 @@ Profile::Save() noexcept
 
   if (!IsModified())
     return;
+
+  if (saving_stopped) {
+    LogString("Skipping profile save: a backup was restored");
+    return;
+  }
 
   LogString("Saving profiles");
   assert(startProfileFile != nullptr);

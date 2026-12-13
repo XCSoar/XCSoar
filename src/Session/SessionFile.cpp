@@ -60,6 +60,7 @@ static SessionState session_state;
 static SessionState other_glider_flight;
 static ProfileMap session_settings;
 static bool session_ready = false;
+static bool saving_stopped = false;
 
 static constexpr std::string_view native_keys[] = {
   "Version", "Flying", "BallastLitres", "CrewMass", "Bugs", "QNH", "MaxTemp",
@@ -429,6 +430,9 @@ Load() noexcept
 void
 Flush() noexcept
 {
+  if (saving_stopped)
+    return;
+
   if (!session_state.modified && !session_settings.IsModified())
     return;
 
@@ -447,6 +451,18 @@ Flush() noexcept
   } catch (...) {
     LogError(std::current_exception(), "Failed to save session");
   }
+}
+
+void
+StopSaving() noexcept
+{
+  saving_stopped = true;
+}
+
+void
+ResumeSaving() noexcept
+{
+  saving_stopped = false;
 }
 
 bool

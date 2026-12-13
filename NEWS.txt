@@ -29,6 +29,10 @@ Version 7.48 - not yet released
   - to back up or move your settings, make a backup in Data
     Management, or copy the profiles, pilots, regions, devices and
     planes folders, not just the profile
+  - restoring a backup from an older version brings back all of its
+    settings: XCSoar offers to delete the pilot, region and device
+    files with the name of a restored profile. Settings changed after
+    a restore are not saved until XCSoar is restarted
   - deleting a profile no longer resets devices, units or files; for
     a clean start also create a new pilot, region and device file and
     choose them at startup

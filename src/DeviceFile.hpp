@@ -70,6 +70,17 @@ void
 Save() noexcept;
 
 /**
+ * The file was replaced behind our back (a backup was restored): do
+ * not write it again, so that the next start reads the new one.
+ */
+void
+StopSaving() noexcept;
+
+/** A restore has replaced nothing after all: undo StopSaving(). */
+void
+ResumeSaving() noexcept;
+
+/**
  * The in-memory copy of the device file, for the profile to read its
  * settings from and to write them back to.
  */
