@@ -51,6 +51,11 @@ Version 7.48 - not yet released
     Management, or copy the profiles, pilots, regions, devices and
     planes folders, not just the profile, and xcsoar-session.txt for
     the zoom, auto MacCready and the files used last
+  - restoring a backup from an older version brings back all of its
+    settings once you accept XCSoar's offer to delete the pilot,
+    region and device files with the name of a restored profile.
+    Settings changed after a restore are not saved until XCSoar is
+    restarted
   - deleting a profile no longer resets devices, units or files; for
     a clean start also create a new pilot, region and device file and
     choose them at startup

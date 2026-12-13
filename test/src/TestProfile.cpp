@@ -711,6 +711,48 @@ TestStoreFiles()
 }
 
 /**
+ * A backup from before the split puts a complete profile back: the
+ * files named like it would override what it holds.
+ */
+static void
+TestRestoredProfile()
+{
+  const auto profile_path = DataFile("profiles/old.prf");
+  const auto pilot_path = DataFile("pilots/old.xpl");
+  const auto region_path = DataFile("regions/old.xcr");
+  const auto device_path = DataFile("devices/old.xcd");
+
+  ProfileMap image;
+  image.Set("PilotName", "newer");
+  for (const Path path : {Path(pilot_path), Path(region_path),
+                          Path(device_path)}) {
+    Profile::SaveFile(image, path);
+  }
+
+  {
+    ProfileMap old;
+    old.Set("InfoBoxGeometry", "3");
+    old.Set("PilotName", "John");
+    old.Set("PortPath", "/dev/ttyS1");
+    Profile::SaveFile(old, profile_path);
+  }
+
+  /* the device file came with the backup; the profile has nothing
+     for a region file */
+  const AllocatedPath restored[] = {Path(device_path)};
+  const auto over =
+    Profile::FindStoreFilesOverRestoredProfile(profile_path, restored);
+  ok1(over.size() == 1);
+  ok1(!over.empty() && over.front() == pilot_path);
+  File::Delete(pilot_path);
+  ok1(Profile::NeedsStoreFile(profile_path, FileType::PILOT));
+
+  File::Delete(profile_path);
+  File::Delete(region_path);
+  File::Delete(device_path);
+}
+
+/**
  * A profile from before the split is opened with another pilot's
  * file: its own pilot settings go to the file named like it, not
  * into the chosen one.
@@ -1135,6 +1177,34 @@ TestOnlyDeviceFile()
   File::Delete(legacy_path);
 }
 
+/**
+ * After a restore, nothing in memory is written over the files.
+ * Must be the last test: there is no way back.
+ */
+static void
+TestStopSaving()
+{
+  const auto profile_path = DataFile("profiles/kept.prf");
+
+  Profile::Clear();
+  Profile::SetFiles(profile_path);
+  Session::Load();
+  Profile::Load();
+  Profile::Set("InfoBoxGeometry", "3");
+  Profile::Save();
+  ok1(FileContains(profile_path, "InfoBoxGeometry=\"3\""));
+
+  Profile::StopSaving();
+  Profile::Set("PilotName", "not written");
+  Profile::Set("InfoBoxGeometry", "5");
+  Profile::Save();
+  ok1(FileContains(profile_path, "InfoBoxGeometry=\"3\""));
+  ok1(!FileContains(DataFile("pilots/kept.xpl"), "not written"));
+  ok1(Profile::IsModified());
+
+  Profile::Clear();
+}
+
 static void
 TestStorePathLike()
 {
@@ -1444,7 +1514,7 @@ try {
              + 5 + 5 + 4
              + 15
              + 4
-             + 31 + 27 + 11 + 6 + 46 + 8 + 7 + 3 + 1 + 4 + 3 + 6 + 2 + 4 + 11
+             + 31 + 27 + 11 + 6 + 46 + 8 + 3 + 7 + 3 + 1 + 4 + 3 + 4 + 6 + 2 + 4 + 11
 #ifdef HAVE_HTTP
              + 8
 #endif
@@ -1480,6 +1550,7 @@ try {
   TestFailedLoadThenSave();
   TestStoreFiles();
   TestStorePathLike();
+  TestRestoredProfile();
   TestLegacyKeysWithOtherFile();
   TestLegacyKeysNotWritable();
   TestSameFileTwice("profiles/both.prf");
@@ -1495,6 +1566,7 @@ try {
 #ifdef HAVE_TRACKING
   TestTrackingProfile();
 #endif
+  TestStopSaving();
 
   return exit_status();
 } catch (...) {
