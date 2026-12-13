@@ -21,6 +21,7 @@
 #include <string_view>
 #include <vector>
 
+namespace SkySight { struct AccountStatus; }
 class CurlGlobal;
 struct PageLayout;
 class Path;
@@ -147,6 +148,18 @@ public:
    * to connect again.
    */
   bool NeedsReconnect() const noexcept;
+
+  /**
+   * What the server last said about the subscription; its state is
+   * UNKNOWN until it was asked.
+   */
+  const SkySight::AccountStatus &GetAccountStatus() const noexcept;
+
+  /**
+   * Ask the server about the subscription.  GetAccountStatus() has
+   * the answer a little later.
+   */
+  void RequestAccountStatus() noexcept;
   bool IsAutoUpdateEnabled() const noexcept;
   void OnAutoUpdateChanged() noexcept;
 
