@@ -8,7 +8,7 @@
 int
 main()
 {
-  plan_tests(15 + 9);
+  plan_tests(15 + 9 + 9 + 2);
 
   PinchZoom pinch{100, 200};
   ok1(!pinch.Update(120, 200));
@@ -23,6 +23,24 @@ main()
   ok1(pinch.Update(190, 160));
   ok1(!pinch.RecordChange(160, 160 + 1e-12));
   ok1(!pinch.changed);
+
+  MapSettings settings{};
+  settings.circling_zoom = CirclingZoomMode::OFF;
+  ok1(!settings.HasSeparateCirclingScale());
+  ok1(!ShouldSwitchZoom(settings.circling_zoom, true, false));
+  ok1(!ShouldSwitchZoom(settings.circling_zoom, false, false));
+  settings.circling_zoom = CirclingZoomMode::MANUAL;
+  ok1(settings.HasSeparateCirclingScale());
+  ok1(ShouldSwitchZoom(settings.circling_zoom, true, false));
+  ok1(ShouldSwitchZoom(settings.circling_zoom, false, false));
+  ok1(!ShouldSwitchZoom(settings.circling_zoom, true, true));
+  settings.ToggleCirclingZoom();
+  ok1(settings.circling_zoom == CirclingZoomMode::OFF);
+  settings.ToggleCirclingZoom();
+  ok1(settings.circling_zoom == CirclingZoomMode::MANUAL);
+  settings.circling_zoom = CirclingZoomMode::AUTOMATIC;
+  ok1(settings.HasSeparateCirclingScale());
+  ok1(ShouldSwitchZoom(settings.circling_zoom, true, true));
 
   ok1(PhaseMapScale(0, false) == 0);
   ok1(PhaseMapScale(-1, true) == 0);

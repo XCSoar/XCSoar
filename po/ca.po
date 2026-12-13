@@ -13078,3 +13078,6 @@ msgid "Multi-triangle"
 msgstr ""
 msgid "Multi-quadrilateral"
 msgstr ""
+
+msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
+msgstr "Apagat manté el zoom actual. Manual recorda nivells de zoom diferents per al gir i el creuer. Automàtic segueix el gir durant l’ascens."

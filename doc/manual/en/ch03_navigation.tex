@@ -83,8 +83,15 @@ Compaq Aero Users. If you enable the Compaq Aero Game Keys (On the
 Q-menu) the centre two front buttons become the up/down keys.
 
 \subsection*{Circling Zoom}
-When \emph{Circling zoom} is on, the map scale follows the phase of
-flight. Entering a climb shows about four diameters of the turn being
+Choose a \emph{Circling zoom} mode in the
+\config{circlingzoom} configuration settings.
+\begin{description}
+\item[Off] Keep the current scale when entering or leaving a climb,
+unless waypoint Auto Zoom is on.
+\item[Manual] Restore the last scale used for circling when entering a
+climb and the last cruise scale when leaving it. Final glide shares
+the cruise scale.
+\item[Automatic] Entering a climb shows about four diameters of the turn being
 flown, plus the distance the wind carries that circle during half a
 turn. The bank is whatever the turn is, not a fixed 30~degrees. Until
 a turn rate is known, the circle is minimum speed at 30~degrees.
@@ -93,18 +100,17 @@ diameters plus the wind drift — grows or shrinks by the configured
 factor (\emph{Circling zoom change}, 1.75 by default; a wind change
 alone can move the map). Leaving the climb into cruise or final glide
 restores the saved cruise zoom (both phases share it). Zooming
-in or out by hand holds until the climb ends, and it may go closer
-than that distance, down to about 100\,m on the short side of the map. With no polar, the last scale used in that
-phase is kept. If \emph{Circling zoom} is off, there is only a single
-zoom level.
-This is the `\emph{Circling zoom}' option in the \config{circlingzoom}
-configuration settings. `\emph{Circling zoom change}' is an expert row
-on the same Map Display panel (enable Expert mode in the config to see
-it).
+in or out by hand holds until the climb ends. With no polar, the last
+circling scale is restored when entering a climb.
+\end{description}
+In Automatic mode, \emph{Circling zoom change} is an expert setting on
+the same Map Display panel. With \emph{Distinct page zoom} enabled,
+each map page remembers its own scale or scales when you switch pages.
 If you are pinching the map when the phase changes, the zoom you chose
 stays with the previous phase. Move your fingers apart or together by
 more than ten percent to start adjusting the new phase's zoom.
-This is independent of the following Auto Zoom settings.
+For manual control in cruise, turn off the waypoint Auto Zoom described
+below.
 
 \subsection*{Auto Zoom}
 Auto Zoom automatically zooms in when approaching a waypoint to keep

@@ -13066,3 +13066,6 @@ msgid "Multi-triangle"
 msgstr ""
 msgid "Multi-quadrilateral"
 msgstr ""
+
+msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
+msgstr "В выключенном режиме сохраняется текущий масштаб. В ручном режиме масштаб запоминается отдельно для спирали и перехода. В автоматическом режиме масштаб при наборе высоты подстраивается под вираж."
