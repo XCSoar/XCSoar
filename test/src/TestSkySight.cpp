@@ -12,7 +12,8 @@ main()
              + N_SKYSIGHT_REGION_TIME
              + N_SKYSIGHT_REQUEST_POLICY
              + N_SKYSIGHT_LIVE_TILE_UTILS
-             + N_SKYSIGHT_PARSE);
+             + N_SKYSIGHT_PARSE
+             + N_SKYSIGHT_TILES);
 
   TestSkySightForecastUtils();
   TestSkySightContourRaster();
@@ -20,6 +21,7 @@ main()
   TestSkySightRequestPolicy();
   TestSkySightLiveTileUtils();
   TestSkySightParse();
+  TestSkySightTiles();
 
   return exit_status();
 }
