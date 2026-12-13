@@ -1327,12 +1327,20 @@ DeactivatePageOverlay() noexcept
     return;
 
   LogDebug("WeGlide: hide");
-  active = false;
   requested_time = 0;
   if (auto *glue = GetWeGlideDownloadGlue(); glue != nullptr)
     glue->Cancel();
-  ClearTiles();
-  ClearLegend();
+
+  /* every page without this overlay comes here, the full-screen map
+     of pan mode included.  The slots of the map then hold the tiles
+     of the weather provider that is on the page, if any, and only
+     ours may be taken away. */
+  if (active) {
+    ClearTiles();
+    ClearLegend();
+  }
+
+  active = false;
 }
 
 void
