@@ -584,11 +584,46 @@ SkySightAPI::CancelTileDownloads() noexcept
   request->CancelTileDownloads();
 }
 
+unsigned
+SkySightAPI::SetNeighbourTiles(
+  const std::vector<SkySight::ForecastTile> &tiles) noexcept
+{
+  unsigned added = 0;
+
+  try {
+    std::set<std::string, std::less<>> keys;
+    for (const auto &i : tiles) {
+      auto path = GetTilePath(*i.layer, i.level, i.frame.time,
+                              i.frame.updated, i.tile);
+      keys.emplace(path.c_str());
+      if (File::Exists(path))
+        continue;
+
+      if (request->DownloadTile({
+            std::move(path),
+            SkySight::GetTileKind(*i.layer),
+            std::string{i.layer->GetTileLayerId(i.level)},
+            i.frame.time,
+            i.tile,
+          }, SkySightRequest::TilePurpose::NEIGHBOUR) ==
+          SkySightRequest::TileResult::QUEUED)
+        ++added;
+    }
+
+    request->ReconcileNeighbourTiles(keys);
+  } catch (...) {
+    LogError(std::current_exception(), "SkySight tile queueing failed");
+  }
+
+  return added;
+}
+
 SkySightCache::Usage
 SkySightAPI::ClearDownloadedData() noexcept
 {
   CancelPreload();
   request->CancelTileDownloads();
+  request->ReconcileNeighbourTiles({});
   UpdatePendingDownloads();
   superseded_tiles = {};
   return SkySightCache::ClearDownloadedData(cache_path);
@@ -608,7 +643,7 @@ SkySightAPI::GetPreloadLayers(std::string_view layer_id) const
   return result;
 }
 
-std::vector<SkySightAPI::PreloadTile>
+std::vector<SkySight::ForecastTile>
 SkySightAPI::PlanPreload(
   const std::set<std::string, std::less<>> &layer_ids,
   GeoPoint location, unsigned &cached, unsigned &left_out,
@@ -617,7 +652,7 @@ SkySightAPI::PlanPreload(
   cached = 0;
   left_out = 0;
   side_km = SkySight::PRELOAD_SIDE_KM;
-  std::vector<PreloadTile> plan;
+  std::vector<SkySight::ForecastTile> plan;
 
   if (!location.IsValid())
     return plan;

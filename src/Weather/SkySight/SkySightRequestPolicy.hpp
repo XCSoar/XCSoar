@@ -168,6 +168,35 @@ public:
   }
 };
 
+/**
+ * Holds back downloads nobody is waiting for while the network or
+ * the server is in trouble.  Each failure in a row doubles the
+ * pause, from ten seconds to about ten minutes.
+ */
+class BackgroundDownloadPacer {
+  static constexpr time_t BASE_PAUSE_SECONDS = 10;
+  static constexpr unsigned MAX_DOUBLINGS = 6;
+
+  time_t resume_at = 0;
+  unsigned failures = 0;
+
+public:
+  [[nodiscard]] bool CanStart(time_t now) const noexcept {
+    return now >= resume_at;
+  }
+
+  void OnTrouble(time_t now) noexcept {
+    resume_at = now +
+      (BASE_PAUSE_SECONDS << std::min(failures, MAX_DOUBLINGS));
+    ++failures;
+  }
+
+  void Reset() noexcept {
+    resume_at = 0;
+    failures = 0;
+  }
+};
+
 struct RequestFailureDecision {
   RequestFailureAction action;
   time_t ready_at;

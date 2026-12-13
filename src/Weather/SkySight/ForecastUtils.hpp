@@ -122,6 +122,34 @@ GetSelectableForecastTimes(const Layer &layer)
   return times;
 }
 
+/**
+ * The steps right before and right after @p time, the earlier one
+ * first: where one press of an arrow takes the pilot from there.  At
+ * either end of the forecast there is only one.
+ */
+[[nodiscard]] inline std::vector<ForecastFrame>
+GetAdjacentForecastFrames(const Layer &layer, time_t time)
+{
+  time_t before = 0, after = 0;
+  for (const auto &frame : layer.frames) {
+    if (frame.time <= 0)
+      continue;
+
+    if (frame.time < time)
+      before = std::max(before, frame.time);
+    else if (frame.time > time && (after == 0 || frame.time < after))
+      after = frame.time;
+  }
+
+  std::vector<ForecastFrame> result;
+  for (const time_t i : {before, after})
+    if (const auto *frame = layer.FindFrame(i);
+        i > 0 && frame != nullptr)
+      result.push_back(*frame);
+
+  return result;
+}
+
 /** How far ahead of the clock a preload reaches. */
 inline constexpr time_t PRELOAD_SECONDS = 8 * 60 * 60;
 

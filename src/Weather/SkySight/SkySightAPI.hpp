@@ -208,6 +208,18 @@ public:
   void CancelTileDownloads() noexcept;
 
   /**
+   * Say which tiles the pilot is likely to look at next, such as
+   * the forecast steps before and after the one on the map.  Those
+   * that are not in the cache are downloaded after the tiles for
+   * the map.  The ones asked for with an earlier call that are not
+   * among @p tiles are forgotten.
+   *
+   * @return the number of downloads this call has added
+   */
+  unsigned
+  SetNeighbourTiles(const std::vector<SkySight::ForecastTile> &tiles) noexcept;
+
+  /**
    * Download the forecasts of the next eight hours around the map
    * centre, for a flight without a network.  The progress is
    * reported to SkySightClient::OnPreloadProgress().
@@ -294,16 +306,6 @@ private:
   /** The current round of requests for forecast steps is over. */
   void OnAvailabilityFinished(bool success) noexcept;
 
-  struct PreloadTile {
-    const SkySight::Layer *layer;
-
-    /** See GetTilePath(). */
-    unsigned level;
-
-    SkySight::ForecastFrame frame;
-    GeoBitmap::TileData tile;
-  };
-
   /**
    * List the tiles to preload that are not in the cache, the
    * earliest forecast steps first.
@@ -316,7 +318,7 @@ private:
    * @param side_km the side of the square around @p location that
    * is preloaded, see SkySight::ChoosePreloadSide()
    */
-  [[nodiscard]] std::vector<PreloadTile>
+  [[nodiscard]] std::vector<SkySight::ForecastTile>
   PlanPreload(const std::set<std::string, std::less<>> &layer_ids,
               GeoPoint location, unsigned &cached,
               unsigned &left_out, unsigned &side_km) const;
