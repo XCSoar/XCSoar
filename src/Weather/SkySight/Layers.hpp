@@ -6,6 +6,7 @@
 #include "ui/canvas/custom/GeoBitmap.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <ctime>
 #include <map>
@@ -72,10 +73,100 @@ struct ForecastDatafile {
     :time(_time), link(std::move(_link)) {}
 };
 
+/**
+ * One published step of a forecast, or one day of a daily forecast
+ * (SkySight API v2).
+ */
+struct ForecastFrame {
+  /** The valid time; 00:00 UTC of its date for a daily forecast. */
+  time_t time = 0;
+
+  /** When this step was published; 0 if unknown. */
+  time_t updated = 0;
+};
+
+/**
+ * One altitude of a forecast that the server publishes altitude by
+ * altitude, as a layer for each.
+ */
+struct LayerLevel {
+  /** Altitude MSL [m]. */
+  unsigned altitude = 0;
+
+  /** The server's layer for this altitude. */
+  std::string id;
+
+  /** See Layer::revision. */
+  unsigned revision = 0;
+};
+
+/**
+ * Pick the level for an aircraft at @p altitude [m MSL]: the closest
+ * one.  Around the middle between two levels the choice stays with
+ * @p current, or it would flip back and forth while the aircraft
+ * bobs up and down there.
+ *
+ * @return an index into @p levels; 0 if that is empty
+ */
+[[nodiscard]] inline unsigned
+ChooseLevel(const std::vector<LayerLevel> &levels, double altitude,
+            unsigned current) noexcept
+{
+  /* how far [m] beyond the middle the aircraft has to be */
+  static constexpr double HYSTERESIS = 100;
+
+  const auto distance = [&levels, altitude](unsigned i) noexcept {
+    return std::abs(double(levels[i].altitude) - altitude);
+  };
+
+  unsigned closest = 0;
+  for (unsigned i = 1; i < levels.size(); ++i)
+    if (distance(i) < distance(closest))
+      closest = i;
+
+  if (current >= levels.size() || current == closest)
+    return closest;
+
+  /* ... but no more than a quarter of the way from one level to the
+     other, or levels close to each other would never be left */
+  const double gap = std::abs(double(levels[current].altitude) -
+                              double(levels[closest].altitude));
+  const double hysteresis = std::min(HYSTERESIS, gap / 4);
+
+  return distance(current) - distance(closest) <= 2 * hysteresis
+    ? current
+    : closest;
+}
+
 struct Layer {
   std::string id;
   std::string name;
   std::string description;
+
+  /** The unit of the values, as text from the catalogue (API v2). */
+  std::string units;
+
+  /**
+   * Changes when the rendering of the layer changes, which makes
+   * cached tiles stale (API v2).
+   */
+  unsigned revision = 0;
+
+  /** One forecast for each day instead of one for each step? */
+  bool daily = false;
+
+  /**
+   * The altitudes this forecast has, lowest first; empty for a
+   * forecast without altitudes.  The map shows one of them at a time.
+   */
+  std::vector<LayerLevel> levels;
+
+  /** The index of the level on the map. */
+  unsigned level = 0;
+
+  /** Does #level follow the altitude of the aircraft? */
+  bool level_auto = true;
+
   std::string projection;
   std::string data_type;
   std::map<float, LegendColor> legend;
@@ -136,6 +227,35 @@ struct Layer {
     live_metadata_support = other.live_metadata_support;
     forecast_time = other.forecast_time;
     forecast_time_mode = other.forecast_time_mode;
+
+    level_auto = other.level_auto;
+    if (other.level < other.levels.size())
+      for (unsigned i = 0; i < levels.size(); ++i)
+        if (levels[i].altitude == other.levels[other.level].altitude)
+          level = i;
+  }
+
+  [[nodiscard]] bool HasLevels() const noexcept {
+    return !levels.empty();
+  }
+
+  /**
+   * What the server calls this layer: the name its tiles are asked
+   * for and cached under.  For a layer with levels this is the name
+   * of level @p i.
+   */
+  [[nodiscard]] std::string_view GetTileLayerId(unsigned i) const noexcept {
+    return i < levels.size() ? std::string_view{levels[i].id} : id;
+  }
+
+  /** The tile layer of the level on the map. */
+  [[nodiscard]] std::string_view GetTileLayerId() const noexcept {
+    return GetTileLayerId(level);
+  }
+
+  /** The #revision of GetTileLayerId(i). */
+  [[nodiscard]] unsigned GetTileRevision(unsigned i) const noexcept {
+    return i < levels.size() ? levels[i].revision : revision;
   }
 
   [[nodiscard]] bool SupportsLiveTiles() const noexcept {

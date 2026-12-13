@@ -11,13 +11,15 @@ main()
              + N_SKYSIGHT_CONTOUR_RASTER
              + N_SKYSIGHT_REGION_TIME
              + N_SKYSIGHT_REQUEST_POLICY
-             + N_SKYSIGHT_LIVE_TILE_UTILS);
+             + N_SKYSIGHT_LIVE_TILE_UTILS
+             + N_SKYSIGHT_PARSE);
 
   TestSkySightForecastUtils();
   TestSkySightContourRaster();
   TestSkySightRegionTime();
   TestSkySightRequestPolicy();
   TestSkySightLiveTileUtils();
+  TestSkySightParse();
 
   return exit_status();
 }

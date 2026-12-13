@@ -466,14 +466,17 @@ TEST_SKYSIGHT_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \
 	$(SRC)/Weather/SkySight/ContourRaster.cpp \
 	$(SRC)/Weather/SkySight/FieldImage.cpp \
+	$(SRC)/Weather/SkySight/Parse.cpp \
+	$(SRC)/Formatter/TimeFormatter.cpp \
 	$(TEST_SRC_DIR)/FakeLogFile.cpp \
 	$(TEST_SRC_DIR)/TestSkySightForecastUtils.cpp \
 	$(TEST_SRC_DIR)/TestSkySightContourRaster.cpp \
 	$(TEST_SRC_DIR)/TestSkySightRegionTime.cpp \
 	$(TEST_SRC_DIR)/TestSkySightRequestPolicy.cpp \
 	$(TEST_SRC_DIR)/TestSkySightLiveTileUtils.cpp \
+	$(TEST_SRC_DIR)/TestSkySightParse.cpp \
 	$(TEST_SRC_DIR)/TestSkySight.cpp
-TEST_SKYSIGHT_DEPENDS = TIME UTIL GEO MATH FMT
+TEST_SKYSIGHT_DEPENDS = JSON TIME UTIL GEO MATH FMT
 TEST_SKYSIGHT_LDLIBS = $(LIBTIFF_LDLIBS)
 $(eval $(call link-program,TestSkySight,TEST_SKYSIGHT))
 
