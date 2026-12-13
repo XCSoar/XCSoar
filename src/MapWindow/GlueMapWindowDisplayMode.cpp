@@ -143,7 +143,7 @@ GlueMapWindow::SavePhaseScale(bool circling) noexcept
 {
   MapSettings &settings = CommonInterface::SetMapSettings();
 
-  if (circling && settings.circle_zoom_enabled)
+  if (circling && settings.HasSeparateCirclingScale())
     settings.circling_scale = visible_projection.GetScale();
   else
     settings.cruise_scale = visible_projection.GetScale();
@@ -365,7 +365,7 @@ GlueMapWindow::RestoreMapScale() noexcept
   const bool circling =
     CommonInterface::GetUIState().display_mode == DisplayMode::CIRCLING;
 
-  double scale = settings.circle_zoom_enabled && circling
+  double scale = settings.HasSeparateCirclingScale() && circling
     ? settings.circling_scale
     : settings.cruise_scale;
 
@@ -402,7 +402,7 @@ GlueMapWindow::HoldClimbZoom() noexcept
     return;
 
   if (last_display_mode == DisplayMode::CIRCLING &&
-      CommonInterface::GetMapSettings().circle_zoom_enabled)
+      CommonInterface::GetMapSettings().HasSeparateCirclingScale())
     climb_zoom_held = true;
 }
 
@@ -411,7 +411,7 @@ GlueMapWindow::SwitchZoomClimb(bool follow) noexcept
 {
   const MapSettings &settings = CommonInterface::GetMapSettings();
 
-  if (IsPanning() || !settings.circle_zoom_enabled)
+  if (IsPanning() || !settings.HasSeparateCirclingScale())
     return;
 
   const bool circling =
@@ -521,7 +521,7 @@ GlueMapWindow::UpdateDisplayMode() noexcept
     switch_zoom_climb_pending = true;
 #ifdef HAVE_MULTI_TOUCH
     if (GestureOwnsMap() && !IsPanning() &&
-        CommonInterface::GetMapSettings().circle_zoom_enabled) {
+        CommonInterface::GetMapSettings().HasSeparateCirclingScale()) {
       if (pinch_zoom.changed)
         SavePhaseScale(was_circling);
 
@@ -710,7 +710,7 @@ GlueMapWindow::UpdateMapScale() noexcept
   const bool circling =
     CommonInterface::GetUIState().display_mode == DisplayMode::CIRCLING;
 
-  if (circling && settings.circle_zoom_enabled)
+  if (circling && settings.HasSeparateCirclingScale())
     return;
 
   if (!IsNearSelf() || GestureOwnsMap())

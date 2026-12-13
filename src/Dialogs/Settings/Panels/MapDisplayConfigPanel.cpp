@@ -106,7 +106,7 @@ MapDisplayConfigPanel::Prepare(ContainerWindow &parent,
              _("In a climb the map follows the turn being flown. "
                "Zooming by hand holds until the climb ends. "
                "Cruise and final glide restore the saved cruise zoom."),
-             settings_map.circle_zoom_enabled);
+             settings_map.HasSeparateCirclingScale());
 
   AddFloat(_("Circling zoom change"),
            _("How much the flown circle must grow or shrink before the "
@@ -163,8 +163,13 @@ MapDisplayConfigPanel::Save(bool &_changed) noexcept
                               ProfileKeys::GliderScreenPosition,
                               settings_map.glider_screen_position);
 
-  changed |= SaveValue(CirclingZoom, ProfileKeys::CircleZoom,
-                       settings_map.circle_zoom_enabled);
+  bool circle_zoom = settings_map.HasSeparateCirclingScale();
+  if (SaveValue(CirclingZoom, ProfileKeys::CircleZoom, circle_zoom)) {
+    settings_map.circling_zoom = circle_zoom
+      ? CirclingZoomMode::AUTOMATIC
+      : CirclingZoomMode::OFF;
+    changed = true;
+  }
 
   changed |= SaveValue(CirclingZoomThreshold, ProfileKeys::CirclingZoomThreshold,
                        settings_map.circling_zoom_threshold);

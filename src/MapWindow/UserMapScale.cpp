@@ -44,7 +44,7 @@ DisableAutoZoomForManualScale() noexcept
   if (!settings.auto_zoom_enabled)
     return false;
 
-  if (mode == DisplayMode::CIRCLING && settings.circle_zoom_enabled)
+  if (mode == DisplayMode::CIRCLING && settings.HasSeparateCirclingScale())
     return false;
 
   settings.auto_zoom_enabled = false;
