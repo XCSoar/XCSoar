@@ -16,7 +16,10 @@ namespace Net::Client::Auth {
  * in. This type does not open a connection and does not block.
  */
 enum class DeviceFlowAction : uint8_t {
-  /** POST the authorize form. No device code yet. */
+  /**
+   * POST the authorize form. No device code yet, or the server
+   * refused the pending one for good.
+   */
   AUTHORIZE,
   /** Show the user code, wait #DeviceFlow::wait_seconds, then poll. */
   WAIT,
@@ -81,6 +84,12 @@ struct DeviceFlow {
   /**
    * Fold one poll of the token endpoint. A grant replaces #token,
    * including the refresh token, and clears #pending.
+   *
+   * An HTTP 400, 401 or 403 with an OAuth error code other than
+   * `authorization_pending` and `slow_down` ends this attempt:
+   * #pending is cleared and the result is
+   * #DeviceFlowAction::AUTHORIZE, unless the code has its own
+   * action.
    */
   DeviceFlowAction OnPoll(unsigned http_status, std::string_view json,
                           uint32_t now) noexcept;

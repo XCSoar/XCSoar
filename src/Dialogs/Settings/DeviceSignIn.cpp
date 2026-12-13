@@ -121,6 +121,9 @@ struct SignInPoll final : CurlResponseHandler
   bool expired = false;
   bool failed = false;
 
+  /** What the server said when it refused the device code. */
+  std::string failure;
+
   WidgetDialog *dialog = nullptr;
   UI::Notify *notify = nullptr;
   UI::PeriodicTimer *timer = nullptr;
@@ -250,6 +253,7 @@ struct SignInPoll final : CurlResponseHandler
 
     case DeviceFlowAction::AUTHORIZE:
       failed = true;
+      failure = Net::Client::Auth::ErrorText(body);
       dialog->SetModalResult(mrCancel);
       break;
 
@@ -373,7 +377,8 @@ RunDeviceSignIn(const char *service, const char *token_url,
   else if (poll.expired)
     ShowMessageBox(C_("Status", "Expired"), service, MB_OK);
   else if (poll.failed)
-    ShowMessageBox(_("Error"), service, MB_OK);
+    ShowMessageBox(poll.failure.empty() ? _("Error") : poll.failure.c_str(),
+                   service, MB_OK);
 
   return std::nullopt;
 }
