@@ -241,6 +241,15 @@ DeviceFlow::OnPoll(unsigned http_status, std::string_view json,
       device_expires_at = 0;
       return DeviceFlowAction::DENIED;
     }
+    if (!error.empty() &&
+        (http_status == 400 || http_status == 401 ||
+         http_status == 403)) {
+      /* invalid_grant, invalid_client and the like: repeating the
+         request cannot succeed */
+      pending = {};
+      device_expires_at = 0;
+      return DeviceFlowAction::AUTHORIZE;
+    }
     return DeviceFlowAction::RETRY;
   } catch (...) {
     return DeviceFlowAction::RETRY;
