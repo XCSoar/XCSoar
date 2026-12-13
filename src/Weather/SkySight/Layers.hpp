@@ -278,4 +278,22 @@ struct Layer {
   }
 };
 
+/** One tile of one forecast step of a layer. */
+struct ForecastTile {
+  const Layer *layer;
+
+  /** Which of Layer::levels; ignored for a layer without levels. */
+  unsigned level;
+
+  ForecastFrame frame;
+  GeoBitmap::TileData tile;
+
+  friend bool operator==(const ForecastTile &a,
+                         const ForecastTile &b) noexcept {
+    return a.layer == b.layer && a.level == b.level &&
+      a.frame.time == b.frame.time &&
+      a.frame.updated == b.frame.updated && a.tile == b.tile;
+  }
+};
+
 } // namespace SkySight

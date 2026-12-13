@@ -116,6 +116,29 @@ TestRequestPacing()
   interactive_pacer.OnStarted(NOW);
   ok1(!interactive_pacer.CanStart(NOW));
   ok1(interactive_pacer.CanStart(NOW + 1));
+
+  /* downloads nobody is waiting for pause longer after each failure
+     in a row ... */
+  SkySight::BackgroundDownloadPacer background;
+  ok1(background.CanStart(NOW));
+  background.OnTrouble(NOW);
+  ok1(!background.CanStart(NOW + 9));
+  ok1(background.CanStart(NOW + 10));
+  background.OnTrouble(NOW + 10);
+  ok1(!background.CanStart(NOW + 29));
+  ok1(background.CanStart(NOW + 30));
+
+  /* ... but never longer than about ten minutes */
+  for (unsigned i = 0; i < 40; ++i)
+    background.OnTrouble(NOW);
+  ok1(!background.CanStart(NOW + 639));
+  ok1(background.CanStart(NOW + 640));
+
+  /* and not at all once a download has succeeded */
+  background.Reset();
+  ok1(background.CanStart(NOW));
+  background.OnTrouble(NOW);
+  ok1(background.CanStart(NOW + 10));
 }
 
 static void
