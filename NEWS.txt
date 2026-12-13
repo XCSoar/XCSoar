@@ -23,12 +23,41 @@ Version 7.48 - not yet released
     showed no confirmation #3598
 
 * weather
+  - connect SkySight with a QR code approved on your phone instead
+    of an email address and password; XCSoar erases the stored
+    password #3622
+  - draw SkySight forecasts as map tiles from SkySight's new
+    service. They cover the whole world, so the region setting is
+    gone
+  - offer the layers of the new SkySight service. Forecast layers
+    chosen before must be chosen again; satellite and rain stay
+  - show SkySight's wave forecast as one layer, "Wave", at the
+    altitude of the aircraft. A third row of the weather controls
+    steps to the altitude above or below
+  - show in the SkySight setup whether the account is active, on
+    trial or expired, and until when
+  - preload SkySight forecasts for the next eight hours, about
+    250 km around the map centre, for flying without a network
+  - fetch the SkySight forecast steps before and after the one on
+    the map, and the layers before and after it in the list, ahead
+    of time, so the arrows of the weather controls show them at once
+  - fix the weather controls showing "Retry download in ... s"
+    instead of the SkySight forecast time while there is no network
+  - fix the weather controls naming the previous SkySight forecast
+    time after the automatic time has moved on
   - fix weather overlays such as SkySight vanishing from the map
     when pan mode starts
+  - fix the overlays of other weather providers vanishing from the
+    map when SkySight refreshes its list of layers
   - fix the EUMETNET OPERA rain radar overlay showing nothing: the
     old cloud endpoint stopped serving the bucket, so the new
     primary endpoint is used and the backup is tried when it fails
     #3593
+* documentation
+  - describe connecting SkySight, the Wave layer and preloading
+    forecasts for a flight without a network
+* development
+  - build system: add libwebp for WebP map tiles and remove NetCDF
 
 Version 7.47 - 2026-12-06
 * highlights
