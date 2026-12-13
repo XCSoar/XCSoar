@@ -679,6 +679,12 @@ public:
   void SetBottomWidget(Widget *widget) noexcept;
 
   /**
+   * The bottom widget asks for another height than it had (see
+   * Widget::GetMinimumSize()): give it that and the rest to the map.
+   */
+  void OnBottomWidgetResized() noexcept;
+
+  /**
    * Show a transient #Widget below the active main content, reserving space
    * above the configured bottom widget on both map and custom pages.  This
    * replaces (deletes) the previous bottom banner, if any.  To disable this
