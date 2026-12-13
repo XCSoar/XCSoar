@@ -37,6 +37,9 @@ class SkySightClient final {
   SkySight::Layer *displayed_layer = nullptr;
   bool cleanup_pending = true;
   bool throttle_notification_active = false;
+
+  /** Is the progress bar of a preload on the map? */
+  bool preload_progress_visible = false;
   bool manual_update_requested = false;
 
   /**
@@ -98,6 +101,29 @@ public:
   bool RemoveSelectedLayer(std::string_view id);
   bool HasForecastLayers() const noexcept;
   void RefreshCatalog() noexcept;
+
+  /**
+   * Download the forecasts of one selected layer for the next
+   * eight hours and the area around the map centre, to fly without
+   * a network.
+   *
+   * @return false if that is not possible now
+   */
+  bool PreloadForecast(std::string_view id) noexcept;
+
+  /** Like PreloadForecast(), for all selected forecast layers. */
+  bool PreloadAllForecasts() noexcept;
+
+  [[nodiscard]] bool IsPreloading() const noexcept;
+  void CancelPreload() noexcept;
+
+  /**
+   * The number of files PreloadAllForecasts() would download, as
+   * far as is known now.
+   */
+  [[nodiscard]] unsigned GetPreloadFileCount() const noexcept;
+
+  [[nodiscard]] unsigned GetSelectedForecastLayerCount() const noexcept;
   [[nodiscard]] SkySightCache::Usage GetCacheUsage() const noexcept;
   [[nodiscard]] SkySightCache::Usage ClearDownloadedData() noexcept;
 
@@ -172,6 +198,10 @@ public:
   void OnForecastThrottled() noexcept;
   void OnAccountStatusChanged() noexcept;
   void OnForecastResumed() noexcept;
+  void OnPreloadProgress(const SkySight::PreloadProgress &progress) noexcept;
+  void OnPreloadFinished(const SkySight::PreloadProgress &progress) noexcept;
+  void OnPreloadFailed() noexcept;
+  void OnPreloadCancelled() noexcept;
 
 private:
   bool AddSelectedLayer(std::string_view id, bool save_profile);

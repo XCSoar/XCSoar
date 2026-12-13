@@ -12,6 +12,9 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <vector>
+
+struct GeoPoint;
 
 namespace SkySight {
 
@@ -105,5 +108,51 @@ inline constexpr std::size_t TILE_IMAGE_HEADER_SIZE = 12;
  */
 [[nodiscard]] bool
 IsTileImage(std::span<const std::byte> header, uint64_t size) noexcept;
+
+/** The side of the square a preload covers if it can, in km. */
+inline constexpr unsigned PRELOAD_SIDE_KM = 500;
+
+/** ChoosePreloadSide() makes the square smaller by this much at a time. */
+inline constexpr unsigned PRELOAD_SIDE_STEP_KM = 25;
+
+static_assert(PRELOAD_SIDE_KM % PRELOAD_SIDE_STEP_KM == 0);
+
+/**
+ * The tiles to keep for a flight without a network: a square around
+ * @p center at the zoom levels a map shows in flight, the most
+ * detailed level first.  However small the square, the tile
+ * @p center is in is among them at each zoom level; where the map
+ * lacks a detailed tile, it shows a coarser one.
+ *
+ * @param zoom_min the lowest zoom level the layer has
+ * @param zoom_max the highest zoom level the layer has
+ * @param side_km the side of the square
+ */
+[[nodiscard]] std::vector<GeoBitmap::TileData>
+GetPreloadTiles(const GeoPoint &center, unsigned zoom_min,
+                unsigned zoom_max, unsigned side_km);
+
+/**
+ * How wide a square a preload can afford: #PRELOAD_SIDE_KM, or the
+ * widest one below that whose tiles are no more than @p max_tiles.
+ * A pilot who asks for many layers gets all of them for a smaller
+ * area.
+ *
+ * @param count_tiles the number of tiles of everything that is to
+ * be preloaded, for a square with the given side in km; a smaller
+ * square does not have more
+ * @return the side in km; 0 if even the tiles the centre is in are
+ * too many
+ */
+template<typename F>
+[[nodiscard]] unsigned
+ChoosePreloadSide(F &&count_tiles, std::size_t max_tiles)
+{
+  unsigned side_km = PRELOAD_SIDE_KM;
+  while (side_km > 0 && count_tiles(side_km) > max_tiles)
+    side_km -= PRELOAD_SIDE_STEP_KM;
+
+  return side_km;
+}
 
 } // namespace SkySight

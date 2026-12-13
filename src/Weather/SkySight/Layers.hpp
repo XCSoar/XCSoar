@@ -33,6 +33,40 @@ struct LegendColor {
     :red(_red), green(_green), blue(_blue) {}
 };
 
+/** How far a preload has come. */
+struct PreloadProgress {
+  /** Tiles that were in the cache when the preload began. */
+  unsigned cached = 0;
+
+  /** Tiles to download; 0 while the forecast steps are loaded. */
+  unsigned total = 0;
+
+  /** Tiles that are done with, the failed ones included. */
+  unsigned completed = 0;
+
+  unsigned failed = 0;
+
+  /**
+   * Tiles that are left for another preload, because one preload
+   * does not fetch more than so many.
+   */
+  unsigned left_out = 0;
+
+  [[nodiscard]] constexpr unsigned GetReady() const noexcept {
+    return cached + completed - failed;
+  }
+
+  /** All the tiles the pilot has asked for. */
+  [[nodiscard]] constexpr unsigned GetWanted() const noexcept {
+    return cached + total + left_out;
+  }
+
+  /** Is all of that on the device now that the preload has ended? */
+  [[nodiscard]] constexpr bool IsComplete() const noexcept {
+    return failed == 0 && left_out == 0;
+  }
+};
+
 /**
  * One published step of a forecast, or one day of a daily forecast.
  */
@@ -138,8 +172,14 @@ struct Layer {
    */
   std::vector<ForecastFrame> frames;
 
-  /** Number of tile downloads queued or running for this layer. */
+  /**
+   * Number of tile downloads queued or running for this layer
+   * because the map wants them.
+   */
   unsigned pending_downloads = 0;
+
+  /** Number of forecast steps that tiles are being preloaded for. */
+  unsigned pending_preload_steps = 0;
   unsigned zoom_min = 1;
   unsigned zoom_max = GeoBitmap::MAX_TILE_ZOOM;
   float alpha = 0.6f;
@@ -175,6 +215,7 @@ struct Layer {
   void CopyRuntimeStateFrom(const Layer &other) {
     frames = other.frames;
     pending_downloads = other.pending_downloads;
+    pending_preload_steps = other.pending_preload_steps;
     last_update = other.last_update;
     live_interval = other.live_interval;
     live_bounds = other.live_bounds;

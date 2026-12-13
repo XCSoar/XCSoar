@@ -12,6 +12,7 @@
 
 #include <boost/json.hpp>
 
+#include <cstdint>
 #include <ctime>
 #include <deque>
 #include <map>
@@ -74,6 +75,32 @@ class SkySightAPI final {
   std::vector<SkySight::ObservationSource> observation_sources;
   time_t last_observation_request = 0;
   bool observations_loaded = false;
+
+  enum class PreloadPhase : uint8_t {
+    IDLE,
+
+    /** Fresh forecast steps have been asked for. */
+    WAITING,
+
+    /** The request for fresh forecast steps is under way. */
+    STEPS,
+
+    DOWNLOAD,
+  } preload_phase = PreloadPhase::IDLE;
+
+  /** The layers to preload once the forecast steps are here. */
+  std::set<std::string, std::less<>> preload_layers;
+
+  /**
+   * The centre of the area the preload under way is for: the map
+   * centre when the pilot asked for it.  The map may have moved on.
+   */
+  GeoPoint preload_location = GeoPoint::Invalid();
+
+  /** When the preload under way was asked for. */
+  time_t preload_started = 0;
+
+  SkySight::PreloadProgress preload_progress;
 
 public:
   SkySightAPI(SkySightClient &_owner, CurlGlobal &curl, Path _cache_path);
@@ -170,10 +197,39 @@ public:
    */
   void DiscardUnreadableTile(Path path) noexcept;
 
-  /** Download a tile unless it is on its way; see GetTilePath(). */
+  /**
+   * Download a tile for the map unless it is on its way; see
+   * GetTilePath().
+   */
   void EnsureTile(const SkySight::Layer &layer, time_t time, time_t updated,
                   const GeoBitmap::TileData &tile) noexcept;
+
+  /** Forget the tiles the map has asked for. */
   void CancelTileDownloads() noexcept;
+
+  /**
+   * Download the forecasts of the next eight hours around the map
+   * centre, for a flight without a network.  The progress is
+   * reported to SkySightClient::OnPreloadProgress().
+   *
+   * @param layer_id a selected forecast layer, or empty for all of
+   * them
+   * @return false if there is nothing to preload or no way to
+   */
+  bool StartPreload(std::string_view layer_id) noexcept;
+
+  void CancelPreload() noexcept;
+
+  [[nodiscard]] bool IsPreloading() const noexcept {
+    return preload_phase != PreloadPhase::IDLE;
+  }
+
+  /**
+   * The number of tiles StartPreload() would download, going by the
+   * forecast steps known now.
+   */
+  [[nodiscard]] unsigned
+  CountPreloadTiles(std::string_view layer_id) const noexcept;
   void ReconcileTileDownloads(
     const std::set<std::string, std::less<>> &desired_keys) noexcept;
   [[nodiscard]] bool HasPendingTileDownloads() const noexcept;
@@ -196,6 +252,8 @@ public:
   void OnTileGrant() noexcept;
   void OnObservationStatus(boost::json::value value) noexcept;
   void OnTileDownloadStateChanged() noexcept;
+  void OnPreloadTileFinished(bool success) noexcept;
+  void OnPreloadAborted() noexcept;
   void OnThrottle() noexcept;
   void OnThrottleEnded() noexcept;
 
@@ -232,6 +290,51 @@ private:
   bool UpdateAutomaticForecastTimes() noexcept;
 
   void PollObservations() noexcept;
+
+  /** The current round of requests for forecast steps is over. */
+  void OnAvailabilityFinished(bool success) noexcept;
+
+  struct PreloadTile {
+    const SkySight::Layer *layer;
+
+    /** See GetTilePath(). */
+    unsigned level;
+
+    SkySight::ForecastFrame frame;
+    GeoBitmap::TileData tile;
+  };
+
+  /**
+   * List the tiles to preload that are not in the cache, the
+   * earliest forecast steps first.
+   *
+   * @param layer_ids the layers to preload
+   * @param location the centre of the area to preload
+   * @param cached the number of tiles that are in the cache already
+   * @param left_out the number of tiles that are neither in the cache
+   * nor in the list, because the list is as long as it may get
+   * @param side_km the side of the square around @p location that
+   * is preloaded, see SkySight::ChoosePreloadSide()
+   */
+  [[nodiscard]] std::vector<PreloadTile>
+  PlanPreload(const std::set<std::string, std::less<>> &layer_ids,
+              GeoPoint location, unsigned &cached,
+              unsigned &left_out, unsigned &side_km) const;
+
+  /** The forecast layers StartPreload() means by @p layer_id. */
+  [[nodiscard]] std::set<std::string, std::less<>>
+  GetPreloadLayers(std::string_view layer_id) const;
+
+  void BeginPreloadDownloads() noexcept;
+  void FinishPreload() noexcept;
+
+  /**
+   * @return false if no preload was under way
+   */
+  bool ResetPreload() noexcept;
+
+  /** End the preload and tell the pilot that it did not work. */
+  void FailPreload() noexcept;
 
   /**
    * Take the newest observation where the map is from

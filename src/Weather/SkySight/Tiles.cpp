@@ -4,11 +4,16 @@
 #include "Tiles.hpp"
 #include "Layers.hpp"
 #include "Parse.hpp"
+#include "Geo/FAISphere.hpp"
+#include "Geo/GeoBounds.hpp"
+#include "Geo/GeoPoint.hpp"
 #include "time/BrokenDateTime.hpp"
 
 #include <fmt/format.h>
 
+#include <algorithm>
 #include <charconv>
+#include <cmath>
 
 using std::string_view_literals::operator""sv;
 
@@ -310,6 +315,65 @@ IsTileImage(std::span<const std::byte> header, uint64_t size) noexcept
     length |= uint64_t(std::to_integer<uint8_t>(header[4 + i])) << (8 * i);
 
   return size >= length + 8;
+}
+
+std::vector<GeoBitmap::TileData>
+GetPreloadTiles(const GeoPoint &center, unsigned zoom_min,
+                unsigned zoom_max, unsigned side_km)
+{
+  /* Below zoom 4, one tile spans a continent; a map in flight never
+     shows that.  The server has nothing above zoom 7. */
+  static constexpr unsigned PRELOAD_ZOOM_MIN = 4;
+  static constexpr unsigned PRELOAD_ZOOM_MAX = 7;
+
+  /** Mercator tiles end at 85 degrees. */
+  static constexpr double MAX_LATITUDE = 85;
+
+  std::vector<GeoBitmap::TileData> tiles;
+  if (!center.IsValid())
+    return tiles;
+
+  const double latitude = std::clamp(center.latitude.Degrees(),
+                                     -MAX_LATITUDE, MAX_LATITUDE);
+  const double longitude = center.longitude.AsDelta().Degrees();
+
+  /* half the side of the square, as an angle on a great circle */
+  const double radius =
+    FAISphere::EarthDistanceToAngle(side_km * 500.).Degrees();
+
+  /* a degree of longitude is short near the poles */
+  const double longitude_radius = radius /
+    std::max(std::cos(latitude * M_PI / 180), 0.25);
+
+  const auto corner = [](double _longitude, double _latitude) {
+    return GeoBounds{GeoPoint{
+      Angle::Degrees(_longitude).AsDelta(),
+      Angle::Degrees(std::clamp(_latitude, -MAX_LATITUDE, MAX_LATITUDE)),
+    }};
+  };
+  const auto north_west = corner(longitude - longitude_radius,
+                                 latitude + radius);
+  const auto south_east = corner(longitude + longitude_radius,
+                                 latitude - radius);
+
+  const unsigned first = std::min(zoom_max, PRELOAD_ZOOM_MAX);
+  const unsigned last = std::max({zoom_min, PRELOAD_ZOOM_MIN, 1u});
+  for (unsigned zoom = first; zoom >= last; --zoom) {
+    const auto begin = GeoBitmap::GetTile(north_west, zoom);
+    const auto end = GeoBitmap::GetTile(south_east, zoom);
+    const uint32_t tiles_per_axis = uint32_t{1} << zoom;
+
+    /* the square may straddle the antimeridian, where x wraps */
+    for (uint32_t x = begin.x;; x = (x + 1) % tiles_per_axis) {
+      for (uint32_t y = begin.y; y <= end.y; ++y)
+        tiles.push_back({uint16_t(zoom), x, y});
+
+      if (x == end.x)
+        break;
+    }
+  }
+
+  return tiles;
 }
 
 } // namespace SkySight

@@ -106,6 +106,9 @@ public:
         second_row = _("Downloading forecast data...");
       else
         second_row = _("Updating...");
+    } else if (layer->pending_preload_steps > 0) {
+      second_row.Format(_("Preloading %u forecast steps..."),
+                        layer->pending_preload_steps);
     } else if (layer->SupportsLiveTiles()) {
       if (layer->last_update != 0) {
         second_row.Format(_("Live layer. Last update %s"),
@@ -212,6 +215,8 @@ class SkySightWidget final : public ListWidget {
   ButtonPanelWidget *buttons_widget = nullptr;
   Button *select_button = nullptr;
   Button *set_active_button = nullptr;
+  Button *preload_button = nullptr;
+  Button *preload_all_button = nullptr;
   std::function<void()> cache_changed_callback;
   bool download_activity_seen = false;
   SelectedLayerRenderer row_renderer;
@@ -268,11 +273,19 @@ private:
     set_active_button = buttons.Add(C_("Button", "Set active"), [this]() {
       SetActiveClicked();
     });
+    preload_button = buttons.Add(C_("Button", "Preload Layer"), [this]() {
+      PreloadClicked();
+    });
+    preload_all_button = buttons.Add(C_("Button", "Preload Selected"), [this]() {
+      PreloadAllClicked();
+    });
     buttons.EnableCursorSelection();
   }
 
   void UpdateButtons() {
-    if (select_button == nullptr || set_active_button == nullptr)
+    if (select_button == nullptr || set_active_button == nullptr ||
+        preload_button == nullptr ||
+        preload_all_button == nullptr)
       return;
 
     const auto empty = skysight == nullptr || skysight->NumSelectedLayers() == 0;
@@ -288,6 +301,23 @@ private:
     const auto index = empty ? 0u : GetList().GetCursorIndex();
     const auto *layer = empty ? nullptr : skysight->GetSelectedLayer(index);
     set_active_button->SetEnabled(layer != nullptr);
+
+    const bool connected = skysight != nullptr && skysight->IsConnected() &&
+      !skysight->NeedsReconnect();
+    const bool preloading = skysight != nullptr && skysight->IsPreloading();
+    const bool any_forecast_layer = skysight != nullptr &&
+      skysight->GetSelectedForecastLayerCount() > 0;
+
+    preload_button->SetEnabled(layer != nullptr &&
+                               !layer->SupportsLiveTiles() && connected &&
+                               layer->pending_preload_steps == 0);
+
+    /* while a preload is under way, this button ends it */
+    preload_all_button->SetCaption(preloading
+                                   ? _("Cancel")
+                                   : C_("Button", "Preload Selected"));
+    preload_all_button->SetEnabled(preloading ||
+                                   (connected && any_forecast_layer));
   }
 
   void UpdateList() {
@@ -395,6 +425,27 @@ private:
     UpdateButtons();
   }
 
+  void PreloadClicked() {
+    if (skysight == nullptr)
+      return;
+
+    const auto index = GetList().GetCursorIndex();
+    if (index >= skysight->NumSelectedLayers())
+      return;
+
+    const auto *layer = skysight->GetSelectedLayer(index);
+    if (layer == nullptr || layer->SupportsLiveTiles())
+      return;
+
+    const bool success = skysight->PreloadForecast(layer->id);
+    if (!success) {
+      ShowMessageBox(_("Couldn't preload forecast data."),
+                     "SkySight", MB_OK);
+    }
+
+    UpdateList();
+  }
+
   void SetActiveClicked() {
     if (skysight == nullptr)
       return;
@@ -419,6 +470,39 @@ private:
     }
 
     (void)skysight->SetLayerActive(layer->id, true);
+    UpdateList();
+  }
+
+  void PreloadAllClicked() {
+    if (skysight == nullptr)
+      return;
+
+    if (skysight->IsPreloading()) {
+      skysight->CancelPreload();
+      UpdateList();
+      return;
+    }
+
+    const unsigned layers = skysight->GetSelectedForecastLayerCount();
+    const unsigned files = skysight->GetPreloadFileCount();
+    StaticString<256> prompt;
+    if (files > 0)
+      prompt.Format(_("Cache %u forecast files for %u selected SkySight layers for offline use?"),
+                    files, layers);
+    else
+      prompt.Format(_("Discover and cache all forecasts for %u selected SkySight layers for offline use?"),
+                    layers);
+
+    if (ShowMessageBox(prompt.c_str(), _("SkySight offline cache"),
+                       MB_YESNO | MB_ICONQUESTION) != IDYES)
+      return;
+
+    const bool success = skysight->PreloadAllForecasts();
+    if (!success) {
+      ShowMessageBox(_("Couldn't preload forecast data."),
+                     "SkySight", MB_OK);
+    }
+
     UpdateList();
   }
 };
