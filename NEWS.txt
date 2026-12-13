@@ -23,6 +23,8 @@ Version 7.48 - not yet released
     showed no confirmation #3598
 
 * weather
+  - fix weather overlays such as SkySight vanishing from the map
+    when pan mode starts
   - fix the EUMETNET OPERA rain radar overlay showing nothing: the
     old cloud endpoint stopped serving the bucket, so the new
     primary endpoint is used and the backup is tried when it fails
