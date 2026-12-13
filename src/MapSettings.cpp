@@ -24,6 +24,7 @@ void
 MapSettings::SetDefaults() noexcept
 {
   circling_zoom = CirclingZoomMode::AUTOMATIC;
+  last_circling_zoom = CirclingZoomMode::AUTOMATIC;
   circling_zoom_threshold = 1.75;
   max_auto_zoom_distance = 100000; /* 100 km */
   topography_enabled = true;

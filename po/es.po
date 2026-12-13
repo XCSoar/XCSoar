@@ -13152,3 +13152,6 @@ msgid "Multi-triangle"
 msgstr ""
 msgid "Multi-quadrilateral"
 msgstr ""
+
+msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
+msgstr "Desactivado mantiene el zoom actual. Manual recuerda niveles de zoom distintos para el vuelo en círculo y el crucero. Automático sigue el viraje durante el ascenso."

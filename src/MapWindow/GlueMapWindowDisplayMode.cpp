@@ -411,22 +411,21 @@ GlueMapWindow::SwitchZoomClimb(bool follow) noexcept
 {
   const MapSettings &settings = CommonInterface::GetMapSettings();
 
-  if (IsPanning() || !settings.HasSeparateCirclingScale())
-    return;
-
   const bool circling =
     CommonInterface::GetUIState().display_mode == DisplayMode::CIRCLING;
+  if (IsPanning() ||
+      !ShouldSwitchZoom(settings.circling_zoom, circling, follow))
+    return;
+
   /* A hand zoom during this climb stays, including one made while a
      pinch deferred the entry.  Leaving the climb clears the hold
      first, so cruise still changes scale. */
   if (circling && climb_zoom_held)
     return;
-  if (follow && !circling)
-    return;
 
   /* Leaving a climb restores the saved cruise scale; do not
      recalculate from the polar (issue #3599). */
-  if (!circling) {
+  if (!circling || settings.circling_zoom == CirclingZoomMode::MANUAL) {
     RestoreMapScale();
     return;
   }
@@ -471,10 +470,6 @@ GlueMapWindow::SwitchZoomClimb(bool follow) noexcept
          scale, or the follow fires again on every frame of the tween */
       const double current = visible_projection.IsValid()
         ? GetZoomStepScale() : 0;
-      /* Straight flight shows two minutes at minimum speed.  A climb
-         shows the turn being flown and follows it when the circle
-         roughly doubles or halves.  A manual zoom stays until the
-         climb ends. */
       /* A follow change needs the threshold ratio and a dwell time;
          a wobble in the turn rate must not flap the map in and out. */
       if (!follow ||

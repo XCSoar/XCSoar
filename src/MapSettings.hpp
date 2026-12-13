@@ -119,11 +119,14 @@ enum class WindArrowStyle: uint8_t {
 enum class CirclingZoomMode : uint8_t {
   OFF = 0,
   AUTOMATIC = 1,
+  MANUAL = 2,
   COUNT,
 };
 
 struct MapSettings {
   CirclingZoomMode circling_zoom;
+  /** Only the toggle remembers its previous mode, for this session. */
+  CirclingZoomMode last_circling_zoom;
   /**
    * Minimum ratio by which the flown circle must grow or shrink
    * before the circling zoom follows it (1.75 = three quarters).
@@ -221,6 +224,14 @@ struct MapSettings {
 
   constexpr bool HasSeparateCirclingScale() const noexcept {
     return circling_zoom != CirclingZoomMode::OFF;
+  }
+
+  void ToggleCirclingZoom() noexcept {
+    if (HasSeparateCirclingScale()) {
+      last_circling_zoom = circling_zoom;
+      circling_zoom = CirclingZoomMode::OFF;
+    } else
+      circling_zoom = last_circling_zoom;
   }
 
   void SetDefaults() noexcept;

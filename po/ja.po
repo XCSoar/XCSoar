@@ -12871,3 +12871,6 @@ msgid "Multi-triangle"
 msgstr ""
 msgid "Multi-quadrilateral"
 msgstr ""
+
+msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
+msgstr "オフでは現在の縮尺を維持します。手動では旋回時と巡航時の縮尺を別々に記憶します。自動では上昇中の旋回に合わせて縮尺を調整します。"

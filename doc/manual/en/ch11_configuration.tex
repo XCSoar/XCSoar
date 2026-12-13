@@ -327,10 +327,13 @@ This page let you specify the favoured map orientation and view.
   direction is oriented up. \\
   {\bf Wind up} The moving map display will be rotated so the wind is always 
   oriented top-down (might be useful for wave flying).
-\item[Circling zoom]  \label{conf:circlingzoom} This determines whether separate
-  zoom levels will be maintained for circling and cruise modes.  If enabled, then the 
-  map will zoom in automatically when entering circling mode and zoom out
-  automatically when leaving circling mode.
+\item[Circling zoom] \label{conf:circlingzoom}
+  Off does not change the zoom when the flight phase changes.
+  Waypoint Auto Zoom, if on, still can, because it stays active in a
+  climb and uses different factors for circling and cruise.
+  Manual restores the last scale used in the current phase.
+  Automatic follows the turn in a climb and restores the last cruise
+  scale on exit. See Section~\ref{sec:zooming}.
 \item[Map shift reference]  The direction according to the map will be displaced 
   in order to present a meaningful map section. \\
   {\bf None}: Disable any adjustment. \\
