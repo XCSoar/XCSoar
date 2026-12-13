@@ -922,10 +922,6 @@ ifeq ($(TARGET_IS_DARWIN),y)
 XCSOAR_LDLIBS += -framework CoreLocation -lSDL2main # include SDL2main for main() on MacOS and iOS (otherwise linking fails)
 endif
 
-ifeq ($(HAVE_HTTP),y)
-XCSOAR_LDLIBS += $(NETCDF_LDLIBS)
-endif
-
 ifeq ($(ZXING),y)
 XCSOAR_SOURCES += \
 	$(SRC)/QR/QRCode.cpp \

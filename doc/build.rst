@@ -144,9 +144,6 @@ similar operating systems:
 
 -  `libwebp <https://developers.google.com/speed/webp>`__
 
--  `NetCDF <https://www.unidata.ucar.edu/software/netcdf/>`__
-  (native Linux builds)
-
 -  OpenGL (Mesa)
 
 -  to run XCSoar, you need one of the following fonts (Debian package):
