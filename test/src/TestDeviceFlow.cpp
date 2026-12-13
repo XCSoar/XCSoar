@@ -148,6 +148,13 @@ TestForms()
     "client_id=xcsoar&grant_type=refresh_token&"
     "refresh_token=refresh+token";
   ok1(refresh == refresh_expected);
+
+  const std::string revoke =
+    Net::Client::Auth::RevokeForm("xcsoar", "refresh/1", "refresh_token");
+  const std::string revoke_expected =
+    "client_id=xcsoar&token=refresh%2F1&"
+    "token_type_hint=refresh_token";
+  ok1(revoke == revoke_expected);
 }
 
 static void
@@ -190,7 +197,7 @@ TestAccountSavePolicy()
 int
 main()
 {
-  plan_tests(25 + 9 + 19 + 18);
+  plan_tests(25 + 9 + 19 + 19);
   TestAuthorizeAndPoll();
   TestDeniedAndExpired();
   TestRefresh();
