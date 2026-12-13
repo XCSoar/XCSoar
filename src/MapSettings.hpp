@@ -116,9 +116,14 @@ enum class WindArrowStyle: uint8_t {
   NO_ARROW,
 };
 
+enum class CirclingZoomMode : uint8_t {
+  OFF = 0,
+  AUTOMATIC = 1,
+  COUNT,
+};
+
 struct MapSettings {
-  /** Map zooms in on circling */
-  bool circle_zoom_enabled;
+  CirclingZoomMode circling_zoom;
   /**
    * Minimum ratio by which the flown circle must grow or shrink
    * before the circling zoom follows it (1.75 = three quarters).
@@ -213,6 +218,10 @@ struct MapSettings {
 
   /** Density of contour lines drawn on the RASP weather overlay */
   ContourDensity rasp_contour_density;
+
+  constexpr bool HasSeparateCirclingScale() const noexcept {
+    return circling_zoom != CirclingZoomMode::OFF;
+  }
 
   void SetDefaults() noexcept;
 };

@@ -22,8 +22,7 @@ struct PageState {
   /**
    * The last map scale on this page while circling.  Negative means
    * it's undefined.  This attribute is only used if
-   * PageSettings::distinct_zoom and MapSettings::circle_zoom_enabled
-   * are both enabled.
+   * distinct page zoom is enabled and there is a separate circling scale.
    */
   double circling_scale;
 
