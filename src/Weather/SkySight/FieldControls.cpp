@@ -6,11 +6,13 @@
 #include "DataGlobals.hpp"
 #include "Dialogs/ComboPicker.hpp"
 #include "Form/DataField/Enum.hpp"
+#include "Formatter/UserUnits.hpp"
 #include "Interface.hpp"
 #include "Language/Language.hpp"
 #include "PageSettings.hpp"
 #include "UIState.hpp"
 #include "Weather/MapOverlay/ControlsWidget.hpp"
+#include "Weather/MapOverlay/CursorBarLabels.hpp"
 #include "Weather/MapOverlay/PageCursor.hpp"
 #include "Weather/SkySight/ForecastFormatter.hpp"
 #include "Weather/SkySight/ForecastUtils.hpp"
@@ -25,11 +27,6 @@ namespace SkySight {
 static constexpr unsigned TIME_PICKER_AUTO =
   std::numeric_limits<unsigned>::max();
 
-[[nodiscard]] static RoughTimeDelta
-DisplayOffsetFor(const SkySightClient &skysight, time_t utc_time) noexcept
-{
-  return skysight.GetForecastDisplayOffset(utc_time);
-}
 [[nodiscard]] static const Layer *
 GetLayer(const PageLayout &page) noexcept
 {
@@ -49,14 +46,29 @@ GetCurrentPage() noexcept
     : nullptr;
 }
 
+[[nodiscard]] static RoughTimeDelta
+GetDisplayOffset() noexcept
+{
+  const auto skysight = DataGlobals::GetSkySight();
+  return skysight != nullptr
+    ? skysight->GetForecastDisplayOffset()
+    : RoughTimeDelta{};
+}
+
+/** The step of @p layer that the time chosen on @p page stands for. */
+[[nodiscard]] static time_t
+GetChosenStep(const Layer &layer, const PageLayout &page) noexcept
+{
+  return GetForecastStepTime(layer, time_t(page.skysight_time),
+                             GetDisplayOffset());
+}
+
 [[nodiscard]] static int
-FindForecastIndex(const Layer &layer, const std::vector<time_t> &times,
+FindForecastIndex(const std::vector<time_t> &times,
                   int64_t selected_time) noexcept
 {
   for (unsigned i = 0; i < times.size(); ++i)
-    if (int64_t(times[i]) == selected_time ||
-        (IsFullDayForecastLayer(layer) && selected_time > 0 &&
-         IsSameForecastDay(times[i], time_t(selected_time))))
+    if (int64_t(times[i]) == selected_time)
       return i;
 
   return -1;
@@ -87,13 +99,13 @@ EditTimeOnLayout(PageLayout &page) noexcept
     for (unsigned i = 0; i < times.size(); ++i)
       picker.addEnumText(FormatForecastTimeLabel(
         *layer, times[i],
-        DisplayOffsetFor(*skysight, times[i])).c_str(), i);
+        skysight->GetForecastDisplayOffset()).c_str(), i);
 
     if (page.skysight_time == PageLayout::SKYSIGHT_TIME_AUTO)
       picker.SetValue(TIME_PICKER_AUTO);
     else {
-      const int current = FindForecastIndex(*layer, times,
-                                            page.skysight_time);
+      const int current =
+        FindForecastIndex(times, GetChosenStep(*layer, page));
       picker.SetValue(current >= 0 ? unsigned(current) : 0);
     }
 
@@ -104,7 +116,8 @@ EditTimeOnLayout(PageLayout &page) noexcept
     page.skysight_time = selected == TIME_PICKER_AUTO
       ? PageLayout::SKYSIGHT_TIME_AUTO
       : selected < times.size()
-        ? int64_t(times[selected])
+        ? int64_t(GetChosenForecastTime(*layer, times[selected],
+                                        GetDisplayOffset()))
         : page.skysight_time;
     return selected == TIME_PICKER_AUTO || selected < times.size();
   } catch (...) {
@@ -212,7 +225,7 @@ FormatTimeLabelForPage(StaticString<64> &text,
     page.skysight_time == PageLayout::SKYSIGHT_TIME_AUTO;
   const time_t timestamp = automatic
     ? layer->forecast_time
-    : time_t(page.skysight_time);
+    : GetChosenStep(*layer, page);
   if (timestamp <= 0) {
     text = automatic ? C_("Status", "Auto") : C_("Status", "No data");
     return;
@@ -221,11 +234,11 @@ FormatTimeLabelForPage(StaticString<64> &text,
   const auto label = FormatForecastTimeLabel(
     *layer, timestamp,
     skysight != nullptr
-      ? DisplayOffsetFor(*skysight, timestamp)
+      ? skysight->GetForecastDisplayOffset()
       : RoughTimeDelta{});
   if (automatic)
     text.Format(_("AUTO: %s"), label.c_str());
-  else if (layer->FindDatafile(timestamp) == nullptr)
+  else if (layer->FindFrame(timestamp) == nullptr)
     text.Format(_("%s [no data]"), label.c_str());
   else
     text = label;
@@ -280,8 +293,8 @@ HasSelectedTimeData() noexcept
 
   const time_t timestamp = page->skysight_time == 0
     ? layer->forecast_time
-    : time_t(page->skysight_time);
-  return timestamp > 0 && layer->FindDatafile(timestamp) != nullptr;
+    : GetChosenStep(*layer, *page);
+  return timestamp > 0 && layer->FindFrame(timestamp) != nullptr;
 }
 
 bool
@@ -304,16 +317,17 @@ StepTime(int delta) noexcept
             return false;
 
           const int64_t reference = page.skysight_time != 0
-            ? page.skysight_time
+            ? int64_t(GetChosenStep(*layer, page))
             : int64_t(layer->forecast_time);
-          int index = FindForecastIndex(*layer, times, reference);
+          int index = FindForecastIndex(times, reference);
           if (index < 0)
             index = 0;
           index += delta;
           if (index < 0 || index >= int(times.size()))
             return false;
 
-          page.skysight_time = int64_t(times[unsigned(index)]);
+          page.skysight_time = int64_t(GetChosenForecastTime(
+            *layer, times[unsigned(index)], GetDisplayOffset()));
           return true;
         }))
     return false;
@@ -360,6 +374,50 @@ StepLayer(int delta) noexcept
 }
 
 bool
+HasLevels() noexcept
+{
+  const auto *page = GetCurrentPage();
+  if (page == nullptr)
+    return false;
+
+  const auto *layer = GetLayer(*page);
+  return layer != nullptr && layer->HasLevels();
+}
+
+void
+FormatLevelLabel(StaticString<64> &text) noexcept
+{
+  text.clear();
+
+  const auto *page = GetCurrentPage();
+  if (page == nullptr)
+    return;
+
+  const auto *layer = GetLayer(*page);
+  if (layer == nullptr || !layer->HasLevels())
+    return;
+
+  WeatherMapOverlay::FormatAutoNamedLabel(
+    text, layer->level_auto,
+    FormatUserAltitude(layer->levels[layer->level].altitude).c_str());
+}
+
+bool
+StepLevel(int delta) noexcept
+{
+  const auto skysight = DataGlobals::GetSkySight();
+  return skysight != nullptr && HasLevels() && skysight->StepLevel(delta);
+}
+
+void
+ResumeLevelAuto() noexcept
+{
+  if (const auto skysight = DataGlobals::GetSkySight();
+      skysight != nullptr && HasLevels())
+    skysight->ResumeAutoLevel();
+}
+
+bool
 GetTimeAutoAdvance() noexcept
 {
   const auto *page = GetCurrentPage();
@@ -379,7 +437,8 @@ SetTimeAutoAdvance(bool auto_advance) noexcept
       const int64_t time = auto_advance || layer == nullptr ||
           layer->SupportsLiveTiles() || layer->forecast_time <= 0
         ? PageLayout::SKYSIGHT_TIME_AUTO
-        : int64_t(layer->forecast_time);
+        : int64_t(GetChosenForecastTime(*layer, layer->forecast_time,
+                                        GetDisplayOffset()));
       if (page.skysight_time == time)
         return false;
       page.skysight_time = time;

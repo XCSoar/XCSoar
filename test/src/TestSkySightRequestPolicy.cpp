@@ -22,6 +22,10 @@ TestRequestFailurePolicy()
   ok1(decision.action == SkySight::RequestFailureAction::Terminal);
   policy.Erase("bad-tile");
   ok1(policy.CanQueue("bad-tile", NOW));
+
+  /* an expired tile grant: renew it and try once more */
+  decision = policy.OnHttpFailure("forbidden-tile", 403, NOW);
+  ok1(decision.action == SkySight::RequestFailureAction::Reauthenticate);
   decision = policy.OnHttpFailure("forbidden-tile", 403, NOW);
   ok1(decision.action == SkySight::RequestFailureAction::Terminal);
 
@@ -106,32 +110,6 @@ TestRequestPacing()
   ok1(throttle.OnThrottle(NOW + 90) == NOW + 120);
   ok1(throttle.OnThrottle(NOW + 120, NOW + 323) == NOW + 323);
   ok1(throttle.OnThrottle(NOW + 323) == NOW + 353);
-
-  SkySight::LiveTileRequestPacer pacer;
-  ok1(pacer.CanStart(NOW));
-  pacer.OnStarted(NOW);
-  ok1(pacer.CanStart(NOW + 1));
-  pacer.OnStarted(NOW + 1);
-  ok1(pacer.CanStart(NOW + 2));
-  pacer.OnStarted(NOW + 2);
-  ok1(pacer.CanStart(NOW + 3));
-  pacer.OnStarted(NOW + 3);
-  ok1(!pacer.CanStart(NOW + 10));
-  ok1(pacer.CanStart(NOW + 11));
-
-  SkySight::LiveTileRequestPacer rearmed_pacer;
-  for (unsigned i = 0; i < 4; ++i)
-    rearmed_pacer.OnStarted(NOW + i);
-  rearmed_pacer.OnQueueState(NOW + 4, false);
-  rearmed_pacer.OnQueueState(NOW + 34, false);
-  rearmed_pacer.OnStarted(NOW + 34);
-  ok1(rearmed_pacer.CanStart(NOW + 34));
-
-  SkySight::LiveTileRequestPacer throttled_pacer;
-  throttled_pacer.OnStarted(NOW);
-  throttled_pacer.OnThrottle();
-  ok1(!throttled_pacer.CanStart(NOW + 1));
-  ok1(throttled_pacer.CanStart(NOW + 8));
 
   SkySight::InteractiveRequestPacer interactive_pacer;
   ok1(interactive_pacer.CanStart(NOW));
