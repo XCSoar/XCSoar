@@ -69,6 +69,9 @@ MapDisplayConfigPanel::UpdateVisibilities()
   SetRowAvailable(MAP_SHIFT_BIAS,
                   orientation == MapOrientation::NORTH_UP ||
                   orientation == MapOrientation::WIND_UP);
+  SetRowAvailable(CirclingZoomThreshold,
+                  GetValueEnum(CirclingZoom) ==
+                    unsigned(CirclingZoomMode::AUTOMATIC));
 }
 
 void
@@ -76,6 +79,7 @@ MapDisplayConfigPanel::OnModified(DataField &df) noexcept
 {
   if (IsDataField(OrientationCruise, df) ||
       IsDataField(OrientationCircling, df) ||
+      IsDataField(CirclingZoom, df) ||
       IsDataField(MAP_SHIFT_BIAS, df)) {
     UpdateVisibilities();
   }
@@ -102,11 +106,18 @@ MapDisplayConfigPanel::Prepare(ContainerWindow &parent,
           (unsigned)settings_map.circling_orientation,
           this);
 
-  AddBoolean(_("Circling zoom"),
-             _("In a climb the map follows the turn being flown. "
-               "Zooming by hand holds until the climb ends. "
-               "Cruise and final glide restore the saved cruise zoom."),
-             settings_map.HasSeparateCirclingScale());
+  AddEnum(_("Circling zoom"),
+          _("Off keeps the current zoom. Manual remembers separate zoom "
+            "levels for circling and cruise. Automatic follows the turn "
+            "in a climb."),
+          this);
+  auto &zoom = static_cast<DataFieldEnum &>(GetDataField(CirclingZoom));
+  static_assert(unsigned(CirclingZoomMode::COUNT) == 3);
+  zoom.AddChoice(unsigned(CirclingZoomMode::OFF), _("Off"));
+  zoom.AddChoice(unsigned(CirclingZoomMode::MANUAL), C_("Setting", "Manual"));
+  zoom.AddChoice(unsigned(CirclingZoomMode::AUTOMATIC), _("Automatic"));
+  zoom.SetValue(unsigned(settings_map.circling_zoom));
+  GetControl(CirclingZoom).RefreshDisplay();
 
   AddFloat(_("Circling zoom change"),
            _("How much the flown circle must grow or shrink before the "
@@ -163,13 +174,8 @@ MapDisplayConfigPanel::Save(bool &_changed) noexcept
                               ProfileKeys::GliderScreenPosition,
                               settings_map.glider_screen_position);
 
-  bool circle_zoom = settings_map.HasSeparateCirclingScale();
-  if (SaveValue(CirclingZoom, ProfileKeys::CircleZoom, circle_zoom)) {
-    settings_map.circling_zoom = circle_zoom
-      ? CirclingZoomMode::AUTOMATIC
-      : CirclingZoomMode::OFF;
-    changed = true;
-  }
+  changed |= SaveValueEnum(CirclingZoom, ProfileKeys::CircleZoom,
+                           settings_map.circling_zoom);
 
   changed |= SaveValue(CirclingZoomThreshold, ProfileKeys::CirclingZoomThreshold,
                        settings_map.circling_zoom_threshold);

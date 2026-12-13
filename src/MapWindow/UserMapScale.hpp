@@ -4,8 +4,19 @@
 #pragma once
 
 #include "Geo/Gravity.hpp"
+#include "MapSettings.hpp"
 
 #include <cmath>
+
+/** Manual zoom switches scales only at phase boundaries. */
+constexpr bool
+ShouldSwitchZoom(CirclingZoomMode mode, bool circling, bool follow) noexcept
+{
+  if (follow)
+    return circling && mode == CirclingZoomMode::AUTOMATIC;
+
+  return mode != CirclingZoomMode::OFF;
+}
 
 /** Restart the pinch dead zone when the flight phase changes. */
 struct PinchZoom {

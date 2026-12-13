@@ -606,8 +606,11 @@ Event list
    - Controls map zoom. Possible arguments: ``auto toggle``,
      ``auto on``, ``auto off``, ``auto show``, ``in``, ``out``,
      ``+``, ``++``, ``-``, ``--``, ``circlezoom toggle``,
-     ``circlezoom on``, ``circlezoom off``, ``circlezoom show``,
-     or a numeric value to set a specific zoom scale.
+     ``circlezoom on``, ``circlezoom off``, ``circlezoom manual``,
+     ``circlezoom show``, or a numeric value to set a specific zoom scale.
+     ``circlezoom on`` selects Automatic. ``circlezoom toggle`` switches
+     between Off and the last mode disabled by the toggle (initially
+     Automatic).
 
 Modes
 -----

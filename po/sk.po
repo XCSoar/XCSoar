@@ -12984,3 +12984,6 @@ msgid "Multi-triangle"
 msgstr ""
 msgid "Multi-quadrilateral"
 msgstr ""
+
+msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
+msgstr "Vypnuté zachová aktuálnu mierku. Ručný režim si pamätá zvlášť mierku pre krúženie a preskok. Automatický režim prispôsobuje mierku zákrute v stúpaní."
