@@ -119,6 +119,14 @@ DevicePollForm(std::string_view client_id, std::string_view device_code);
 RefreshForm(std::string_view client_id, std::string_view refresh_token);
 
 /**
+ * An RFC 7009 revocation: `client_id`, `token`, and
+ * `token_type_hint` (`access_token` or `refresh_token`).
+ */
+[[nodiscard]] std::string
+RevokeForm(std::string_view client_id, std::string_view token,
+           std::string_view token_type_hint);
+
+/**
  * Text from an error body: a string `error`, or `error.message`,
  * or `error.code`. Empty when the body is not that shape.
  */
