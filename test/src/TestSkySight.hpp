@@ -23,3 +23,6 @@ void TestSkySightLiveTileUtils();
 static constexpr unsigned N_SKYSIGHT_PARSE =
   20 + 31 + 25 + 22 + 15 + 13 + 11 + 5;
 void TestSkySightParse();
+
+static constexpr unsigned N_SKYSIGHT_TILES = 4 + 9 + 39;
+void TestSkySightTiles();
