@@ -55,7 +55,8 @@ Version 7.48 - not yet released
     a clean start also create a new pilot, region and device file and
     choose them at startup
   - choose the pilot, region and device file at startup when there is
-    more than one of them
+    more than one of them, and manage them from the submenu behind
+    the Profiles menu button
   - choose the plane at startup when there is more than one plane
     file. Each device file remembers its plane, so a profile and a
     device file for each glider also choose its plane, as a profile
