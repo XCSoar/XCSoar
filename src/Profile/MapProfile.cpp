@@ -38,7 +38,10 @@ Load(const ProfileMap &map, FAITriangleSettings &settings)
 void
 Profile::Load(const ProfileMap &map, MapSettings &settings)
 {
-  map.Get(ProfileKeys::CircleZoom, settings.circle_zoom_enabled);
+  // Keep the old CircleZoom key and its 0 (Off) and 1 (Automatic) values.
+  if (unsigned mode; map.Get(ProfileKeys::CircleZoom, mode) &&
+      mode < unsigned(CirclingZoomMode::COUNT))
+    settings.circling_zoom = CirclingZoomMode(mode);
   map.Get(ProfileKeys::CirclingZoomThreshold, settings.circling_zoom_threshold);
   map.Get(ProfileKeys::MaxAutoZoomDistance, settings.max_auto_zoom_distance);
   map.Get(ProfileKeys::DrawTopography, settings.topography_enabled);
