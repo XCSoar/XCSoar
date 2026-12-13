@@ -95,6 +95,20 @@ struct DeviceFlow {
                           uint32_t now) noexcept;
 
   /**
+   * The poll got no response. Double #wait_seconds, up to
+   * #kMaxPollBackoffSeconds (RFC 8628 section 3.5). The next
+   * `authorization_pending` restores the poll interval.
+   */
+  void OnPollFailed() noexcept;
+
+  /**
+   * Fold the `Retry-After` header of a poll response, after
+   * #OnPoll(): wait at least that long. Only the delta-seconds form
+   * is understood.
+   */
+  void OnRetryAfter(std::string_view value) noexcept;
+
+  /**
    * Fold a refresh response. Success replaces both tokens. HTTP 400
    * and 401 drop the refresh token.
    */
@@ -106,6 +120,12 @@ struct DeviceFlow {
 
 /** Poll spacing when the authorize response omits `interval`. */
 inline constexpr unsigned kDefaultPollIntervalSeconds = 5;
+
+/** The longest wait between two polls that get no response. */
+inline constexpr unsigned kMaxPollBackoffSeconds = 60;
+
+/** The longest `Retry-After` a poll obeys. */
+inline constexpr unsigned kMaxRetryAfterSeconds = 10 * 60;
 
 /** Timeout for one authorize or token request. */
 inline constexpr long kHttpTimeoutSeconds = 30;
