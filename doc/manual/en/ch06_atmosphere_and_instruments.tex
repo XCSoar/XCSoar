@@ -802,24 +802,92 @@ published by the EDL service.
 
 \section{Weather forecast, SkySight}\label{sec:skysight}
 
-SkySight layers need a SkySight subscription.  Enter the e-mail
-address and password of the account under \emph{System setup /
-Weather / SkySight}.
+SkySight layers need a SkySight subscription or trial.  XCSoar draws
+the forecasts, the satellite picture and the rain radar that SkySight
+publishes as map tiles.  They cover the whole world; there is no
+region to choose.
 
-If the SkySight server rejects the login, XCSoar says why once on the
+\subsection*{Connecting the account}
+
+Open \emph{System setup / Weather / SkySight} and press
+\bmenuw{Connect}.  XCSoar shows a short code, a QR code and a link.
+Scan the QR code or open the link on a phone, sign in to SkySight
+there and approve XCSoar.  XCSoar never sees the SkySight password
+and stores none.  \bmenuw{Disconnect} ends the connection at SkySight
+and removes it from the device.
+
+The same page shows the account:
+\begin{description}
+\item[Status] \emph{Active}, \emph{Trial} or \emph{Expired}, as
+  SkySight reports it.  \emph{Connected} means that SkySight has not
+  been asked yet, for example without a network.
+\item[Valid Until] The day the subscription or trial ends.
+\end{description}
+
+When SkySight stops serving the account, XCSoar says why once on the
 map, and again in the \bmenuw{SkySight} tab of
 \menulabelr{\bmenug{Info}\blink\bmenug{Weather}} and in the page setup
 when SkySight is chosen as the map overlay:
 \begin{description}
-\item[wrong e-mail or password] The account details do not match.
-\item[the subscription is not active] The account has no active
-  subscription.
-\item[too many devices use this account] SkySight limits the number
-  of devices per account.
+\item[the subscription is not active] The subscription or trial has
+  ended.  XCSoar asks SkySight again every five minutes and resumes
+  when the account is active.
+\item[the connection has ended; connect again] SkySight no longer
+  accepts the connection, for example because it was removed on the
+  SkySight website.  Press \bmenuw{Connect} again.
 \end{description}
-Any other rejection shows the HTTP status of the server's answer.
-XCSoar does not try to log in again until the e-mail address or
-password is changed or XCSoar is restarted.
+
+\subsection*{Layers and forecast time}
+
+The \bmenuw{SkySight} tab of
+\menulabelr{\bmenug{Info}\blink\bmenug{Weather}} lists the chosen
+layers.  \bmenuw{Add to list} chooses from the layers SkySight offers
+and \bmenuw{Set active} puts the highlighted layer on the current map
+page.  The forecast steps are those SkySight has published for the
+place at the map centre; forecast times are shown in the local time
+set in XCSoar.  With \emph{Auto update} on, XCSoar fetches what the
+map page is missing, and newer forecasts as SkySight publishes them,
+without being asked.  It then also fetches, for the part of the map on
+the screen, the forecast steps before and after the one on the map and
+the layers before and after it in the list.  Stepping through a
+forecast with the arrows of the \emph{Weather controls} panel
+therefore shows each picture at once.
+
+The time row keeps showing the forecast time when there is no network,
+so it is always clear which time of day is on the map.
+
+SkySight forecasts wave at several altitudes.  XCSoar offers them as
+one layer, \emph{Wave}, and draws the altitude closest to the
+aircraft.  While this layer is on the map, the \emph{Weather
+controls} panel has a third row on top that names the altitude, such
+as \emph{AUTO: 3000 m}.  Its arrows step to the altitude below or
+above, which then stays on the map however the aircraft climbs or
+sinks.  Tap the label between the arrows to follow the aircraft
+again.  XCSoar also does so after a restart.
+
+\subsection*{Flying without a network}
+
+XCSoar keeps the tiles it has drawn until twelve hours after the time
+they forecast, so what was looked at on the ground can be shown again
+in the air.  To be sure, \bmenuw{Preload Layer} fetches the
+highlighted forecast layer and \bmenuw{Preload Selected} all chosen
+forecast layers: every forecast step of the next eight hours, for
+about 250~km around the map centre.  For \emph{Wave} that
+is every altitude, so it takes several times as long.  One preload
+is for at most 5000 files; when the chosen layers need more, the
+area is made smaller until they fit.  Farther out the map shows the
+forecast less sharply or, without a network, not at all.  Centre the
+map on the task area first; the map may be moved once the preload has
+started.  A bar at the top of the map shows the progress;
+\bmenuw{Cancel} stops it.  If some files could not be fetched, the
+message at the end says how many are on the device, and another
+preload fetches the rest.  A preload reaches
+no further than eight hours: on a long day, repeat it before the
+network is left behind.  With the map zoomed out to a whole
+continent, a forecast is shown only while there is a network.  When
+SkySight publishes a newer forecast for the same time
+of day and it cannot be fetched, the one on the device stays on the
+map.  Satellite and rain are live pictures and are not preloaded.
 
 \section{WeGlide Copilot}\label{sec:weglide-copilot}
 
