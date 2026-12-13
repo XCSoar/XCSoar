@@ -115,6 +115,9 @@ public:
   bool IsConnected() const noexcept;
   bool NeedsReconnect() const noexcept;
   const SkySight::AccountStatus &GetAccountStatus() const noexcept;
+
+  /** Ask the server; OnAccountStatus() is called with the answer. */
+  void RequestAccountStatus() noexcept;
   bool IsThrottled() const noexcept;
 
   time_t GetThrottleRemainingSeconds() const noexcept;

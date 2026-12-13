@@ -11,19 +11,35 @@
 #include "Dialogs/Message.hpp"
 #include "Dialogs/Settings/SkySightDeviceSignIn.hpp"
 #include "Form/Button.hpp"
+#include "Formatter/TimeFormatter.hpp"
+#include "Interface.hpp"
 #include "Language/Language.hpp"
 #include "Operation/PluggableOperationEnvironment.hpp"
 #include "UIGlobals.hpp"
 #include "Weather/SkySight/Account.hpp"
+#include "Weather/SkySight/Parse.hpp"
 #include "Weather/SkySight/SkySightClient.hpp"
 #include "Weather/SkySight/SkySightRequest.hpp"
 #include "Widget/RowFormWidget.hpp"
 #include "net/http/Init.hpp"
+#include "time/BrokenDateTime.hpp"
+#include "ui/event/PeriodicTimer.hpp"
 
+#include <chrono>
+#include <ctime>
 #include <exception>
 
 class SkySightConfigPanel final : public RowFormWidget {
+  enum Controls {
+    ACCOUNT,
+    STATUS,
+    VALID_UNTIL,
+  };
+
   Button *account_button = nullptr;
+
+  /** The server's answer about the subscription comes in later. */
+  UI::PeriodicTimer update_timer{[this]{ UpdateStatus(); }};
 
   /**
    * Does this device hold a connection that the server accepts, as
@@ -32,6 +48,7 @@ class SkySightConfigPanel final : public RowFormWidget {
   [[nodiscard]] static bool IsConnected() noexcept;
 
   void UpdateButton() noexcept;
+  void UpdateStatus() noexcept;
   void OnAccountClicked() noexcept;
 
   /**
@@ -45,6 +62,7 @@ public:
 
   void Prepare(ContainerWindow &parent, const PixelRect &rc) noexcept override;
   void Show(const PixelRect &rc) noexcept override;
+  void Hide() noexcept override;
 };
 
 bool
@@ -65,6 +83,67 @@ SkySightConfigPanel::UpdateButton() noexcept
     account_button->SetCaption(IsConnected()
                                ? C_("Button", "Disconnect")
                                : C_("Button", "Connect"));
+}
+
+/**
+ * What the "Status" row says.
+ */
+[[nodiscard]] static const char *
+GetStatusText(const SkySightClient *skysight) noexcept
+{
+  if (!SkySight::AccountConnected())
+    return _("Not connected");
+
+  if (skysight == nullptr)
+    return _("Connected");
+
+  if (skysight->NeedsReconnect())
+    return _("the connection has ended; connect again");
+
+  using State = SkySight::AccountStatus::State;
+  switch (skysight->GetAccountStatus().state) {
+  case State::UNKNOWN:
+    /* the server has not answered yet */
+    break;
+
+  case State::ACTIVE:
+    return _("Active");
+
+  case State::TRIAL:
+    return C_("Status", "Trial");
+
+  case State::EXPIRED:
+    return C_("Status", "Expired");
+  }
+
+  return _("Connected");
+}
+
+void
+SkySightConfigPanel::UpdateStatus() noexcept
+{
+  const auto skysight = DataGlobals::GetSkySight();
+  SetText(STATUS, GetStatusText(skysight.get()));
+
+  /* "YYYY-MM-DD" in the pilot's time zone */
+  char valid_until[16] = "";
+  if (skysight != nullptr && IsConnected()) {
+    const auto &account = skysight->GetAccountStatus();
+
+    /* the server reports a day in the past for some accounts that
+       still have access; that day would only worry the pilot */
+    if (account.expires > 0 &&
+        (!account.has_access || account.expires > std::time(nullptr))) {
+      const auto utc_offset =
+        CommonInterface::GetComputerSettings().utc_offset;
+      FormatISO8601(valid_until,
+                    BrokenDateTime::FromUnixTime(
+                      account.expires + utc_offset.AsSeconds()).GetDate());
+    }
+  }
+
+  SetText(VALID_UNTIL, valid_until);
+  SetRowAvailable(VALID_UNTIL, valid_until[0] != '\0');
 }
 
 bool
@@ -119,10 +198,13 @@ SkySightConfigPanel::OnAccountClicked() noexcept
     : RunSkySightDeviceSignIn();
 
   if (changed)
-    if (auto skysight = DataGlobals::GetSkySight())
+    if (auto skysight = DataGlobals::GetSkySight()) {
       skysight->Init();
+      skysight->RequestAccountStatus();
+    }
 
   UpdateButton();
+  UpdateStatus();
 }
 
 void
@@ -134,14 +216,30 @@ SkySightConfigPanel::Prepare(ContainerWindow &parent,
   account_button = AddButton(C_("Button", "Connect"), [this]() {
     OnAccountClicked();
   });
+  AddReadOnly(_("Status"), nullptr, "");
+  AddReadOnly(C_("Setting", "Valid Until"), nullptr, "");
   UpdateButton();
+  UpdateStatus();
 }
 
 void
 SkySightConfigPanel::Show(const PixelRect &rc) noexcept
 {
   RowFormWidget::Show(rc);
+
+  if (auto skysight = DataGlobals::GetSkySight())
+    skysight->RequestAccountStatus();
+
   UpdateButton();
+  UpdateStatus();
+  update_timer.Schedule(std::chrono::seconds{1});
+}
+
+void
+SkySightConfigPanel::Hide() noexcept
+{
+  update_timer.Cancel();
+  RowFormWidget::Hide();
 }
 
 std::unique_ptr<Widget>

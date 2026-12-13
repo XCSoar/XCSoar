@@ -407,6 +407,18 @@ SkySightClient::NeedsReconnect() const noexcept
   return api->NeedsReconnect();
 }
 
+const SkySight::AccountStatus &
+SkySightClient::GetAccountStatus() const noexcept
+{
+  return api->GetAccountStatus();
+}
+
+void
+SkySightClient::RequestAccountStatus() noexcept
+{
+  api->RequestAccountStatus();
+}
+
 bool
 SkySightClient::IsAutoUpdateEnabled() const noexcept
 {
