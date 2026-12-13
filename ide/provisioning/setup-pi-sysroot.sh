@@ -37,6 +37,7 @@ PI_SYSROOT_PACKAGES=(
   libfreetype-dev
   libpng-dev
   libjpeg-dev
+  libwebp-dev
   libtiff5-dev
   libgeotiff-dev
   libc-ares-dev
