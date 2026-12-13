@@ -248,6 +248,32 @@ FileDataField::ModifyValue(Path new_value) noexcept
 }
 
 void
+FileDataField::Rescan(const char *patterns, Path select) noexcept
+{
+  EnsureLoaded();
+
+  const AllocatedPath value(GetValue());
+
+  files.clear();
+  current_index = 0;
+  ScanMultiplePatterns(patterns);
+
+  const Path wanted = select != nullptr ? select : Path(value);
+  if (const int i = Find(wanted); i >= 0)
+    current_index = i;
+  else if (wanted != nullptr &&
+           (select != nullptr || File::Exists(wanted))) {
+    /* one from a place that is not scanned */
+    auto &item = files.full() ? files.back() : files.append();
+    item.Set(wanted);
+    current_index = files.size() - 1;
+  }
+
+  if (GetValue() != value)
+    Modified();
+}
+
+void
 FileDataField::ForceModify(Path path) noexcept
 {
   EnsureLoaded();
@@ -327,7 +353,7 @@ FileDataField::GetAsString() const noexcept
 }
 
 const char *
-FileDataField::GetAsDisplayString() const noexcept
+FileDataField::GetFilenameString() const noexcept
 {
   if (!loaded && postponed_value != nullptr) {
     /* get basename from postponed_value */
@@ -342,6 +368,29 @@ FileDataField::GetAsDisplayString() const noexcept
     return files[current_index].filename.c_str();
   else
     return "";
+}
+
+/**
+ * "club" for "club.prf".
+ */
+static std::string
+WithoutSuffix(Path filename) noexcept
+{
+  const char *suffix = filename.GetSuffix();
+  return suffix != nullptr
+    ? std::string(filename.c_str(), suffix)
+    : std::string(filename.c_str());
+}
+
+const char *
+FileDataField::GetAsDisplayString() const noexcept
+{
+  const char *filename = GetFilenameString();
+  if (!hide_suffix)
+    return filename;
+
+  display_name = WithoutSuffix(Path(filename));
+  return display_name.c_str();
 }
 
 void
@@ -472,7 +521,11 @@ FileDataField::CreateComboList([[maybe_unused]] const char *reference) const noe
     }
 
     const char *display_string = path.c_str();
-    if (found) {
+    std::string name;
+    if (hide_suffix && !found && !is_not_found) {
+      name = WithoutSuffix(path);
+      display_string = name.c_str();
+    } else if (found) {
       /* yes - append the absolute path to allow the user to see the
          difference */
       buffer.Format("%s (%s)", path.c_str(), files[i].path.c_str());
