@@ -134,8 +134,13 @@ GlueMapWindow::PersistCurrentScale() noexcept
   if (IsPanning() || GestureOwnsMap())
     return;
 
-  const bool circling =
-    CommonInterface::GetUIState().display_mode == DisplayMode::CIRCLING;
+  // The UI can announce a new phase before the map processes it.
+  SavePhaseScale(last_display_mode == DisplayMode::CIRCLING);
+}
+
+void
+GlueMapWindow::SavePhaseScale(bool circling) noexcept
+{
   MapSettings &settings = CommonInterface::SetMapSettings();
 
   if (circling && settings.circle_zoom_enabled)
@@ -396,7 +401,7 @@ GlueMapWindow::HoldClimbZoom() noexcept
   if (IsPanning())
     return;
 
-  if (CommonInterface::GetUIState().display_mode == DisplayMode::CIRCLING &&
+  if (last_display_mode == DisplayMode::CIRCLING &&
       CommonInterface::GetMapSettings().circle_zoom_enabled)
     climb_zoom_held = true;
 }
@@ -512,8 +517,20 @@ GlueMapWindow::UpdateDisplayMode() noexcept
   if (!is_circling)
     climb_zoom_held = false;
 
-  if (is_circling != was_circling)
+  if (is_circling != was_circling) {
     switch_zoom_climb_pending = true;
+#ifdef HAVE_MULTI_TOUCH
+    if (GestureOwnsMap() && !IsPanning() &&
+        CommonInterface::GetMapSettings().circle_zoom_enabled) {
+      if (pinch_zoom.changed)
+        SavePhaseScale(was_circling);
+
+      const auto distance = std::hypot(double(pinch_last_a.x - pinch_last_b.x),
+                                       double(pinch_last_a.y - pinch_last_b.y));
+      pinch_zoom.Restart(distance, visible_projection.GetMapScale());
+    }
+#endif
+  }
 
   /* while panning, the user is inspecting the map; don't let a
      circling/cruise transition of the (still flying) aircraft yank
