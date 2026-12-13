@@ -33,11 +33,27 @@ NotifyLiveCursorChange() noexcept;
  */
 class ControlsWidget final : public CursorBarWidget,
                              public NullBlackboardListener {
-  static constexpr unsigned PRIMARY_ROW = 0;
-  static constexpr unsigned SECONDARY_ROW = 1;
+  /**
+   * The row of the level axis (see ControlsModel::HasLevelAxis());
+   * the bar has it only if #level_row is set.  It is the first row,
+   * above the other two: they stay under the pilot's finger when it
+   * comes and goes.
+   */
+  static constexpr unsigned LEVEL_ROW = 0;
 
   std::unique_ptr<ControlsModel> model;
   BlackboardListenerRegistration blackboard_listener;
+
+  /** Does the bar have a #LEVEL_ROW? */
+  const bool level_row;
+
+  [[nodiscard]] unsigned PrimaryRow() const noexcept {
+    return level_row ? LEVEL_ROW + 1 : 0;
+  }
+
+  [[nodiscard]] unsigned SecondaryRow() const noexcept {
+    return PrimaryRow() + 1;
+  }
 
   void RegisterBlackboard() noexcept;
   void UnregisterBlackboard() noexcept;
@@ -48,6 +64,7 @@ class ControlsWidget final : public CursorBarWidget,
 
   void OnStepPrimary(int delta) noexcept;
   void OnStepSecondary(int delta) noexcept;
+  void OnStepLevel(int delta) noexcept;
   void OnPrimaryLabelClick() noexcept;
   void OnSecondaryLabelClick() noexcept;
   void OpenSecondaryPicker() noexcept;
