@@ -3,23 +3,15 @@
 
 #pragma once
 
-#include "Regions.hpp"
-#include "util/StaticString.hxx"
-
+/**
+ * The account is not a setting: its tokens are in the profile, see
+ * Weather/SkySight/Account.hpp.
+ */
 struct SkySightSettings {
-  StaticString<64> email;
-  StaticString<64> password;
-  StaticString<32> region;
+  /** Download what the map shows without being asked? */
   bool auto_update;
 
-  constexpr bool IsDefined() const noexcept {
-    return !email.empty() && !password.empty();
-  }
-
   void SetDefaults() noexcept {
-    email.clear();
-    password.clear();
-    region = GetDefaultSkySightRegion().id;
     auto_update = true;
   }
 };

@@ -4,32 +4,28 @@
 #include "SkySightClient.hpp"
 #include "SkySightCache.hpp"
 #include "SkySightAPI.hpp"
+#include "ForecastFormatter.hpp"
 #include "ForecastUtils.hpp"
 #include "LiveTileUtils.hpp"
-#include "RegionTime.hpp"
-#include "SkySightFileDecoder.hpp"
-#include "Weather/BackgroundDownloadProgress.hpp"
-#include "Weather/MapOverlay/PagePlacement.hpp"
+#include "Parse.hpp"
 #include "Profile/Keys.hpp"
 #include "Profile/Profile.hpp"
 #include "Interface.hpp"
+#include "Formatter/UserUnits.hpp"
 #include "Language/Language.hpp"
 #include "LogFile.hpp"
 #include "Message.hpp"
-#include "PageActions.hpp"
-#include "Profile/Current.hpp"
-#include "Profile/PageProfile.hpp"
-#include "Formatter/LocalTimeFormatter.hpp"
-#include "Formatter/TimeFormatter.hpp"
+#include "Weather/MapOverlay/ControlsWidget.hpp"
+#include "PageSettings.hpp"
+#include "UIState.hpp"
 #include "MainWindow.hpp"
 #include "UIGlobals.hpp"
 #include "LocalPath.hpp"
 #include "MapWindow/GlueMapWindow.hpp"
-#include "ContourOverlay.hpp"
-#include "SkySightPayloadSuffixes.hpp"
 #include "MapWindow/OverlayBitmap.hpp"
 #include "system/FileUtil.hpp"
 #include "thread/Debug.hpp"
+#include "ui/canvas/Bitmap.hpp"
 #include <algorithm>
 #include <cassert>
 #include <chrono>
@@ -74,36 +70,6 @@ MigrateCacheFiles(Path source_path, Path destination_path) noexcept
   (void)Directory::RemoveEmpty(source_path);
 }
 
-[[nodiscard]] static bool
-HasExactForecastImage(std::string_view region,
-                      const SkySight::Layer &layer)
-{
-  if (layer.forecast_time <= 0)
-    return false;
-
-  const auto candidate = SkySightCache::FindForecastImage(
-    SkySightClient::GetCachePath(), region, layer.id, layer.forecast_time);
-  return candidate.path != nullptr &&
-    candidate.forecast_time == layer.forecast_time &&
-    File::Exists(candidate.path);
-}
-
-[[nodiscard]] bool
-SyncCachedForecastImage(std::string_view region,
-                        SkySight::Layer &layer,
-                        time_t forecast_time)
-{
-  const auto candidate = SkySightCache::FindForecastImage(
-    SkySightClient::GetCachePath(), region, layer.id, forecast_time);
-  if (candidate.path == nullptr || candidate.forecast_time != forecast_time)
-    return false;
-
-  const auto mtime = std::chrono::system_clock::to_time_t(
-    File::GetLastModification(candidate.path));
-  layer.mtime = mtime;
-  return true;
-}
-
 #ifdef ENABLE_OPENGL
 
 struct PrioritizedTile {
@@ -111,53 +77,89 @@ struct PrioritizedTile {
   unsigned priority;
 };
 
-struct CachedLiveTile {
+struct CachedTile {
+  /** The file of the newest publication. */
   AllocatedPath path;
+
+  /**
+   * The same tile from a publication of the forecast that has been
+   * superseded, to be shown until #path has been downloaded;
+   * nullptr if #path is on disk or there is no such file.
+   */
+  AllocatedPath superseded_path = nullptr;
+
   time_t timestamp = 0;
+
+  /** Was #path downloaded? */
   bool exists = false;
+
+  /**
+   * Did the server say that it has no data for the tile to show?
+   * That is recorded as an empty file, so the tile is not asked for
+   * again.
+   */
+  bool empty = false;
+
+  /** Is there a file to show? */
+  [[nodiscard]] bool CanShow() const noexcept {
+    return exists || superseded_path != nullptr;
+  }
+
+  /** The file to show, if CanShow(). */
+  [[nodiscard]] Path GetShownPath() const noexcept {
+    return exists ? Path{path} : Path{superseded_path};
+  }
 };
 
-class LiveTileCacheIndex {
-  using Key = std::tuple<time_t, unsigned, uint16_t, uint16_t>;
+/** Remembers what was found on disk while one view is planned. */
+class TileCacheIndex {
+  using Key = std::tuple<time_t, unsigned, uint32_t, uint32_t>;
 
   SkySightAPI &api;
   const SkySight::Layer &layer;
-  std::map<Key, CachedLiveTile> entries;
+  const time_t updated;
+  std::map<Key, CachedTile> entries;
 
 public:
-  LiveTileCacheIndex(SkySightAPI &_api,
-                     const SkySight::Layer &_layer) noexcept
-    :api(_api), layer(_layer) {}
+  TileCacheIndex(SkySightAPI &_api, const SkySight::Layer &_layer,
+                 time_t _updated) noexcept
+    :api(_api), layer(_layer), updated(_updated) {}
 
-  [[nodiscard]] const CachedLiveTile &
+  [[nodiscard]] const CachedTile &
   Find(const GeoBitmap::TileData &tile, time_t timestamp)
   {
     const Key key{timestamp, tile.zoom, tile.x, tile.y};
     auto [it, inserted] = entries.try_emplace(key);
+    auto &cached = it->second;
     if (inserted) {
-      it->second.path = api.GetTilePath(layer, timestamp, tile);
-      it->second.timestamp = timestamp;
-      it->second.exists = File::Exists(it->second.path);
+      cached.path = api.GetTilePath(layer, timestamp, updated, tile);
+      cached.timestamp = timestamp;
+      cached.exists = File::Exists(cached.path);
+      if (!cached.exists)
+        cached.superseded_path =
+          api.FindSupersededTile(layer, timestamp, updated, tile);
+      cached.empty = cached.CanShow() &&
+        File::GetSize(cached.GetShownPath()) == 0;
     }
 
-    return it->second;
+    return cached;
   }
 };
 
-struct TargetLiveTile {
+struct TargetTile {
   GeoBitmap::TileData tile;
   bool exact_refresh_available;
 };
 
-struct DisplayLiveTile {
+struct DisplayTile {
   GeoBitmap::TileData tile;
   time_t timestamp;
   std::string path;
 };
 
 void
-AppendUniqueLiveTile(std::vector<DisplayLiveTile> &items,
-                     const DisplayLiveTile &candidate)
+AppendUniqueTile(std::vector<DisplayTile> &items,
+                 const DisplayTile &candidate)
 {
   if (std::none_of(items.begin(), items.end(),
                    [&candidate](const auto &item) {
@@ -167,11 +169,18 @@ AppendUniqueLiveTile(std::vector<DisplayLiveTile> &items,
     items.push_back(candidate);
 }
 
+/**
+ * The tiles around @p base_tile that are on the screen, the ones in
+ * the middle first.
+ *
+ * @param coverage where the layer has data, or invalid if it has
+ * data everywhere
+ */
 [[nodiscard]] std::vector<GeoBitmap::TileData>
-CollectVisibleLiveTiles(const GeoBounds &map_bounds,
-                        const GeoBitmap::TileData &base_tile,
-                        const GeoBounds &region_bounds,
-                        unsigned range)
+CollectVisibleTiles(const GeoBounds &map_bounds,
+                    const GeoBitmap::TileData &base_tile,
+                    const GeoBounds &coverage,
+                    unsigned range)
 {
   const int tiles_per_axis = 1 << base_tile.zoom;
   const auto normalize_x = [tiles_per_axis](int value) {
@@ -179,7 +188,7 @@ CollectVisibleLiveTiles(const GeoBounds &map_bounds,
     if (result < 0)
       result += tiles_per_axis;
 
-    return (uint16_t)result;
+    return (uint32_t)result;
   };
 
   std::vector<PrioritizedTile> candidates;
@@ -195,11 +204,11 @@ CollectVisibleLiveTiles(const GeoBounds &map_bounds,
       const GeoBitmap::TileData tile{
         base_tile.zoom,
         normalize_x(int(base_tile.x) + dx),
-        (uint16_t)y,
+        (uint32_t)y,
       };
       const auto tile_bounds = GeoBitmap::GetBounds(tile);
       if (!tile_bounds.Overlaps(map_bounds) ||
-          (region_bounds.IsValid() && !tile_bounds.Overlaps(region_bounds)))
+          (coverage.IsValid() && !tile_bounds.Overlaps(coverage)))
         continue;
 
       candidates.push_back({tile, unsigned(dx * dx + dy * dy)});
@@ -214,7 +223,9 @@ CollectVisibleLiveTiles(const GeoBounds &map_bounds,
   std::vector<GeoBitmap::TileData> result;
   result.reserve(candidates.size());
   for (const auto &candidate : candidates)
-    result.push_back(candidate.tile);
+    if (std::find(result.begin(), result.end(), candidate.tile) ==
+        result.end())
+      result.push_back(candidate.tile);
 
   return result;
 }
@@ -242,6 +253,7 @@ SkySightClient::SkySightClient(CurlGlobal &curl)
    request_timer([this]{
      MaybeCleanupFiles();
      api->Poll();
+     UpdateAutoLevel();
    })
 {
   Init();
@@ -283,27 +295,26 @@ SkySightClient::Init()
                     cache_path);
   MigrateCacheFiles(AllocatedPath::Build(LocalPath("weather"), "skysight"),
                     cache_path);
-  forecast_cleanup_pending = !CleanupFiles();
+  cleanup_pending = !CleanupFiles();
   next_cleanup_check = std::chrono::steady_clock::now() +
     CLEANUP_CHECK_INTERVAL;
 
   ResetTiles();
   active_layer = nullptr;
+  manual_update_requested = false;
+  notified_status.clear();
 
-  const auto &settings = CommonInterface::GetComputerSettings().weather.skysight;
-  api->Configure(settings.email.c_str(), settings.password.c_str(),
-                 settings.region.c_str());
+  api->Configure();
   ReloadSelectedLayersFromProfile();
-  api->PollRegions();
   api->PollLayers();
-  if (HasCredentials())
+  if (IsConnected())
     request_timer.Schedule(std::chrono::seconds{1});
 }
 
 void
 SkySightClient::MaybeCleanupFiles() noexcept
 {
-  if (!forecast_cleanup_pending)
+  if (!cleanup_pending)
     return;
 
   const auto now = std::chrono::steady_clock::now();
@@ -311,7 +322,7 @@ SkySightClient::MaybeCleanupFiles() noexcept
     return;
 
   next_cleanup_check = now + CLEANUP_CHECK_INTERVAL;
-  forecast_cleanup_pending = !CleanupFiles();
+  cleanup_pending = !CleanupFiles();
 }
 
 bool
@@ -332,33 +343,25 @@ SkySightClient::GetLayer(std::size_t index) const noexcept
   return api->GetLayer(index);
 }
 
-const std::vector<SkySightRegionEntry> &
-SkySightClient::GetRegions() const noexcept
-{
-  return api->GetRegions();
-}
-
-std::string_view
-SkySightClient::GetRegion() const noexcept
-{
-  return api->GetRegion();
-}
-
-std::string_view
-SkySightClient::GetRegionTimeZone() const noexcept
-{
-  const auto region_id = GetRegion();
-  for (const auto &candidate : GetRegions())
-    if (candidate.id == region_id)
-      return candidate.tz;
-
-  return {};
-}
-
 RoughTimeDelta
-SkySightClient::GetForecastDisplayOffset(time_t utc_time) const noexcept
+SkySightClient::GetForecastDisplayOffset() const noexcept
 {
-  return SkySight::GetRegionUtcOffset(GetRegionTimeZone(), utc_time);
+  return CommonInterface::GetComputerSettings().utc_offset;
+}
+
+GeoPoint
+SkySightClient::GetForecastLocation() const noexcept
+{
+  if (const auto *map = UIGlobals::GetMapIfActive(); map != nullptr) {
+    const auto &projection = map->VisibleProjection();
+    if (projection.IsValid())
+      return projection.GetGeoScreenCenter();
+  }
+
+  const auto &basic = CommonInterface::Basic();
+  return basic.location_available
+    ? basic.location
+    : GeoPoint::Invalid();
 }
 
 std::size_t
@@ -392,9 +395,15 @@ SkySightClient::SelectedLayersFull() const noexcept
 }
 
 bool
-SkySightClient::HasCredentials() const noexcept
+SkySightClient::IsConnected() const noexcept
 {
-  return api->HasCredentials();
+  return api->IsConnected();
+}
+
+bool
+SkySightClient::NeedsReconnect() const noexcept
+{
+  return api->NeedsReconnect();
 }
 
 bool
@@ -407,19 +416,9 @@ void
 SkySightClient::OnAutoUpdateChanged() noexcept
 {
   manual_update_requested = false;
-  planned_live_tiles.clear();
-  forecast_image_dirty = true;
 
   if (!IsAutoUpdateEnabled())
     api->CancelTileDownloads();
-  else if (active_layer != nullptr) {
-    try {
-      (void)SetLayerActive(active_layer->id);
-    } catch (...) {
-      LogError(std::current_exception(),
-               "SkySight automatic update enabling failed");
-    }
-  }
 
   OnDataUpdated();
 }
@@ -431,36 +430,19 @@ SkySightClient::IsThrottled() const noexcept
 }
 
 StaticString<128>
-SkySightClient::GetLoginRejectedMessage() const noexcept
+SkySightClient::GetStatusMessage() const noexcept
 {
   StaticString<128> message;
   message.clear();
 
-  /* the status codes SkySight documents for its login, see #2860 */
-  const unsigned status = api->GetLoginRejectedStatus();
-  const char *reason;
-  switch (status) {
-  case 0:
-    return message;
+  if (api->NeedsReconnect())
+    message.Format("SkySight: %s",
+                   _("the connection has ended; connect again"));
+  else if (const auto &status = api->GetAccountStatus();
+           status.state != SkySight::AccountStatus::State::UNKNOWN &&
+           !status.has_access)
+    message.Format("SkySight: %s", _("the subscription is not active"));
 
-  case 401:
-    reason = _("wrong email or password");
-    break;
-
-  case 402:
-    reason = _("the subscription is not active");
-    break;
-
-  case 403:
-    reason = _("too many devices use this account");
-    break;
-
-  default:
-    message.Format("SkySight %s HTTP %u", _("login rejected:"), status);
-    return message;
-  }
-
-  message.Format("SkySight %s %s", _("login rejected:"), reason);
   return message;
 }
 
@@ -474,15 +456,13 @@ SkySightClient::IsLiveViewUpdating(std::string_view layer_id) const noexcept
 bool
 SkySightClient::HasDownloadActivity() const noexcept
 {
-  for (std::size_t i = 0; i < NumSelectedLayers(); ++i) {
-    const auto *layer = GetSelectedLayer(i);
-    if (layer != nullptr &&
-        (layer->HasPendingForecastMetadata() || layer->decoding ||
-         layer->pending_downloads > 0))
-      return true;
-  }
-
   return api->HasPendingTileDownloads();
+}
+
+bool
+SkySightClient::IsLoadingForecastSteps() const noexcept
+{
+  return api->IsLoadingAvailability();
 }
 
 time_t
@@ -492,9 +472,9 @@ SkySightClient::GetThrottleRemainingSeconds() const noexcept
 }
 
 time_t
-SkySightClient::GetDatafilesRetryRemainingSeconds() const noexcept
+SkySightClient::GetForecastRetryRemainingSeconds() const noexcept
 {
-  return api->GetDatafilesRetryRemainingSeconds();
+  return api->GetAvailabilityRetryRemainingSeconds();
 }
 
 std::string_view
@@ -516,52 +496,23 @@ SkySightClient::GetDisplayedLayerId() const noexcept
 bool
 SkySightClient::AddSelectedLayer(std::string_view id)
 {
-  return AddSelectedLayer(id, true, true);
+  if (!AddSelectedLayer(id, true))
+    return false;
+
+  /* the pilot has just picked it: show its forecast steps soon */
+  api->RequestAvailabilityRefresh();
+  return true;
 }
 
 bool
-SkySightClient::AddSelectedLayer(std::string_view id, bool save_profile,
-                           bool request_datafiles)
+SkySightClient::AddSelectedLayer(std::string_view id, bool save_profile)
 {
-  if (id.empty() || api->SelectedLayersFull() || api->IsSelectedLayer(id))
-    return false;
-
-  auto *layer = api->GetLayer(id);
-  if (layer == nullptr)
-    return false;
-
-  if (!layer->SupportsLiveTiles()) {
-    const auto cached_times = SkySightCache::CollectForecastTimes(GetCachePath(),
-                                                                  GetRegion(),
-                                                                  layer->id);
-    if (!cached_times.empty()) {
-      SkySight::MergeCachedForecastTimes(*layer, cached_times,
-                                         std::time(nullptr));
-
-      const auto candidate = SkySightCache::FindForecastImage(GetCachePath(),
-                                                              GetRegion(),
-                                                              layer->id,
-                                                              layer->forecast_time);
-      if (candidate.path != nullptr &&
-          candidate.forecast_time == layer->forecast_time) {
-        layer->mtime = std::chrono::system_clock::to_time_t(
-          File::GetLastModification(candidate.path));
-      }
-    }
-  }
-
-  if (!layer->SupportsLiveTiles() && request_datafiles)
-    layer->RequestForecastMetadata(
-      SkySight::ForecastMetadataIntent::Refresh);
-
-  if (!api->AddSelectedLayer(id))
+  if (id.empty() || !api->AddSelectedLayer(id))
     return false;
 
   if (save_profile)
     SaveSelectedLayers();
 
-  if (request_datafiles)
-    api->PollSelectedDatafiles();
   return true;
 }
 
@@ -587,17 +538,10 @@ SkySightClient::HasForecastLayers() const noexcept
   return false;
 }
 
-bool
-SkySightClient::IsForecastDecodeAvailable() const noexcept
-{
-  return SkySightFileDecoder::IsNetCdfDecodeAvailable();
-}
-
 void
 SkySightClient::RefreshCatalog() noexcept
 {
   MaybeCleanupFiles();
-  api->PollRegions();
   api->PollLayers();
 }
 
@@ -612,121 +556,8 @@ SkySightClient::ClearDownloadedData() noexcept
 {
   ResetTiles();
   const auto deleted = api->ClearDownloadedData();
-  forecast_image_dirty = true;
-  if (IsAutoUpdateEnabled() && active_layer != nullptr) {
-    try {
-      (void)SetLayerActive(active_layer->id);
-    } catch (...) {
-      LogError(std::current_exception(),
-               "SkySight cache clear refresh failed");
-    }
-  }
   OnDataUpdated();
   return deleted;
-}
-
-bool
-SkySightClient::SelectForecastTime(std::string_view id, time_t forecast_time,
-                             bool download)
-{
-  if (forecast_time <= 0)
-    return false;
-
-  auto *layer = api->GetLayer(id);
-  if (layer == nullptr || !api->IsSelectedLayer(id) ||
-      layer->SupportsLiveTiles())
-    return false;
-
-  const auto *datafile = layer->FindDatafile(forecast_time);
-  if (datafile == nullptr)
-    return false;
-
-  layer->forecast_time_mode = SkySight::ForecastTimeMode::Fixed;
-  layer->forecast_time = forecast_time;
-  CommonInterface::SetUIState().weather.skysight.cursor_initialized = true;
-
-  if (!SyncCachedForecastImage(GetRegion(), *layer, forecast_time) &&
-      download) {
-    if (!api->QueueForecastDatafile(id, datafile->time, datafile->link))
-      return false;
-  }
-
-  if (active_layer == layer)
-    tile_filenames[0].clear();
-
-  OnDataUpdated();
-  return true;
-}
-
-bool
-SkySightClient::SelectAutomaticForecastTime(std::string_view id, bool download)
-{
-  auto *layer = api->GetLayer(id);
-  if (layer == nullptr || !api->IsSelectedLayer(id) ||
-      layer->SupportsLiveTiles())
-    return false;
-
-  const auto forecast_time = SkySight::ChooseAutomaticForecastTime(*layer);
-  if (forecast_time <= 0)
-    return false;
-
-  const auto *datafile = layer->FindDatafile(forecast_time);
-  if (datafile == nullptr)
-    return false;
-
-  layer->forecast_time_mode = SkySight::ForecastTimeMode::AutoDefault;
-  layer->forecast_time = forecast_time;
-
-  if (!SyncCachedForecastImage(GetRegion(), *layer, forecast_time) &&
-      download) {
-    if (!api->QueueForecastDatafile(id, datafile->time, datafile->link))
-      return false;
-  }
-
-  if (active_layer == layer)
-    tile_filenames[0].clear();
-
-  OnDataUpdated();
-  return true;
-}
-
-bool
-SkySightClient::PreloadForecast(std::string_view id) noexcept
-{
-  return api->PreloadDatafiles(id);
-}
-
-bool
-SkySightClient::PreloadAllForecasts() noexcept
-{
-  return api->PreloadAllDatafiles();
-}
-
-unsigned
-SkySightClient::GetPreloadFileCount() const
-{
-  unsigned count = 0;
-  const auto now = std::time(nullptr);
-  for (std::size_t i = 0; i < api->NumSelectedLayers(); ++i) {
-    const auto *layer = api->GetSelectedLayer(i);
-    if (layer != nullptr && !layer->SupportsLiveTiles())
-      count += SkySight::GetForecastPreloadDatafiles(*layer, now).size();
-  }
-
-  return count;
-}
-
-unsigned
-SkySightClient::GetSelectedForecastLayerCount() const noexcept
-{
-  unsigned count = 0;
-  for (std::size_t i = 0; i < api->NumSelectedLayers(); ++i) {
-    const auto *layer = api->GetSelectedLayer(i);
-    if (layer != nullptr && !layer->SupportsLiveTiles())
-      ++count;
-  }
-
-  return count;
 }
 
 void
@@ -734,9 +565,9 @@ SkySightClient::ReloadSelectedLayersFromProfile()
 {
   api->ClearSelectedLayers();
 
+  /* a selection made with the old API names layers that no longer
+     exist; AddSelectedLayer() drops those */
   const char *configured_layers = Profile::Get(ProfileKeys::SkySightSelectedLayers);
-  if (configured_layers == nullptr)
-    configured_layers = Profile::Get(ProfileKeys::LegacySkySightSelectedLayers);
   if (configured_layers == nullptr || *configured_layers == '\0')
     return;
 
@@ -745,7 +576,7 @@ SkySightClient::ReloadSelectedLayersFromProfile()
     const auto split = remaining.find(',');
     const auto layer_id = remaining.substr(0, split);
     if (!layer_id.empty())
-      (void)AddSelectedLayer(layer_id, false, false);
+      (void)AddSelectedLayer(layer_id, false);
 
     if (split == std::string::npos)
       break;
@@ -793,9 +624,12 @@ void
 SkySightClient::ResetTiles() noexcept
 {
 #ifdef ENABLE_OPENGL
+  /* only the slots this class has filled: the others are empty, or
+     hold the tiles of the weather provider that is on the page */
   if (auto *map = UIGlobals::GetMap())
     for (unsigned i = 0; i < tile_filenames.size(); ++i)
-      map->SetOverlay(i, nullptr);
+      if (!tile_filenames[i].empty())
+        map->SetOverlay(i, nullptr);
 #endif
 
   for (std::size_t i = 0; i < tile_filenames.size(); ++i) {
@@ -804,13 +638,32 @@ SkySightClient::ResetTiles() noexcept
     tile_timestamps[i] = 0;
   }
 
-  forecast_image_dirty = true;
-  planned_live_timestamp_known = false;
-  planned_live_timestamp = 0;
-  planned_live_bounds.SetInvalid();
-  planned_live_tiles.clear();
-  logged_live_tile_count = 0;
+  planned_time = 0;
+  planned_updated = 0;
+  planned_bounds.SetInvalid();
+  planned_tiles.clear();
+  logged_tile_count = 0;
   displayed_layer = nullptr;
+}
+
+/**
+ * The level @p layer, which has levels, is to show: the one of the
+ * aircraft unless the pilot has chosen another.
+ */
+[[gnu::pure]]
+static unsigned
+GetWantedLevel(const SkySight::Layer &layer) noexcept
+{
+  if (!layer.level_auto)
+    return layer.level;
+
+  const auto &basic = CommonInterface::Basic();
+  if (!basic.NavAltitudeAvailable())
+    /* stay where the aircraft was last seen */
+    return layer.level;
+
+  return SkySight::ChooseLevel(layer.levels, basic.nav_altitude,
+                               layer.level);
 }
 
 bool
@@ -827,33 +680,16 @@ SkySightClient::SetLayerActive(std::string_view id, bool request_update)
     api->CancelTileDownloads();
 
   active_layer = layer;
+  if (layer->HasLevels())
+    layer->level = GetWantedLevel(*layer);
+
   manual_update_requested = request_update;
-  if (!active_layer->SupportsLiveTiles()) {
-    if (api->IsSelectedLayer(id)) {
-      /* Restore AUTO's catalog default when the page has not picked a
-         step yet, so the cache lookup can match a just-fetched layer. */
-      if (active_layer->UsesAutomaticForecastTime() &&
-          active_layer->forecast_time <= 0 &&
-          !active_layer->forecast_datafiles.empty())
-        active_layer->forecast_time =
-          SkySight::ChooseAutomaticForecastTime(*active_layer);
+  if (request_update && !layer->SupportsLiveTiles())
+    /* the pilot asks for the latest forecast, which may have been
+       published since the list of steps was loaded */
+    api->RequestAvailabilityRefresh();
 
-      const bool has_exact_forecast_image =
-        HasExactForecastImage(GetRegion(), *active_layer);
-      const bool manual_update_started = request_update &&
-        !active_layer->forecast_datafiles.empty() &&
-        SelectAutomaticForecastTime(id, true);
-
-      if (!manual_update_started && !has_exact_forecast_image &&
-          (IsAutoUpdateEnabled() || request_update))
-        (void)api->PreloadDefaultDatafile(id);
-      else if (!manual_update_started && !has_exact_forecast_image)
-        api->RequestForecastMetadata(id);
-    }
-  }
   ResetTiles();
-  if (!layer->SupportsLiveTiles())
-    manual_update_requested = false;
   OnDataUpdated();
   return true;
 }
@@ -874,40 +710,76 @@ SkySightClient::ApplyPageOverlay(const PageLayout &page) noexcept
     if (layer == nullptr)
       return;
 
+    const time_t fixed = time_t(page.skysight_time);
     const bool automatic = layer->SupportsLiveTiles() ||
-      page.skysight_time == PageLayout::SKYSIGHT_TIME_AUTO;
-    layer->forecast_time_mode = automatic
-      ? SkySight::ForecastTimeMode::AutoDefault
-      : SkySight::ForecastTimeMode::Fixed;
-    if (automatic)
-      /* Keep a usable catalog time so SetLayerActive can reuse a
-         cached image instead of treating AUTO as a cache miss. */
-      layer->forecast_time =
-        SkySight::ChooseAutomaticForecastTime(*layer);
-    else {
-      const time_t fixed = time_t(page.skysight_time);
-      if (int64_t(fixed) == page.skysight_time)
-        layer->forecast_time = fixed;
-      else {
-        layer->forecast_time_mode = SkySight::ForecastTimeMode::AutoDefault;
-        layer->forecast_time = 0;
-      }
+      page.skysight_time == PageLayout::SKYSIGHT_TIME_AUTO ||
+      int64_t(fixed) != page.skysight_time;
+    if (automatic) {
+      layer->forecast_time_mode = SkySight::ForecastTimeMode::AutoDefault;
+      layer->forecast_time = SkySight::ChooseAutomaticForecastTime(
+        *layer, std::time(nullptr), GetForecastDisplayOffset());
+    } else {
+      layer->forecast_time_mode = SkySight::ForecastTimeMode::Fixed;
+      layer->forecast_time = SkySight::GetForecastStepTime(
+        *layer, fixed, GetForecastDisplayOffset());
+      CommonInterface::SetUIState().weather.skysight.cursor_initialized =
+        true;
     }
 
     if (GetActiveLayerId() != overlay_id)
       (void)SetLayerActive(overlay_id);
-
-    if (!layer->SupportsLiveTiles() && !layer->forecast_datafiles.empty()) {
-      if (layer->UsesAutomaticForecastTime())
-        (void)SelectAutomaticForecastTime(overlay_id,
-                                          IsAutoUpdateEnabled());
-      else if (layer->FindDatafile(layer->forecast_time) != nullptr)
-        (void)SelectForecastTime(overlay_id, layer->forecast_time,
-                                 IsAutoUpdateEnabled());
-    }
+    else
+      OnDataUpdated();
   } catch (...) {
     LogError(std::current_exception(), "SkySight page overlay selection failed");
   }
+}
+
+void
+SkySightClient::SetLevel(unsigned level) noexcept
+{
+  if (level == active_layer->level)
+    return;
+
+  /* a tile of another level would look like a tile of this one that
+     is merely out of date */
+  api->CancelTileDownloads();
+  active_layer->level = level;
+  ResetTiles();
+  OnDataUpdated();
+  WeatherMapOverlay::RefreshControlsLabels();
+}
+
+bool
+SkySightClient::StepLevel(int delta) noexcept
+{
+  if (active_layer == nullptr || !active_layer->HasLevels())
+    return false;
+
+  const int level = int(active_layer->level) + delta;
+  if (level < 0 || level >= int(active_layer->levels.size()))
+    return false;
+
+  active_layer->level_auto = false;
+  SetLevel(unsigned(level));
+  return true;
+}
+
+void
+SkySightClient::ResumeAutoLevel() noexcept
+{
+  if (active_layer == nullptr || !active_layer->HasLevels())
+    return;
+
+  active_layer->level_auto = true;
+  UpdateAutoLevel();
+}
+
+void
+SkySightClient::UpdateAutoLevel() noexcept
+{
+  if (active_layer != nullptr && active_layer->HasLevels())
+    SetLevel(GetWantedLevel(*active_layer));
 }
 
 void
@@ -923,8 +795,8 @@ SkySightClient::DeactivateLayer()
 void
 SkySightClient::OnDataUpdated() noexcept
 {
-  forecast_image_dirty = true;
-  planned_live_tiles.clear();
+  /* plan the tiles on the map again */
+  planned_tiles.clear();
 
   if (auto *map = UIGlobals::GetMapIfActive())
     map->DeferRedraw();
@@ -947,12 +819,16 @@ SkySightClient::OnForecastThrottled() noexcept
 }
 
 void
-SkySightClient::OnLoginRejected() noexcept
+SkySightClient::OnAccountStatusChanged() noexcept
 {
-  /* login is not attempted again until the credentials are entered
-     again, so this is said only once */
-  if (const auto message = GetLoginRejectedMessage(); !message.empty())
+  /* say it once: nothing is asked of the server again until the
+     pilot has connected again or the subscription is back */
+  const auto message = GetStatusMessage();
+  if (!message.empty() && message != notified_status.c_str())
     Message::AddMessage(message.c_str());
+
+  notified_status = message;
+  OnDataUpdated();
 }
 
 void
@@ -965,95 +841,16 @@ SkySightClient::OnForecastResumed() noexcept
   Message::AddMessage(_("SkySight downloads resumed."));
 }
 
-void
-SkySightClient::OnForecastProgressCancelled() noexcept
-{
-  if (!forecast_progress_visible)
-    return;
-
-  BackgroundDownloadProgress::Get().End();
-  forecast_progress_visible = false;
-}
-
-void
-SkySightClient::OnForecastProgress(const SkySight::ForecastProgress &progress) noexcept
-{
-  auto &download_progress = BackgroundDownloadProgress::Get();
-  StaticString<128> text;
-  const unsigned available = progress.completed > progress.failed
-    ? progress.completed - progress.failed
-    : 0;
-
-  switch (progress.phase) {
-  case SkySight::ForecastProgressPhase::Metadata:
-    text = _("Loading SkySight forecast steps...");
-    break;
-
-  case SkySight::ForecastProgressPhase::Download:
-  case SkySight::ForecastProgressPhase::Decode:
-    text.Format(_("SkySight forecasts: %u of %u available..."),
-                available, progress.total);
-    break;
-
-  case SkySight::ForecastProgressPhase::Throttled:
-    text.Format(_("SkySight rate limited; continuing in %u seconds..."),
-                progress.retry_seconds);
-    break;
-
-  case SkySight::ForecastProgressPhase::RetryWait:
-    text.Format(_("SkySight connection failed; retrying in %u seconds..."),
-                progress.retry_seconds);
-    break;
-
-  case SkySight::ForecastProgressPhase::Complete:
-    if (progress.failed > 0)
-      text.Format(_("SkySight preload completed with %u failures."),
-                  progress.failed);
-    break;
-  }
-
-  if (!forecast_progress_visible &&
-      progress.phase != SkySight::ForecastProgressPhase::Complete) {
-    download_progress.Begin(text.c_str());
-    forecast_progress_visible = true;
-  } else if (forecast_progress_visible && !text.empty()) {
-    download_progress.SetText(text.c_str());
-  }
-
-  if (forecast_progress_visible) {
-    download_progress.SetProgressRange(std::max(1u, progress.total));
-    download_progress.SetProgressPosition(std::min(progress.completed,
-                                                    std::max(1u, progress.total)));
-  }
-
-  if (progress.phase == SkySight::ForecastProgressPhase::Complete &&
-      forecast_progress_visible) {
-    download_progress.End();
-    forecast_progress_visible = false;
-
-    StaticString<160> summary;
-    if (progress.failed == 0)
-      summary.Format(_("SkySight offline cache ready: %u files."),
-                     progress.completed);
-    else {
-      const unsigned ready = progress.completed > progress.failed
-        ? progress.completed - progress.failed
-        : 0;
-      summary.Format(_("SkySight cache finished: %u of %u files ready, %u failed."),
-                     ready, progress.total, progress.failed);
-    }
-    Message::AddMessage(summary.c_str());
-  }
-}
-
 bool
 SkySightClient::UpdateActiveLayer(unsigned index, Path path,
-                            const GeoBitmap::TileData &tile)
+                                  const GeoBitmap::TileData &tile,
+                                  time_t time)
 {
 #ifndef ENABLE_OPENGL
   (void)index;
   (void)path;
   (void)tile;
+  (void)time;
   return false;
 #else
   if (active_layer == nullptr)
@@ -1065,121 +862,36 @@ SkySightClient::UpdateActiveLayer(unsigned index, Path path,
 
   StaticString<160> label;
   label.Format("SkySight: %s", active_layer->name.c_str());
-  if (active_layer->SupportsLiveTiles()) {
+  if (active_layer->HasLevels())
+    label.AppendFormat(" %s", FormatUserAltitude(
+      active_layer->levels[active_layer->level].altitude).c_str());
+
+  if (active_layer->SupportsLiveTiles())
     label.AppendFormat(" (%u/%u/%u)", tile.zoom, tile.x, tile.y);
-  } else if (active_layer->forecast_time != 0) {
-    const auto forecast_time = FormatLocalDateTimeYYYYMMDDHHMM(
-      TimeStamp(std::chrono::duration<double>(active_layer->forecast_time)),
-      GetForecastDisplayOffset(active_layer->forecast_time));
-    label.AppendFormat(" (%s)", forecast_time.c_str());
-  }
+  else
+    label.AppendFormat(" (%s)",
+                       SkySight::FormatForecastTimeLabel(
+                         *active_layer, time,
+                         GetForecastDisplayOffset()).c_str());
 
-  std::unique_ptr<MapOverlay> overlay;
-
-  /* A decoded forecast is a scalar field, contoured for the visible
-     patch; provider images (live tiles) stay plain bitmaps. */
-  const bool is_decoded_forecast =
-    path.EndsWithIgnoreCase(SkySight::DECODED_OVERLAY_SUFFIX.data());
-
-#ifdef USE_GEOTIFF
-  if (is_decoded_forecast) {
-    try {
-      auto contour = std::make_unique<SkySightContourOverlay>(
-        path, active_layer->legend);
-      contour->SetAlpha(active_layer->alpha);
-      contour->SetLabel(label.c_str());
-      overlay = std::move(contour);
-    } catch (...) {
-      LogError(std::current_exception(),
-               "SkySight contour overlay could not be loaded");
-    }
-  }
-#endif
-
-  /* Never show a decoded forecast as a plain image: one written by an
-     earlier decoder holds colours, not a field, and drawing it would
-     silently bring back the smearing this overlay exists to avoid. */
-  if (overlay == nullptr && is_decoded_forecast)
-    return false;
-
-  if (overlay == nullptr) {
-    try {
-      auto bitmap = std::make_unique<MapOverlayBitmap>(path);
-      bitmap->SetAlpha(active_layer->alpha);
-      bitmap->SetLabel(label.c_str());
-      overlay = std::move(bitmap);
-    } catch (...) {
-      return false;
-    }
-  }
-
-  map->SetOverlay(index, std::move(overlay));
-  return true;
-#endif
-}
-
-bool
-SkySightClient::DisplayForecastLayer()
-{
-#ifndef ENABLE_OPENGL
-  return false;
-#else
-  auto *map_window = UIGlobals::GetMapIfActive();
-  if (map_window == nullptr || active_layer == nullptr)
-    return false;
-
-  if (displayed_layer != active_layer) {
-    ResetTiles();
-    displayed_layer = active_layer;
-  }
-
-  if (active_layer->ShouldShowUpdating())
-    api->PollSelectedDatafiles();
-
-  if (!forecast_image_dirty) {
-    if (!tile_filenames[0].empty() && File::Exists(Path{tile_filenames[0].c_str()}))
-      return true;
-
-    forecast_image_dirty = true;
-  }
-
-  const auto candidate = SkySightCache::FindForecastImage(GetCachePath(),
-                                                          GetRegion(),
-                                                          active_layer->id,
-                                                          active_layer->forecast_time);
-  if (candidate.path == nullptr) {
-    map_window->SetOverlay(0, nullptr);
-    tile_filenames[0].clear();
-    forecast_image_dirty = false;
-    return false;
-  }
-
-  if (candidate.forecast_time == active_layer->forecast_time) {
-    active_layer->mtime = std::chrono::system_clock::to_time_t(
-      File::GetLastModification(candidate.path));
-  }
-
-  if (tile_filenames[0] != candidate.path.c_str()) {
-    if (!UpdateActiveLayer(0, candidate.path,
-                           GeoBitmap::TileData{0, 0, 0})) {
-      map_window->SetOverlay(0, nullptr);
-      tile_filenames[0].clear();
-      forecast_image_dirty = false;
+  try {
+    Bitmap bitmap;
+    if (!bitmap.LoadFile(path)) {
+      api->DiscardUnreadableTile(path);
       return false;
     }
 
-    tile_filenames[0] = candidate.path.c_str();
+    /* the place of a tile follows from its number; the image itself
+       carries no georeference */
+    auto overlay = std::make_unique<MapOverlayBitmap>(
+      std::move(bitmap), GeoBitmap::GetGeoQuadrilateral(tile),
+      label.c_str());
+    overlay->SetAlpha(active_layer->alpha);
+    map->SetOverlay(index, std::move(overlay));
+    return true;
+  } catch (...) {
+    return false;
   }
-
-  for (unsigned i = 1; i < tile_filenames.size(); ++i) {
-    if (!tile_filenames[i].empty()) {
-      map_window->SetOverlay(i, nullptr);
-      tile_filenames[i].clear();
-    }
-  }
-
-  forecast_image_dirty = false;
-  return true;
 #endif
 }
 
@@ -1193,55 +905,85 @@ SkySightClient::DisplayTileLayer()
   if (map_window == nullptr || active_layer == nullptr)
     return false;
 
-  const auto map_tile = GeoBitmap::GetTile(map_window->VisibleProjection(),
-                                           active_layer->zoom_min,
-                                           SkySight::GetLiveTileMapZoomMaximum(
-                                             active_layer->zoom_max));
-  const auto map_bounds = map_window->VisibleProjection().GetScreenBounds();
+  const auto &projection = map_window->VisibleProjection();
+  const auto map_bounds = projection.GetScreenBounds();
   if (!map_bounds.Check() || !map_bounds.IsValid())
     return false;
-
-  const auto live_zoom = SkySight::SelectLiveTileZoom(map_tile.zoom,
-                                                       active_layer->zoom_min);
-  const auto base_tile = GeoBitmap::GetTile(map_bounds, live_zoom);
-  GeoBounds region_bounds = GeoBounds::Invalid();
-  for (const auto &candidate : api->GetRegions())
-    if (candidate.id == api->GetRegion()) {
-      region_bounds = candidate.bounds;
-      break;
-    }
 
   if (displayed_layer != active_layer) {
     ResetTiles();
     displayed_layer = active_layer;
   }
 
-  const time_t current_slot = (std::time(nullptr) / 600) * 600;
-  const bool probe_next_slot = !active_layer->HasKnownLiveTimestamp() ||
-    (active_layer->live_timestamp_from_probe &&
-     active_layer->last_update < current_slot);
-  const bool has_known_timestamp = !probe_next_slot;
-  const time_t refresh_time = probe_next_slot
-    ? current_slot
-    : active_layer->last_update;
-  const auto visible_tiles = CollectVisibleLiveTiles(
-    map_bounds, base_tile, region_bounds, LIVE_TILE_RANGE_OFFSET);
+  const auto &layer = *active_layer;
 
-  if (!planned_live_tiles.empty() &&
-      planned_live_timestamp_known == has_known_timestamp &&
-      planned_live_timestamp == refresh_time &&
-      IsSameBounds(planned_live_bounds, map_bounds) &&
-      IsSameTileSequence(planned_live_tiles, visible_tiles)) {
+  /* Which picture to show: the newest observation or the chosen
+     forecast step.  An observation that is ten minutes older may
+     stand in while the newest is loading; another forecast step may
+     not, because it shows another time of day. */
+  time_t refresh_time = 0, updated = 0;
+  time_t interval = SkySight::LIVE_TILE_INTERVAL_SECONDS;
+  unsigned fallback_steps = 1;
+  unsigned zoom;
+  GeoBounds coverage = GeoBounds::Invalid();
+
+  if (layer.SupportsLiveTiles()) {
+    refresh_time = layer.last_update;
+    interval = layer.live_interval;
+    fallback_steps = SkySight::RECENT_LIVE_TILE_FALLBACK_STEPS;
+    coverage = layer.live_bounds;
+
+    const auto map_tile = GeoBitmap::GetTile(
+      projection, layer.zoom_min,
+      SkySight::GetLiveTileMapZoomMaximum(layer.zoom_max));
+    zoom = SkySight::SelectLiveTileZoom(map_tile.zoom, layer.zoom_min);
+  } else {
+    if (const auto *frame = layer.FindFrame(layer.forecast_time);
+        frame != nullptr) {
+      refresh_time = frame->time;
+      updated = frame->updated;
+    }
+
+    zoom = GeoBitmap::GetTile(projection, layer.zoom_min,
+                              layer.zoom_max).zoom;
+  }
+
+  if (refresh_time <= 0) {
+    /* nothing is published for this time or this place */
+    for (unsigned i = 0; i < tile_filenames.size(); ++i) {
+      if (tile_filenames[i].empty())
+        continue;
+
+      map_window->SetOverlay(i, nullptr);
+      tile_filenames[i].clear();
+      tile_coordinates[i] = {};
+      tile_timestamps[i] = 0;
+    }
+
+    planned_tiles.clear();
+    api->ReconcileTileDownloads({});
+    return false;
+  }
+
+  const auto base_tile = GeoBitmap::GetTile(map_bounds, zoom);
+  const auto visible_tiles = CollectVisibleTiles(
+    map_bounds, base_tile, coverage, TILE_RANGE_OFFSET);
+
+  if (!planned_tiles.empty() &&
+      planned_time == refresh_time &&
+      planned_updated == updated &&
+      IsSameBounds(planned_bounds, map_bounds) &&
+      IsSameTileSequence(planned_tiles, visible_tiles)) {
     return !visible_tiles.empty();
   }
 
-  planned_live_timestamp_known = has_known_timestamp;
-  planned_live_timestamp = refresh_time;
-  planned_live_bounds = map_bounds;
-  planned_live_tiles = visible_tiles;
+  planned_time = refresh_time;
+  planned_updated = updated;
+  planned_bounds = map_bounds;
+  planned_tiles = visible_tiles;
 
-  LiveTileCacheIndex cache{*api, *active_layer};
-  std::vector<TargetLiveTile> target_tiles;
+  TileCacheIndex cache{*api, layer, updated};
+  std::vector<TargetTile> target_tiles;
   target_tiles.reserve(visible_tiles.size());
   for (const auto &visible : visible_tiles) {
     target_tiles.push_back({
@@ -1252,17 +994,17 @@ SkySightClient::DisplayTileLayer()
 
   std::array<unsigned, SkySight::RECENT_LIVE_TILE_FALLBACK_STEPS>
     timestamp_coverage{};
-  for (unsigned step = 0; step < timestamp_coverage.size(); ++step) {
-    const auto candidate_time = refresh_time -
-      time_t(step) * SkySight::LIVE_TILE_INTERVAL_SECONDS;
+  for (unsigned step = 0; step < fallback_steps; ++step) {
+    const auto candidate_time = refresh_time - time_t(step) * interval;
 
     for (const auto &target : target_tiles) {
-      bool covered = cache.Find(target.tile, candidate_time).exists;
-      for (unsigned zoom = target.tile.zoom;
-           !covered && zoom > active_layer->zoom_min;) {
-        --zoom;
-        covered = cache.Find(SkySight::GetTileAncestor(target.tile, zoom),
-                             candidate_time).exists;
+      bool covered = cache.Find(target.tile, candidate_time).CanShow();
+      for (unsigned ancestor_zoom = target.tile.zoom;
+           !covered && ancestor_zoom > layer.zoom_min;) {
+        --ancestor_zoom;
+        covered = cache.Find(
+          SkySight::GetTileAncestor(target.tile, ancestor_zoom),
+          candidate_time).CanShow();
       }
 
       if (covered)
@@ -1271,7 +1013,7 @@ SkySightClient::DisplayTileLayer()
 
     for (std::size_t i = 0; i < tile_filenames.size(); ++i)
       if (!tile_filenames[i].empty() &&
-          tile_coordinates[i].zoom > live_zoom &&
+          tile_coordinates[i].zoom > zoom &&
           tile_timestamps[i] == candidate_time &&
           GeoBitmap::GetBounds(tile_coordinates[i]).Overlaps(map_bounds))
         ++timestamp_coverage[step];
@@ -1279,36 +1021,45 @@ SkySightClient::DisplayTileLayer()
 
   const time_t display_timestamp =
     SkySight::SelectCoherentLiveTileTimestamp(refresh_time,
-                                               timestamp_coverage);
+                                               timestamp_coverage,
+                                               interval);
 
-  std::vector<DisplayLiveTile> fallback_tiles;
-  std::vector<DisplayLiveTile> target_zoom_tiles;
+  std::vector<DisplayTile> fallback_tiles;
+  std::vector<DisplayTile> target_zoom_tiles;
   fallback_tiles.reserve(target_tiles.size());
   target_zoom_tiles.reserve(target_tiles.size());
 
-  for (const auto &target : target_tiles) {
-    const auto &cached_target = cache.Find(target.tile, display_timestamp);
-    if (cached_target.exists) {
-      AppendUniqueLiveTile(target_zoom_tiles,
+  if (display_timestamp > 0) {
+    for (const auto &target : target_tiles) {
+      const auto &cached_target = cache.Find(target.tile, display_timestamp);
+      if (cached_target.CanShow()) {
+        /* a tile without data is known, and shows nothing */
+        if (!cached_target.empty)
+          AppendUniqueTile(target_zoom_tiles,
                            {target.tile, cached_target.timestamp,
-                            cached_target.path.c_str()});
-      continue;
-    }
-
-    for (unsigned zoom = target.tile.zoom; zoom > active_layer->zoom_min;) {
-      --zoom;
-      const auto ancestor = SkySight::GetTileAncestor(target.tile, zoom);
-      const auto &cached = cache.Find(ancestor, display_timestamp);
-      if (!cached.exists)
+                            cached_target.GetShownPath().c_str()});
         continue;
+      }
 
-      AppendUniqueLiveTile(fallback_tiles,
-                           {ancestor, cached.timestamp, cached.path.c_str()});
-      break;
+      for (unsigned ancestor_zoom = target.tile.zoom;
+           ancestor_zoom > layer.zoom_min;) {
+        --ancestor_zoom;
+        const auto ancestor =
+          SkySight::GetTileAncestor(target.tile, ancestor_zoom);
+        const auto &cached = cache.Find(ancestor, display_timestamp);
+        if (!cached.CanShow())
+          continue;
+
+        if (!cached.empty)
+          AppendUniqueTile(fallback_tiles,
+                           {ancestor, cached.timestamp,
+                            cached.GetShownPath().c_str()});
+        break;
+      }
     }
   }
 
-  std::vector<DisplayLiveTile> display_tiles;
+  std::vector<DisplayTile> display_tiles;
   display_tiles.reserve(fallback_tiles.size() + target_zoom_tiles.size());
   display_tiles.insert(display_tiles.end(), fallback_tiles.begin(),
                        fallback_tiles.end());
@@ -1320,19 +1071,19 @@ SkySightClient::DisplayTileLayer()
                 [](const auto &target) {
                   return target.exact_refresh_available;
                 });
-  if (!target_view_complete) {
+  if (!target_view_complete && display_timestamp > 0) {
     /* When zooming out, already displayed children cannot be discovered by
        walking the new target's ancestors.  Keep visible children until the
        coarser target view has arrived. */
     for (std::size_t i = 0; i < tile_filenames.size(); ++i) {
       const auto &tile = tile_coordinates[i];
-      if (tile_filenames[i].empty() || tile.zoom <= live_zoom ||
+      if (tile_filenames[i].empty() || tile.zoom <= zoom ||
           tile_timestamps[i] != display_timestamp ||
           !GeoBitmap::GetBounds(tile).Overlaps(map_bounds))
         continue;
 
-      AppendUniqueLiveTile(display_tiles,
-                           {tile, tile_timestamps[i], tile_filenames[i]});
+      AppendUniqueTile(display_tiles,
+                       {tile, tile_timestamps[i], tile_filenames[i]});
     }
   }
 
@@ -1342,10 +1093,18 @@ SkySightClient::DisplayTileLayer()
       break;
 
     if (tile_filenames[slot] != display.path) {
-      if (UpdateActiveLayer(slot, Path{display.path.c_str()}, display.tile)) {
+      if (UpdateActiveLayer(slot, Path{display.path.c_str()}, display.tile,
+                            display.timestamp)) {
         tile_filenames[slot] = display.path;
         tile_coordinates[slot] = display.tile;
         tile_timestamps[slot] = display.timestamp;
+      } else if (!tile_filenames[slot].empty()) {
+        /* what this slot shows belongs to another place or to
+           another forecast step */
+        map_window->SetOverlay(slot, nullptr);
+        tile_filenames[slot].clear();
+        tile_coordinates[slot] = {};
+        tile_timestamps[slot] = 0;
       }
     } else {
       tile_coordinates[slot] = display.tile;
@@ -1367,10 +1126,8 @@ SkySightClient::DisplayTileLayer()
   std::set<std::string, std::less<>> desired_keys;
   std::vector<GeoBitmap::TileData> missing_target_tiles;
   missing_target_tiles.reserve(target_tiles.size());
-  const bool download_allowed = IsAutoUpdateEnabled() ||
-    manual_update_requested;
 
-  if (download_allowed && has_known_timestamp) {
+  if (IsDownloadAllowed()) {
     for (const auto &target : target_tiles) {
       const auto &exact = cache.Find(target.tile, refresh_time);
       desired_keys.emplace(exact.path.c_str());
@@ -1379,36 +1136,21 @@ SkySightClient::DisplayTileLayer()
     }
   }
 
-  if (download_allowed && !has_known_timestamp && !target_tiles.empty()) {
-    /* /data/last_updated does not currently publish timestamps for every
-       live pseudo-layer.  Probe one centre tile only; once it succeeds, normal
-       viewport downloads begin centre-out. */
-    const auto probe_tile = target_tiles.front().tile;
-    const auto &probe = cache.Find(probe_tile, refresh_time);
-    desired_keys.emplace(probe.path.c_str());
-    if (probe.exists) {
-      active_layer->last_update = refresh_time;
-      active_layer->live_timestamp_from_probe = true;
-      api->OnLiveTileProbeSucceeded(active_layer->id, refresh_time);
-    } else {
-      missing_target_tiles.push_back(probe_tile);
-    }
-  }
-
   const auto missing_count = unsigned(missing_target_tiles.size());
-  if (missing_count > logged_live_tile_count) {
-    LogFmt("SkySight live tiles: requesting {} tiles for '{}'", missing_count,
-           active_layer->id);
-    logged_live_tile_count = missing_count;
+  if (missing_count > logged_tile_count) {
+    LogFmt("SkySight tiles: requesting {} tiles for '{}'", missing_count,
+           layer.GetTileLayerId());
+    logged_tile_count = missing_count;
   } else if (missing_count == 0 && target_view_complete &&
-             logged_live_tile_count > 0) {
-    LogFmt("SkySight live tiles: update complete for '{}'", active_layer->id);
-    logged_live_tile_count = 0;
+             logged_tile_count > 0) {
+    LogFmt("SkySight tiles: update complete for '{}'",
+           layer.GetTileLayerId());
+    logged_tile_count = 0;
   }
 
   api->ReconcileTileDownloads(desired_keys);
   for (const auto &tile : missing_target_tiles)
-    api->EnsureTile(*active_layer, refresh_time, tile);
+    api->EnsureTile(layer, refresh_time, updated, tile);
 
   if (manual_update_requested && target_view_complete)
     manual_update_requested = false;
@@ -1428,9 +1170,6 @@ SkySightClient::Render()
   if (active_layer == nullptr)
     return;
 
-  if (active_layer->SupportsLiveTiles())
-    (void)DisplayTileLayer();
-  else
-    (void)DisplayForecastLayer();
+  (void)DisplayTileLayer();
 #endif
 }

@@ -12,14 +12,6 @@ namespace SkySight {
 inline constexpr unsigned RECENT_LIVE_TILE_FALLBACK_STEPS = 3;
 inline constexpr time_t LIVE_TILE_INTERVAL_SECONDS = 600;
 
-[[nodiscard]] constexpr bool
-IsRecentLiveTileTimestamp(time_t candidate, time_t reference) noexcept
-{
-  return candidate > 0 && candidate <= reference &&
-    reference - candidate <
-      time_t(RECENT_LIVE_TILE_FALLBACK_STEPS) * LIVE_TILE_INTERVAL_SECONDS;
-}
-
 [[nodiscard]] constexpr GeoBitmap::TileData
 GetTileAncestor(const GeoBitmap::TileData &tile,
                 unsigned ancestor_zoom) noexcept
@@ -61,12 +53,14 @@ GetLiveTileMapZoomMaximum(unsigned maximum_zoom) noexcept
 
 /**
  * Choose one acquisition time for the whole viewport.  Coverage entries are
- * ordered newest first in LIVE_TILE_INTERVAL_SECONDS steps.  Prefer the time
+ * ordered newest first in steps of @p interval seconds.  Prefer the time
  * covering most requested tiles and the newer time when coverage is equal.
  */
 template<typename Range>
 [[nodiscard]] constexpr time_t
-SelectCoherentLiveTileTimestamp(time_t newest, const Range &coverage) noexcept
+SelectCoherentLiveTileTimestamp(
+  time_t newest, const Range &coverage,
+  time_t interval = LIVE_TILE_INTERVAL_SECONDS) noexcept
 {
   unsigned best_coverage = 0;
   unsigned best_step = 0;
@@ -81,7 +75,7 @@ SelectCoherentLiveTileTimestamp(time_t newest, const Range &coverage) noexcept
   }
 
   return best_coverage > 0
-    ? newest - time_t(best_step) * LIVE_TILE_INTERVAL_SECONDS
+    ? newest - time_t(best_step) * interval
     : 0;
 }
 

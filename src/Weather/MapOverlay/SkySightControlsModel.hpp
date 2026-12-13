@@ -21,7 +21,12 @@ namespace WeatherMapOverlay {
 class SkySightControlsModel final : public ControlsModel {
   std::shared_ptr<SkySightClient> skysight;
   UI::PeriodicTimer countdown_timer{[this]{ UpdateCountdownLabel(); }};
-  bool dynamic_status_visible = false;
+
+  /**
+   * The text of the time row when #countdown_timer last looked at
+   * it.
+   */
+  StaticString<64> shown_primary_label;
 
 public:
   explicit SkySightControlsModel(std::shared_ptr<SkySightClient> _skysight) noexcept;
@@ -59,11 +64,28 @@ public:
   SecondaryPickerResult OpenSecondaryPicker() noexcept override;
   void ResumePrimaryAuto() noexcept override;
 
+  [[nodiscard]]
+  bool SupportsLevelAxis() const noexcept override {
+    return true;
+  }
+
+  [[nodiscard]]
+  bool HasLevelAxis() const noexcept override;
+  void FormatLevelLabel(StaticString<64> &text) const noexcept override;
+  bool StepLevel(int delta) noexcept override;
+  void ResumeLevelAuto() noexcept override;
+
   void RefreshOverlay() noexcept override;
 
 private:
   [[nodiscard]]
   const SkySight::Layer *GetLayer() const noexcept;
+
+  /**
+   * Have the labels drawn again when the text of the time row has
+   * changed without the pilot's doing: a countdown, or the forecast
+   * step that has moved on in automatic mode.
+   */
   void UpdateCountdownLabel() noexcept;
 };
 

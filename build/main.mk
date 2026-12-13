@@ -682,17 +682,13 @@ endif
 
 ifeq ($(HAVE_HTTP),y)
 XCSOAR_SOURCES += \
-	$(SRC)/Weather/SkySight/ContourOverlay.cpp \
-	$(SRC)/Weather/SkySight/ContourRaster.cpp \
-	$(SRC)/Weather/SkySight/FieldImage.cpp \
-	$(SRC)/Weather/SkySight/SkySightFileDecoder.cpp \
 	$(SRC)/Weather/SkySight/Account.cpp \
+	$(SRC)/Weather/SkySight/Parse.cpp \
+	$(SRC)/Weather/SkySight/Tiles.cpp \
 	$(SRC)/Weather/SkySight/SkySightClient.cpp \
 	$(SRC)/Weather/SkySight/SkySightCache.cpp \
 	$(SRC)/Weather/SkySight/SkySightAPI.cpp \
 	$(SRC)/Weather/SkySight/SkySightRequest.cpp
-
-$(call SRC_TO_OBJ,$(SRC)/Weather/SkySight/SkySightFileDecoder.cpp): CPPFLAGS += $(NETCDF_CPPFLAGS)
 endif
 
 ifeq ($(TARGET_IS_DARWIN),y)

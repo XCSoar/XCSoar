@@ -6,88 +6,142 @@
 #ifdef HAVE_HTTP
 
 #include "DataGlobals.hpp"
-#include "Form/DataField/Enum.hpp"
-#include "Profile/Keys.hpp"
-#include "Profile/Profile.hpp"
-#include "Weather/Settings.hpp"
-#include "Weather/SkySight/Regions.hpp"
-#include "Weather/SkySight/SkySightClient.hpp"
-#include "Widget/RowFormWidget.hpp"
-#include "Interface.hpp"
+#include "Dialogs/CoFunctionDialog.hpp"
+#include "Dialogs/Error.hpp"
+#include "Dialogs/Message.hpp"
+#include "Dialogs/Settings/SkySightDeviceSignIn.hpp"
+#include "Form/Button.hpp"
 #include "Language/Language.hpp"
+#include "Operation/PluggableOperationEnvironment.hpp"
 #include "UIGlobals.hpp"
+#include "Weather/SkySight/Account.hpp"
+#include "Weather/SkySight/SkySightClient.hpp"
+#include "Weather/SkySight/SkySightRequest.hpp"
+#include "Widget/RowFormWidget.hpp"
+#include "net/http/Init.hpp"
 
-enum ControlIndex {
-  SKYSIGHT_EMAIL,
-  SKYSIGHT_PASSWORD,
-  SKYSIGHT_REGION,
-};
+#include <exception>
 
 class SkySightConfigPanel final : public RowFormWidget {
+  Button *account_button = nullptr;
+
+  /**
+   * Does this device hold a connection that the server accepts, as
+   * far as is known?
+   */
+  [[nodiscard]] static bool IsConnected() noexcept;
+
+  void UpdateButton() noexcept;
+  void OnAccountClicked() noexcept;
+
+  /**
+   * @return false if the pilot has decided to stay connected
+   */
+  bool Disconnect() noexcept;
+
 public:
   SkySightConfigPanel()
     :RowFormWidget(UIGlobals::GetDialogLook()) {}
 
   void Prepare(ContainerWindow &parent, const PixelRect &rc) noexcept override;
-  bool Save(bool &changed) noexcept override;
+  void Show(const PixelRect &rc) noexcept override;
 };
 
-void
-SkySightConfigPanel::Prepare(ContainerWindow &parent,
-                             const PixelRect &rc) noexcept
+bool
+SkySightConfigPanel::IsConnected() noexcept
 {
-  const auto &settings = CommonInterface::GetComputerSettings().weather;
+  if (!SkySight::AccountConnected())
+    return false;
 
-  RowFormWidget::Prepare(parent, rc);
+  /* a connection the server has turned down can only be replaced */
+  const auto skysight = DataGlobals::GetSkySight();
+  return skysight == nullptr || !skysight->NeedsReconnect();
+}
 
-  AddText(C_("Setting", "SkySight Email"),
-          _("The email address you use to sign in to skysight.io."),
-          settings.skysight.email);
-  AddPassword(C_("Setting", "SkySight Password"),
-              _("Your SkySight password."),
-              settings.skysight.password);
-
-  auto *region = AddEnum(C_("Setting", "SkySight Region"),
-                         _("Select the SkySight region used for live weather layers."));
-  if (region == nullptr)
-    return;
-
-  auto &df = *(DataFieldEnum *)region->GetDataField();
-  if (const auto skysight = DataGlobals::GetSkySight(); skysight != nullptr) {
-    for (const auto &candidate : skysight->GetRegions())
-      df.addEnumText(candidate.id.c_str(), gettext(candidate.name.c_str()));
-
-    if (!df.SetValue(settings.skysight.region.c_str()))
-      df.SetValue(skysight->GetRegion().data());
-  } else {
-    for (const auto &candidate : SKYSIGHT_REGIONS)
-      df.addEnumText(candidate.id, gettext(candidate.name));
-
-    df.SetValue(FindSkySightRegionById(settings.skysight.region.c_str()).id);
-  }
-
-  region->RefreshDisplay();
+void
+SkySightConfigPanel::UpdateButton() noexcept
+{
+  if (account_button != nullptr)
+    account_button->SetCaption(IsConnected()
+                               ? C_("Button", "Disconnect")
+                               : C_("Button", "Connect"));
 }
 
 bool
-SkySightConfigPanel::Save(bool &_changed) noexcept
+SkySightConfigPanel::Disconnect() noexcept
 {
-  bool changed = false;
-  auto &settings = CommonInterface::SetComputerSettings().weather;
+  /* the tokens stay valid at SkySight until they are revoked there;
+     forgetting them here is not enough */
+  bool revoked = false;
+  if (Net::curl != nullptr) {
+    /* throws on error; false if the pilot has cancelled */
+    const auto revoke = [](const SkySight::AccountToken &token) {
+      PluggableOperationEnvironment env;
+      return ShowCoFunctionDialog(
+        UIGlobals::GetMainWindow(), UIGlobals::GetDialogLook(),
+        C_("Button", "Disconnect"),
+        SkySightRequest::RevokeAccount(*Net::curl, token),
+        &env).has_value();
+    };
 
-  changed |= SaveValue(SKYSIGHT_EMAIL, ProfileKeys::SkySightEmail,
-                       settings.skysight.email);
-  changed |= SaveValue(SKYSIGHT_PASSWORD, ProfileKeys::SkySightPassword,
-                       settings.skysight.password);
-  changed |= SaveValue(SKYSIGHT_REGION, ProfileKeys::SkySightRegion,
-                       settings.skysight.region);
+    try {
+      const auto token = SkySight::LoadAccountToken();
+      revoked = revoke(token);
+
+      /* a renewal that was under way may have replaced the refresh
+         token while that dialog was open; SkySight knows the
+         connection by the new one then */
+      if (const auto renewed = SkySight::LoadAccountToken();
+          revoked && !renewed.refresh_token.empty() &&
+          renewed.refresh_token != token.refresh_token)
+        revoked = revoke(renewed);
+    } catch (...) {
+      revoked = false;
+      ShowError(std::current_exception(), "SkySight");
+    }
+  }
+
+  if (!revoked &&
+      ShowMessageBox(_("The connection could not be ended at SkySight. "
+                       "Remove it from this device anyway?"),
+                     "SkySight", MB_YESNO | MB_ICONQUESTION) != IDYES)
+    return false;
+
+  SkySight::ClearAccountToken();
+  return true;
+}
+
+void
+SkySightConfigPanel::OnAccountClicked() noexcept
+{
+  const bool changed = IsConnected()
+    ? Disconnect()
+    : RunSkySightDeviceSignIn();
 
   if (changed)
     if (auto skysight = DataGlobals::GetSkySight())
       skysight->Init();
 
-  _changed |= changed;
-  return true;
+  UpdateButton();
+}
+
+void
+SkySightConfigPanel::Prepare(ContainerWindow &parent,
+                             const PixelRect &rc) noexcept
+{
+  RowFormWidget::Prepare(parent, rc);
+
+  account_button = AddButton(C_("Button", "Connect"), [this]() {
+    OnAccountClicked();
+  });
+  UpdateButton();
+}
+
+void
+SkySightConfigPanel::Show(const PixelRect &rc) noexcept
+{
+  RowFormWidget::Show(rc);
+  UpdateButton();
 }
 
 std::unique_ptr<Widget>

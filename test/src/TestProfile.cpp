@@ -331,32 +331,27 @@ TestSkySightProfileCompatibility()
   }
 
   {
-    ProfileMap map;
-    map.Set(ProfileKeys::LegacySkySightEmail, "legacy@example.com");
-    map.Set(ProfileKeys::LegacySkySightPassword, "legacy-password");
-    map.Set(ProfileKeys::LegacySkySightRegion, "EUROPE");
+    /* the login of the old API is erased, whatever its spelling */
+    Profile::Set("SkySightEmail", "pilot@example.com");
+    Profile::Set("SkySightPassword", "password");
+    Profile::Set("SkySightRegion", "EUROPE");
+    Profile::Set("SkysightEmail", "legacy@example.com");
+    Profile::Set("SkysightPassword", "legacy-password");
+    Profile::Set("SkysightRegion", "NZ");
+    Profile::Set(ProfileKeys::SkySightRefreshToken, "refresh");
 
+    ProfileMap map;
     WeatherSettings settings{};
     Profile::Load(map, settings);
-    ok1(settings.skysight.email == "legacy@example.com");
-    ok1(settings.skysight.password == "legacy-password");
-    ok1(settings.skysight.region == "EUROPE");
-  }
+    ok1(!Profile::Exists("SkySightEmail"));
+    ok1(!Profile::Exists("SkySightPassword"));
+    ok1(!Profile::Exists("SkySightRegion"));
+    ok1(!Profile::Exists("SkysightEmail"));
+    ok1(!Profile::Exists("SkysightPassword"));
+    ok1(!Profile::Exists("SkysightRegion"));
+    ok1(Profile::Exists(ProfileKeys::SkySightRefreshToken));
 
-  {
-    ProfileMap map;
-    map.Set(ProfileKeys::LegacySkySightEmail, "legacy@example.com");
-    map.Set(ProfileKeys::LegacySkySightPassword, "legacy-password");
-    map.Set(ProfileKeys::LegacySkySightRegion, "EUROPE");
-    map.Set(ProfileKeys::SkySightEmail, "canonical@example.com");
-    map.Set(ProfileKeys::SkySightPassword, "canonical-password");
-    map.Set(ProfileKeys::SkySightRegion, "NZ");
-
-    WeatherSettings settings{};
-    Profile::Load(map, settings);
-    ok1(settings.skysight.email == "canonical@example.com");
-    ok1(settings.skysight.password == "canonical-password");
-    ok1(settings.skysight.region == "NZ");
+    Profile::Remove(ProfileKeys::SkySightRefreshToken);
   }
 }
 
@@ -667,7 +662,7 @@ try {
              + 15
              + 4
 #ifdef HAVE_HTTP
-             + 8
+             + 9
 #endif
 #ifdef HAVE_TRACKING
              + 56
