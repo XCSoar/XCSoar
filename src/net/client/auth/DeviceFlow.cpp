@@ -343,8 +343,13 @@ ErrorText(std::string_view json) noexcept
     const auto *error = value.as_object().if_contains("error");
     if (error == nullptr)
       return {};
-    if (error->is_string())
+    if (error->is_string()) {
+      if (auto description = ReadString(value.as_object(),
+                                        "error_description");
+          description && !description->empty())
+        return std::move(*description);
       return std::string{error->as_string()};
+    }
     if (!error->is_object())
       return {};
     if (auto message = ReadString(error->as_object(), "message");
