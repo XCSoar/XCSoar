@@ -153,6 +153,74 @@ TestAutomaticForecastSelection()
       9 * DAY + 12 * 60 * 60);
 }
 
+static void
+TestLayerLevels()
+{
+  const std::vector<SkySight::LayerLevel> levels{
+    {1000, "wave-1000m", 1},
+    {2000, "wave-2000m", 1},
+    {3000, "wave-3000m", 1},
+  };
+
+  /* the closest level, whatever the map showed before */
+  ok1(SkySight::ChooseLevel(levels, 0, 0) == 0);
+  ok1(SkySight::ChooseLevel(levels, -200, 2) == 0);
+  ok1(SkySight::ChooseLevel(levels, 1200, 0) == 0);
+  ok1(SkySight::ChooseLevel(levels, 1200, 2) == 0);
+  ok1(SkySight::ChooseLevel(levels, 2100, 0) == 1);
+  ok1(SkySight::ChooseLevel(levels, 9000, 0) == 2);
+
+  /* no flipping around the middle between two levels: the aircraft
+     has to be 100 m beyond it */
+  ok1(SkySight::ChooseLevel(levels, 1550, 0) == 0);
+  ok1(SkySight::ChooseLevel(levels, 1550, 1) == 1);
+  ok1(SkySight::ChooseLevel(levels, 1450, 1) == 1);
+  ok1(SkySight::ChooseLevel(levels, 1450, 0) == 0);
+  ok1(SkySight::ChooseLevel(levels, 1610, 0) == 1);
+  ok1(SkySight::ChooseLevel(levels, 1390, 1) == 0);
+
+  /* levels closer to each other than that are left all the same */
+  const std::vector<SkySight::LayerLevel> close{
+    {1000, "a", 1},
+    {1200, "b", 1},
+  };
+  ok1(SkySight::ChooseLevel(close, 1120, 0) == 0);
+  ok1(SkySight::ChooseLevel(close, 1160, 0) == 1);
+  ok1(SkySight::ChooseLevel(close, 5000, 0) == 1);
+  ok1(SkySight::ChooseLevel(close, 1080, 1) == 1);
+  ok1(SkySight::ChooseLevel(close, 1040, 1) == 0);
+  ok1(SkySight::ChooseLevel(close, 0, 1) == 0);
+
+  /* nothing was shown before */
+  ok1(SkySight::ChooseLevel(levels, 1550, 99) == 1);
+  ok1(SkySight::ChooseLevel({}, 1550, 0) == 0);
+
+  /* a new catalogue keeps the altitude the pilot has chosen, even if
+     the levels are others now */
+  SkySight::Layer layer;
+  layer.levels = levels;
+  layer.level = 2;
+  layer.level_auto = false;
+
+  SkySight::Layer replacement;
+  replacement.levels = {
+    {500, "wave-500m", 2},
+    {3000, "wave-3000m", 2},
+    {5000, "wave-5000m", 2},
+  };
+  replacement.CopyRuntimeStateFrom(layer);
+  ok1(replacement.level == 1);
+  ok1(!replacement.level_auto);
+  ok1(replacement.GetTileLayerId() == "wave-3000m");
+
+  /* that altitude is gone */
+  layer.level = 0;
+  SkySight::Layer other;
+  other.levels = replacement.levels;
+  other.CopyRuntimeStateFrom(layer);
+  ok1(other.level == 0);
+}
+
 void
 TestSkySightForecastUtils()
 {
@@ -160,4 +228,5 @@ TestSkySightForecastUtils()
   TestForecastBusyState();
   TestCachedForecastMerge();
   TestAutomaticForecastSelection();
+  TestLayerLevels();
 }
