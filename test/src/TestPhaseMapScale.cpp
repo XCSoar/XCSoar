@@ -8,7 +8,21 @@
 int
 main()
 {
-  plan_tests(15);
+  plan_tests(15 + 9);
+
+  PinchZoom pinch{100, 200};
+  ok1(!pinch.Update(120, 200));
+  ok1(pinch.Update(150, 200));
+  ok1(pinch.RecordChange(200, 160));
+
+  // A new phase starts with the fingers still on the map.
+  pinch.Restart(150, 160);
+  ok1(!pinch.changed);
+  ok1(!pinch.Update(151, 160));
+  ok1(!pinch.Update(180, 160));
+  ok1(pinch.Update(190, 160));
+  ok1(!pinch.RecordChange(160, 160 + 1e-12));
+  ok1(!pinch.changed);
 
   ok1(PhaseMapScale(0, false) == 0);
   ok1(PhaseMapScale(-1, true) == 0);
