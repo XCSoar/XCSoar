@@ -16,6 +16,8 @@ Version 7.47.1 - not yet released
   - fix the contest analysis page zooming out to thousands of
     kilometres without a GPS fix, e.g. after a replay ended
 * map
+  - add a Manual circling zoom mode that remembers separate zoom
+    levels for circling and cruise #3619
   - keep a pinch zoom made before entering or leaving a climb with
     the flight phase in which it was set
   - leaving a climb with circling zoom on restores the saved cruise

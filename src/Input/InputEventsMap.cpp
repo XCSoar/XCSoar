@@ -72,15 +72,17 @@ InputEvents::eventZoom(const char* misc)
   else if (StringIsEqual(misc, "++"))
     sub_ScaleZoom(2);
   else if (StringIsEqual(misc, "circlezoom toggle")) {
-    settings_map.circling_zoom = settings_map.HasSeparateCirclingScale()
-      ? CirclingZoomMode::OFF
-      : CirclingZoomMode::AUTOMATIC;
+    settings_map.ToggleCirclingZoom();
   } else if (StringIsEqual(misc, "circlezoom on")) {
     settings_map.circling_zoom = CirclingZoomMode::AUTOMATIC;
   } else if (StringIsEqual(misc, "circlezoom off")) {
     settings_map.circling_zoom = CirclingZoomMode::OFF;
+  } else if (StringIsEqual(misc, "circlezoom manual")) {
+    settings_map.circling_zoom = CirclingZoomMode::MANUAL;
   } else if (StringIsEqual(misc, "circlezoom show")) {
-    if (settings_map.HasSeparateCirclingScale())
+    if (settings_map.circling_zoom == CirclingZoomMode::MANUAL)
+      Message::AddMessage(_("Circling zoom"), C_("Status", "Manual"));
+    else if (settings_map.circling_zoom == CirclingZoomMode::AUTOMATIC)
       Message::AddMessage(_("Circling zoom on"));
     else
       Message::AddMessage(_("Circling zoom off"));
