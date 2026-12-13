@@ -38,6 +38,10 @@ Version 7.48 - not yet released
   - choose the plane at startup when there is more than one plane
     file. A profile from an older version still selects its own
     plane the first time it is loaded
+  - new command line options -pilot=, -region=, -device= and -plane=
+    name these files like -profile= does, for setups that must start
+    without asking. With -profile= alone, XCSoar still asks for the
+    pilot, region, device and plane file when there is more than one
   - keep the map and FLARM radar zoom, auto zoom, auto MacCready and
     the forecast time of weather pages out of the profile, so that
     flying with a shared profile does not rewrite it

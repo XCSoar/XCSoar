@@ -31,7 +31,8 @@ plays it at 6x. ``-replay-speed=N`` sets another rate (``1`` is real
 time, ``0`` pauses). The replay dialog can change the rate afterwards.
 ``-simulator`` skips the fly/sim prompt and opens simulator mode (manual
 position/speed control — useful for UI testing). ``-profile=FNAME`` loads
-a settings profile; ``-datapath=PATH`` selects an alternate data directory
+a settings profile, and ``-pilot=``, ``-region=``, ``-device=`` and
+``-plane=`` name the files that go with it; ``-datapath=PATH`` selects an alternate data directory
 (for example a minimal tree under :file:`test/data/`).
 
 See ``./output/UNIX/bin/xcsoar --help`` for all desktop options.
