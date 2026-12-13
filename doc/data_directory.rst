@@ -198,8 +198,8 @@ that should not be edited manually. The whole :file:`cache/` tree is
   :file:`xcsoar-rasp.dat`)
 - ``weather/edl/mbtiles/`` — downloaded EDL forecast MBTiles tiles
 - ``weather/skysight/`` (the full path is
-  :file:`cache/weather/skysight/`) — SkySight catalog metadata, downloaded
-  forecast files, rendered forecast images, and persisted throttle state
+  :file:`cache/weather/skysight/`) — SkySight layer list, forecast steps,
+  downloaded map tiles, and persisted throttle state
 - ``weather/xctherm/<model>/`` — XCTherm GeoJSON slice cache files
 
 Downloaded weather data (RASP, EDL, SkySight, XCTherm) is stored here rather than
@@ -233,10 +233,10 @@ Repository downloads and other fetched forecast data live under
   (:file:`Weather/EDL/TileStore.cpp`). Filenames encode forecast time
   and isobar level.
 - **SkySight** — :file:`cache/weather/skysight/`
-  (:file:`Weather/SkySight/`). The provider removes stale forecast artifacts
+  (:file:`Weather/SkySight/`). The provider removes outdated tiles
   automatically. Its weather panel can report the folder size and manually
-  clear downloaded data while retaining catalog and throttle ``*.cache``
-  files.
+  clear downloaded data while retaining the ``*.cache`` files (layer list,
+  forecast steps, throttle state).
 - **XCTherm** — :file:`cache/weather/xctherm/<model>/`
   (:file:`Weather/xctherm/XCThermAPI.cpp`). Each file is named
   ``<parameter>_<utc>.xctcache``.
