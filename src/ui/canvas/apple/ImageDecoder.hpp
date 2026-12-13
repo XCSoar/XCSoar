@@ -19,3 +19,10 @@ LoadPNG(std::span<const std::byte> buffer);
 
 UncompressedImage
 LoadPNG(Path path) noexcept;
+
+/**
+ * Decode a WebP image to RGBA with straight (not premultiplied)
+ * alpha.
+ */
+UncompressedImage
+LoadWebP(std::span<const std::byte> buffer);

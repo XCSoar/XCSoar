@@ -1,6 +1,6 @@
 COREGRAPHICS ?= n
 
 ifeq ($(COREGRAPHICS),y)
-COREGRAPHICS_LDLIBS = -framework CoreGraphics
+COREGRAPHICS_LDLIBS = -framework CoreGraphics -framework ImageIO
 COREGRAPHICS_CPPFLAGS += -DENABLE_COREGRAPHICS
 endif

@@ -443,6 +443,22 @@ TEST_SKYSIGHT_DEPENDS = TIME UTIL GEO MATH FMT
 TEST_SKYSIGHT_LDLIBS = $(LIBTIFF_LDLIBS)
 $(eval $(call link-program,TestSkySight,TEST_SKYSIGHT))
 
+ifneq ($(LIBWEBP)$(COREGRAPHICS),nn)
+TEST_NAMES += TestWebP
+
+TEST_WEBP_SOURCES = \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestWebP.cpp
+ifeq ($(COREGRAPHICS),y)
+TEST_WEBP_SOURCES += $(CANVAS_SRC_DIR)/apple/ImageDecoder.cpp
+TEST_WEBP_DEPENDS = COREGRAPHICS
+else
+TEST_WEBP_SOURCES += $(CANVAS_SRC_DIR)/custom/LibWebP.cpp
+TEST_WEBP_DEPENDS = LIBWEBP
+endif
+$(eval $(call link-program,TestWebP,TEST_WEBP))
+endif
+
 TEST_NAMES += TestFlarmRangeEstimate
 
 TEST_FLARM_RANGE_ESTIMATE_SOURCES = \
