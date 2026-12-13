@@ -127,8 +127,10 @@ RevokeForm(std::string_view client_id, std::string_view token,
            std::string_view token_type_hint);
 
 /**
- * Text from an error body: a string `error`, or `error.message`,
- * or `error.code`. Empty when the body is not that shape.
+ * Text from an error body: `error_description` next to a string
+ * `error` (RFC 6749 section 5.2), else that `error`, or
+ * `error.message`, or `error.code`. Empty when the body is not that
+ * shape.
  */
 [[nodiscard]] std::string
 ErrorText(std::string_view json) noexcept;
