@@ -5,6 +5,8 @@
 
 #include <boost/json.hpp>
 
+#include <algorithm>
+#include <charconv>
 #include <optional>
 
 namespace Net::Client::Auth {
@@ -254,6 +256,26 @@ DeviceFlow::OnPoll(unsigned http_status, std::string_view json,
   } catch (...) {
     return DeviceFlowAction::RETRY;
   }
+}
+
+void
+DeviceFlow::OnPollFailed() noexcept
+{
+  const unsigned base = std::max({wait_seconds, poll_interval_seconds, 1u});
+  wait_seconds = std::min(base, kMaxPollBackoffSeconds / 2) * 2;
+}
+
+void
+DeviceFlow::OnRetryAfter(std::string_view value) noexcept
+{
+  unsigned seconds = 0;
+  const auto *const end = value.data() + value.size();
+  const auto result = std::from_chars(value.data(), end, seconds);
+  if (result.ec != std::errc{} || result.ptr != end)
+    return;
+
+  wait_seconds = std::max(wait_seconds,
+                          std::min(seconds, kMaxRetryAfterSeconds));
 }
 
 DeviceFlowAction
