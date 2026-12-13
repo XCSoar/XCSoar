@@ -109,6 +109,47 @@ TestTerminalPollError()
 }
 
 static void
+TestPollBackoff()
+{
+  DeviceFlow flow;
+  ok1(flow.OnAuthorize(kAuthorize, 1'000));
+  ok1(flow.wait_seconds == 5);
+
+  flow.OnPollFailed();
+  ok1(flow.wait_seconds == 10);
+  flow.OnPollFailed();
+  ok1(flow.wait_seconds == 20);
+  flow.OnPollFailed();
+  flow.OnPollFailed();
+  ok1(flow.wait_seconds == 60);
+  flow.OnPollFailed();
+  ok1(flow.wait_seconds == 60);
+  ok1(flow.poll_interval_seconds == 5);
+
+  /* the server answers again */
+  ok1(flow.OnPoll(400, R"({"error":"authorization_pending"})", 1'200) ==
+      DeviceFlowAction::WAIT);
+  ok1(flow.wait_seconds == 5);
+
+  ok1(flow.OnPoll(503, R"({"error":"temporarily_unavailable"})", 1'205) ==
+      DeviceFlowAction::RETRY);
+  flow.OnRetryAfter("30");
+  ok1(flow.wait_seconds == 30);
+
+  /* never shorter than the poll interval */
+  flow.OnRetryAfter("1");
+  ok1(flow.wait_seconds == 30);
+  flow.OnRetryAfter("Wed, 21 Oct 2026 07:28:00 GMT");
+  ok1(flow.wait_seconds == 30);
+  flow.OnRetryAfter("-5");
+  ok1(flow.wait_seconds == 30);
+  flow.OnRetryAfter("");
+  ok1(flow.wait_seconds == 30);
+  flow.OnRetryAfter("86400");
+  ok1(flow.wait_seconds == Net::Client::Auth::kMaxRetryAfterSeconds);
+}
+
+static void
 TestRefresh()
 {
   DeviceFlow flow;
@@ -243,10 +284,11 @@ TestAccountSavePolicy()
 int
 main()
 {
-  plan_tests(25 + 9 + 12 + 19 + 19 + 8);
+  plan_tests(25 + 9 + 12 + 16 + 19 + 19 + 8);
   TestAuthorizeAndPoll();
   TestDeniedAndExpired();
   TestTerminalPollError();
+  TestPollBackoff();
   TestRefresh();
   TestForms();
   TestErrorText();
