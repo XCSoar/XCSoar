@@ -46,6 +46,17 @@ public:
   void SetRowEnabled(unsigned row, bool enabled) noexcept;
 
   /**
+   * Take the first @p n rows off the bar, or put them back with 0.
+   * The other rows keep their numbers and their place above the
+   * bottom edge.  The bar asks for another height after this
+   * (see GetMinimumSize()); the caller has to tell whoever lays it
+   * out.
+   *
+   * @return true if this has changed the bar
+   */
+  bool SetHiddenRows(unsigned n) noexcept;
+
+  /**
    * Preferred height for @p row_count rows (includes inter-row separators).
    */
   [[gnu::const]]
@@ -68,6 +79,10 @@ private:
   class BarWindow;
 
   const unsigned row_count;
+
+  /** See SetHiddenRows(). */
+  unsigned hidden_rows = 0;
+
   StepCallback step_callback;
   LabelClickCallback label_click_callback;
 };
