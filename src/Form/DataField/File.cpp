@@ -5,6 +5,7 @@
 #include "ComboList.hpp"
 #include "Language/Language.hpp"
 #include "LocalPath.hpp"
+#include "DeviceFile.hpp"
 #include "util/StringAPI.hxx"
 #include "util/StringCompare.hxx"
 #include "util/StaticString.hxx"
@@ -58,7 +59,7 @@ public:
     if (skip && datafield.HasFileType(FileType::CHECKLIST) &&
         StringIsEqual(filename.c_str(), "xcsoar-checklist.txt"))
       skip = false;
-    if (!skip)
+    if (!skip && !DeviceFile::IsLegacyFile(path))
       datafield.AddFile(path);
   }
 };

@@ -19,6 +19,9 @@ enum class FileType : uint8_t {
   TASK,
   CHECKLIST,
   PROFILE,
+  PILOT,
+  REGION,
+  DEVICE,
   PLANE,
   XCI,
   LUA,
@@ -35,6 +38,13 @@ AllocatedPath GetFileTypeDefaultDir(const FileType file_type);
  * an empty pattern.
  */
 const char *GetFileTypePatterns(const FileType file_type) noexcept;
+
+/**
+ * The filename suffix (e.g. ".prf") of a type whose first pattern is
+ * "*" followed by it.
+ */
+[[gnu::const]]
+const char *GetFileTypeSuffix(const FileType file_type) noexcept;
 
 /**
  * Check whether a filename matches an exact (non-wildcard) pattern

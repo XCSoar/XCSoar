@@ -444,7 +444,9 @@ Event list
  * - ``ProfileLoad PATH``
    - Loads a profile from the specified file.
  * - ``ProfileSave PATH``
-   - Saves the current profile to the specified file.
+   - Saves the settings of the current profile file to the specified
+     file, without those of the pilot, region, device and session
+     files.
  * - ``QuickGuide``
    - Opens the Quick Guide dialog.
  * - ``QuickMenu``

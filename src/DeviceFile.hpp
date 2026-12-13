@@ -3,51 +3,77 @@
 
 #pragma once
 
+#include "LocalPath.hpp"
+#include "system/Path.hpp"
+
 #include <cstdint>
+#include <string_view>
+
+class ProfileMap;
 
 /**
- * Manages "device.xcd" in the XCSoarData directory.
+ * Manages the device file, "devices/NAME.xcd" in the XCSoarData
+ * directory.
  *
- * This file stores device-local state that is shared by all profiles:
- * things that describe this XCSoar installation rather than a pilot's
- * settings, e.g. whether to start in fly or simulator mode.  Unlike a
- * profile, it is not meant to be copied to other devices, and changing
- * it never touches any (possibly shareable) profile file.
+ * It describes this computer and what it is plugged into: the
+ * display, the ports and instruments (#Profile::Store::DEVICE), and
+ * how to start.  Unlike a profile, it is not meant to be copied to
+ * other computers, and changing it never touches a (possibly shared)
+ * profile file.  One computer can have several, e.g. one for a club
+ * glider and one for a simulator.
  */
 namespace DeviceFile {
 
 /**
- * Which mode XCSoar starts in; ASK shows the fly/simulator prompt.
- * Ignored when "-fly" or "-simulator" was passed on the command line.
+ * The one device file that XCSoar 7.47 kept in the data directory.
+ * It has to stay there until Save() has moved it to a named file.
  */
-enum class StartupMode : uint_least8_t {
-  ASK,
-  FLY,
-  SIMULATOR,
-};
+static constexpr char LEGACY_FILENAME[] = "device.xcd";
 
 /**
- * Load device.xcd into memory.  A missing file is not an error;
+ * Is this the 7.47 file?  It is not one to choose: its settings move
+ * to the chosen file.
+ */
+[[gnu::pure]]
+inline bool
+IsLegacyFile(Path path) noexcept
+{
+  /* the name first: this is asked for each file of every file list,
+     and LocalPath() allocates */
+  return path.GetBase() == Path(LEGACY_FILENAME) &&
+    path == LocalPath(LEGACY_FILENAME);
+}
+
+/**
+ * Choose the file for Load() and Save().  nullptr means that none
+ * has been chosen yet.
+ */
+void
+SetPath(Path path) noexcept;
+
+/**
+ * Load the device file into memory.  A missing file is not an error;
  * it leaves all values at their defaults.
+ *
+ * If the chosen file does not exist, or none was chosen, then the
+ * "device.xcd" that XCSoar 7.47 kept in the data directory is read
+ * instead.  The first Save() moves it to the chosen file.
  */
 void
 Load() noexcept;
 
 /**
- * Write the in-memory state back to device.xcd if it was
+ * Write the in-memory state back to the device file if it was
  * modified.  Errors will be caught and logged.
  */
 void
 Save() noexcept;
 
-[[gnu::pure]]
-StartupMode
-GetStartupMode() noexcept;
-
 /**
- * Update the startup mode and persist it (calls Save()).
+ * The in-memory copy of the device file, for the profile to read its
+ * settings from and to write them back to.
  */
-void
-SetStartupMode(StartupMode mode) noexcept;
+ProfileMap &
+Map() noexcept;
 
 } // namespace DeviceFile

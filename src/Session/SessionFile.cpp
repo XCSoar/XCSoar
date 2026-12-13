@@ -7,10 +7,13 @@
 #include "LogFile.hpp"
 #include "Math/Classify.hpp"
 #include "Profile/File.hpp"
+#include "Profile/Keys.hpp"
 #include "Profile/Map.hpp"
 #include "system/FileUtil.hpp"
 #include "system/Path.hpp"
 
+#include <algorithm>
+#include <iterator>
 #include <stdio.h>
 #include <utility>
 
@@ -48,7 +51,22 @@ SetPolar(SessionState &state, double ballast, double crew,
 }
 
 static SessionState session_state;
+
+/**
+ * The unfinished flight of another glider than this start flies, as
+ * it was loaded: written in place of session_state until this one
+ * takes off.  See SessionState::other_glider.
+ */
+static SessionState other_glider_flight;
+static ProfileMap session_settings;
 static bool session_ready = false;
+
+static constexpr std::string_view native_keys[] = {
+  "Version", "Flying", "BallastLitres", "CrewMass", "Bugs", "QNH", "MaxTemp",
+  "AtcReference", "AtcDeclination", "FlightPlane", "FlightDevice",
+  "GotoId", "GotoLocation", "GotoElevation", "GotoName",
+  "ChecklistFile", "ChecklistPage",
+};
 
 static bool
 ValidTicks(std::string_view ticks) noexcept
@@ -147,6 +165,32 @@ SessionState::ChecklistTicks(unsigned page, uint32_t sum,
   return true;
 }
 
+/**
+ * A plane or device file as the session stores it: in its contracted
+ * form inside the data directory, so that an unfinished flight still
+ * finds its glider after the data directory has moved.
+ */
+static std::string
+GliderPath(Path path) noexcept
+{
+  if (path == nullptr)
+    return {};
+
+  if (const auto contracted = ContractLocalPath(path);
+      contracted != nullptr)
+    return contracted.c_str();
+
+  return path.c_str();
+}
+
+bool
+SessionState::IsFlightGlider(Path plane, Path device) const noexcept
+{
+  return !have_flight_glider ||
+    (flight_plane == GliderPath(plane) &&
+     flight_device == GliderPath(device));
+}
+
 bool
 SessionState::NoteFlying(bool now_flying, double ballast, double crew,
                          double _bugs) noexcept
@@ -156,6 +200,7 @@ SessionState::NoteFlying(bool now_flying, double ballast, double crew,
     if (restore_declined)
       return false;
 
+    other_glider = false;
     const bool edge = !seen_flying || !flying;
     seen_flying = true;
     flying = true;
@@ -175,8 +220,36 @@ SessionState::NoteFlying(bool now_flying, double ballast, double crew,
   return true;
 }
 
+static void
+ReadGoto(const ProfileMap &map, SessionState &loaded) noexcept
+{
+  if (unsigned id; map.Get("GotoId", id)) {
+    loaded.goto_id = id;
+    loaded.have_goto = true;
+  }
+
+  GeoPoint location = GeoPoint::Invalid();
+  if (map.GetGeoPoint("GotoLocation", location)) {
+    loaded.goto_location = location;
+    loaded.have_goto_location = true;
+    loaded.have_goto = true;
+  }
+
+  if (double elevation; map.Get("GotoElevation", elevation) &&
+      IsFinite(elevation)) {
+    loaded.goto_elevation = elevation;
+    loaded.have_goto_elevation = true;
+    loaded.have_goto = true;
+  }
+
+  if (std::string name; map.Get("GotoName", name)) {
+    loaded.goto_name = std::move(name);
+    loaded.have_goto = true;
+  }
+}
+
 void
-LoadSession(SessionState &state, Path path)
+LoadSession(SessionState &state, Path path, ProfileMap *settings)
 {
   ProfileMap map;
   /* shortcut: LoadFile also migrates AirspaceFile and WPFile keys,
@@ -184,6 +257,13 @@ LoadSession(SessionState &state, Path path)
   Profile::LoadFile(map, path);
 
   SessionState loaded;
+
+  map.Get("Version", loaded.app_version);
+
+  if (map.Get("FlightPlane", loaded.flight_plane)) {
+    map.Get("FlightDevice", loaded.flight_device);
+    loaded.have_flight_glider = true;
+  }
 
   unsigned flying = 0;
   if (map.Get("Flying", flying) && flying <= 1)
@@ -230,29 +310,7 @@ LoadSession(SessionState &state, Path path)
     loaded.have_atc_declination = true;
   }
 
-  if (unsigned id; map.Get("GotoId", id)) {
-    loaded.goto_id = id;
-    loaded.have_goto = true;
-  }
-
-  location = GeoPoint::Invalid();
-  if (map.GetGeoPoint("GotoLocation", location)) {
-    loaded.goto_location = location;
-    loaded.have_goto_location = true;
-    loaded.have_goto = true;
-  }
-
-  if (double elevation; map.Get("GotoElevation", elevation) &&
-      IsFinite(elevation)) {
-    loaded.goto_elevation = elevation;
-    loaded.have_goto_elevation = true;
-    loaded.have_goto = true;
-  }
-
-  if (std::string name; map.Get("GotoName", name)) {
-    loaded.goto_name = std::move(name);
-    loaded.have_goto = true;
-  }
+  ReadGoto(map, loaded);
 
   map.Get("ChecklistFile", loaded.checklist_file);
   if (unsigned page; map.Get("ChecklistPage", page))
@@ -260,12 +318,34 @@ LoadSession(SessionState &state, Path path)
 
   ReadChecklist(map, loaded);
   state = std::move(loaded);
+
+  if (settings != nullptr) {
+    settings->Clear();
+    for (const auto &[key, value] : map)
+      if (!Session::IsNativeKey(key))
+        settings->Set(key, value.c_str());
+    settings->SetModified(false);
+  }
 }
 
 void
-SaveSession(const SessionState &state, Path path)
+SaveSession(const SessionState &state, Path path,
+            const ProfileMap *settings)
 {
   ProfileMap map;
+  if (settings != nullptr)
+    for (const auto &[key, value] : *settings)
+      if (!Session::IsNativeKey(key))
+        map.Set(key, value.c_str());
+
+  if (!state.app_version.empty())
+    map.Set("Version", state.app_version.c_str());
+
+  if (state.have_flight_glider) {
+    map.Set("FlightPlane", state.flight_plane.c_str());
+    map.Set("FlightDevice", state.flight_device.c_str());
+  }
+
   map.Set("Flying", state.flying);
 
   if (state.have_ballast)
@@ -307,30 +387,75 @@ State() noexcept
   return session_state;
 }
 
+ProfileMap &
+Settings() noexcept
+{
+  return session_settings;
+}
+
+bool
+IsNativeKey(std::string_view key) noexcept
+{
+  /* the ticks of each checklist page: only the names that
+     ReadChecklist() reads, or any other would be lost */
+  if (key.starts_with("Checklist.")) {
+    char buffer[32];
+    for (unsigned i = 0; i < SESSION_MAX_CHECKLIST_PAGES; ++i)
+      for (const char *field : {"Sum", "Ticks"}) {
+        ChecklistKey(buffer, sizeof(buffer), i, field);
+        if (key == buffer)
+          return true;
+      }
+  }
+
+  return std::find(std::begin(native_keys), std::end(native_keys),
+                   key) != std::end(native_keys);
+}
+
+/**
+ * The file exists but could not be read: written, it would lose the
+ * flight and the choices it holds.
+ */
+static bool read_failed = false;
+
 void
 Load() noexcept
 {
+  session_state = {};
+  session_settings.Clear();
+  session_settings.SetModified(false);
+  read_failed = false;
+
   try {
     const auto path = LocalPath(SESSION_FILE);
     if (!File::Exists(path))
       return;
 
-    LoadSession(session_state, path);
+    LoadSession(session_state, path, &session_settings);
   } catch (...) {
     LogError(std::current_exception(), "Failed to load session");
-    session_state = {};
+    read_failed = true;
   }
 }
 
 void
 Flush() noexcept
 {
-  if (!session_state.modified)
+  if (!session_state.modified && !session_settings.IsModified())
     return;
 
+  if (read_failed) {
+    LogString("Not saving the session: it could not be read");
+    return;
+  }
+
   try {
-    SaveSession(session_state, LocalPath(SESSION_FILE));
+    SaveSession(session_state.other_glider
+                ? other_glider_flight
+                : session_state,
+                LocalPath(SESSION_FILE), &session_settings);
     session_state.modified = false;
+    session_settings.SetModified(false);
   } catch (...) {
     LogError(std::current_exception(), "Failed to save session");
   }
@@ -349,6 +474,16 @@ SetReady() noexcept
 }
 
 void
+NoteAppVersion(std::string_view version) noexcept
+{
+  if (session_state.app_version == version)
+    return;
+
+  session_state.app_version = version;
+  session_state.modified = true;
+}
+
+void
 DeclineRestore() noexcept
 {
   if (!session_state.flying)
@@ -356,6 +491,46 @@ DeclineRestore() noexcept
 
   session_state.flying = false;
   session_state.restore_declined = true;
+  session_state.modified = true;
+  Flush();
+}
+
+std::optional<StartupMode>
+GetStartupMode(const ProfileMap &map) noexcept
+{
+  int value;
+  if (!map.Get(ProfileKeys::StartupMode, value) ||
+      value < 0 || value >= int(StartupMode::COUNT))
+    return std::nullopt;
+
+  return StartupMode(value);
+}
+
+void
+KeepOtherGliderFlight() noexcept
+{
+  /* only an unfinished flight needs the file kept for its glider */
+  const bool unfinished = session_state.flying;
+  if (unfinished)
+    other_glider_flight = session_state;
+
+  /* nothing of that flight may become this one's */
+  SessionState fresh;
+  fresh.app_version = session_state.app_version;
+  fresh.other_glider = unfinished;
+  session_state = std::move(fresh);
+}
+
+void
+NoteFlightGlider(Path plane, Path device) noexcept
+{
+  if (session_state.have_flight_glider &&
+      session_state.IsFlightGlider(plane, device))
+    return;
+
+  session_state.flight_plane = GliderPath(plane);
+  session_state.flight_device = GliderPath(device);
+  session_state.have_flight_glider = true;
   session_state.modified = true;
   Flush();
 }

@@ -504,21 +504,13 @@ can be useful for example in the following cases:
 \item Flying in different locations
 \item Different planes (with different polars)
 \end{itemize}
-Profiles also might be understood as preserving a backup of a certain 
-configuration. Virtually every of XCSoar's settings is stored in a profile 
-file with extension \texttt{.prf}. Once you are happy with all your settings, 
-make two copies of your profile file. One carrying extension \texttt{.prf}, 
-the second copy carrying extension \texttt{.bak}.
-Whereas the \texttt{.prf} file will show up on startup and reflect all of 
-your changes made whilst XCSoar is running for the next startup, the file 
-\texttt{.bak} will keep the settings, you judged being worth it to preserve. 
-As an example you might create a set of files as is:
-\begin{itemize}
-\item \texttt{buddiesinArcus.prf}
-\item \texttt{buddiesinArcus.bak}
-\item \texttt{johninKa6atwonderland.prf}
-\item \texttt{johninKa6atwonderland.bak}
-\end{itemize}
+A profile holds the screens and the glide computer settings; the
+units, devices, files and logins are in the pilot, region and device
+files.  A copy of the profile alone is therefore no backup of a
+configuration.  Once you are happy with all your settings, make a
+backup in \button{Data Management}: it saves all of these files in the
+data directory, and restoring it brings them back.  Copy a file given
+on the command line from elsewhere separately.
 
 \subsection*{SIM mode}
 XCSoar comes with a simple interface allowing for conducting a simulated 

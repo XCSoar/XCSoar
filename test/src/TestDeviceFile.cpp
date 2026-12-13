@@ -3,6 +3,7 @@
 
 #include "DeviceFile.hpp"
 #include "LocalPath.hpp"
+#include "Profile/Map.hpp"
 #include "io/FileLineReader.hpp"
 #include "io/FileOutputStream.hxx"
 #include "io/OutputStream.hxx"
@@ -40,13 +41,26 @@ FileContainsLine(Path path, const char *expected)
   return false;
 }
 
-/** create a fresh data directory and return the state file path */
+/**
+ * Create a fresh data directory, choose a device file in it and
+ * return its path.
+ */
 static AllocatedPath
 SetUpDataPath(char *template_path)
 {
   ok1(mkdtemp(template_path) != nullptr);
   SetSingleDataPath(Path(template_path));
-  return LocalPath("device.xcd");
+
+  auto path = LocalPath("devices/club.xcd");
+  Directory::CreateRecursive(path.GetParent());
+  DeviceFile::SetPath(path);
+  return path;
+}
+
+static bool
+MapHas(const char *key, const char *value) noexcept
+{
+  return StringIsEqual(DeviceFile::Map().Get(key, ""), value);
 }
 
 static void
@@ -57,7 +71,7 @@ TestDefaultsWithoutFile()
   AtScopeExit(&template_path) { Directory::Remove(Path(template_path)); };
 
   DeviceFile::Load();
-  ok1(DeviceFile::GetStartupMode() == DeviceFile::StartupMode::ASK);
+  ok1(DeviceFile::Map().begin() == DeviceFile::Map().end());
 
   /* nothing was modified, so Save() must not create the file */
   DeviceFile::Save();
@@ -72,19 +86,21 @@ TestRoundTrip()
   AtScopeExit(&template_path) { Directory::Remove(Path(template_path)); };
 
   DeviceFile::Load();
-  DeviceFile::SetStartupMode(DeviceFile::StartupMode::FLY);
+  DeviceFile::Map().Set("DisplayOrientation", "1");
+  DeviceFile::Save();
   ok1(File::Exists(state_path));
-  ok1(FileContainsLine(state_path, "StartupMode=\"1\""));
+  ok1(FileContainsLine(state_path, "DisplayOrientation=\"1\""));
 
   DeviceFile::Load();
-  ok1(DeviceFile::GetStartupMode() == DeviceFile::StartupMode::FLY);
+  ok1(MapHas("DisplayOrientation", "1"));
 
-  DeviceFile::SetStartupMode(DeviceFile::StartupMode::SIMULATOR);
+  DeviceFile::Map().Set("DisplayOrientation", "2");
+  DeviceFile::Save();
   DeviceFile::Load();
-  ok1(DeviceFile::GetStartupMode() == DeviceFile::StartupMode::SIMULATOR);
+  ok1(MapHas("DisplayOrientation", "2"));
 
-  /* SetStartupMode() has already saved; deleting the file and calling
-     Save() again must not resurrect it */
+  /* already saved; deleting the file and calling Save() again must
+     not resurrect it */
   ok1(File::Delete(state_path));
   DeviceFile::Save();
   ok1(!File::Exists(state_path));
@@ -99,46 +115,63 @@ TestPreservesUnknownKeys()
 
   ok1(WriteTextFile(state_path,
                     "FutureKey=\"hello\"\n"
-                    "StartupMode=\"2\"\n"));
+                    "DisplayOrientation=\"2\"\n"));
 
   DeviceFile::Load();
-  ok1(DeviceFile::GetStartupMode() == DeviceFile::StartupMode::SIMULATOR);
+  ok1(MapHas("DisplayOrientation", "2"));
 
   /* rewriting the file must keep keys this XCSoar version does not
      know about */
-  DeviceFile::SetStartupMode(DeviceFile::StartupMode::FLY);
+  DeviceFile::Map().Set("DisplayOrientation", "1");
+  DeviceFile::Save();
   ok1(FileContainsLine(state_path, "FutureKey=\"hello\""));
-  ok1(FileContainsLine(state_path, "StartupMode=\"1\""));
+  ok1(FileContainsLine(state_path, "DisplayOrientation=\"1\""));
 }
 
+/**
+ * XCSoar 7.47 kept one "device.xcd" in the data directory.  It is
+ * read as long as the chosen file does not exist, and the first save
+ * moves it there.
+ */
 static void
-TestInvalidValues()
+TestLegacyFile()
 {
   char template_path[] = "/tmp/xcsoar-state-XXXXXX";
   const auto state_path = SetUpDataPath(template_path);
   AtScopeExit(&template_path) { Directory::Remove(Path(template_path)); };
 
-  ok1(WriteTextFile(state_path, "StartupMode=\"99\"\n"));
-  DeviceFile::Load();
-  ok1(DeviceFile::GetStartupMode() == DeviceFile::StartupMode::ASK);
+  const auto legacy_path = LocalPath("device.xcd");
+  ok1(WriteTextFile(legacy_path, "StartupMode=\"1\"\n"));
 
-  ok1(WriteTextFile(state_path, "StartupMode=\"garbage\"\n"));
+  /* before a device file is chosen, at startup */
+  DeviceFile::SetPath(nullptr);
   DeviceFile::Load();
-  ok1(DeviceFile::GetStartupMode() == DeviceFile::StartupMode::ASK);
+  ok1(MapHas("StartupMode", "1"));
+  DeviceFile::Save();
+  ok1(File::Exists(legacy_path));
 
-  /* 257 truncates to FLY if stored in the enum's 8-bit type */
-  ok1(WriteTextFile(state_path, "StartupMode=\"257\"\n"));
+  DeviceFile::SetPath(state_path);
   DeviceFile::Load();
-  ok1(DeviceFile::GetStartupMode() == DeviceFile::StartupMode::ASK);
+  ok1(MapHas("StartupMode", "1"));
+  DeviceFile::Save();
+  ok1(FileContainsLine(state_path, "StartupMode=\"1\""));
+  ok1(!File::Exists(legacy_path));
+
+  /* a leftover legacy file does not win over the chosen one */
+  ok1(WriteTextFile(legacy_path, "StartupMode=\"2\"\n"));
+  DeviceFile::Load();
+  ok1(MapHas("StartupMode", "1"));
+  DeviceFile::Save();
+  ok1(File::Exists(legacy_path));
 }
 
 int
 main()
 {
-  plan_tests(22);
+  plan_tests(3 + 7 + 5 + 10);
   TestDefaultsWithoutFile();
   TestRoundTrip();
   TestPreservesUnknownKeys();
-  TestInvalidValues();
+  TestLegacyFile();
   return exit_status();
 }

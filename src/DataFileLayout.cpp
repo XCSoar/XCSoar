@@ -2,6 +2,7 @@
 // Copyright The XCSoar Project
 
 #include "DataFileLayout.hpp"
+#include "DeviceFile.hpp"
 
 #include "LocalPath.hpp"
 #include "Repository/FileType.hpp"
@@ -105,6 +106,11 @@ DataFileLayout::GetLayoutSubdirForDataFile(Path path) noexcept
 
   const auto base = path.GetBase();
   if (base == nullptr)
+    return nullptr;
+
+  if (base == Path(DeviceFile::LEGACY_FILENAME))
+    /* stays where DeviceFile::Load() looks for it, to become the
+       device file of the profile */
     return nullptr;
 
   if (!Path(base).EndsWithIgnoreCase(".txt"))
