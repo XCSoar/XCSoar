@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright The XCSoar Project
 
+#include <algorithm>
+#include <cassert>
 #include <memory>
 #include <utility>
 
@@ -10,9 +12,34 @@
 #include "util/ScopeExit.hxx"
 
 #import <CoreGraphics/CoreGraphics.h>
+#import <ImageIO/ImageIO.h>
 
+/**
+ * CoreGraphics renders into premultiplied alpha.  Undo that, because
+ * the other decoders return straight alpha.
+ */
+static void
+UnpremultiplyAlpha(uint8_t *pixels, std::size_t n_pixels) noexcept
+{
+  for (const auto *const end = pixels + n_pixels * 4; pixels != end;
+       pixels += 4) {
+    const unsigned alpha = pixels[3];
+    if (alpha == 0 || alpha == 0xff)
+      continue;
+
+    for (unsigned i = 0; i < 3; ++i)
+      pixels[i] = uint8_t(std::min(
+        (pixels[i] * 0xffu + alpha / 2) / alpha, 0xffu));
+  }
+}
+
+/**
+ * @param straight_alpha convert the premultiplied alpha that
+ * CoreGraphics renders to straight alpha
+ */
 static UncompressedImage
-CGImageToUncompressedImage(CGImageRef image) noexcept
+CGImageToUncompressedImage(CGImageRef image,
+                           bool straight_alpha=false) noexcept
 {
   if (image == nullptr)
     return {};
@@ -67,6 +94,9 @@ CGImageToUncompressedImage(CGImageRef image) noexcept
   AtScopeExit(bitmap) { CFRelease(bitmap); };
 
   CGContextDrawImage(bitmap, CGRectMake(0, 0, width, height), image);
+
+  if (straight_alpha && format == UncompressedImage::Format::RGBA)
+    UnpremultiplyAlpha(uncompressed.get(), width * height);
 
   return UncompressedImage(format, row_size, width, height,
                            std::move(uncompressed));
@@ -150,6 +180,35 @@ LoadPNG(Path path) noexcept
   if (nullptr != image)
     CFRelease(image);
   CFRelease(data_provider);
+
+  return result;
+}
+
+UncompressedImage
+LoadWebP(std::span<const std::byte> raw)
+{
+  assert(raw.data() != nullptr);
+
+  CFDataRef data = CFDataCreateWithBytesNoCopy(
+      nullptr, reinterpret_cast<const UInt8 *>(raw.data()), raw.size(),
+      kCFAllocatorNull);
+  if (nullptr == data)
+    return {};
+
+  AtScopeExit(data) { CFRelease(data); };
+
+  CGImageSourceRef source = CGImageSourceCreateWithData(data, nullptr);
+  if (nullptr == source)
+    return {};
+
+  AtScopeExit(source) { CFRelease(source); };
+
+  CGImageRef image = CGImageSourceCreateImageAtIndex(source, 0, nullptr);
+
+  UncompressedImage result = CGImageToUncompressedImage(image, true);
+
+  if (nullptr != image)
+    CFRelease(image);
 
   return result;
 }
