@@ -83,6 +83,32 @@ TestDeniedAndExpired()
 }
 
 static void
+TestTerminalPollError()
+{
+  DeviceFlow flow;
+  ok1(flow.OnAuthorize(kAuthorize, 1'000));
+
+  /* a server error may pass; keep the code */
+  ok1(flow.OnPoll(503, R"({"error":"temporarily_unavailable"})", 1'005) ==
+      DeviceFlowAction::RETRY);
+  ok1(flow.OnPoll(429, R"({"error":"rate_limited"})", 1'010) ==
+      DeviceFlowAction::RETRY);
+  ok1(flow.OnPoll(400, "{}", 1'015) == DeviceFlowAction::RETRY);
+  ok1(flow.pending.device_code == "dev");
+
+  ok1(flow.OnPoll(400, R"({"error":"invalid_grant"})", 1'020) ==
+      DeviceFlowAction::AUTHORIZE);
+  ok1(flow.pending.device_code.empty());
+  ok1(flow.device_expires_at == 0);
+  ok1(flow.Next(1'020, 60) == DeviceFlowAction::AUTHORIZE);
+
+  ok1(flow.OnAuthorize(kAuthorize, 1'100));
+  ok1(flow.OnPoll(401, R"({"error":"invalid_client"})", 1'105) ==
+      DeviceFlowAction::AUTHORIZE);
+  ok1(flow.pending.device_code.empty());
+}
+
+static void
 TestRefresh()
 {
   DeviceFlow flow;
@@ -217,9 +243,10 @@ TestAccountSavePolicy()
 int
 main()
 {
-  plan_tests(25 + 9 + 19 + 19 + 8);
+  plan_tests(25 + 9 + 12 + 19 + 19 + 8);
   TestAuthorizeAndPoll();
   TestDeniedAndExpired();
+  TestTerminalPollError();
   TestRefresh();
   TestForms();
   TestErrorText();
