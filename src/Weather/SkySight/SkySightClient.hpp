@@ -7,6 +7,7 @@
 #include "SkySightCache.hpp"
 #include "MapWindow/OverlayLimits.hpp"
 #include "Geo/GeoBounds.hpp"
+#include "Geo/GeoPoint.hpp"
 #include "time/RoughTime.hpp"
 #include "ui/canvas/custom/GeoBitmap.hpp"
 #include "system/Path.hpp"
@@ -20,35 +21,41 @@
 #include <string_view>
 #include <vector>
 
-struct SkySightRegionEntry;
-
 class CurlGlobal;
 struct PageLayout;
 class Path;
 class SkySightAPI;
 
 class SkySightClient final {
-  static constexpr unsigned LIVE_TILE_RANGE_OFFSET = 2;
-  static constexpr unsigned LIVE_TILE_OVERLAY_COUNT =
-    (2 * LIVE_TILE_RANGE_OFFSET + 1) * (2 * LIVE_TILE_RANGE_OFFSET + 1);
-  static_assert(LIVE_TILE_OVERLAY_COUNT <= MapWindowOverlay::MAX_MAP_OVERLAYS);
+  static constexpr unsigned TILE_RANGE_OFFSET = 2;
+  static constexpr unsigned TILE_OVERLAY_COUNT =
+    (2 * TILE_RANGE_OFFSET + 1) * (2 * TILE_RANGE_OFFSET + 1);
+  static_assert(TILE_OVERLAY_COUNT <= MapWindowOverlay::MAX_MAP_OVERLAYS);
 
   std::unique_ptr<SkySightAPI> api;
   SkySight::Layer *active_layer = nullptr;
   SkySight::Layer *displayed_layer = nullptr;
-  bool forecast_image_dirty = true;
-  bool forecast_cleanup_pending = true;
-  bool forecast_progress_visible = false;
+  bool cleanup_pending = true;
   bool throttle_notification_active = false;
   bool manual_update_requested = false;
-  bool planned_live_timestamp_known = false;
-  time_t planned_live_timestamp = 0;
-  GeoBounds planned_live_bounds = GeoBounds::Invalid();
-  std::vector<GeoBitmap::TileData> planned_live_tiles;
-  unsigned logged_live_tile_count = 0;
-  std::array<std::string, LIVE_TILE_OVERLAY_COUNT> tile_filenames;
-  std::array<GeoBitmap::TileData, LIVE_TILE_OVERLAY_COUNT> tile_coordinates;
-  std::array<time_t, LIVE_TILE_OVERLAY_COUNT> tile_timestamps{};
+
+  /**
+   * What the tiles on the map were planned for; see
+   * DisplayTileLayer().
+   */
+  time_t planned_time = 0;
+  time_t planned_updated = 0;
+  GeoBounds planned_bounds = GeoBounds::Invalid();
+  std::vector<GeoBitmap::TileData> planned_tiles;
+
+  unsigned logged_tile_count = 0;
+  std::array<std::string, TILE_OVERLAY_COUNT> tile_filenames;
+  std::array<GeoBitmap::TileData, TILE_OVERLAY_COUNT> tile_coordinates;
+  std::array<time_t, TILE_OVERLAY_COUNT> tile_timestamps{};
+
+  /** The account trouble the pilot was last told about. */
+  StaticString<128> notified_status;
+
   std::chrono::steady_clock::time_point next_cleanup_check;
   UI::PeriodicTimer request_timer;
 
@@ -56,25 +63,32 @@ public:
   explicit SkySightClient(CurlGlobal &curl);
   ~SkySightClient();
 
-  /** Stop polling and cancel network/decode work before teardown. */
+  /** Stop polling and cancel network work before teardown. */
   void BeginShutdown() noexcept;
 
+  /**
+   * Start over with the account in the profile; call this after the
+   * pilot has connected or disconnected.
+   */
   void Init();
 
   [[nodiscard]] static AllocatedPath GetCachePath() noexcept;
 
   std::size_t NumLayers() const noexcept;
   const SkySight::Layer *GetLayer(std::size_t index) const noexcept;
-  const std::vector<SkySightRegionEntry> &GetRegions() const noexcept;
-  std::string_view GetRegion() const noexcept;
-  /** IANA tz for the active SkySight region, or empty if unknown. */
-  [[nodiscard]] std::string_view GetRegionTimeZone() const noexcept;
+
   /**
-   * Region civil UTC offset for a UTC forecast/live instant.
-   * Used only at UI/URL edges; internal state stays UTC.
+   * The offset of the pilot's clock, to show forecast times with.
+   * Used only at the UI edge; internal state stays UTC.
    */
-  [[nodiscard]] RoughTimeDelta
-  GetForecastDisplayOffset(time_t utc_time) const noexcept;
+  [[nodiscard]] RoughTimeDelta GetForecastDisplayOffset() const noexcept;
+
+  /**
+   * Where forecast steps and observations are wanted for: the centre
+   * of the map, or the aircraft if there is no map.
+   */
+  [[nodiscard]] GeoPoint GetForecastLocation() const noexcept;
+
   std::size_t NumSelectedLayers() const noexcept;
   const SkySight::Layer *GetSelectedLayer(std::size_t index) const noexcept;
   const SkySight::Layer *GetSelectedLayer(std::string_view id) const noexcept;
@@ -82,44 +96,73 @@ public:
   bool SelectedLayersFull() const noexcept;
   bool AddSelectedLayer(std::string_view id);
   bool RemoveSelectedLayer(std::string_view id);
-  bool SelectForecastTime(std::string_view id, time_t forecast_time,
-                          bool download=true);
-  bool SelectAutomaticForecastTime(std::string_view id,
-                                   bool download=true);
-  bool PreloadForecast(std::string_view id) noexcept;
-  bool PreloadAllForecasts() noexcept;
-  unsigned GetPreloadFileCount() const;
-  unsigned GetSelectedForecastLayerCount() const noexcept;
   bool HasForecastLayers() const noexcept;
-  bool IsForecastDecodeAvailable() const noexcept;
   void RefreshCatalog() noexcept;
   [[nodiscard]] SkySightCache::Usage GetCacheUsage() const noexcept;
   [[nodiscard]] SkySightCache::Usage ClearDownloadedData() noexcept;
 
-  bool HasCredentials() const noexcept;
+  /** Is this device connected to a SkySight account? */
+  bool IsConnected() const noexcept;
+
+  /**
+   * Has the server turned the connection down?  Then the pilot has
+   * to connect again.
+   */
+  bool NeedsReconnect() const noexcept;
   bool IsAutoUpdateEnabled() const noexcept;
   void OnAutoUpdateChanged() noexcept;
+
+  /** May tiles for the layer on the map be downloaded now? */
+  bool IsDownloadAllowed() const noexcept {
+    return IsAutoUpdateEnabled() || manual_update_requested;
+  }
 
   bool IsThrottled() const noexcept;
 
   /**
-   * @return a translated explanation why the server rejected the
-   * login, or an empty string if it did not
+   * @return a translated explanation why the server does not serve
+   * this account, or an empty string if it does
    */
-  StaticString<128> GetLoginRejectedMessage() const noexcept;
+  StaticString<128> GetStatusMessage() const noexcept;
 
   bool IsLiveViewUpdating(std::string_view layer_id) const noexcept;
   bool HasDownloadActivity() const noexcept;
 
+  /** Is the list of forecast steps being loaded? */
+  bool IsLoadingForecastSteps() const noexcept;
+
   time_t GetThrottleRemainingSeconds() const noexcept;
-  time_t GetDatafilesRetryRemainingSeconds() const noexcept;
+
+  /**
+   * Seconds until the list of forecast steps is asked for again
+   * after a failure; 0 if no retry is pending.
+   */
+  time_t GetForecastRetryRemainingSeconds() const noexcept;
 
   std::string_view GetActiveLayerId() const noexcept;
   std::string_view GetDisplayedLayerId() const noexcept;
 
+  /**
+   * @param request_update download what the map needs even if
+   * automatic updates are switched off
+   */
   bool SetLayerActive(std::string_view id, bool request_update=false);
   void ApplyPageOverlay(const PageLayout &page) noexcept;
   void DeactivateLayer();
+
+  /**
+   * Show the next higher (+1) or lower (-1) level of the layer on
+   * the map, and stop following the altitude of the aircraft.
+   *
+   * @return false if there is no such level
+   */
+  bool StepLevel(int delta) noexcept;
+
+  /**
+   * Let the level of the layer on the map follow the altitude of
+   * the aircraft again.
+   */
+  void ResumeAutoLevel() noexcept;
   void Render();
 
   void ReloadSelectedLayersFromProfile();
@@ -127,20 +170,26 @@ public:
                              std::string_view displayed_id) noexcept;
   void OnDataUpdated() noexcept;
   void OnForecastThrottled() noexcept;
-  void OnLoginRejected() noexcept;
+  void OnAccountStatusChanged() noexcept;
   void OnForecastResumed() noexcept;
-  void OnForecastProgress(const SkySight::ForecastProgress &progress) noexcept;
-  void OnForecastProgressCancelled() noexcept;
 
 private:
-  bool AddSelectedLayer(std::string_view id, bool save_profile,
-                        bool request_datafiles);
+  bool AddSelectedLayer(std::string_view id, bool save_profile);
   void MaybeCleanupFiles() noexcept;
   void SaveSelectedLayers() const;
   [[nodiscard]] bool CleanupFiles() noexcept;
   void ResetTiles() noexcept;
+
+  /** Show @p level of the layer on the map, which has levels. */
+  void SetLevel(unsigned level) noexcept;
+
+  /**
+   * Move the layer on the map to the level of the aircraft if the
+   * pilot has not chosen one.
+   */
+  void UpdateAutoLevel() noexcept;
+
   bool UpdateActiveLayer(unsigned index, Path path,
-                         const GeoBitmap::TileData &tile);
-  bool DisplayForecastLayer();
+                         const GeoBitmap::TileData &tile, time_t time);
   bool DisplayTileLayer();
 };

@@ -611,18 +611,18 @@ PageLayoutEditWidget::OnModified(DataField &df) noexcept
       if (layer != nullptr) {
         value.skysight_overlay = layer->id;
       } else if (value.skysight_overlay.empty()) {
-        StaticString<128> rejected;
-        rejected.clear();
+        StaticString<128> status;
+        status.clear();
         if (skysight != nullptr)
-          rejected = skysight->GetLoginRejectedMessage();
+          status = skysight->GetStatusMessage();
 
         const char *message;
         if (skysight == nullptr)
           message = _("SkySight is unavailable.");
-        else if (!rejected.empty())
-          /* the catalog will not load until the credentials are
-             entered again */
-          message = rejected.c_str();
+        else if (!status.empty())
+          /* the catalog will not load until the account is in order
+             again */
+          message = status.c_str();
         else if (skysight->IsThrottled())
           message = _("SkySight API rate-limited. Retrying shortly.");
         else if (!skysight->HasForecastLayers())

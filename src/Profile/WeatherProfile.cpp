@@ -4,6 +4,7 @@
 #include "WeatherProfile.hpp"
 #include "Map.hpp"
 #include "Keys.hpp"
+#include "ProfileMap.hpp"
 #include "Weather/Settings.hpp"
 #include "util/StaticString.hxx"
 
@@ -24,13 +25,16 @@ namespace Profile {
 
 namespace Profile {
   static void Load(const ProfileMap &map, SkySightSettings &settings) {
-    if (!map.Get(ProfileKeys::SkySightEmail, settings.email))
-      map.Get(ProfileKeys::LegacySkySightEmail, settings.email);
-    if (!map.Get(ProfileKeys::SkySightPassword, settings.password))
-      map.Get(ProfileKeys::LegacySkySightPassword, settings.password);
-    if (!map.Get(ProfileKeys::SkySightRegion, settings.region))
-      map.Get(ProfileKeys::LegacySkySightRegion, settings.region);
     map.Get(ProfileKeys::SkySightAutoUpdate, settings.auto_update);
+
+    /* SkySight is connected with OAuth now.  Do not keep the email
+       and password of the old login in the profile; the region and
+       the layers of the old API mean nothing to the new one. */
+    for (const char *key : {"SkySightEmail", "SkysightEmail",
+                            "SkySightPassword", "SkysightPassword",
+                            "SkySightRegion", "SkysightRegion",
+                            "SkysightSelectedLayers"})
+      Profile::Remove(key);
   }
 }
 

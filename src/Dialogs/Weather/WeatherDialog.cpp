@@ -17,6 +17,7 @@
 #ifdef HAVE_HTTP
 #include "SkySightDialog.hpp"
 #include "Dialogs/Settings/Panels/SkySightConfigPanel.hpp"
+#include "Weather/SkySight/Account.hpp"
 #endif
 #ifdef HAVE_WEATHER_OVERLAY
 #include "MapOverlayWidget.hpp"
@@ -44,8 +45,7 @@ CreateSkySightTabWidget() noexcept
 {
   return CreateWeatherCredentialGateWidget(
     []() {
-      return CommonInterface::GetComputerSettings()
-        .weather.skysight.IsDefined();
+      return SkySight::AccountConnected();
     },
     CreateSkySightConfigPanel,
     CreateSkySightWidget);
