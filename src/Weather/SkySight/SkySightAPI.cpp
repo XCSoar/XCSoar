@@ -344,6 +344,12 @@ SkySightAPI::GetAccountStatus() const noexcept
   return request->GetAccountStatus();
 }
 
+void
+SkySightAPI::RequestAccountStatus() noexcept
+{
+  request->RequestAccountStatus();
+}
+
 bool
 SkySightAPI::IsThrottled() const noexcept
 {
