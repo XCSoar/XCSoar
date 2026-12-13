@@ -14,6 +14,8 @@
 
 #include <boost/json.hpp>
 
+#include <cstdint>
+#include <ctime>
 #include <deque>
 #include <functional>
 #include <map>
@@ -21,6 +23,7 @@
 #include <set>
 #include <string>
 #include <string_view>
+#include <utility>
 
 class CurlGlobal;
 class SkySightAPI;
@@ -59,13 +62,69 @@ public:
     GeoBitmap::TileData tile;
   };
 
+  /** What a tile is wanted for. */
+  enum class TilePurpose : uint8_t {
+    /** The map as it is now.  These tiles are downloaded first. */
+    VIEW,
+
+    /** A flight without a network. */
+    PRELOAD,
+  };
+
+  /** What DownloadTile() has done with a tile. */
+  enum class TileResult : uint8_t {
+    /** It is now on its way for this purpose, and was not before. */
+    QUEUED,
+
+    /** It was on its way for this purpose already. */
+    WANTED,
+
+    /**
+     * It is not downloaded: there is no account to do it with, the
+     * server has asked for a pause, or an earlier attempt has failed
+     * and is not to be repeated yet, or ever.
+     */
+    REFUSED,
+  };
+
+  /** What is queued or on its way for one layer. */
+  struct PendingDownloads {
+    /** Tiles for the map. */
+    unsigned view = 0;
+
+    /** The forecast steps that tiles are being preloaded for. */
+    std::set<time_t> preload_steps;
+  };
+
 private:
   struct QueuedTile : TileRequest {
     std::string key;
     time_t ready_at = 0;
 
+    /** Wanted for TilePurpose::VIEW? */
+    bool view = false;
+
+    /** Wanted for TilePurpose::PRELOAD? */
+    bool preload = false;
+
     explicit QueuedTile(TileRequest &&request) noexcept
       :TileRequest(std::move(request)), key(path.c_str()) {}
+
+    /**
+     * @return false if the tile was wanted for this already
+     */
+    bool Want(TilePurpose purpose) noexcept {
+      bool &wanted = purpose == TilePurpose::VIEW ? view : preload;
+      return !std::exchange(wanted, true);
+    }
+
+    /**
+     * @return false if the tile is not wanted for anything else
+     */
+    bool Unwant(TilePurpose purpose) noexcept {
+      (purpose == TilePurpose::VIEW ? view : preload) = false;
+      return view || preload;
+    }
   };
 
   struct TileJob final : QueuedTile {
@@ -88,6 +147,16 @@ private:
    * HTTP/1.1 connection group.
    */
   static constexpr unsigned MAX_ACTIVE_DOWNLOADS = 4;
+
+  /** Leave room for the tiles the map is waiting for. */
+  static constexpr unsigned MAX_ACTIVE_PRELOADS = 2;
+
+  /**
+   * Give up on a preload after this many failures in a row which
+   * were not the fault of the tile: without a network, it would
+   * never end.
+   */
+  static constexpr unsigned MAX_PRELOAD_FAILURES = 5;
 
   static constexpr time_t REFRESH_MIN_INTERVAL = 30;
   static constexpr time_t GRANT_MIN_INTERVAL = 30;
@@ -148,11 +217,14 @@ private:
 
   std::map<std::string, std::unique_ptr<TileJob>> tile_jobs;
   std::deque<QueuedTile> pending_tiles;
+
+  /** The keys in #pending_tiles. */
+  std::set<std::string, std::less<>> pending_keys;
   SkySight::AuthenticationFailurePolicy authentication_failures;
   SkySight::RequestFailurePolicy download_failures;
   SkySight::ThrottleFallbackPolicy throttle_fallback;
   SkySight::InteractiveRequestPacer interactive_request_pacer;
-  /** Every tile asked for, to forget its failures with it. */
+  /** Every tile the map asked for, to forget its failures with it. */
   std::set<std::string, std::less<>> tile_keys;
   std::map<std::string, unsigned> tile_http_error_count;
   time_t availability_day = 0;
@@ -163,6 +235,12 @@ private:
   time_t throttle_until = 0;
   time_t last_throttle_notice = 0;
   unsigned unauthorized_count = 0;
+
+  /** See #MAX_PRELOAD_FAILURES. */
+  unsigned preload_failures = 0;
+
+  /** No preload download starts before this. */
+  time_t preload_resume_at = 0;
 
   /** The token lacks a scope this client needs. */
   bool scope_rejected = false;
@@ -234,25 +312,31 @@ public:
   bool Poll() noexcept;
 
   /**
-   * @return true if the tile was queued, false if it is already
-   * queued or must not be requested now
+   * Have a tile downloaded for @p purpose.  A preloaded tile that
+   * this method has queued is reported to
+   * SkySightAPI::OnPreloadTileFinished() or covered by
+   * SkySightAPI::OnPreloadAborted().
    */
-  bool DownloadTile(TileRequest &&request);
+  TileResult DownloadTile(TileRequest &&request, TilePurpose purpose);
 
+  /** Forget the tiles the map has asked for. */
   void CancelTileDownloads() noexcept;
 
+  /** Forget the tiles that were to be preloaded. */
+  void CancelPreload() noexcept;
+
   /**
-   * Cancel the downloads that are not in @p desired_keys, which are
-   * cache file paths.
+   * Forget the tiles the map has asked for that are not in
+   * @p desired_keys, which are cache file paths.
    */
   void ReconcileTileDownloads(
     const std::set<std::string, std::less<>> &desired_keys) noexcept;
 
   [[nodiscard]] bool HasPendingTileDownloads() const noexcept;
 
-  /** The number of tiles queued or on their way for a layer. */
-  [[nodiscard]] unsigned
-  CountPendingDownloads(std::string_view layer_id) const noexcept;
+  /** What is queued or on its way, by layer id. */
+  [[nodiscard]] std::map<std::string, PendingDownloads, std::less<>>
+  CountPendingDownloads() const;
 
   bool RequestLayers();
 
@@ -292,8 +376,25 @@ private:
   void PollAccountStatus() noexcept;
 
   void CleanupFinishedJobs();
-  bool IsQueued(std::string_view key) const noexcept;
+
+  /** Cancel what Unwant() says nobody wants any more. */
+  void UnwantTiles(TilePurpose purpose,
+                   const std::set<std::string, std::less<>> *keep) noexcept;
+
+  [[nodiscard]] QueuedTile *FindQueued(std::string_view key) noexcept;
   bool RequeueTileJob(TileJob &job, time_t ready_at) noexcept;
+
+  /**
+   * A tile that was to be preloaded is done with, one way or the
+   * other.
+   */
+  void FinishPreloadTile(QueuedTile &tile, bool success) noexcept;
+
+  /**
+   * Something that no tile is to blame for has kept a preload
+   * download from succeeding.
+   */
+  void OnPreloadTrouble() noexcept;
   void PumpQueue();
   void TryPumpQueue() noexcept;
 

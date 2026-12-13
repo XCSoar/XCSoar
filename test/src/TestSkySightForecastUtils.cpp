@@ -255,6 +255,37 @@ TestLayerState()
 }
 
 void
+TestPreloadProgress()
+{
+  /* everything was in the cache already */
+  SkySight::PreloadProgress progress;
+  progress.cached = 40;
+  ok1(progress.GetReady() == 40);
+  ok1(progress.GetWanted() == 40);
+  ok1(progress.IsComplete());
+
+  /* all of it has been downloaded */
+  progress.total = 60;
+  progress.completed = 60;
+  ok1(progress.GetReady() == 100);
+  ok1(progress.GetWanted() == 100);
+  ok1(progress.IsComplete());
+
+  /* a tile that failed is not ready */
+  progress.failed = 5;
+  ok1(progress.GetReady() == 95);
+  ok1(progress.GetWanted() == 100);
+  ok1(!progress.IsComplete());
+
+  /* neither is one that was left for another preload */
+  progress.failed = 0;
+  progress.left_out = 20;
+  ok1(progress.GetReady() == 100);
+  ok1(progress.GetWanted() == 120);
+  ok1(!progress.IsComplete());
+}
+
+void
 TestLayerLevels()
 {
   const std::vector<SkySight::LayerLevel> levels{
@@ -333,6 +364,7 @@ TestSkySightForecastUtils()
   TestAutomaticDailyForecastTime();
   TestSelectableForecastTimes();
   TestForecastPreloadFrames();
+  TestPreloadProgress();
   TestLayerState();
   TestLayerLevels();
 }

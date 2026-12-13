@@ -15,6 +15,7 @@
 #include "Language/Language.hpp"
 #include "LogFile.hpp"
 #include "Message.hpp"
+#include "Weather/BackgroundDownloadProgress.hpp"
 #include "Weather/MapOverlay/ControlsWidget.hpp"
 #include "PageSettings.hpp"
 #include "UIState.hpp"
@@ -450,7 +451,7 @@ bool
 SkySightClient::IsLiveViewUpdating(std::string_view layer_id) const noexcept
 {
   return active_layer != nullptr && active_layer->id == layer_id &&
-    api->HasPendingTileDownloads();
+    active_layer->ShouldShowUpdating();
 }
 
 bool
@@ -543,6 +544,48 @@ SkySightClient::RefreshCatalog() noexcept
 {
   MaybeCleanupFiles();
   api->PollLayers();
+}
+
+bool
+SkySightClient::PreloadForecast(std::string_view id) noexcept
+{
+  return !id.empty() && api->StartPreload(id);
+}
+
+bool
+SkySightClient::PreloadAllForecasts() noexcept
+{
+  return api->StartPreload({});
+}
+
+bool
+SkySightClient::IsPreloading() const noexcept
+{
+  return api->IsPreloading();
+}
+
+void
+SkySightClient::CancelPreload() noexcept
+{
+  api->CancelPreload();
+}
+
+unsigned
+SkySightClient::GetPreloadFileCount() const noexcept
+{
+  return api->CountPreloadTiles({});
+}
+
+unsigned
+SkySightClient::GetSelectedForecastLayerCount() const noexcept
+{
+  unsigned count = 0;
+  for (std::size_t i = 0; i < api->NumSelectedLayers(); ++i)
+    if (const auto *layer = api->GetSelectedLayer(i);
+        layer != nullptr && !layer->SupportsLiveTiles())
+      ++count;
+
+  return count;
 }
 
 SkySightCache::Usage
@@ -839,6 +882,68 @@ SkySightClient::OnForecastResumed() noexcept
 
   throttle_notification_active = false;
   Message::AddMessage(_("SkySight downloads resumed."));
+}
+
+void
+SkySightClient::OnPreloadProgress(
+  const SkySight::PreloadProgress &progress) noexcept
+{
+  StaticString<128> text;
+  if (progress.total == 0)
+    text = _("Loading SkySight forecast steps...");
+  else
+    text.Format(_("SkySight forecasts: %u of %u available..."),
+                progress.GetReady(), progress.cached + progress.total);
+
+  auto &bar = BackgroundDownloadProgress::Get();
+  if (preload_progress_visible)
+    bar.SetText(text.c_str());
+  else {
+    bar.Begin(text.c_str());
+    preload_progress_visible = true;
+  }
+
+  bar.SetProgressRange(std::max(1u, progress.total));
+  bar.SetProgressPosition(std::min(progress.completed, progress.total));
+}
+
+void
+SkySightClient::OnPreloadCancelled() noexcept
+{
+  if (!preload_progress_visible)
+    return;
+
+  BackgroundDownloadProgress::Get().End();
+  preload_progress_visible = false;
+}
+
+void
+SkySightClient::OnPreloadFinished(
+  const SkySight::PreloadProgress &progress) noexcept
+{
+  OnPreloadCancelled();
+
+  StaticString<160> summary;
+  if (progress.IsComplete())
+    summary.Format(_("SkySight offline cache ready: %u files."),
+                   progress.GetReady());
+  else
+    /* the files that were left for another preload are among those
+       that are not ready, and have not failed */
+    summary.Format(_("SkySight cache finished: "
+                     "%u of %u files ready, %u failed."),
+                   progress.GetReady(), progress.GetWanted(),
+                   progress.failed);
+
+  Message::AddMessage(summary.c_str());
+  OnDataUpdated();
+}
+
+void
+SkySightClient::OnPreloadFailed() noexcept
+{
+  OnPreloadCancelled();
+  Message::AddMessage(_("Couldn't preload forecast data."));
 }
 
 bool
