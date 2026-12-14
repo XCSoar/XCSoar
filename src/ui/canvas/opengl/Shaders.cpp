@@ -365,9 +365,17 @@ static constexpr char hillshade_fragment_shader[] =
     /* Always mediump: Mali-400 has no fragment highp, and forming
        int16 as 0..65535 is not representable (mediump is ±16384). */
     precision mediump float;
+    /* Texture coordinates need highp. FP16 has 1/2048 resolution 
+       at value 1.0, half a texel of a 1024 wide texture. This
+       leads to rounding errors every few columns/rows */
+    #if defined(GL_FRAGMENT_PRECISION_HIGH)
+    #define UV highp
+    #else
+    #define UV mediump
+    #endif
     uniform sampler2D height_tex;
     uniform sampler2D ramp_tex;
-    uniform vec2 texel_step;
+    uniform UV vec2 texel_step;
     uniform vec3 sun;
     uniform float contrast;
     uniform float height_slope_factor;
@@ -376,7 +384,7 @@ static constexpr char hillshade_fragment_shader[] =
     uniform float do_shading;
     uniform float contour_div;
     uniform float contour_thickness;
-    uniform vec2 height_texel;
+    uniform UV vec2 height_texel;
     /* Logical (0, 0) in the height texture, and the stored size.
        Zero origin leaves every coordinate unchanged. */
     #if defined(GL_FRAGMENT_PRECISION_HIGH)
@@ -402,7 +410,7 @@ static constexpr char hillshade_fragment_shader[] =
     #endif
 
     /* One step past the stored edge is the sample that stayed put. */
-    vec2 ring_offset(vec2 p) {
+    UV vec2 ring_offset(UV vec2 p) {
       if (height_origin.x != 0.0) {
         if (p.x >= height_span.x) p.x -= height_span.x;
         else if (p.x < 0.0) p.x += height_span.x;
@@ -420,7 +428,7 @@ static constexpr char hillshade_fragment_shader[] =
        shortcut: uses cos(), not the fastcosine table, about one
        pixel at the edge of a continental view, upgrade if that
        residual shows.  Without fragment highp, keep the texcoord. */
-    vec2 terrain_uv() {
+    UV vec2 terrain_uv() {
 #if defined(GL_FRAGMENT_PRECISION_HIGH)
       highp vec2 d = screenpos - screen_origin;
       highp float rx = d.x * screen_rot.x - d.y * screen_rot.y;
@@ -479,7 +487,7 @@ static constexpr char hillshade_fragment_shader[] =
 
     /* True when this height texel starts a new contour interval,
        matching the CPU neighbour test. */
-    bool contour_edge(vec2 uv) {
+    bool contour_edge(UV vec2 uv) {
       uv = ring_offset(uv);
       vec2 b = unpack_height(texture2D(height_tex, uv));
       float h = is_special(b) ? 0.0 : height(b);
@@ -495,7 +503,7 @@ static constexpr char hillshade_fragment_shader[] =
     }
 
     void main() {
-      vec2 uv = terrain_uv();
+      UV vec2 uv = terrain_uv();
       vec2 b = unpack_height(texture2D(height_tex, uv));
       if (is_special(b)) {
         gl_FragColor = ramp_lookup(255.0, 0.0);
