@@ -5,9 +5,11 @@
 
 #include "ui/canvas/custom/GeoBitmap.hpp"
 
+#include <cstddef>
 #include <cstdint>
 #include <ctime>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 
@@ -88,5 +90,20 @@ struct TileFileInfo {
  */
 [[nodiscard]] std::optional<TileFileInfo>
 ParseTileFileName(std::string_view name) noexcept;
+
+/** The number of bytes IsTileImage() looks at. */
+inline constexpr std::size_t TILE_IMAGE_HEADER_SIZE = 12;
+
+/**
+ * Can a file of @p size bytes that begins with @p header be an image
+ * the tile host sends: WebP, JPEG or PNG?  The image is not decoded.
+ * This tells it from an error page, from a file that is all zeroes
+ * and from a WebP file that was cut short.
+ *
+ * @param header the first #TILE_IMAGE_HEADER_SIZE bytes of the file,
+ * or all of it if it is shorter
+ */
+[[nodiscard]] bool
+IsTileImage(std::span<const std::byte> header, uint64_t size) noexcept;
 
 } // namespace SkySight
