@@ -7,7 +7,9 @@
 #include "Weather/SkySight/Tiles.hpp"
 #include "TestUtil.hpp"
 
+#include <span>
 #include <string>
+#include <string_view>
 
 using namespace SkySight;
 
@@ -188,10 +190,47 @@ TestFileName()
   ok1(!ParseTileFileName(""));
 }
 
+[[nodiscard]] static bool
+IsImage(std::string_view file, uint64_t size) noexcept
+{
+  return IsTileImage(std::as_bytes(std::span{file}), size);
+}
+
+static void
+TestTileImage()
+{
+  using std::string_view_literals::operator""sv;
+
+  /* a WebP file says how long it is: 0x1a bytes after the first
+     eight */
+  constexpr auto webp = "RIFF\x1a\0\0\0WEBP"sv;
+  ok1(IsImage(webp, 0x22));
+  ok1(IsImage(webp, 0x30));
+
+  /* cut short */
+  ok1(!IsImage(webp, 0x21));
+  ok1(!IsImage(webp.substr(0, 11), 11));
+  ok1(!IsImage("RIFF\x1a\0\0\0WAVE"sv, 0x22));
+
+  /* the length is not read as a signed number */
+  ok1(!IsImage("RIFF\xff\xff\xff\xffWEBP"sv, 0x22));
+
+  /* the live layers may come in the older formats */
+  ok1(IsImage("\xff\xd8\xff\xe0\0\x10JFIF\0"sv, 2000));
+  ok1(IsImage("\x89PNG\r\n\x1a\n\0\0\0\r"sv, 2000));
+
+  /* what a server or a card may put in a tile's place */
+  ok1(!IsImage("<!DOCTYPE html>"sv.substr(0, 12), 300));
+  ok1(!IsImage("{\"code\":\"forbidden\"}"sv.substr(0, 12), 20));
+  ok1(!IsImage("\0\0\0\0\0\0\0\0\0\0\0\0"sv, 4096));
+  ok1(!IsImage({}, 0));
+}
+
 void
 TestSkySightTiles()
 {
   TestKind();
   TestUrl();
   TestFileName();
+  TestTileImage();
 }
