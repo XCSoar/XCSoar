@@ -284,4 +284,32 @@ ParseTileFileName(std::string_view name) noexcept
   return info;
 }
 
+bool
+IsTileImage(std::span<const std::byte> header, uint64_t size) noexcept
+{
+  const auto has = [header](std::size_t offset,
+                            std::string_view magic) noexcept {
+    return header.size() >= offset + magic.size() &&
+      std::equal(magic.begin(), magic.end(), header.begin() + offset,
+                 [](char a, std::byte b) noexcept {
+                   return std::byte(a) == b;
+                 });
+  };
+
+  if (has(0, "\xff\xd8\xff"sv) || has(0, "\x89PNG\r\n\x1a\n"sv))
+    /* JPEG and PNG do not say how long they are */
+    return true;
+
+  if (!has(0, "RIFF"sv) || !has(8, "WEBP"sv))
+    return false;
+
+  /* the length of what follows these four bytes, least significant
+     byte first */
+  uint64_t length = 0;
+  for (unsigned i = 0; i < 4; ++i)
+    length |= uint64_t(std::to_integer<uint8_t>(header[4 + i])) << (8 * i);
+
+  return size >= length + 8;
+}
+
 } // namespace SkySight
