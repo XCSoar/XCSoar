@@ -232,7 +232,7 @@ int main()
     port.Clear();
     ok1(device->PutActiveFrequency(RadioFrequency::FromKiloHertz(119100),
                                    nullptr, env));
-    ok1(port.GetOutput() == "$PGRMC00G4N059\r\n");
+    ok1(port.GetOutput() == "$PGRMC00G4003;\r\n");
 
     /* set standby frequency: "$PGRMC01" + 124.565 + '0' + offset 3 */
     port.Clear();
@@ -245,7 +245,7 @@ int main()
     port.Clear();
     ok1(device->PutActiveFrequency(RadioFrequency::FromKiloHertz(119100),
                                    "EDDF", env));
-    ok1(port.GetOutput() == ExpectedSentence("$PGRMC15G4N0EDDF>"));
+    ok1(port.GetOutput() == ExpectedSentence("$PGRMC15G400EDDF>"));
 
     port.Clear();
     ok1(device->PutStandbyFrequency(RadioFrequency::FromKiloHertz(124565),
@@ -269,7 +269,7 @@ int main()
     port.Clear();
     ok1(device->PutActiveFrequency(RadioFrequency::FromKiloHertz(119100),
                                    "", env));
-    ok1(port.GetOutput() == "$PGRMC00G4N059\r\n");
+    ok1(port.GetOutput() == "$PGRMC00G4003;\r\n");
 
     /* an undefined frequency is rejected and nothing is sent */
     port.Clear();

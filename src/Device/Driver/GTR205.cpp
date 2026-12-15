@@ -148,9 +148,11 @@ public:
   bool PutActiveFrequency(RadioFrequency frequency,
                           const char *name,
                           OperationEnvironment &env) override {
-    /* id "00" = set active frequency, normal receive mode; with a
-       station name the extended id "15" is used */
-    return PutFrequency("00", "15", frequency, 'N', name, env);
+    /* id "00" = set active frequency; mode '0' leaves the transceiver
+       function unchanged, so monitor mode (e.g. listening to ATIS on
+       standby) is not switched off; with a station name the extended
+       id "15" is used */
+    return PutFrequency("00", "15", frequency, '0', name, env);
   }
 
   bool PutStandbyFrequency(RadioFrequency frequency,
