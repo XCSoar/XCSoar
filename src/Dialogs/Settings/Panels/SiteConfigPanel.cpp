@@ -176,21 +176,14 @@ SiteConfigPanel::AddFilesItem(const char *caption, const char *help,
                               MultiFileDataField &df,
                               bool warn_if_empty) noexcept
 {
-  /* one file per line below the caption */
-  std::string names;
-  for (const Path path : df.GetPathFiles()) {
-    if (!names.empty())
-      names.push_back('\n');
-
-    const Path base = path.GetBase();
-    names += (base != nullptr ? base : path).c_str();
-  }
-
-  ItemOptions options{.value_all_lines = true,
-                      .chevron = true};
-  if (!names.empty())
-    options.value = names.c_str();
-  else {
+  /* only the number: a long name is hard to read here, and the view
+     behind the item lists the files */
+  ItemOptions options{.chevron = true};
+  StaticString<64> count;
+  if (const auto n = df.GetPathFiles().size(); n > 0) {
+    count.Format(_("%u selected"), unsigned(n));
+    options.value = count.c_str();
+  } else {
     options.badge = C_("Badge", "none");
     if (warn_if_empty)
       options.badge_style = BadgeStyle::WARNING;
