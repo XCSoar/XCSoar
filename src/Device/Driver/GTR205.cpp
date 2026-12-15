@@ -63,32 +63,52 @@ private:
 
   /**
    * Send a "set frequency" sentence ("$PGRMC" + id + m k mode o).
-   * When #name is given, the extended form with a 4-character
-   * station identifier and a frequency-type character is appended.
+   * When #name forms a valid station identifier (uppercase letters
+   * and digits only, per the manual's Tables 8-17/8-18), the extended
+   * form with a 4-character station identifier and a frequency-type
+   * character is used; otherwise the bare form is sent.
    *
-   * @param id "00"/"15" for the active, "01"/"16" for the standby
-   * frequency
+   * @param bare_id "00" for the active, "01" for the standby frequency
+   * @param named_id "15" for the active, "16" for the standby frequency
    * @param mode transceiver function: 'N' = normal, 'M' = monitor,
    * '0' = unchanged
    */
-  bool PutFrequency(std::string_view id, RadioFrequency frequency,
-                    char mode, const char *name, OperationEnvironment &env) {
+  bool PutFrequency(std::string_view bare_id, std::string_view named_id,
+                    RadioFrequency frequency, char mode,
+                    const char *name, OperationEnvironment &env) {
+    char station[4] = {' ', ' ', ' ', ' '};
+    bool named = false;
+    if (name != nullptr && *name != 0) {
+      named = true;
+      std::size_t i = 0;
+      for (const char *p = name; *p != 0; ++p) {
+        const char c = ToUpperASCII(*p);
+        if (!IsUpperAlphaNumericASCII(c)) {
+          /* not representable as a station identifier (e.g. inner
+             spaces): fall back to the bare command */
+          named = false;
+          break;
+        }
+        if (i < 4)
+          station[i++] = c;
+      }
+      if (i == 0)
+        named = false;
+    }
+
     char buffer[32];
-    char *end = GTR205::FormatSetFrequency(buffer, id, frequency, mode);
+    char *end = GTR205::FormatSetFrequency(buffer,
+                                           named ? named_id : bare_id,
+                                           frequency, mode);
     if (end == nullptr)
       return false;
 
-    if (name != nullptr) {
-      /* 4-character station identifier, padded with trailing spaces */
-      char station[4] = {' ', ' ', ' ', ' '};
-      std::size_t i = 0;
-      for (const char *p = name; *p != 0 && i < 4; ++p)
-        if (IsPrintableASCII(*p))
-          station[i++] = *p;
+    if (named) {
       for (char c : station)
         *end++ = c;
-      /* frequency-type character */
-      *end++ = '1';
+      /* frequency-type character: '>' = "no type specified" (the
+         caller has no service type for the frequency) */
+      *end++ = '>';
     }
 
     Send(std::string_view(buffer, end - buffer), env);
@@ -130,8 +150,7 @@ public:
                           OperationEnvironment &env) override {
     /* id "00" = set active frequency, normal receive mode; with a
        station name the extended id "15" is used */
-    return PutFrequency(name != nullptr ? "15" : "00", frequency, 'N',
-                        name, env);
+    return PutFrequency("00", "15", frequency, 'N', name, env);
   }
 
   bool PutStandbyFrequency(RadioFrequency frequency,
@@ -139,8 +158,7 @@ public:
                            OperationEnvironment &env) override {
     /* id "01" = set standby frequency, transceiver function
        unchanged; with a station name the extended id "16" is used */
-    return PutFrequency(name != nullptr ? "16" : "01", frequency, '0',
-                        name, env);
+    return PutFrequency("01", "16", frequency, '0', name, env);
   }
 
   bool ExchangeRadioFrequencies(OperationEnvironment &env,

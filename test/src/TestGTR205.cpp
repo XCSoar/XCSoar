@@ -76,7 +76,7 @@ ExpectedSentence(const char *body)
 
 int main()
 {
-  plan_tests(54);
+  plan_tests(58);
 
   /* --- checksum ------------------------------------------------- */
 
@@ -245,18 +245,31 @@ int main()
     port.Clear();
     ok1(device->PutActiveFrequency(RadioFrequency::FromKiloHertz(119100),
                                    "EDDF", env));
-    ok1(port.GetOutput() == ExpectedSentence("$PGRMC15G4N0EDDF1"));
+    ok1(port.GetOutput() == ExpectedSentence("$PGRMC15G4N0EDDF>"));
 
     port.Clear();
     ok1(device->PutStandbyFrequency(RadioFrequency::FromKiloHertz(124565),
                                      "EDDF", env));
-    ok1(port.GetOutput() == ExpectedSentence("$PGRMC16LF03EDDF1"));
+    ok1(port.GetOutput() == ExpectedSentence("$PGRMC16LF03EDDF>"));
 
-    /* station names are truncated to 4 characters */
+    /* station names are truncated to 4 characters and uppercased */
     port.Clear();
     ok1(device->PutStandbyFrequency(RadioFrequency::FromKiloHertz(124565),
-                                     "EDDFX", env));
-    ok1(port.GetOutput() == ExpectedSentence("$PGRMC16LF03EDDF1"));
+                                     "eddfx", env));
+    ok1(port.GetOutput() == ExpectedSentence("$PGRMC16LF03EDDF>"));
+
+    /* a name that cannot form a valid identifier (inner space) falls
+       back to the bare command */
+    port.Clear();
+    ok1(device->PutStandbyFrequency(RadioFrequency::FromKiloHertz(124565),
+                                     "ED DF", env));
+    ok1(port.GetOutput() == ExpectedSentence("$PGRMC01LF03"));
+
+    /* an empty name also uses the bare command */
+    port.Clear();
+    ok1(device->PutActiveFrequency(RadioFrequency::FromKiloHertz(119100),
+                                   "", env));
+    ok1(port.GetOutput() == "$PGRMC00G4N059\r\n");
 
     /* an undefined frequency is rejected and nothing is sent */
     port.Clear();

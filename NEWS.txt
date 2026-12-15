@@ -152,6 +152,9 @@ Version 7.47 - not yet released
   - show the WeGlide task manager page only while WeGlide is enabled,
     and use one Upload Flight action for WeGlide and SoaringScoring
 * devices
+  - add a driver for Garmin GTR 200/205/225 COM radios ($PGRMC serial
+    protocol): receive active/standby frequencies, set them from
+    waypoint or airspace details, and flip-flop #3626
   - add an ACD Manage dialog for software version, available radio,
     transponder and altitude functions, and supported radio and audio
     settings; retain unsent edits if a save fails
