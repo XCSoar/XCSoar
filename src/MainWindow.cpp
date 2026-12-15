@@ -2211,6 +2211,22 @@ MainWindow::SetBottomWidget(Widget *_widget) noexcept
 }
 
 void
+MainWindow::OnBottomWidgetResized() noexcept
+{
+  if (!HaveBottomWidget() || map == nullptr)
+    return;
+
+  LayoutMapArea();
+  map->FullRedraw();
+
+  UpdateMapOverlayButtonLayout();
+
+  /* the status popup and the FLARM and thermal assistant gauges
+     follow the HUD rectangle, which has just changed */
+  LayoutHudElements();
+}
+
+void
 MainWindow::SetBottomBannerWidget(WindowWidget *_widget) noexcept
 {
   if (bottom_banner_widget == nullptr && _widget == nullptr)

@@ -41,6 +41,7 @@ else
 FREETYPE = y
 LIBPNG = y
 LIBJPEG = y
+LIBWEBP = y
 endif
 
 ENABLE_SDL = n

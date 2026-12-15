@@ -35,8 +35,9 @@ NotifyLiveCursorChange() noexcept
 }
 
 ControlsWidget::ControlsWidget(std::unique_ptr<ControlsModel> _model) noexcept
-  :CursorBarWidget(2),
-   model(std::move(_model))
+  :CursorBarWidget(_model->SupportsLevelAxis() ? 3 : 2),
+   model(std::move(_model)),
+   level_row(model->SupportsLevelAxis())
 {
   assert(model != nullptr);
 
@@ -45,17 +46,23 @@ ControlsWidget::ControlsWidget(std::unique_ptr<ControlsModel> _model) noexcept
   });
 
   SetStepCallback([this](unsigned row, int delta) {
-    if (row == PRIMARY_ROW)
+    if (row == PrimaryRow())
       OnStepPrimary(delta);
-    else if (row == SECONDARY_ROW)
+    else if (row == SecondaryRow())
       OnStepSecondary(delta);
+    else
+      OnStepLevel(delta);
   });
 
   SetLabelClickCallback([this](unsigned row) {
-    if (row == PRIMARY_ROW)
+    if (row == PrimaryRow())
       OnPrimaryLabelClick();
-    else if (row == SECONDARY_ROW)
+    else if (row == SecondaryRow())
       OnSecondaryLabelClick();
+    else {
+      model->ResumeLevelAuto();
+      UpdateLabels();
+    }
   });
 }
 
@@ -81,14 +88,26 @@ ControlsWidget::UnregisterBlackboard() noexcept
 void
 ControlsWidget::UpdateLabels() noexcept
 {
+  if (level_row) {
+    const bool has_level = model->HasLevelAxis();
+    if (SetHiddenRows(has_level ? 0 : 1) &&
+        CommonInterface::main_window != nullptr)
+      /* the bar has grown or shrunk by a row */
+      CommonInterface::main_window->OnBottomWidgetResized();
+
+    StaticString<64> level_text;
+    model->FormatLevelLabel(level_text);
+    SetRowText(LEVEL_ROW, level_text, has_level);
+  }
+
   StaticString<64> primary_text;
   model->FormatPrimaryLabel(primary_text);
-  SetRowText(PRIMARY_ROW, primary_text, model->HasPrimaryData());
-  SetRowEnabled(PRIMARY_ROW, model->IsPrimaryEnabled());
+  SetRowText(PrimaryRow(), primary_text, model->HasPrimaryData());
+  SetRowEnabled(PrimaryRow(), model->IsPrimaryEnabled());
 
   StaticString<64> secondary_text;
   model->FormatSecondaryLabel(secondary_text);
-  SetRowText(SECONDARY_ROW, secondary_text, model->HasSecondaryData());
+  SetRowText(SecondaryRow(), secondary_text, model->HasSecondaryData());
 }
 
 void
@@ -133,6 +152,13 @@ ControlsWidget::OnStepSecondary(int delta) noexcept
     RefreshOverlay();
   else
     UpdateLabels();
+}
+
+void
+ControlsWidget::OnStepLevel(int delta) noexcept
+{
+  (void)model->StepLevel(delta);
+  UpdateLabels();
 }
 
 void
@@ -290,6 +316,10 @@ void
 ControlsWidget::Prepare(ContainerWindow &parent,
                         const PixelRect &rc) noexcept
 {
+  if (level_row)
+    /* the caller asks for the height of the bar next */
+    SetHiddenRows(model->HasLevelAxis() ? 0 : 1);
+
   CursorBarWidget::Prepare(parent, rc);
 }
 

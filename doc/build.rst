@@ -142,8 +142,7 @@ similar operating systems:
 
 -  `libjpeg <https://libjpeg.sourceforge.net/>`__
 
--  `NetCDF <https://www.unidata.ucar.edu/software/netcdf/>`__
-  (native Linux builds)
+-  `libwebp <https://developers.google.com/speed/webp>`__
 
 -  OpenGL (Mesa)
 

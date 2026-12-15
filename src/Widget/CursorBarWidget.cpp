@@ -123,6 +123,12 @@ class CursorBarWidget::BarWindow final : public SolidContainerWindow {
     return int(row) * (row_h + SEPARATOR_H);
   }
 
+  /** The number of rows on the bar; see SetHiddenRows(). */
+  [[gnu::pure]]
+  unsigned VisibleRows() const noexcept {
+    return row_count - owner.hidden_rows;
+  }
+
 public:
   BarWindow(CursorBarWidget &_owner, const DialogLook &_look,
             unsigned _row_count) noexcept
@@ -145,6 +151,7 @@ public:
 
     WindowStyle child_style;
 
+    /* LayoutBar() puts the rows where they belong */
     for (unsigned row = 0; row < row_count; ++row) {
       const int top = RowTop(row, row_h);
       const int bottom = top + row_h;
@@ -171,23 +178,33 @@ public:
         owner.InvokeLabelClick(row);
       });
     }
+
+    LayoutBar(rc);
   }
 
   void LayoutBar(const PixelRect &rc) noexcept {
     int total_h, row_h, btn_w, w;
-    ComputeLayout(rc, row_count, total_h, row_h, btn_w, w);
+    ComputeLayout(rc, VisibleRows(), total_h, row_h, btn_w, w);
     (void)total_h;
 
     for (unsigned row = 0; row < row_count; ++row) {
-      const int top = RowTop(row, row_h);
+      if (!prev_buttons[row].IsDefined() || !next_buttons[row].IsDefined() ||
+          labels[row] == nullptr || !labels[row]->IsDefined())
+        continue;
+
+      const bool visible = row >= owner.hidden_rows;
+      prev_buttons[row].SetVisible(visible);
+      next_buttons[row].SetVisible(visible);
+      labels[row]->SetVisible(visible);
+      if (!visible)
+        continue;
+
+      const int top = RowTop(row - owner.hidden_rows, row_h);
       const int bottom = top + row_h;
 
-      if (prev_buttons[row].IsDefined())
-        prev_buttons[row].Move({0, top, btn_w, bottom});
-      if (next_buttons[row].IsDefined())
-        next_buttons[row].Move({w - btn_w, top, w, bottom});
-      if (labels[row] != nullptr && labels[row]->IsDefined())
-        labels[row]->Move({btn_w, top, w - btn_w, bottom});
+      prev_buttons[row].Move({0, top, btn_w, bottom});
+      next_buttons[row].Move({w - btn_w, top, w, bottom});
+      labels[row]->Move({btn_w, top, w - btn_w, bottom});
     }
   }
 
@@ -221,18 +238,19 @@ protected:
     canvas.Clear(look.background_brush);
     ContainerWindow::OnPaint(canvas);
 
-    if (row_count < 2)
+    const unsigned rows = VisibleRows();
+    if (rows < 2)
       return;
 
     int total_h, row_h, btn_w, w;
-    ComputeLayout(GetClientRect(), row_count, total_h, row_h, btn_w, w);
+    ComputeLayout(GetClientRect(), rows, total_h, row_h, btn_w, w);
     (void)total_h;
     (void)btn_w;
 
     const Pen separator_pen(1, look.ReadOnlyValueBorderColor());
     canvas.Select(separator_pen);
 
-    for (unsigned row = 1; row < row_count; ++row) {
+    for (unsigned row = 1; row < rows; ++row) {
       const int y = RowTop(row, row_h);
       canvas.DrawLine({0, y}, {w, y});
     }
@@ -256,13 +274,30 @@ CursorBarWidget::DefaultHeight(unsigned rows) noexcept
 PixelSize
 CursorBarWidget::GetMinimumSize() const noexcept
 {
-  return {100U, DefaultHeight(row_count)};
+  return {100U, DefaultHeight(row_count - hidden_rows)};
 }
 
 PixelSize
 CursorBarWidget::GetMaximumSize() const noexcept
 {
-  return {4096U, DefaultHeight(row_count)};
+  return {4096U, DefaultHeight(row_count - hidden_rows)};
+}
+
+bool
+CursorBarWidget::SetHiddenRows(unsigned n) noexcept
+{
+  n = std::min(n, row_count - 1);
+  if (n == hidden_rows)
+    return false;
+
+  hidden_rows = n;
+
+  if (IsDefined()) {
+    RelayoutBar();
+    GetWindow().Invalidate();
+  }
+
+  return true;
 }
 
 void

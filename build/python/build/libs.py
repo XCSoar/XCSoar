@@ -67,9 +67,6 @@ _GITHUB_URLS = {
         "https://github.com/OSGeo/PROJ/releases/download/{tag}/proj-{version}.tar.gz",
         "https://download.osgeo.org/proj/proj-{version}.tar.gz",
     ),
-    "Unidata/netcdf-c": (
-        "https://github.com/Unidata/netcdf-c/archive/refs/tags/{tag}.tar.gz",
-    ),
 }
 
 _GITHUB_VERSION = {
@@ -79,20 +76,11 @@ _GITHUB_VERSION = {
     "libsdl-org/SDL": lambda tag: tag.removeprefix("release-"),
 }
 
-# shortcut: netcdf-c releases ship no tarball, so Renovate keeps the
-# previous sha256. Replace it before merging a bump.
-_GITHUB_ARCHIVE = {
-    "Unidata/netcdf-c",
-}
-
 
 def github_tarball(cls, repo, tag, sha256, installed, *args, **kwargs):
     version = _GITHUB_VERSION.get(repo, _tag_version)(tag)
     urls = tuple(url.format(tag=tag, version=version)
                  for url in _GITHUB_URLS[repo])
-    if repo in _GITHUB_ARCHIVE:
-        name = repo.rsplit("/", 1)[-1]
-        kwargs.setdefault("base", f"{name}-{version}")
     return cls(urls[0] if len(urls) == 1 else urls, sha256, installed,
                *args, **kwargs)
 
@@ -463,6 +451,27 @@ libjpeg = github_tarball(
     },
 )
 
+libwebp = CmakeProject(
+    "https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-1.6.0.tar.gz",
+    "e4ab7009bf0629fd11982d4c2aa83964cf244cffba7347ecd39019a9e38c4564",
+    "lib/libwebpdecoder.a",
+    [
+        "-DBUILD_SHARED_LIBS=OFF",
+
+        # only the decoder library is used
+        "-DWEBP_BUILD_ANIM_UTILS=OFF",
+        "-DWEBP_BUILD_CWEBP=OFF",
+        "-DWEBP_BUILD_DWEBP=OFF",
+        "-DWEBP_BUILD_GIF2WEBP=OFF",
+        "-DWEBP_BUILD_IMG2WEBP=OFF",
+        "-DWEBP_BUILD_VWEBP=OFF",
+        "-DWEBP_BUILD_WEBPINFO=OFF",
+        "-DWEBP_BUILD_LIBWEBPMUX=OFF",
+        "-DWEBP_BUILD_WEBPMUX=OFF",
+        "-DWEBP_BUILD_EXTRAS=OFF",
+    ],
+)
+
 libusb = github_tarball(
     AutotoolsProject,
     "libusb/libusb", "v1.0.30",
@@ -538,32 +547,6 @@ libgeotiff = CmakeProject(
         "-DBUILD_SHARED_LIBS=OFF",
     ],
     patches=abspath("lib/libgeotiff/patches"),
-)
-
-netcdf = github_tarball(
-    CmakeProject,
-    "Unidata/netcdf-c", "v4.10.0",
-    "ce160f9c1483b32d1ba8b7633d7984510259e4e439c48a218b95a023dc02fd4c",
-    "lib/pkgconfig/netcdf.pc",
-    [
-        "-DBUILD_SHARED_LIBS=OFF",
-        "-DNETCDF_ENABLE_HDF5=OFF",
-        "-DNETCDF_ENABLE_DAP=OFF",
-        "-DNETCDF_ENABLE_NCZARR=OFF",
-        "-DNETCDF_ENABLE_REMOTE_FUNCTIONALITY=OFF",
-        "-DNETCDF_ENABLE_BYTERANGE=OFF",
-        "-DNETCDF_BUILD_UTILITIES=OFF",
-        "-DNETCDF_ENABLE_TESTS=OFF",
-        "-DNETCDF_ENABLE_EXAMPLES=OFF",
-        "-DNETCDF_ENABLE_LIBXML2=OFF",
-        "-DNETCDF_ENABLE_PLUGINS=OFF",
-    ],
-    android_configure_args=[
-        "-DHAVE_LIBM=m",
-        "-DZLIB_LIBRARY=z",
-        "-DNETCDF_ENABLE_MMAP=OFF",
-    ],
-    patches=abspath("lib/netcdf/patches"),
 )
 
 sdl2 = github_tarball(

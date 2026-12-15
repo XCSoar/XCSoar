@@ -69,6 +69,7 @@ thirdparty_projects = {
     'curl': curl,
     'libpng': libpng,
     'libjpeg': libjpeg,
+    'libwebp': libwebp,
     'lua': lua,
     'sqlite': sqlite3,
     'proj': proj,
@@ -103,6 +104,7 @@ if toolchain.is_windows:
             freetype,
             libpng,
             libjpeg,
+            libwebp,
             sdl2,
         ])
 
@@ -112,7 +114,6 @@ if toolchain.is_windows:
             proj,
             libtiff,
             libgeotiff,
-            netcdf,
         ]
 
     # Some libraries (such as CURL) want to use the min()/max() macros
@@ -145,7 +146,6 @@ elif toolchain.is_darwin:
             proj,
             libtiff,
             libgeotiff,
-            netcdf,
         ]
 elif toolchain.is_android:
     thirdparty_libs = [
@@ -161,7 +161,6 @@ elif toolchain.is_android:
         proj,
         libtiff,
         libgeotiff,
-        netcdf,
         zxing_cpp,
     ]
 elif '-kobo-linux-' in host_triplet:

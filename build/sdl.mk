@@ -27,6 +27,7 @@ endif
 else
 LIBPNG = y
 LIBJPEG = y
+LIBWEBP = y
 FREETYPE = y
 endif
 

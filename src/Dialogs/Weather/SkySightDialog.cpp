@@ -61,9 +61,9 @@ public:
     if (skysight->NumSelectedLayers() == 0) {
       row_renderer.DrawFirstRow(canvas, rc, "SkySight");
 
-      if (const auto rejected = skysight->GetLoginRejectedMessage();
-          !rejected.empty())
-        row_renderer.DrawSecondRow(canvas, rc, rejected.c_str());
+      if (const auto status = skysight->GetStatusMessage();
+          !status.empty())
+        row_renderer.DrawSecondRow(canvas, rc, status.c_str());
       else if (skysight->IsThrottled())
         row_renderer.DrawSecondRow(canvas, rc,
                                    _("SkySight API rate-limited. Retrying shortly."));
@@ -89,75 +89,62 @@ public:
     if (skysight->GetActiveLayerId() == layer->id)
       first_row.AppendFormat(" [%s]", C_("Status", "Current page"));
 
+    const auto utc_offset = skysight->GetForecastDisplayOffset();
+    const auto *frame = layer->FindFrame(layer->forecast_time);
+
     StaticString<256> second_row;
-    if (const auto rejected = skysight->GetLoginRejectedMessage();
-        !rejected.empty() &&
-        (layer->ShouldShowUpdating() || layer->SupportsLiveTiles() ||
-         layer->forecast_datafiles.empty() ||
-         (skysight->IsForecastDecodeAvailable() && layer->mtime == 0))) {
-      /* nothing will be downloaded until the credentials are entered
+    if (const auto status = skysight->GetStatusMessage();
+        !status.empty() &&
+        (layer->SupportsLiveTiles() || layer->frames.empty())) {
+      /* nothing will be downloaded until the account is in order
          again; layers with downloaded forecast data still show it */
-      second_row = rejected.c_str();
+      second_row = status.c_str();
     } else if (layer->ShouldShowUpdating()) {
       if (skysight->IsThrottled())
         second_row.Format(_("Download limit reached; retrying in %u seconds..."),
                           unsigned(skysight->GetThrottleRemainingSeconds()));
-      else if (const auto retry = skysight->GetDatafilesRetryRemainingSeconds();
-               retry > 0 && layer->HasPendingForecastMetadata())
-        second_row.Format(_("Connection failed; retrying in %u seconds..."),
-                          unsigned(retry));
-      else if (!layer->SupportsLiveTiles() &&
-               layer->HasPendingForecastMetadata())
-        second_row = _("Loading forecast steps...");
-      else if (!layer->SupportsLiveTiles() && layer->decoding)
-        second_row = _("Decoding forecast data...");
-      else if (!layer->SupportsLiveTiles() && layer->pending_downloads > 1)
-        second_row.Format(_("Preloading %u forecast steps..."),
-                          layer->pending_downloads);
       else if (!layer->SupportsLiveTiles())
         second_row = _("Downloading forecast data...");
       else
         second_row = _("Updating...");
+    } else if (layer->pending_preload_steps > 0) {
+      second_row.Format(_("Preloading %u forecast steps..."),
+                        layer->pending_preload_steps);
     } else if (layer->SupportsLiveTiles()) {
       if (layer->last_update != 0) {
         second_row.Format(_("Live layer. Last update %s"),
                           FormatLocalTimeHHMM(TimeStamp(std::chrono::duration<double>(layer->last_update)),
-                                              skysight->GetForecastDisplayOffset(layer->last_update)).c_str());
+                                              utc_offset).c_str());
       } else {
         second_row = _("Live tile layer.");
       }
-    } else if (layer->forecast_datafiles.empty()) {
-      second_row = _("No forecast steps available yet.");
-    } else if (layer->mtime == 0) {
-      if (!skysight->IsForecastDecodeAvailable())
-        second_row = _("Forecast steps available, but this build has no NetCDF decode support.");
+    } else if (layer->frames.empty()) {
+      if (const auto retry = skysight->GetForecastRetryRemainingSeconds();
+          retry > 0)
+        second_row.Format(_("Connection failed; retrying in %u seconds..."),
+                          unsigned(retry));
+      else if (skysight->IsLoadingForecastSteps())
+        second_row = _("Loading forecast steps...");
       else
-        second_row = _("Forecast steps available. Activate or choose Time to download one.");
+        second_row = _("No forecast steps available yet.");
+    } else if (frame == nullptr || frame->updated <= 0) {
+      second_row = _("Forecast steps available. "
+                     "Activate or choose Time to download one.");
     } else {
+      const auto from = SkySight::FormatForecastTimeLabel(
+        *layer, layer->frames.front().time, utc_offset);
+      const auto to = SkySight::FormatForecastTimeLabel(
+        *layer, layer->frames.back().time, utc_offset);
+      const auto step = SkySight::FormatForecastTimeLabel(
+        *layer, frame->time, utc_offset);
+
       const auto now = std::time(nullptr);
-      const auto age = std::chrono::seconds(now > layer->mtime
-                                            ? now - layer->mtime
+      const auto age = std::chrono::seconds(now > frame->updated
+                                            ? now - frame->updated
                                             : 0);
-      if (layer->forecast_time != 0) {
-        const auto step_offset =
-          skysight->GetForecastDisplayOffset(layer->forecast_time);
-        second_row.Format(_("Step %s. Data from %s to %s. Updated %s ago"),
-                          SkySight::FormatForecastTimeLabel(
-                            *layer, layer->forecast_time,
-                            step_offset).c_str(),
-                          FormatLocalTimeHHMM(TimeStamp(std::chrono::duration<double>(layer->from)),
-                                              skysight->GetForecastDisplayOffset(layer->from)).c_str(),
-                          FormatLocalTimeHHMM(TimeStamp(std::chrono::duration<double>(layer->to)),
-                                              skysight->GetForecastDisplayOffset(layer->to)).c_str(),
-                          FormatTimespanSmart(age).c_str());
-      } else {
-        second_row.Format(_("Data from %s to %s. Updated %s ago"),
-                          FormatLocalTimeHHMM(TimeStamp(std::chrono::duration<double>(layer->from)),
-                                              skysight->GetForecastDisplayOffset(layer->from)).c_str(),
-                          FormatLocalTimeHHMM(TimeStamp(std::chrono::duration<double>(layer->to)),
-                                              skysight->GetForecastDisplayOffset(layer->to)).c_str(),
-                          FormatTimespanSmart(age).c_str());
-      }
+      second_row.Format(_("Step %s. Data from %s to %s. Updated %s ago"),
+                        step.c_str(), from.c_str(), to.c_str(),
+                        FormatTimespanSmart(age).c_str());
     }
 
     row_renderer.DrawFirstRow(canvas, rc, first_row.c_str());
@@ -316,8 +303,8 @@ private:
       return;
 
     const auto empty = skysight == nullptr || skysight->NumSelectedLayers() == 0;
-    const auto catalog_loading = skysight != nullptr && skysight->HasCredentials() &&
-      !skysight->HasForecastLayers();
+    const auto catalog_loading = skysight != nullptr &&
+      skysight->IsConnected() && !skysight->HasForecastLayers();
 
     select_button->SetCaption(catalog_loading
                               ? C_("Status", "Loading")
@@ -329,22 +316,22 @@ private:
     const auto *layer = empty ? nullptr : skysight->GetSelectedLayer(index);
     set_active_button->SetEnabled(layer != nullptr);
 
-    bool any_forecast_layer = false;
-    if (skysight != nullptr) {
-      for (std::size_t i = 0; i < skysight->NumSelectedLayers(); ++i) {
-        const auto *selected_layer = skysight->GetSelectedLayer(i);
-        if (selected_layer == nullptr || selected_layer->SupportsLiveTiles())
-          continue;
+    const bool connected = skysight != nullptr && skysight->IsConnected() &&
+      !skysight->NeedsReconnect();
+    const bool preloading = skysight != nullptr && skysight->IsPreloading();
+    const bool any_forecast_layer = skysight != nullptr &&
+      skysight->GetSelectedForecastLayerCount() > 0;
 
-        any_forecast_layer = true;
-      }
-    }
+    preload_button->SetEnabled(layer != nullptr &&
+                               !layer->SupportsLiveTiles() && connected &&
+                               layer->pending_preload_steps == 0);
 
-    preload_button->SetEnabled(layer != nullptr && !layer->SupportsLiveTiles() &&
-                               skysight->HasCredentials() &&
-                               !layer->ShouldShowUpdating());
-    preload_all_button->SetEnabled(skysight != nullptr && skysight->HasCredentials() &&
-                                   any_forecast_layer);
+    /* while a preload is under way, this button ends it */
+    preload_all_button->SetCaption(preloading
+                                   ? _("Cancel")
+                                   : C_("Button", "Preload Selected"));
+    preload_all_button->SetEnabled(preloading ||
+                                   (connected && any_forecast_layer));
   }
 
   void UpdateList() {
@@ -504,6 +491,12 @@ private:
     if (skysight == nullptr)
       return;
 
+    if (skysight->IsPreloading()) {
+      skysight->CancelPreload();
+      UpdateList();
+      return;
+    }
+
     const unsigned layers = skysight->GetSelectedForecastLayerCount();
     const unsigned files = skysight->GetPreloadFileCount();
     StaticString<256> prompt;
@@ -526,7 +519,6 @@ private:
 
     UpdateList();
   }
-
 };
 
 class SkySightOptionsPanel final : public RowFormWidget {

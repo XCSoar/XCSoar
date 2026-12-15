@@ -4,19 +4,16 @@
 #include "SkySightAPI.hpp"
 #include "ForecastUtils.hpp"
 #include "SkySightCache.hpp"
-#include "SkySightFileDecoder.hpp"
-#include "SkySightLimits.hpp"
-#include "SkySightPayloadSuffixes.hpp"
 #include "SkySightRequest.hpp"
-#include "SkySightURL.hpp"
 #include "SkySightClient.hpp"
+#include "Tiles.hpp"
 #include "io/FileReader.hxx"
 #include "io/FileOutputStream.hxx"
 #include "json/Parse.hxx"
 #include "json/Serialize.hxx"
-#include "time/Convert.hxx"
-#include "util/StaticString.hxx"
-#include "util/UTF8.hpp"
+#include "lib/fmt/PathFormatter.hpp"
+#include "lib/fmt/ToBuffer.hxx"
+#include "time/BrokenDateTime.hpp"
 #include "Language/Language.hpp"
 #include "LogFile.hpp"
 #include "system/FileUtil.hpp"
@@ -24,138 +21,45 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
-#include <cstdlib>
 #include <ctime>
 
 namespace {
 
-constexpr time_t REGIONS_RETRY_SECONDS = 30;
 constexpr time_t LAYERS_RETRY_SECONDS = 30;
 constexpr time_t CATALOG_CACHE_MAX_AGE = 12 * 60 * 60;
-constexpr time_t INITIAL_LAST_UPDATE_POLL_SECONDS = 30;
-constexpr time_t LAST_UPDATE_POLL_SECONDS = 5 * 60;
-constexpr const char *REGIONS_CACHE_FILE = "regions-v1.cache";
 
-time_t
-GetInitialDatafilesTime() noexcept
-{
-  return SkySight::GetForecastCatalogStart(std::time(nullptr));
-}
+/** Do not ask for the forecast steps more often than this. */
+constexpr time_t AVAILABILITY_MIN_SECONDS = 10;
 
-time_t
-ParseUpdateTime(const boost::json::value &value)
-{
-  if (value.is_number())
-    return value.to_number<time_t>();
+/** Ask again this long after nothing could be loaded. */
+constexpr time_t AVAILABILITY_RETRY_SECONDS = 30;
 
-  if (value.is_string())
-    return std::strtoll(value.as_string().c_str(), nullptr, 10);
+/**
+ * Forecasts are published a few times a day, but an update should
+ * not take long to show up while its layer is on the map.
+ */
+constexpr time_t AVAILABILITY_REFRESH_SECONDS = 5 * 60;
 
-  return 0;
-}
+/** Give up on a round after this many failed requests. */
+constexpr unsigned AVAILABILITY_MAX_FAILURES = 3;
 
-float
-ParseFloat(const boost::json::value &value)
-{
-  if (value.is_number())
-    return value.to_number<float>();
+/**
+ * The most tiles one preload is for.  A pilot who asks for more gets
+ * a smaller area, see SkySight::ChoosePreloadSide().
+ */
+constexpr std::size_t MAX_PRELOAD_TILES = 5000;
 
-  if (value.is_string())
-    return std::strtof(value.as_string().c_str(), nullptr);
+/**
+ * How long a preload waits for the forecast steps.  The request for
+ * them gives up after #AVAILABILITY_MAX_FAILURES attempts, but it may
+ * never get as far as an attempt: an access token that has expired
+ * cannot be renewed without a network.
+ */
+constexpr time_t PRELOAD_STEPS_TIMEOUT = 120;
 
-  return 0;
-}
-
-[[nodiscard]] bool
-TryGetJsonString(const boost::json::object &entry, const char *key,
-                 std::string_view &out) noexcept
-{
-  const auto *value = entry.if_contains(key);
-  if (value == nullptr || !value->is_string())
-    return false;
-
-  const auto &text = value->as_string();
-  out = {text.c_str(), text.size()};
-  return true;
-}
-
-void
-ParseLegend(const boost::json::object &entry, SkySight::Layer &layer)
-{
-  layer.legend.clear();
-
-  const auto *legend_value = entry.if_contains("legend");
-  if (legend_value == nullptr || !legend_value->is_object())
-    return;
-
-  const auto *colors_value = legend_value->as_object().if_contains("colors");
-  if (colors_value == nullptr || !colors_value->is_array())
-    return;
-
-  for (const auto &color_value : colors_value->as_array()) {
-    if (!color_value.is_object())
-      continue;
-
-    const auto &color_entry = color_value.as_object();
-    const auto *value = color_entry.if_contains("value");
-    const auto *color = color_entry.if_contains("color");
-    if (value == nullptr || color == nullptr || !color->is_array())
-      continue;
-
-    const auto &color_array = color->as_array();
-    if (color_array.size() < 3)
-      continue;
-
-    const auto threshold = ParseFloat(*value);
-    if (!std::isfinite(threshold))
-      continue;
-
-    layer.legend.emplace(threshold,
-                         SkySight::LegendColor{
-                           color_array[0].to_number<uint8_t>(),
-                           color_array[1].to_number<uint8_t>(),
-                           color_array[2].to_number<uint8_t>(),
-                         });
-  }
-}
-
-std::string_view
-StripUrlQuery(std::string_view url) noexcept
-{
-  const auto split = url.find_first_of("?#");
-  return split == std::string_view::npos
-    ? url
-    : url.substr(0, split);
-}
-
-std::string
-GetUrlSuffix(std::string_view url)
-{
-  const auto clean = StripUrlQuery(url);
-  const auto slash = clean.find_last_of('/');
-  const auto filename = slash == std::string_view::npos
-    ? clean
-    : clean.substr(slash + 1);
-
-  if (filename.ends_with(".min")) {
-    const auto inner = filename.substr(0, filename.size() - 4);
-    const auto inner_dot = inner.find_last_of('.');
-    if (inner_dot != std::string_view::npos)
-      return std::string{filename.substr(inner_dot)};
-  }
-
-  const auto dot = filename.find_last_of('.');
-  if (dot == std::string_view::npos)
-    return ".zip";
-
-  return std::string{filename.substr(dot)};
-}
-
-[[nodiscard]] bool
-NeedsNetCdfDecodeSuffix(std::string_view suffix) noexcept
-{
-  return SkySight::EqualsAny(suffix, SkySight::NETCDF_DECODE_URL_SUFFIXES);
-}
+/** Satellites and radars publish every five to fifteen minutes. */
+constexpr time_t OBSERVATION_POLL_SECONDS = 2 * 60;
+constexpr time_t OBSERVATION_RETRY_SECONDS = 30;
 
 [[nodiscard]] bool
 MetadataCacheFresh(time_t last_refresh, time_t now) noexcept
@@ -184,12 +88,67 @@ LoadMetadataCache(Path path, boost::json::value &value) noexcept
   }
 }
 
+/**
+ * The list of forecast steps depends on which models cover a place,
+ * not on the exact place.  Asking for a coarse grid point keeps a
+ * moving map from asking again all the time.
+ */
+[[nodiscard]] GeoPoint
+SnapLocation(GeoPoint location) noexcept
+{
+  if (!location.IsValid())
+    return GeoPoint::Invalid();
+
+  constexpr double GRID = 0.5;
+  const auto snap = [](double degrees) noexcept {
+    return std::round(degrees / GRID) * GRID;
+  };
+
+  return {
+    Angle::Degrees(snap(location.longitude.AsDelta().Degrees())),
+    Angle::Degrees(std::clamp(snap(location.latitude.Degrees()),
+                              -90., 90.)),
+  };
+}
+
+[[nodiscard]] bool
+IsSameLocation(const GeoPoint &a, const GeoPoint &b) noexcept
+{
+  return a.IsValid() == b.IsValid() &&
+    (!a.IsValid() ||
+     (a.longitude == b.longitude && a.latitude == b.latitude));
+}
+
+/**
+ * The UTC days (each as its 00:00) that hold the pilot's today and
+ * tomorrow, the one that holds @p now first.  The server lists the
+ * steps of one UTC day at a time, and a soaring day in Australia or
+ * America spans two of them.
+ */
+[[nodiscard]] std::vector<time_t>
+GetAvailabilityDays(time_t now, RoughTimeDelta utc_offset)
+{
+  using SkySight::SECONDS_PER_DAY;
+
+  const time_t begin =
+    SkySight::GetLocalForecastDay(now, utc_offset) - utc_offset.AsSeconds();
+  const time_t end = begin + 2 * SECONDS_PER_DAY;
+  const time_t today = now / SECONDS_PER_DAY * SECONDS_PER_DAY;
+
+  std::vector<time_t> days{today};
+  for (time_t day = begin / SECONDS_PER_DAY * SECONDS_PER_DAY; day < end;
+       day += SECONDS_PER_DAY)
+    if (day != today)
+      days.push_back(day);
+
+  return days;
+}
+
 } // namespace
 
 SkySightAPI::SkySightAPI(SkySightClient &_owner, CurlGlobal &curl, Path _cache_path)
   :owner(_owner),
    request(std::make_unique<SkySightRequest>(*this, curl, _cache_path)),
-   decode_job(std::make_unique<SkySightFileDecodeJob>()),
    cache_path(_cache_path)
 {
   InitialiseLayers(layers);
@@ -207,38 +166,26 @@ SkySightAPI::BeginShutdown() noexcept
     return;
 
   shutting_down = true;
-  ResetPreloadProgress();
-  pending_decode_jobs.clear();
-  if (decode_job != nullptr)
-    decode_job->Cancel();
   if (request != nullptr)
     request->BeginShutdown();
 }
 
 AllocatedPath
-SkySightAPI::GetRegionsCachePath() const noexcept
+SkySightAPI::GetLayersCachePath() const noexcept
 {
-  return AllocatedPath::Build(cache_path, REGIONS_CACHE_FILE);
+  return AllocatedPath::Build(cache_path,
+                              SkySightCache::LAYERS_CACHE_FILENAME);
 }
 
 AllocatedPath
-SkySightAPI::GetLayersCachePath() const noexcept
+SkySightAPI::GetAvailabilityCachePath(time_t day) const noexcept
 {
-  StaticString<128> filename;
-  filename.Format("layers-%s-v1.cache", region.c_str());
+  const auto date = BrokenDateTime::FromUnixTime(day);
+  const auto filename = FmtBuffer<64>(
+    "{}{:04}{:02}{:02}{}", SkySightCache::AVAILABILITY_CACHE_PREFIX,
+    date.year, date.month, date.day,
+    SkySightCache::AVAILABILITY_CACHE_SUFFIX);
   return AllocatedPath::Build(cache_path, filename.c_str());
-}
-
-void
-SkySightAPI::LoadCachedRegions() noexcept
-{
-  boost::json::value value;
-  const auto path = GetRegionsCachePath();
-  if (!LoadMetadataCache(path, value) ||
-      !ParseRegions(value, "SkySight cached regions parsing failed"))
-    return;
-
-  last_regions_refresh = GetMetadataCacheTime(path);
 }
 
 void
@@ -251,6 +198,33 @@ SkySightAPI::LoadCachedLayers() noexcept
     return;
 
   last_layers_refresh = GetMetadataCacheTime(path);
+}
+
+void
+SkySightAPI::LoadCachedAvailability() noexcept
+{
+  /* what the last session knew lets a flight without a network find
+     the tiles it has preloaded */
+  try {
+    for (const time_t day :
+           GetAvailabilityDays(std::time(nullptr),
+                               owner.GetForecastDisplayOffset())) {
+      boost::json::value value;
+      if (!LoadMetadataCache(GetAvailabilityCachePath(day), value))
+        continue;
+
+      try {
+        availability[day] = SkySight::ParseAvailability(value);
+        availability_loaded = true;
+      } catch (...) {
+      }
+    }
+
+    RebuildFrames();
+  } catch (...) {
+    LogError(std::current_exception(),
+             "SkySight cached forecast steps could not be loaded");
+  }
 }
 
 void
@@ -268,156 +242,31 @@ SkySightAPI::StoreMetadataCache(Path path,
 }
 
 bool
-SkySightAPI::ParseRegions(const boost::json::value &value,
-                          const char *error_context) noexcept
-{
-  try {
-    std::vector<SkySightRegionEntry> new_regions;
-
-    for (const auto &entry_value : value.as_array()) {
-      const auto &entry = entry_value.as_object();
-
-      const auto id = entry.at("id").as_string().c_str();
-      if (!SkySight::IsSafeId(id))
-        continue;
-
-      std::string name{id};
-      if (std::string_view text; TryGetJsonString(entry, "name", text)) {
-        if (ValidateUTF8(text))
-          name = text;
-      }
-
-      std::string projection;
-      if (std::string_view text; TryGetJsonString(entry, "projection", text))
-        projection = text;
-
-      std::string tz;
-      if (std::string_view text; TryGetJsonString(entry, "tz", text)) {
-        if (ValidateUTF8(text))
-          tz = text;
-      }
-
-      GeoBounds bounds = GeoBounds::Invalid();
-      if (const auto *bounds_value = entry.if_contains("bounds");
-          bounds_value != nullptr && bounds_value->is_array()) {
-        const auto &items = bounds_value->as_array();
-        if (items.size() == 4) {
-          const auto south = ParseFloat(items[0]);
-          const auto west = ParseFloat(items[1]);
-          const auto north = ParseFloat(items[2]);
-          const auto east = ParseFloat(items[3]);
-          const GeoBounds candidate{
-            {Angle::Degrees(west), Angle::Degrees(north)},
-            {Angle::Degrees(east), Angle::Degrees(south)},
-          };
-          if (std::isfinite(south) && std::isfinite(west) &&
-              std::isfinite(north) && std::isfinite(east) &&
-              candidate.Check())
-            bounds = candidate;
-        }
-      }
-
-      new_regions.push_back({id, std::move(name), std::move(projection),
-                             std::move(tz), bounds});
-    }
-
-    if (new_regions.empty())
-      return false;
-
-    regions = std::move(new_regions);
-    regions_loaded = true;
-
-    const bool found = std::any_of(regions.begin(), regions.end(),
-                                   [this](const auto &candidate) {
-                                     return candidate.id == region;
-                                   });
-    if (!found)
-      region = FindSkySightRegionById({}).id;
-
-    return true;
-  } catch (...) {
-    LogError(std::current_exception(), error_context);
-    return false;
-  }
-}
-
-bool
 SkySightAPI::ParseLayers(const boost::json::value &value,
                          const char *error_context) noexcept
 {
   try {
+    auto catalogue = SkySight::ParseLayers(value);
+    if (catalogue.empty())
+      return false;
+
+    /* the pilot flies at one altitude and wants to see that one */
+    SkySight::FoldLevelLayers(catalogue, "wave",
+                              C_("Weather layer", "Wave"));
+
     std::vector<SkySight::Layer> new_layers;
     InitialiseLayers(new_layers);
-
-    auto *const old_layers = &layers;
-    const auto find_old_layer = [old_layers](std::string_view id) noexcept
-      -> const SkySight::Layer * {
-      for (const auto &layer : *old_layers)
-        if (layer == id)
-          return &layer;
-
-      return nullptr;
-    };
-
-    const auto copy_runtime_state = [&find_old_layer](SkySight::Layer &layer) {
-      const auto *existing = find_old_layer(layer.id);
-      if (existing == nullptr)
-        return;
-
-      layer.CopyRuntimeStateFrom(*existing);
-    };
+    new_layers.reserve(new_layers.size() + catalogue.size());
+    for (auto &layer : catalogue)
+      if (std::none_of(new_layers.begin(), new_layers.end(),
+                       [&layer](const auto &other) {
+                         return other.id == layer.id;
+                       }))
+        new_layers.push_back(std::move(layer));
 
     for (auto &layer : new_layers)
-      copy_runtime_state(layer);
-
-    if (value.is_array())
-      new_layers.reserve(new_layers.size() + value.as_array().size());
-
-    const auto find_new_layer = [&new_layers](std::string_view id) noexcept
-      -> SkySight::Layer * {
-      for (auto &layer : new_layers)
-        if (layer == id)
-          return &layer;
-
-      return nullptr;
-    };
-
-    for (const auto &entry_value : value.as_array()) {
-      const auto &entry = entry_value.as_object();
-      const auto id = entry.at("id").as_string().c_str();
-      if (!SkySight::IsSafeId(id))
-        continue;
-
-      auto *layer = find_new_layer(id);
-      if (layer == nullptr) {
-        new_layers.emplace_back(id, id, std::string{}, true, false, false);
-        layer = &new_layers.back();
-        copy_runtime_state(*layer);
-      }
-
-      if (std::string_view text; TryGetJsonString(entry, "name", text))
-        layer->name = ValidateUTF8(text) ? std::string{text} : layer->id;
-
-      if (std::string_view text; TryGetJsonString(entry, "description", text))
-        layer->description = ValidateUTF8(text)
-          ? std::string{text}
-          : std::string{};
-
-      if (std::string_view text; TryGetJsonString(entry, "projection", text))
-        layer->projection = text;
-
-      if (std::string_view text; TryGetJsonString(entry, "data_type", text))
-        layer->data_type = text;
-
-      ParseLegend(entry, *layer);
-    }
-
-    const bool has_forecast_layer = std::any_of(
-      new_layers.begin(), new_layers.end(), [](const auto &layer) {
-        return !layer.SupportsLiveTiles();
-      });
-    if (!has_forecast_layer)
-      return false;
+      if (const auto *existing = GetLayer(layer.id); existing != nullptr)
+        layer.CopyRuntimeStateFrom(*existing);
 
     layers = std::move(new_layers);
     layers_loaded = true;
@@ -433,57 +282,78 @@ SkySightAPI::InitialiseLayers(std::vector<SkySight::Layer> &new_layers)
 {
   new_layers.clear();
 
+  /* these two are not in the catalogue: they are observations, with
+     tile URLs of their own (see SkySight::GetTileKind()) */
   new_layers.emplace_back("satellite", C_("Weather layer", "Satellite"),
                           _("Live SkySight satellite tiles"),
-                          true, true, true, 1, 8, 1.0f);
+                          true, 1, 8, 1.0f);
 
   new_layers.emplace_back("rain", C_("Weather layer", "Rain"),
                           _("Live SkySight precipitation tiles"),
-                          true, true, true, 1, 8, 0.7f);
+                          true, 1, 8, 0.7f);
 }
 
 void
-SkySightAPI::Configure(std::string_view email, std::string_view password,
-                       std::string_view new_region)
+SkySightAPI::Configure()
 {
   if (shutting_down)
     return;
 
-  ResetPreloadProgress();
-  region = FindSkySightRegionById(new_region.empty()
-                                  ? std::string_view{GetDefaultSkySightRegion().id}
-                                  : new_region).id;
-  ResetRegions();
+  CancelPreload();
+
   layers_loaded = false;
   last_layers_request = 0;
-  ResetLastUpdates();
-  if (decode_job != nullptr)
-    decode_job->Cancel();
-  pending_decode_jobs.clear();
+  last_layers_refresh = 0;
+  availability.clear();
+  availability_queue.clear();
+  availability_location = GeoPoint::Invalid();
+  last_availability_request = 0;
+  availability_failures = 0;
+  availability_loaded = false;
+  availability_refresh_requested = false;
+  observation_sources.clear();
+  last_observation_request = 0;
+  observations_loaded = false;
   InitialiseLayers(layers);
   selected_layer_ids.clear();
 
-  request->Configure(email, password);
-  LoadCachedRegions();
+  request->Configure();
+  if (!request->IsConnected())
+    /* the cache belongs to the account that filled it */
+    return;
+
   LoadCachedLayers();
+  LoadCachedAvailability();
 }
 
 bool
-SkySightAPI::HasCredentials() const noexcept
+SkySightAPI::IsConnected() const noexcept
 {
-  return request->HasCredentials();
+  return request->IsConnected();
+}
+
+bool
+SkySightAPI::NeedsReconnect() const noexcept
+{
+  return request->NeedsReconnect();
+}
+
+const SkySight::AccountStatus &
+SkySightAPI::GetAccountStatus() const noexcept
+{
+  return request->GetAccountStatus();
+}
+
+void
+SkySightAPI::RequestAccountStatus() noexcept
+{
+  request->RequestAccountStatus();
 }
 
 bool
 SkySightAPI::IsThrottled() const noexcept
 {
   return request->IsThrottled();
-}
-
-unsigned
-SkySightAPI::GetLoginRejectedStatus() const noexcept
-{
-  return request->GetLoginRejectedStatus();
 }
 
 time_t
@@ -493,9 +363,11 @@ SkySightAPI::GetThrottleRemainingSeconds() const noexcept
 }
 
 time_t
-SkySightAPI::GetDatafilesRetryRemainingSeconds() const noexcept
+SkySightAPI::GetAvailabilityRetryRemainingSeconds() const noexcept
 {
-  return request->GetDatafilesRetryRemainingSeconds();
+  return availability_queue.empty()
+    ? 0
+    : request->GetAvailabilityRetryRemainingSeconds();
 }
 
 void
@@ -507,12 +379,19 @@ SkySightAPI::Poll() noexcept
   if (request->Poll())
     OnThrottleEnded();
 
-  PollRegions();
   PollLayers();
-  PollLastUpdates();
+  PollAvailability();
+  PollObservations();
 
-  PollSelectedDatafiles();
-  UpdatePreloadProgress();
+  if ((preload_phase == PreloadPhase::WAITING ||
+       preload_phase == PreloadPhase::STEPS) &&
+      std::time(nullptr) >= preload_started + PRELOAD_STEPS_TIMEOUT)
+    FailPreload();
+
+  if (UpdateAutomaticForecastTimes())
+    owner.OnDataUpdated();
+
+  UpdatePendingDownloads();
 }
 
 std::size_t
@@ -609,69 +488,100 @@ SkySightAPI::ClearSelectedLayers() noexcept
   selected_layer_ids.clear();
 }
 
-std::string
-SkySightAPI::FormatUrlTimestamp(time_t timestamp)
+bool
+SkySightAPI::HasSelectedForecastLayer() const noexcept
 {
-  const auto tm = GmTime(std::chrono::system_clock::from_time_t(timestamp));
-
-  char buffer[32];
-  std::strftime(buffer, sizeof(buffer), "%Y/%m/%d/%H%M", &tm);
-  return buffer;
-}
-
-std::string
-SkySightAPI::FormatFileTimestamp(time_t timestamp)
-{
-  const auto tm = GmTime(std::chrono::system_clock::from_time_t(timestamp));
-
-  char buffer[32];
-  std::strftime(buffer, sizeof(buffer), "%Y-%m-%d-%H%M", &tm);
-  return buffer;
-}
-
-std::string
-SkySightAPI::MakeTileUrl(const SkySight::Layer &layer,
-                         time_t timestamp,
-                         const GeoBitmap::TileData &tile) const
-{
-  return SkySightUrl::Tile(layer.id, tile.zoom, tile.x, tile.y,
-                           FormatUrlTimestamp(timestamp));
+  return std::any_of(selected_layer_ids.begin(), selected_layer_ids.end(),
+                     [this](const auto &id) {
+                       const auto *layer = GetLayer(id);
+                       return layer != nullptr &&
+                         !layer->SupportsLiveTiles();
+                     });
 }
 
 AllocatedPath
-SkySightAPI::GetTilePath(const SkySight::Layer &layer, time_t timestamp,
+SkySightAPI::GetTilePath(const SkySight::Layer &layer, unsigned level,
+                         time_t time, time_t updated,
                          const GeoBitmap::TileData &tile) const
 {
-  StaticString<128> filename;
-  filename.Format("%s-%u-%u-%u-%s.jpg",
-                  layer.id.c_str(), tile.zoom, tile.x, tile.y,
-                  FormatFileTimestamp(timestamp).c_str());
-  return AllocatedPath::Build(cache_path, filename);
+  const auto filename = SkySight::MakeTileFileName(
+    SkySight::GetTileKind(layer), layer.GetTileLayerId(level),
+    layer.GetTileRevision(level), time, updated, tile);
+  return AllocatedPath::Build(cache_path, filename.c_str());
 }
 
 AllocatedPath
-SkySightAPI::GetDatafilePath(const SkySight::Layer &layer,
-                             time_t forecast_time,
-                             std::string_view suffix) const
+SkySightAPI::FindSupersededTile(const SkySight::Layer &layer, time_t time,
+                                time_t updated,
+                                const GeoBitmap::TileData &tile) noexcept
 {
-  StaticString<128> filename;
-  filename.Format("%s-%s-%s%s",
-                  region.c_str(), layer.id.c_str(),
-                  FormatFileTimestamp(forecast_time).c_str(),
-                  std::string{suffix}.c_str());
-  return AllocatedPath::Build(cache_path, filename);
+  if (updated <= 0)
+    /* an observation is published once */
+    return nullptr;
+
+  try {
+    const auto layer_id = layer.GetTileLayerId();
+    const unsigned revision = layer.GetTileRevision(layer.level);
+
+    auto &found = superseded_tiles;
+    if (found.layer_id != layer_id || found.revision != revision ||
+        found.time != time || found.updated != updated)
+      found = {
+        std::string{layer_id}, revision, time, updated,
+        SkySightCache::FindSupersededTiles(cache_path,
+                                           SkySight::GetTileKind(layer),
+                                           layer_id, revision,
+                                           time, updated),
+      };
+
+    const auto i = found.publications.find(
+      SkySightCache::TileKey{tile.zoom, tile.x, tile.y});
+    if (i == found.publications.end())
+      return nullptr;
+
+    /* the file may have been deleted since the cache was listed */
+    auto path = GetTilePath(layer, time, i->second, tile);
+    if (File::Exists(path))
+      return path;
+  } catch (...) {
+  }
+
+  return nullptr;
 }
 
 void
-SkySightAPI::EnsureTile(const SkySight::Layer &layer, time_t timestamp,
-                        const GeoBitmap::TileData &tile)
+SkySightAPI::DiscardUnreadableTile(Path path) noexcept
 {
-  if (request->DownloadFile(MakeTileUrl(layer, timestamp, tile),
-                            GetTilePath(layer, timestamp, tile),
-                            layer.requires_auth))
-    LogFmt("SkySight live tile: queued layer='{}' time={} z={} x={} y={}",
-           layer.id, FormatFileTimestamp(timestamp),
-           tile.zoom, tile.x, tile.y);
+  if (!File::Exists(path) || SkySightCache::IsTileImage(path))
+    return;
+
+  /* a download is checked in the same way, so the file was damaged
+     on this device, and what is downloaded in its place will not be
+     deleted again */
+  LogFmt("SkySight: tile '{}' is damaged, fetching it again",
+         path.GetBase());
+  File::Delete(path);
+
+  /* it may be one of these */
+  superseded_tiles = {};
+}
+
+void
+SkySightAPI::EnsureTile(const SkySight::Layer &layer, time_t time,
+                        time_t updated,
+                        const GeoBitmap::TileData &tile) noexcept
+{
+  try {
+    request->DownloadTile({
+      GetTilePath(layer, time, updated, tile),
+      SkySight::GetTileKind(layer),
+      std::string{layer.GetTileLayerId()},
+      time,
+      tile,
+    }, SkySightRequest::TilePurpose::VIEW);
+  } catch (...) {
+    LogError(std::current_exception(), "SkySight tile queueing failed");
+  }
 }
 
 void
@@ -680,30 +590,345 @@ SkySightAPI::CancelTileDownloads() noexcept
   request->CancelTileDownloads();
 }
 
+unsigned
+SkySightAPI::SetNeighbourTiles(
+  const std::vector<SkySight::ForecastTile> &tiles) noexcept
+{
+  unsigned added = 0;
+
+  try {
+    std::set<std::string, std::less<>> keys;
+    for (const auto &i : tiles) {
+      auto path = GetTilePath(*i.layer, i.level, i.frame.time,
+                              i.frame.updated, i.tile);
+      keys.emplace(path.c_str());
+      if (File::Exists(path))
+        continue;
+
+      if (request->DownloadTile({
+            std::move(path),
+            SkySight::GetTileKind(*i.layer),
+            std::string{i.layer->GetTileLayerId(i.level)},
+            i.frame.time,
+            i.tile,
+          }, SkySightRequest::TilePurpose::NEIGHBOUR) ==
+          SkySightRequest::TileResult::QUEUED)
+        ++added;
+    }
+
+    request->ReconcileNeighbourTiles(keys);
+  } catch (...) {
+    LogError(std::current_exception(), "SkySight tile queueing failed");
+  }
+
+  return added;
+}
+
 SkySightCache::Usage
 SkySightAPI::ClearDownloadedData() noexcept
 {
-  request->CancelFileDownloads();
-  if (decode_job != nullptr)
-    decode_job->Cancel();
-  pending_decode_jobs.clear();
-  ResetPreloadProgress();
+  CancelPreload();
+  request->CancelTileDownloads();
+  request->ReconcileNeighbourTiles({});
+  UpdatePendingDownloads();
+  superseded_tiles = {};
+  return SkySightCache::ClearDownloadedData(cache_path);
+}
 
-  for (auto &layer : layers) {
-    layer.forecast_datafiles.erase(
-      std::remove_if(layer.forecast_datafiles.begin(),
-                     layer.forecast_datafiles.end(),
-                     [](const auto &datafile) {
-                       return datafile.link.empty();
-                     }),
-      layer.forecast_datafiles.end());
-    layer.mtime = 0;
-    layer.decoding = false;
-    layer.ClearForecastMetadataRequest();
-    layer.pending_downloads = 0;
+std::set<std::string, std::less<>>
+SkySightAPI::GetPreloadLayers(std::string_view layer_id) const
+{
+  std::set<std::string, std::less<>> result;
+  for (const auto &id : selected_layer_ids) {
+    const auto *layer = GetLayer(id);
+    if (layer != nullptr && !layer->SupportsLiveTiles() &&
+        (layer_id.empty() || id == layer_id))
+      result.insert(id);
   }
 
-  return SkySightCache::ClearDownloadedData(cache_path);
+  return result;
+}
+
+std::vector<SkySight::ForecastTile>
+SkySightAPI::PlanPreload(
+  const std::set<std::string, std::less<>> &layer_ids,
+  GeoPoint location, unsigned &cached, unsigned &left_out,
+  unsigned &side_km) const
+{
+  cached = 0;
+  left_out = 0;
+  side_km = SkySight::PRELOAD_SIDE_KM;
+  std::vector<SkySight::ForecastTile> plan;
+
+  if (!location.IsValid())
+    return plan;
+
+  const auto now = std::time(nullptr);
+  const auto utc_offset = owner.GetForecastDisplayOffset();
+
+  struct Step {
+    const SkySight::Layer *layer;
+    unsigned level;
+    SkySight::ForecastFrame frame;
+  };
+
+  std::vector<Step> steps;
+  for (const auto &id : layer_ids) {
+    const auto *layer = GetLayer(id);
+    if (layer == nullptr || layer->SupportsLiveTiles())
+      continue;
+
+    /* all levels: the pilot will climb through them, and the map
+       follows */
+    const unsigned n_levels = std::max<std::size_t>(layer->levels.size(), 1);
+    for (const auto &frame :
+           SkySight::GetForecastPreloadFrames(*layer, now, utc_offset))
+      for (unsigned level = 0; level < n_levels; ++level)
+        steps.push_back({layer, level, frame});
+  }
+
+  /* If all of this is too much, the pilot gets all the layers and
+     forecast steps for a smaller area.  The tiles that are in the
+     cache count as well, or the area would grow again as the cache
+     fills. */
+  side_km = SkySight::ChoosePreloadSide([&](unsigned _side_km) {
+    std::size_t n = 0;
+    for (const auto &step : steps)
+      n += SkySight::GetPreloadTiles(location, step.layer->zoom_min,
+                                     step.layer->zoom_max,
+                                     _side_km).size();
+    return n;
+  }, MAX_PRELOAD_TILES);
+
+  /* if not even the smallest area fits, all layers lose their
+     latest steps rather than some layers all of theirs */
+  std::stable_sort(steps.begin(), steps.end(),
+                   [](const Step &a, const Step &b) noexcept {
+                     return a.frame.time < b.frame.time;
+                   });
+
+  for (const auto &step : steps) {
+    const auto &layer = *step.layer;
+    for (const auto &tile :
+           SkySight::GetPreloadTiles(location, layer.zoom_min,
+                                     layer.zoom_max, side_km)) {
+      if (File::Exists(GetTilePath(layer, step.level, step.frame.time,
+                                   step.frame.updated, tile))) {
+        ++cached;
+        continue;
+      }
+
+      if (plan.size() >= MAX_PRELOAD_TILES) {
+        /* the pilot is told, and another preload fetches these */
+        ++left_out;
+        continue;
+      }
+
+      plan.push_back({&layer, step.level, step.frame, tile});
+    }
+  }
+
+  return plan;
+}
+
+unsigned
+SkySightAPI::CountPreloadTiles(std::string_view layer_id) const noexcept
+{
+  try {
+    unsigned cached, left_out, side_km;
+    return PlanPreload(GetPreloadLayers(layer_id),
+                       owner.GetForecastLocation(), cached,
+                       left_out, side_km).size();
+  } catch (...) {
+    return 0;
+  }
+}
+
+bool
+SkySightAPI::StartPreload(std::string_view layer_id) noexcept
+{
+  const auto location = owner.GetForecastLocation();
+  if (shutting_down || !IsConnected() || NeedsReconnect() ||
+      !location.IsValid())
+    return false;
+
+  try {
+    auto ids = GetPreloadLayers(layer_id);
+    if (ids.empty())
+      return false;
+
+    preload_layers.merge(std::move(ids));
+  } catch (...) {
+    return false;
+  }
+
+  switch (preload_phase) {
+  case PreloadPhase::IDLE:
+    /* the pilot has asked for this place; the map may be elsewhere
+       by the time the forecast steps are here */
+    preload_location = location;
+    preload_started = std::time(nullptr);
+
+    /* a forecast that was published a minute ago has other tiles
+       than the one this client knows: ask first */
+    if (availability_queue.empty()) {
+      preload_phase = PreloadPhase::WAITING;
+      availability_refresh_requested = true;
+    } else
+      preload_phase = PreloadPhase::STEPS;
+
+    owner.OnPreloadProgress(preload_progress);
+    break;
+
+  case PreloadPhase::WAITING:
+  case PreloadPhase::STEPS:
+    break;
+
+  case PreloadPhase::DOWNLOAD:
+    /* the forecast steps are as fresh as this preload */
+    BeginPreloadDownloads();
+    break;
+  }
+
+  return true;
+}
+
+bool
+SkySightAPI::ResetPreload() noexcept
+{
+  if (preload_phase == PreloadPhase::IDLE)
+    return false;
+
+  request->CancelPreload();
+  preload_layers.clear();
+  preload_progress = {};
+  preload_phase = PreloadPhase::IDLE;
+  UpdatePendingDownloads();
+  return true;
+}
+
+void
+SkySightAPI::CancelPreload() noexcept
+{
+  if (ResetPreload())
+    owner.OnPreloadCancelled();
+}
+
+void
+SkySightAPI::FailPreload() noexcept
+{
+  if (ResetPreload())
+    owner.OnPreloadFailed();
+}
+
+void
+SkySightAPI::BeginPreloadDownloads() noexcept
+{
+  preload_phase = PreloadPhase::DOWNLOAD;
+
+  unsigned cached = 0, left_out = 0, queued = 0, refused = 0;
+  unsigned side_km = 0;
+  try {
+    for (const auto &i : PlanPreload(preload_layers, preload_location,
+                                     cached, left_out, side_km))
+      switch (request->DownloadTile({
+            GetTilePath(*i.layer, i.level, i.frame.time, i.frame.updated,
+                        i.tile),
+            SkySight::GetTileKind(*i.layer),
+            std::string{i.layer->GetTileLayerId(i.level)},
+            i.frame.time,
+            i.tile,
+          }, SkySightRequest::TilePurpose::PRELOAD)) {
+      case SkySightRequest::TileResult::QUEUED:
+        ++queued;
+        break;
+
+      case SkySightRequest::TileResult::WANTED:
+        /* counted when it was queued */
+        break;
+
+      case SkySightRequest::TileResult::REFUSED:
+        /* the pilot must not take it for fetched */
+        ++refused;
+        break;
+      }
+  } catch (...) {
+    LogError(std::current_exception(), "SkySight preload planning failed");
+  }
+
+  preload_layers.clear();
+  preload_progress.cached += cached;
+  preload_progress.left_out += left_out;
+  preload_progress.total += queued + refused;
+  preload_progress.completed += refused;
+  preload_progress.failed += refused;
+
+  if (preload_progress.completed >= preload_progress.total) {
+    /* everything is in the cache already, or there is nothing */
+    FinishPreload();
+    return;
+  }
+
+  LogFmt("SkySight: preloading {} tiles of a {} km square, "
+         "{} are left for another preload",
+         queued, side_km, left_out);
+  UpdatePendingDownloads();
+  owner.OnPreloadProgress(preload_progress);
+}
+
+void
+SkySightAPI::FinishPreload() noexcept
+{
+  const auto progress = preload_progress;
+  preload_progress = {};
+  preload_phase = PreloadPhase::IDLE;
+  UpdatePendingDownloads();
+
+  if (progress.cached + progress.total == 0)
+    /* no forecast is published for the next hours */
+    owner.OnPreloadFailed();
+  else
+    owner.OnPreloadFinished(progress);
+}
+
+void
+SkySightAPI::OnPreloadTileFinished(bool success) noexcept
+{
+  if (preload_phase != PreloadPhase::DOWNLOAD)
+    return;
+
+  ++preload_progress.completed;
+  if (!success)
+    ++preload_progress.failed;
+
+  if (preload_progress.completed >= preload_progress.total)
+    FinishPreload();
+  else
+    owner.OnPreloadProgress(preload_progress);
+}
+
+void
+SkySightAPI::OnPreloadAborted() noexcept
+{
+  if (preload_phase != PreloadPhase::DOWNLOAD)
+    return;
+
+  preload_progress.failed +=
+    preload_progress.total - preload_progress.completed;
+  preload_progress.completed = preload_progress.total;
+  FinishPreload();
+}
+
+void
+SkySightAPI::OnAvailabilityFinished(bool success) noexcept
+{
+  if (preload_phase != PreloadPhase::STEPS)
+    return;
+
+  if (success)
+    BeginPreloadDownloads();
+  else
+    FailPreload();
 }
 
 void
@@ -719,422 +944,22 @@ SkySightAPI::HasPendingTileDownloads() const noexcept
   return request->HasPendingTileDownloads();
 }
 
-bool
-SkySightAPI::QueueForecastDatafile(SkySight::Layer &layer,
-                                   time_t forecast_time,
-                                   std::string_view link) noexcept
-{
-  try {
-    if (link.empty())
-      return false;
-
-    const auto suffix = GetUrlSuffix(link);
-    if (!SkySightFileDecoder::IsNetCdfDecodeAvailable() &&
-        NeedsNetCdfDecodeSuffix(suffix))
-      return false;
-
-    const bool high_priority = owner.GetActiveLayerId() == layer.id;
-
-    switch (request->DownloadDatafile(layer.id, forecast_time, link,
-                                      GetDatafilePath(layer, forecast_time, suffix),
-                                      high_priority)) {
-    case SkySightRequest::DownloadDatafileResult::Duplicate:
-    case SkySightRequest::DownloadDatafileResult::Available:
-      return true;
-
-    case SkySightRequest::DownloadDatafileResult::Queued:
-      ++layer.pending_downloads;
-      return true;
-    }
-
-    return false;
-  } catch (...) {
-    LogError(std::current_exception(), "SkySight forecast queueing failed");
-    return false;
-  }
-}
-
-bool
-SkySightAPI::QueuePreloadDatafile(SkySight::Layer &layer,
-                                  time_t forecast_time,
-                                  std::string_view link) noexcept
-{
-  AddPreloadTarget(layer.id, forecast_time);
-  if (QueueForecastDatafile(layer, forecast_time, link))
-    return true;
-
-  FinishPreloadTarget(layer.id, forecast_time, true);
-  return false;
-}
-
-bool
-SkySightAPI::QueueDecodeJob(SkySightPreparedData prepared, const SkySight::Layer &layer,
-                            time_t forecast_time) noexcept
-{
-  if (shutting_down) {
-    OnDatafileError(layer.id, forecast_time);
-    return false;
-  }
-
-  try {
-    pending_decode_jobs.push_back(PendingDecodeJob{
-      std::move(prepared),
-      std::string{layer.id},
-      std::string{layer.id},
-      forecast_time,
-    });
-    return true;
-  } catch (...) {
-    LogError(std::current_exception(), "SkySight forecast decode scheduling failed");
-    OnDatafileError(layer.id, forecast_time);
-    return false;
-  }
-}
-
-void
-SkySightAPI::StartNextDecodeJob() noexcept
-{
-  if (shutting_down || pending_decode_jobs.empty())
-    return;
-
-  if (decode_job == nullptr) {
-    try {
-      decode_job = std::make_unique<SkySightFileDecodeJob>();
-    } catch (...) {
-      auto failed = std::move(pending_decode_jobs.front());
-      pending_decode_jobs.pop_front();
-      LogError(std::current_exception(), "SkySight forecast decoder allocation failed");
-      OnDatafileError(failed.layer_id, failed.forecast_time);
-      return;
-    }
-  }
-
-  if (decode_job->GetStatus() != SkySightFileDecodeJob::Status::Idle)
-    return;
-
-  auto job = std::move(pending_decode_jobs.front());
-  pending_decode_jobs.pop_front();
-
-  if (auto *layer = GetLayer(job.layer_id); layer != nullptr) {
-    layer->decoding = true;
-  }
-
-  const auto layer_id = std::move(job.layer_id);
-  const auto forecast_time = job.forecast_time;
-
-  try {
-    const std::string failure_path{
-      job.prepared.cleanup_download_path != nullptr
-        ? job.prepared.cleanup_download_path.c_str()
-        : job.prepared.source_path.c_str()
-    };
-    decode_job->Start(
-      std::move(job.prepared),
-      std::move(job.variable_name),
-      [this, layer_id, forecast_time](AllocatedPath output_path) {
-        OnDatafileDownloaded(layer_id, forecast_time, SkySightPreparedData{
-          SkySightPreparedDataKind::DisplayReady,
-          {},
-          std::move(output_path),
-        });
-      },
-      [this, layer_id, forecast_time,
-       failure_path](std::exception_ptr error) {
-        try {
-          std::rethrow_exception(error);
-        } catch (const SkySight::ResourceLimitError &) {
-          request->SuppressDatafile(Path{failure_path.c_str()});
-        } catch (...) {
-        }
-
-        SkySightFileDecoder::InvalidateCache(Path{failure_path.c_str()});
-        LogError(error, "SkySight forecast decode failed");
-        OnDatafileError(layer_id, forecast_time);
-      });
-  } catch (...) {
-    LogError(std::current_exception(), "SkySight forecast decode start failed");
-    OnDatafileError(layer_id, forecast_time);
-  }
-}
-
-bool
-SkySightAPI::QueueForecastDatafile(std::string_view layer_id,
-                                   time_t forecast_time,
-                                   std::string_view link) noexcept
-{
-  auto *layer = GetLayer(layer_id);
-  if (layer == nullptr)
-    return false;
-
-  const bool success = QueueForecastDatafile(*layer, forecast_time, link);
-  return success;
-}
-
-bool
-SkySightAPI::PreloadDefaultDatafile(std::string_view layer_id) noexcept
-{
-  auto *layer = GetLayer(layer_id);
-  if (layer == nullptr || layer->SupportsLiveTiles())
-    return false;
-
-  bool success = false;
-  const auto *selected = layer->FindDatafile(layer->forecast_time);
-  if ((selected == nullptr || selected->link.empty()) &&
-      layer->UsesAutomaticForecastTime()) {
-    const auto forecast_time =
-      SkySight::ChooseAutomaticForecastTime(*layer);
-    if (forecast_time > 0)
-      selected = layer->FindDatafile(forecast_time);
-  }
-
-  if (selected == nullptr || selected->link.empty()) {
-    /* Catalog links from a recent /api/data are enough to display or
-       queue the default step.  Do not start another metadata fetch. */
-    if (SkySight::HasForecastCatalogLinks(*layer)) {
-      owner.OnDataUpdated();
-      return false;
-    }
-
-    layer->RequestForecastMetadata(
-      SkySight::ForecastMetadataIntent::ActiveDefault);
-    success = true;
-  } else {
-    success = QueueForecastDatafile(*layer, selected->time, selected->link);
-  }
-
-  owner.OnDataUpdated();
-
-  if (layer->HasPendingForecastMetadata())
-    PollSelectedDatafiles();
-
-  return success;
-}
-
-void
-SkySightAPI::RequestForecastMetadata(std::string_view layer_id) noexcept
-{
-  auto *layer = GetLayer(layer_id);
-  if (layer == nullptr || layer->SupportsLiveTiles() ||
-      SkySight::HasForecastCatalogLinks(*layer))
-    return;
-
-  layer->RequestForecastMetadata(SkySight::ForecastMetadataIntent::Refresh);
-  owner.OnDataUpdated();
-  PollSelectedDatafiles();
-}
-
-bool
-SkySightAPI::PreloadDatafiles(std::string_view layer_id,
-                              bool begin_progress) noexcept
-{
-  try {
-  auto *layer = GetLayer(layer_id);
-  if (layer == nullptr || layer->SupportsLiveTiles())
-    return false;
-
-  if (begin_progress)
-    BeginPreloadProgress();
-
-  bool success = false;
-
-  if (layer->forecast_datafiles.empty()) {
-    layer->RequestForecastMetadata(
-      SkySight::ForecastMetadataIntent::PreloadAll);
-    if (std::find(preload_metadata_layers.begin(), preload_metadata_layers.end(),
-                  layer->id) == preload_metadata_layers.end())
-      preload_metadata_layers.emplace_back(layer->id);
-    success = true;
-  } else {
-    for (const auto *datafile :
-         SkySight::GetForecastPreloadDatafiles(*layer, std::time(nullptr)))
-      success = QueuePreloadDatafile(*layer, datafile->time, datafile->link) ||
-        success;
-
-  }
-
-  owner.OnDataUpdated();
-
-  if (layer->HasPendingForecastMetadata())
-    PollSelectedDatafiles();
-
-  if (begin_progress)
-    preload_progress_initializing = false;
-  UpdatePreloadProgress();
-
-  return success;
-  } catch (...) {
-    LogError(std::current_exception(), "SkySight forecast preload failed");
-    if (begin_progress)
-      preload_progress_initializing = false;
-    UpdatePreloadProgress();
-    return false;
-  }
-}
-
-bool
-SkySightAPI::PreloadDatafiles(std::string_view layer_id) noexcept
-{
-  return PreloadDatafiles(layer_id, true);
-}
-
-bool
-SkySightAPI::PreloadAllDatafiles() noexcept
-{
-  BeginPreloadProgress();
-  bool success = false;
-
-  for (const auto &id : selected_layer_ids)
-    if (const auto *layer = GetLayer(id);
-        layer != nullptr && !layer->SupportsLiveTiles())
-      success = PreloadDatafiles(id, false) || success;
-
-  preload_progress_initializing = false;
-  UpdatePreloadProgress();
-
-  return success;
-}
-
-void
-SkySightAPI::BeginPreloadProgress() noexcept
-{
-  preload_targets.clear();
-  preload_metadata_layers.clear();
-  preload_failures = 0;
-  preload_progress_active = true;
-  preload_progress_initializing = true;
-  owner.OnForecastProgress({SkySight::ForecastProgressPhase::Metadata});
-}
-
-void
-SkySightAPI::ResetPreloadProgress() noexcept
-{
-  owner.OnForecastProgressCancelled();
-  preload_targets.clear();
-  preload_metadata_layers.clear();
-  preload_failures = 0;
-  preload_progress_active = false;
-  preload_progress_initializing = false;
-}
-
-void
-SkySightAPI::AddPreloadTarget(std::string_view layer_id,
-                               time_t forecast_time) noexcept
-{
-  try {
-  const auto exists = std::find_if(preload_targets.begin(), preload_targets.end(),
-                                   [layer_id, forecast_time](const auto &target) {
-                                     return target.layer_id == layer_id &&
-                                       target.forecast_time == forecast_time;
-                                   });
-  if (exists == preload_targets.end())
-    preload_targets.push_back({std::string{layer_id}, forecast_time});
-  } catch (...) {
-    LogError(std::current_exception(), "SkySight preload tracking failed");
-  }
-}
-
-void
-SkySightAPI::FinishPreloadTarget(std::string_view layer_id,
-                                  time_t forecast_time, bool failed) noexcept
-{
-  const auto target = std::find_if(preload_targets.begin(), preload_targets.end(),
-                                   [layer_id, forecast_time](const auto &candidate) {
-                                     return candidate.layer_id == layer_id &&
-                                       candidate.forecast_time == forecast_time;
-                                   });
-  if (target != preload_targets.end() && !target->finished) {
-    target->finished = true;
-    if (failed)
-      ++preload_failures;
-  }
-}
-
-void
-SkySightAPI::FinishPreloadMetadata(std::string_view layer_id, bool failed) noexcept
-{
-  const auto i = std::find(preload_metadata_layers.begin(),
-                           preload_metadata_layers.end(), layer_id);
-  if (i != preload_metadata_layers.end()) {
-    preload_metadata_layers.erase(i);
-    if (failed)
-      ++preload_failures;
-  }
-}
-
-void
-SkySightAPI::UpdatePreloadProgress() noexcept
-{
-  if (!preload_progress_active || preload_progress_initializing)
-    return;
-
-  unsigned completed = 0;
-  for (const auto &target : preload_targets)
-    completed += target.finished;
-
-  SkySight::ForecastProgress progress;
-  progress.total = preload_targets.size();
-  progress.completed = completed;
-  progress.failed = preload_failures;
-  progress.retry_seconds = request->GetThrottleRemainingSeconds();
-
-  if (request->IsThrottled())
-    progress.phase = SkySight::ForecastProgressPhase::Throttled;
-  else if (const auto retry = request->GetDatafilesRetryRemainingSeconds();
-           retry > 0) {
-    progress.phase = SkySight::ForecastProgressPhase::RetryWait;
-    progress.retry_seconds = retry;
-  }
-  else if (!preload_metadata_layers.empty())
-    progress.phase = SkySight::ForecastProgressPhase::Metadata;
-  else if (decode_job != nullptr &&
-           decode_job->GetStatus() != SkySightFileDecodeJob::Status::Idle)
-    progress.phase = SkySight::ForecastProgressPhase::Decode;
-  else if (completed < progress.total)
-    progress.phase = SkySight::ForecastProgressPhase::Download;
-  else
-    progress.phase = SkySight::ForecastProgressPhase::Complete;
-
-  owner.OnForecastProgress(progress);
-  if (progress.phase == SkySight::ForecastProgressPhase::Complete)
-    preload_progress_active = false;
-}
-
-void
-SkySightAPI::PollRegions() noexcept
-{
-  if (!HasCredentials())
-    return;
-
-  const auto now = std::time(nullptr);
-  if (regions_loaded && MetadataCacheFresh(last_regions_refresh, now))
-    return;
-
-  if (last_regions_request != 0 && now < last_regions_request + REGIONS_RETRY_SECONDS)
-    return;
-
-  try {
-    if (request->RequestRegions())
-      last_regions_request = now;
-  } catch (...) {
-    LogError(std::current_exception(), "SkySight regions polling failed");
-  }
-}
-
 void
 SkySightAPI::PollLayers() noexcept
 {
-  if (!HasCredentials() || region.empty())
+  if (!IsConnected())
     return;
 
   const auto now = std::time(nullptr);
   if (layers_loaded && MetadataCacheFresh(last_layers_refresh, now))
     return;
 
-  if (last_layers_request != 0 && now < last_layers_request + LAYERS_RETRY_SECONDS)
+  if (last_layers_request != 0 &&
+      now < last_layers_request + LAYERS_RETRY_SECONDS)
     return;
 
   try {
-    if (request->RequestLayers(region))
+    if (request->RequestLayers())
       last_layers_request = now;
   } catch (...) {
     LogError(std::current_exception(), "SkySight layers polling failed");
@@ -1142,126 +967,249 @@ SkySightAPI::PollLayers() noexcept
 }
 
 void
-SkySightAPI::PollLastUpdates() noexcept
+SkySightAPI::PollAvailability() noexcept
 {
-  if (!HasCredentials() || region.empty())
+  if (!IsConnected() || NeedsReconnect())
     return;
 
-  /* Let a queued or active tile be the sole recovery probe after a global
-     cooldown instead of competing with metadata for the same request slot. */
-  if (request->HasPendingTileDownloads())
+  if (!availability_queue.empty()) {
+    RequestNextAvailability();
+    return;
+  }
+
+  const auto *active = GetLayer(owner.GetActiveLayerId());
+  const bool automatic = active != nullptr &&
+    !active->SupportsLiveTiles() && owner.IsAutoUpdateEnabled();
+  const bool initial = !availability_loaded && HasSelectedForecastLayer();
+  const bool preload = preload_phase == PreloadPhase::WAITING;
+  if (!availability_refresh_requested && !automatic && !initial &&
+      !preload)
+    return;
+
+  const auto location = SnapLocation(preload
+                                     ? preload_location
+                                     : owner.GetForecastLocation());
+  if (!location.IsValid()) {
+    if (preload)
+      FailPreload();
+    return;
+  }
+
+  time_t interval = AVAILABILITY_REFRESH_SECONDS;
+  if (preload)
+    /* the pilot is waiting */
+    interval = 0;
+  else if (availability_refresh_requested ||
+      (automatic && !IsSameLocation(location, availability_location)))
+    interval = AVAILABILITY_MIN_SECONDS;
+  else if (!availability_loaded)
+    interval = AVAILABILITY_RETRY_SECONDS;
+
+  const auto now = std::time(nullptr);
+  if (last_availability_request != 0 &&
+      now < last_availability_request + interval)
+    return;
+
+  try {
+    const auto days = GetAvailabilityDays(now,
+                                          owner.GetForecastDisplayOffset());
+    availability_queue.assign(days.begin(), days.end());
+  } catch (...) {
+    LogError(std::current_exception(),
+             "SkySight forecast step polling failed");
+    return;
+  }
+
+  availability_refresh_requested = false;
+  availability_location = location;
+  last_availability_request = now;
+  availability_failures = 0;
+  if (preload)
+    preload_phase = PreloadPhase::STEPS;
+
+  RequestNextAvailability();
+}
+
+void
+SkySightAPI::RequestNextAvailability() noexcept
+{
+  if (availability_queue.empty())
+    return;
+
+  try {
+    request->RequestAvailability(availability_location,
+                                 availability_queue.front());
+  } catch (...) {
+    LogError(std::current_exception(),
+             "SkySight forecast step polling failed");
+    availability_queue.clear();
+    OnAvailabilityFinished(false);
+  }
+}
+
+void
+SkySightAPI::RebuildFrames()
+{
+  std::vector<SkySight::ForecastAvailability> days;
+  days.reserve(availability.size());
+  for (const auto &i : availability)
+    days.push_back(i.second);
+
+  const auto frames = SkySight::MergeFrames(days);
+  for (auto &layer : layers) {
+    if (layer.SupportsLiveTiles())
+      continue;
+
+    layer.frames = layer.daily
+      ? SkySight::MergeDailyFrames(days, layer.id)
+      : frames;
+  }
+
+  UpdateAutomaticForecastTimes();
+}
+
+bool
+SkySightAPI::UpdateAutomaticForecastTimes() noexcept
+{
+  const auto now = std::time(nullptr);
+  const auto utc_offset = owner.GetForecastDisplayOffset();
+  const auto active_id = owner.GetActiveLayerId();
+
+  bool active_changed = false;
+  for (auto &layer : layers) {
+    if (layer.SupportsLiveTiles() || !layer.UsesAutomaticForecastTime())
+      continue;
+
+    const auto time =
+      SkySight::ChooseAutomaticForecastTime(layer, now, utc_offset);
+    if (time == layer.forecast_time)
+      continue;
+
+    layer.forecast_time = time;
+    active_changed = active_changed || layer == active_id;
+  }
+
+  return active_changed;
+}
+
+void
+SkySightAPI::PollObservations() noexcept
+{
+  auto *active = GetLayer(owner.GetActiveLayerId());
+  if (active == nullptr || !active->SupportsLiveTiles())
+    return;
+
+  /* the map may have moved under another satellite */
+  if (UpdateLiveLayer(*active))
+    owner.OnDataUpdated();
+
+  if (!IsConnected() || NeedsReconnect())
+    return;
+
+  /* a newer image is of no use if its tiles may not be downloaded:
+     it would only take the ones on the map away */
+  if (observations_loaded && !owner.IsDownloadAllowed())
     return;
 
   const auto now = std::time(nullptr);
-  const auto active_layer_id = owner.GetActiveLayerId();
-  auto *active_layer = active_layer_id.empty()
-    ? nullptr
-    : GetLayer(active_layer_id);
-  if (active_layer == nullptr || !active_layer->SupportsLiveTiles())
-    return;
-
-  if (!active_layer->IsLiveMetadataPollDue(now,
-                                           INITIAL_LAST_UPDATE_POLL_SECONDS,
-                                           LAST_UPDATE_POLL_SECONDS))
+  const time_t interval = observations_loaded
+    ? OBSERVATION_POLL_SECONDS
+    : OBSERVATION_RETRY_SECONDS;
+  if (last_observation_request != 0 &&
+      now < last_observation_request + interval)
     return;
 
   try {
-    if (request->RequestLastUpdates(region, active_layer->id))
-      active_layer->last_update_request = now;
+    if (request->RequestObservationStatus())
+      last_observation_request = now;
   } catch (...) {
-    LogError(std::current_exception(), "SkySight last-updated polling failed");
+    LogError(std::current_exception(),
+             "SkySight observation status polling failed");
   }
 }
 
-void
-SkySightAPI::PollSelectedDatafiles() noexcept
+bool
+SkySightAPI::UpdateLiveLayer(SkySight::Layer &layer) const noexcept
 {
+  const auto location = owner.GetForecastLocation();
+  if (!location.IsValid())
+    return false;
+
+  const auto *source = SkySight::FindObservationSource(
+    observation_sources,
+    SkySight::GetTileKind(layer) == SkySight::TileKind::RADAR,
+    location);
+
+  const time_t last_update = source != nullptr ? source->timestamp : 0;
+  const unsigned interval = source != nullptr && source->interval > 0
+    ? source->interval
+    : SkySight::Layer::DEFAULT_LIVE_INTERVAL;
+  const bool changed = last_update != layer.last_update ||
+    interval != layer.live_interval;
+
+  layer.last_update = last_update;
+  layer.live_interval = interval;
+  layer.live_bounds = source != nullptr
+    ? source->bounds
+    : GeoBounds::Invalid();
+  return changed;
+}
+
+void
+SkySightAPI::UpdatePendingDownloads() noexcept
+{
+  std::map<std::string, SkySightRequest::PendingDownloads,
+           std::less<>> pending;
   try {
-    if (!HasCredentials() || region.empty())
-      return;
-
-    const auto request_pending = [this](const SkySight::Layer &layer) {
-      request->RequestDatafiles(region, layer.id, GetInitialDatafilesTime());
-    };
-
-    const auto is_pending_forecast = [](const SkySight::Layer &layer) noexcept {
-      return layer.HasPendingForecastMetadata() &&
-        !layer.SupportsLiveTiles();
-    };
-
-    if (const auto active_layer_id = owner.GetActiveLayerId();
-        !active_layer_id.empty() && IsSelectedLayer(active_layer_id)) {
-      if (const auto *active = GetLayer(active_layer_id);
-          active != nullptr && is_pending_forecast(*active)) {
-        request_pending(*active);
-        return;
-      }
-    }
-
-    for (const auto &id : selected_layer_ids)
-      if (const auto *layer = GetLayer(id);
-          layer != nullptr &&
-          layer->forecast_metadata_intent >=
-            SkySight::ForecastMetadataIntent::ActiveDefault &&
-          is_pending_forecast(*layer)) {
-        request_pending(*layer);
-        return;
-      }
-
-    for (const auto &id : selected_layer_ids)
-      if (const auto *layer = GetLayer(id);
-          layer != nullptr && is_pending_forecast(*layer)) {
-        request_pending(*layer);
-        return;
-      }
+    pending = request->CountPendingDownloads();
   } catch (...) {
-    LogError(std::current_exception(), "SkySight datafiles polling failed");
   }
-}
 
-void
-SkySightAPI::ResetRegions() noexcept
-{
-  regions = GetDefaultSkySightRegions();
-  regions_loaded = false;
-  last_regions_request = 0;
-  last_regions_refresh = 0;
-}
+  for (auto &layer : layers) {
+    layer.pending_downloads = 0;
+    std::set<time_t> preload_steps;
 
-void
-SkySightAPI::ResetLastUpdates() noexcept
-{
-  for (auto &layer : layers)
-    layer.last_update_request = 0;
+    const unsigned n_levels = std::max<std::size_t>(layer.levels.size(), 1);
+    for (unsigned level = 0; level < n_levels; ++level)
+      if (const auto i = pending.find(layer.GetTileLayerId(level));
+          i != pending.end()) {
+        layer.pending_downloads += i->second.view;
+        preload_steps.insert(i->second.preload_steps.begin(),
+                             i->second.preload_steps.end());
+      }
+
+    layer.pending_preload_steps = preload_steps.size();
+  }
 }
 
 void
 SkySightAPI::OnAuthenticated() noexcept
 {
-  PollRegions();
   PollLayers();
-  ResetLastUpdates();
-  PollSelectedDatafiles();
   owner.OnDataUpdated();
 }
 
 void
-SkySightAPI::OnLoginRejected() noexcept
+SkySightAPI::OnAccountRejected() noexcept
 {
-  owner.OnLoginRejected();
-  owner.OnDataUpdated();
+  /* nothing more will come of these */
+  availability_queue.clear();
+  request->CancelTileDownloads();
+  FailPreload();
+  UpdatePendingDownloads();
+  owner.OnAccountStatusChanged();
 }
 
 void
-SkySightAPI::OnRegions(boost::json::value value) noexcept
+SkySightAPI::OnAccountStatus() noexcept
 {
-  if (!ParseRegions(value, "SkySight regions parsing failed"))
-    return;
+  if (const auto &status = request->GetAccountStatus();
+      status.state != SkySight::AccountStatus::State::UNKNOWN &&
+      !status.has_access)
+    /* without a subscription, there will be no tile grant */
+    FailPreload();
 
-  last_regions_refresh = std::time(nullptr);
-  StoreMetadataCache(GetRegionsCachePath(), value);
-
-  owner.OnDataUpdated();
+  owner.OnAccountStatusChanged();
 }
 
 void
@@ -1278,6 +1226,7 @@ SkySightAPI::OnLayers(boost::json::value value) noexcept
     StoreMetadataCache(GetLayersCachePath(), value);
     owner.OnLayerCatalogChanged(active_layer_id, displayed_layer_id);
     owner.ReloadSelectedLayersFromProfile();
+    RebuildFrames();
 
     owner.OnDataUpdated();
   } catch (...) {
@@ -1286,191 +1235,77 @@ SkySightAPI::OnLayers(boost::json::value value) noexcept
 }
 
 void
-SkySightAPI::OnLastUpdates(std::string_view requested_layer_id,
-                           boost::json::value value) noexcept
+SkySightAPI::OnAvailability(time_t day, boost::json::value value) noexcept
 {
-  bool active_layer_changed = false;
-  bool requested_layer_found = false;
+  std::erase(availability_queue, day);
 
   try {
-    const auto active_layer_id = owner.GetActiveLayerId();
+    availability[day] = SkySight::ParseAvailability(value);
+    availability_loaded = true;
 
-    for (const auto &entry_value : value.as_array()) {
-      const auto &entry = entry_value.as_object();
-      auto *layer = GetLayer(entry.at("layer_id").as_string().c_str());
-      if (layer == nullptr)
-        continue;
+    /* yesterday's steps are of no use to anybody */
+    const auto days = GetAvailabilityDays(std::time(nullptr),
+                                          owner.GetForecastDisplayOffset());
+    const time_t first = *std::min_element(days.begin(), days.end());
+    std::erase_if(availability, [first](const auto &i) {
+      return i.first < first;
+    });
 
-      requested_layer_found = requested_layer_found ||
-        layer->id == requested_layer_id;
-
-      const auto update_time = ParseUpdateTime(entry.at("time"));
-      if (update_time <= 0)
-        continue;
-
-      const bool changed = update_time != layer->last_update ||
-        layer->live_timestamp_from_probe;
-      layer->last_update = update_time;
-      layer->live_timestamp_from_probe = false;
-      layer->live_metadata_support = SkySight::LiveMetadataSupport::Supported;
-      active_layer_changed = active_layer_changed ||
-        (changed && active_layer_id == layer->id);
-    }
+    RebuildFrames();
+    StoreMetadataCache(GetAvailabilityCachePath(day), value);
   } catch (...) {
-    LogError(std::current_exception(), "SkySight last-updated parsing failed");
+    LogError(std::current_exception(),
+             "SkySight forecast step parsing failed");
+  }
+
+  if (availability_queue.empty())
+    OnAvailabilityFinished(true);
+
+  owner.OnDataUpdated();
+}
+
+void
+SkySightAPI::OnAvailabilityError([[maybe_unused]] time_t day) noexcept
+{
+  /* the request is tried again when SkySightRequest allows it, but
+     not forever: the next round will come */
+  if (++availability_failures >= AVAILABILITY_MAX_FAILURES) {
+    availability_queue.clear();
+    OnAvailabilityFinished(false);
+  }
+
+  owner.OnDataUpdated();
+}
+
+void
+SkySightAPI::OnTileGrant() noexcept
+{
+  /* the grant is what PollObservations() was waiting for */
+  PollObservations();
+}
+
+void
+SkySightAPI::OnObservationStatus(boost::json::value value) noexcept
+{
+  try {
+    observation_sources = SkySight::ParseObservationStatus(value);
+    observations_loaded = true;
+  } catch (...) {
+    LogError(std::current_exception(),
+             "SkySight observation status parsing failed");
     return;
   }
 
-  if (!requested_layer_found) {
-    if (auto *requested_layer = GetLayer(requested_layer_id);
-        requested_layer != nullptr) {
-      requested_layer->live_metadata_support =
-        SkySight::LiveMetadataSupport::Unsupported;
-      requested_layer->live_timestamp_from_probe = true;
-    }
-  }
-
-  if (active_layer_changed)
+  if (auto *active = GetLayer(owner.GetActiveLayerId());
+      active != nullptr && active->SupportsLiveTiles() &&
+      UpdateLiveLayer(*active))
     owner.OnDataUpdated();
-}
-
-void
-SkySightAPI::OnLiveTileProbeSucceeded(std::string_view layer_id,
-                                      time_t timestamp) noexcept
-{
-  auto *layer = GetLayer(layer_id);
-  if (layer == nullptr || timestamp <= 0)
-    return;
-
-  layer->last_update = timestamp;
-  layer->live_timestamp_from_probe = true;
-  owner.OnDataUpdated();
-}
-
-void
-SkySightAPI::OnDatafiles(std::string_view layer_id, boost::json::value value) noexcept
-{
-  auto *layer = GetLayer(layer_id);
-  if (layer == nullptr)
-    return;
-
-  const auto metadata_intent = layer->forecast_metadata_intent;
-  layer->ClearForecastMetadataRequest();
-
-  bool found = false;
-  time_t last_time = 0;
-  const auto now = std::time(nullptr);
-  std::vector<SkySight::ForecastDatafile> forecast_datafiles;
-
-  try {
-    for (const auto &entry_value : value.as_array()) {
-      const auto &entry = entry_value.as_object();
-      const auto entry_layer_id = entry.at("layer_id").as_string().c_str();
-      if (entry_layer_id != layer_id)
-        continue;
-
-      const auto update_time = ParseUpdateTime(entry.at("time"));
-      if (update_time <= 0)
-        continue;
-
-      if (!found) {
-        last_time = update_time;
-        found = true;
-      } else {
-        last_time = std::max(last_time, update_time);
-      }
-
-      if (const auto *link = entry.if_contains("link");
-          link != nullptr && link->is_string()) {
-        const std::string link_value{link->as_string().c_str()};
-        if (const auto existing = std::find_if(forecast_datafiles.begin(),
-                                               forecast_datafiles.end(),
-                                               [update_time](const auto &candidate) {
-                                                 return candidate.time == update_time;
-                                               });
-            existing == forecast_datafiles.end())
-          forecast_datafiles.emplace_back(update_time, link_value);
-        else
-          existing->link = link_value;
-      }
-    }
-  } catch (...) {
-    LogError(std::current_exception(), "SkySight datafiles parsing failed");
-    OnDatafilesError(layer_id);
-    return;
-  }
-
-  std::sort(forecast_datafiles.begin(), forecast_datafiles.end(),
-            [](const auto &a, const auto &b) {
-              return a.time > b.time;
-            });
-  layer->forecast_datafiles = std::move(forecast_datafiles);
-  SkySight::MergeCachedForecastTimes(
-    *layer,
-    SkySightCache::CollectForecastTimes(cache_path, region, layer->id),
-    now);
-
-  if (found) {
-    layer->last_update = std::max(layer->last_update, last_time);
-
-    if (layer->UsesAutomaticForecastTime() || layer->forecast_time == 0)
-      layer->forecast_time = SkySight::ChooseAutomaticForecastTime(*layer, now);
-
-    const auto *selected = layer->FindDatafile(layer->forecast_time);
-
-    if (metadata_intent == SkySight::ForecastMetadataIntent::PreloadAll) {
-      for (const auto *datafile :
-           SkySight::GetForecastPreloadDatafiles(*layer, now))
-        (void)QueuePreloadDatafile(*layer, datafile->time, datafile->link);
-    } else if (metadata_intent ==
-                 SkySight::ForecastMetadataIntent::ActiveDefault &&
-               selected != nullptr) {
-      (void)QueueForecastDatafile(*layer, selected->time, selected->link);
-    } else if (owner.IsAutoUpdateEnabled() &&
-               owner.GetActiveLayerId() == layer_id &&
-               selected != nullptr) {
-      (void)QueueForecastDatafile(*layer, selected->time, selected->link);
-    }
-  } else {
-    if (layer->UsesAutomaticForecastTime())
-      layer->forecast_time = 0;
-    layer->from = 0;
-    layer->to = 0;
-  }
-
-  FinishPreloadMetadata(layer_id);
-
-  owner.OnDataUpdated();
-  PollSelectedDatafiles();
-  UpdatePreloadProgress();
-}
-
-void
-SkySightAPI::OnDatafilesRetry(std::string_view) noexcept
-{
-  /* Keep the metadata intent set.  Poll() retries the request after the
-     request-layer backoff expires. */
-  owner.OnDataUpdated();
-  UpdatePreloadProgress();
-}
-
-void
-SkySightAPI::OnDatafilesError(std::string_view layer_id) noexcept
-{
-  if (auto *layer = GetLayer(layer_id); layer != nullptr) {
-    layer->ClearForecastMetadataRequest();
-  }
-
-  FinishPreloadMetadata(layer_id, true);
-
-  owner.OnDataUpdated();
-  PollSelectedDatafiles();
-  UpdatePreloadProgress();
 }
 
 void
 SkySightAPI::OnTileDownloadStateChanged() noexcept
 {
+  UpdatePendingDownloads();
   owner.OnDataUpdated();
 }
 
@@ -1479,72 +1314,11 @@ SkySightAPI::OnThrottle() noexcept
 {
   owner.OnForecastThrottled();
   owner.OnDataUpdated();
-  UpdatePreloadProgress();
 }
 
 void
 SkySightAPI::OnThrottleEnded() noexcept
 {
   owner.OnForecastResumed();
-
   owner.OnDataUpdated();
-  UpdatePreloadProgress();
-}
-
-void
-SkySightAPI::OnDatafileDownloaded(std::string_view layer_id,
-                                  time_t forecast_time,
-                                  SkySightPreparedData prepared) noexcept
-{
-  auto *layer = GetLayer(layer_id);
-  if (layer == nullptr) {
-    FinishPreloadTarget(layer_id, forecast_time);
-    StartNextDecodeJob();
-    UpdatePreloadProgress();
-    return;
-  }
-
-  if (prepared.NeedsDecode()) {
-    layer->decoding = true;
-    owner.OnDataUpdated();
-
-    if (!QueueDecodeJob(std::move(prepared), *layer, forecast_time))
-      return;
-    StartNextDecodeJob();
-    UpdatePreloadProgress();
-    return;
-  }
-
-  layer->decoding = false;
-
-  const bool had_pending_download = layer->pending_downloads > 0;
-  if (had_pending_download)
-    --layer->pending_downloads;
-
-  layer->last_update = std::max(layer->last_update, forecast_time);
-  layer->mtime = std::chrono::system_clock::to_time_t(
-    File::GetLastModification(prepared.GetAvailablePath()));
-  owner.OnDataUpdated();
-  FinishPreloadTarget(layer_id, forecast_time);
-  StartNextDecodeJob();
-  UpdatePreloadProgress();
-}
-
-void
-SkySightAPI::OnDatafileError(std::string_view layer_id,
-                             [[maybe_unused]] time_t forecast_time,
-                             [[maybe_unused]] bool preparation_failed) noexcept
-{
-  if (auto *layer = GetLayer(layer_id); layer != nullptr) {
-    if (layer->pending_downloads > 0)
-      --layer->pending_downloads;
-
-    layer->decoding = false;
-  }
-
-  FinishPreloadTarget(layer_id, forecast_time, true);
-
-  owner.OnDataUpdated();
-  StartNextDecodeJob();
-  UpdatePreloadProgress();
 }

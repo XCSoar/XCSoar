@@ -112,8 +112,12 @@ struct SignInPoll final : CurlResponseHandler
   std::unique_ptr<CurlRequest> request;
 
   unsigned status = 0;
+  std::string retry_after;
   std::string body;
   std::exception_ptr error;
+
+  /** Why the latest poll got no response; null if it got one. */
+  std::exception_ptr last_error;
 
   bool closed = false;
   bool signed_in = false;
@@ -121,13 +125,18 @@ struct SignInPoll final : CurlResponseHandler
   bool expired = false;
   bool failed = false;
 
+  /** What the server said when it refused the device code. */
+  std::string failure;
+
   WidgetDialog *dialog = nullptr;
   UI::Notify *notify = nullptr;
   UI::PeriodicTimer *timer = nullptr;
 
-  void OnHeaders(unsigned _status, Curl::Headers &&) override
+  void OnHeaders(unsigned _status, Curl::Headers &&headers) override
   {
     status = _status;
+    if (const auto i = headers.find("retry-after"); i != headers.end())
+      retry_after = std::move(i->second);
   }
 
   void OnData(std::span<const std::byte> data) override
@@ -191,6 +200,7 @@ struct SignInPoll final : CurlResponseHandler
       easy.SetRequestHeaders(headers.Get());
 
       status = 0;
+      retry_after.clear();
       body.clear();
       error = nullptr;
       request = std::make_unique<CurlRequest>(*Net::curl, std::move(easy),
@@ -226,12 +236,22 @@ struct SignInPoll final : CurlResponseHandler
       return;
 
     if (error) {
-      dialog->SetModalResult(mrCancel);
+      /* The device code is still good, and the pilot may be
+         approving it right now on another device: ask again later
+         instead of throwing the code away. */
+      last_error = std::exchange(error, nullptr);
+      flow.OnPollFailed();
+      Schedule();
       return;
     }
 
+    last_error = nullptr;
+
     using Net::Client::Auth::DeviceFlowAction;
-    switch (flow.OnPoll(status, body, UnixNow())) {
+    const auto action = flow.OnPoll(status, body, UnixNow());
+    flow.OnRetryAfter(retry_after);
+
+    switch (action) {
     case DeviceFlowAction::READY:
       signed_in = true;
       /* mrOK would ask the page to save and stay open if it refused. */
@@ -250,6 +270,7 @@ struct SignInPoll final : CurlResponseHandler
 
     case DeviceFlowAction::AUTHORIZE:
       failed = true;
+      failure = Net::Client::Auth::ErrorText(body);
       dialog->SetModalResult(mrCancel);
       break;
 
@@ -366,14 +387,16 @@ RunDeviceSignIn(const char *service, const char *token_url,
   if (poll.signed_in)
     return std::move(poll.flow);
 
-  if (poll.error)
-    ShowError(poll.error, service);
+  if (poll.expired && poll.last_error)
+    /* the code expired while the server was out of reach */
+    ShowError(poll.last_error, service);
   else if (poll.denied)
     ShowMessageBox(_("Sign-in was denied."), service, MB_OK);
   else if (poll.expired)
     ShowMessageBox(C_("Status", "Expired"), service, MB_OK);
   else if (poll.failed)
-    ShowMessageBox(_("Error"), service, MB_OK);
+    ShowMessageBox(poll.failure.empty() ? _("Error") : poll.failure.c_str(),
+                   service, MB_OK);
 
   return std::nullopt;
 }
