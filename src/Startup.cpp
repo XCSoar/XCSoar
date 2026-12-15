@@ -189,6 +189,7 @@ LoadProfile()
     return false;
   }
 
+  Profile::InitPureTrackDeviceID(Profile::map);
   Profile::Load();
 #ifdef HAVE_TRACKING
   Profile::InitLiveTrack24DeviceID(Profile::map);

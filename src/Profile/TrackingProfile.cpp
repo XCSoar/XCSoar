@@ -72,6 +72,23 @@ static void Load(const ProfileMap &map,
   map.Get(ProfileKeys::LiveTrack24AskStatus, settings.ask_status);
   map.Get(ProfileKeys::LiveTrack24DeviceID, settings.device_id);
 }
+
+static void Load(const ProfileMap &map,
+                 PureTrack::Settings &settings) {
+  map.Get(ProfileKeys::PureTrackEnabled, settings.enabled);
+  map.Get(ProfileKeys::PureTrackInsertEndpoint, settings.endpoint);
+  map.Get(ProfileKeys::PureTrackInsertInterval, settings.interval);
+  if (settings.interval == 0)
+    settings.interval = PureTrack::Settings::DEFAULT_INTERVAL;
+
+  map.Get(ProfileKeys::PureTrackInsertAppKey, settings.app_key);
+  map.Get(ProfileKeys::PureTrackInsertDeviceID, settings.device_id);
+  map.Get(ProfileKeys::PureTrackInsertLabel, settings.label);
+  map.Get(ProfileKeys::PureTrackInsertRego, settings.rego);
+  map.GetEnum(ProfileKeys::PureTrackInsertVehicleType, settings.vehicle_type);
+  if (settings.vehicle_type >= PureTrack::Settings::VehicleType::COUNT)
+    settings.vehicle_type = PureTrack::Settings::VehicleType::GLIDER;
+}
 }
 
 void
@@ -80,6 +97,7 @@ Profile::Load(const ProfileMap &map, TrackingSettings &settings)
   Load(map, settings.skylines);
   Load(map, settings.cloud);
   Load(map, settings.livetrack24);
+  Load(map, settings.puretrack);
 }
 
 void
@@ -92,6 +110,19 @@ Profile::InitLiveTrack24DeviceID(ProfileMap &map)
   std::random_device random;
   const uint64_t id = (uint64_t(random()) << 32) | random();
   map.Set(ProfileKeys::LiveTrack24DeviceID,
+          fmt::format("{:016x}", id).c_str());
+}
+
+void
+Profile::InitPureTrackDeviceID(ProfileMap &map)
+{
+  if (map.Get(ProfileKeys::PureTrackInsertDeviceID) != nullptr)
+    return;
+
+  /* 16 random hexadecimal digits, derived from no hardware number */
+  std::random_device random;
+  const uint64_t id = (uint64_t(random()) << 32) | random();
+  map.Set(ProfileKeys::PureTrackInsertDeviceID,
           fmt::format("{:016x}", id).c_str());
 }
 

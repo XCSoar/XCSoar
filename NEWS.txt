@@ -42,6 +42,11 @@ Version 7.48 - not yet released
     old cloud endpoint stopped serving the bucket, so the new
     primary endpoint is used and the backup is tried when it fails
     #3593
+* tracking
+  - send a position to PureTrack from Configuration, Services, when
+    an application key and a device ID are set #1626
+* documentation
+  - document PureTrack live tracking under Services
 
 Version 7.47 - 2026-12-06
 * highlights
