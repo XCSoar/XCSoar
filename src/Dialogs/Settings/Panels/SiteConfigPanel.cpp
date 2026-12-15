@@ -151,8 +151,8 @@ void
 SiteConfigPanel::AddFileItem(const char *caption, const char *help,
                              FileDataField &df, bool warn_if_empty) noexcept
 {
-  /* the file, with every line of it */
-  ItemOptions options{.value_all_lines = true,
+  /* a long name is cut off; the view behind the item shows it */
+  ItemOptions options{.value_max_lines = 1,
                       .chevron = true};
 
   const char *name = df.GetAsDisplayString();
