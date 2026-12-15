@@ -397,6 +397,28 @@ ButtonPanel::HasFocus() const noexcept
   });
 }
 
+bool
+ButtonPanel::MoveFocus(bool forward) noexcept
+{
+  const int n = buttons.size();
+
+  int i = forward ? -1 : n;
+  for (int j = 0; j < n; ++j)
+    if (buttons[j]->HasFocus())
+      i = j;
+
+  const int step = forward ? 1 : -1;
+  for (i += step; i >= 0 && i < n; i += step) {
+    Button &button = *buttons[i];
+    if (button.IsVisible() && button.IsEnabled()) {
+      button.SetFocus();
+      return true;
+    }
+  }
+
+  return false;
+}
+
 void
 ButtonPanel::SetSelectedIndex(unsigned _index) noexcept
 {

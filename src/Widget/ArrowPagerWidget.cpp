@@ -3,9 +3,11 @@
 
 #include "ArrowPagerWidget.hpp"
 #include "ArrowPagerGesture.hpp"
+#include "ButtonPanelWidget.hpp"
 #include "QuickGuidePageWidget.hpp"
 #include "VScrollWidget.hpp"
 #include "WindowWidget.hpp"
+#include "Form/ButtonPanel.hpp"
 #include "Screen/Layout.hpp"
 #include "ui/event/KeyCode.hpp"
 #include "ui/window/ContainerWindow.hpp"
@@ -333,6 +335,11 @@ ArrowPagerWidget::PageHandsOffToChrome(bool key_up) const noexcept
     /* Down: only from the bottom bar (content goes there first).
        Up: from content at the top (bottom bar handles Up itself). */
     return key_up || qg->IsBottomBarFocused();
+
+  if (auto *bp = dynamic_cast<const ButtonPanelWidget *>(&page))
+    /* Down leads from the content to the buttons of the page, and
+       only from there to the pager. */
+    return !key_up && bp->GetButtonPanel().HasFocus();
 
   /* Credits / Checklist: reserved-scrollbar rich text. */
   if (auto *vs = dynamic_cast<const VScrollWidget *>(&page))

@@ -23,6 +23,7 @@
 #endif
 #include "UIGlobals.hpp"
 #include "Widget/ButtonPanelWidget.hpp"
+#include "ui/event/KeyCode.hpp"
 
 #ifdef HAVE_HTTP
 #include "Weather/SkySight/SkySightClient.hpp"
@@ -727,7 +728,8 @@ PageLayoutEditWidget::DeletePage() noexcept
  * The pages the user switches between in flight: their order, and
  * what each of them shows.  The buttons below the list act on the
  * page the cursor is on: a tap on a page only selects it, the second
- * tap or Enter opens it, and Left and Right lead to the buttons.
+ * tap or Enter opens it.  Left and Right lead to the buttons and walk
+ * along them, as does Down from the last page.
  */
 class PagesConfigPanel final : public ConfigListPanel {
   PageSettings settings;
@@ -782,6 +784,7 @@ public:
   void Prepare(ContainerWindow &parent, const PixelRect &rc) noexcept override;
   void Show(const PixelRect &rc) noexcept override;
   bool Save(bool &changed) noexcept override;
+  bool KeyPress(unsigned key_code) noexcept override;
 };
 
 void
@@ -796,10 +799,42 @@ PagesConfigPanel::Prepare(ContainerWindow &parent,
 
   ConfigListPanel::Prepare(parent, rc);
 
-  /* Left and Right lead from the list to the buttons, and Up and
-     Down back to it */
+  /* Up leads back from the buttons to the list; see KeyPress() for
+     the way there */
   SetActionBar(buttons);
   UpdateButtons();
+}
+
+bool
+PagesConfigPanel::KeyPress(unsigned key_code) noexcept
+{
+  ButtonPanel &buttons = button_panel->GetButtonPanel();
+  const bool on_buttons = buttons.HasFocus();
+
+  if (on_buttons || HasFocus()) {
+    switch (key_code) {
+    case KEY_LEFT:
+    case KEY_RIGHT:
+      /* stay on the buttons of this page: the next control of the
+         dialog is a button of the pager, where the same key flips to
+         another page of the configuration */
+      buttons.MoveFocus(key_code == KEY_RIGHT);
+      return true;
+
+    case KEY_DOWN:
+      if (on_buttons)
+        /* leave it to the pager, which has its buttons below */
+        return false;
+
+      if (unsigned(GetCursorIndex() + 1) >= settings.n_pages &&
+          buttons.MoveFocus(true))
+        return true;
+
+      break;
+    }
+  }
+
+  return ConfigListPanel::KeyPress(key_code);
 }
 
 void
