@@ -241,9 +241,7 @@ SiteConfigPanel::Fill() noexcept
   }
 
   AddFilesItem(_("Airspace"),
-               _("List of active airspace files. Use the Add and Remove "
-                 "buttons to activate or deactivate"
-                 " airspace files respectively. Supported file types are: "
+               _("List of active airspace files. Supported file types are: "
                  "Openair (.openair /.txt /.air), and Tim Newport-Pearce (.sua)."),
                airspace_files, true);
 
