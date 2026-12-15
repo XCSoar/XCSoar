@@ -11,14 +11,18 @@
 #include "Menu/ButtonLabel.hpp"
 #include "Menu/MenuData.hpp"
 #include "Renderer/TextButtonRenderer.hpp"
+#include "Renderer/TextRenderer.hpp"
 #include "Screen/Layout.hpp"
 #include "UIGlobals.hpp"
 #include "Widget/WindowWidget.hpp"
 #include "WidgetDialog.hpp"
 #include "ui/event/KeyCode.hpp"
+#include "ui/canvas/Font.hpp"
+#include "util/IterableSplitString.hxx"
 #include "util/StaticString.hxx"
 
 #include <boost/container/static_vector.hpp>
+#include <algorithm>
 #include <cstdlib>
 #include <memory>
 
@@ -35,11 +39,14 @@ class QuickMenu final : public WindowWidget {
   Button *previous_button = nullptr;
   Button *next_button = nullptr;
 
-  static constexpr unsigned MIN_COLUMNS = 3;
-  static constexpr unsigned DESIRED_COLUMNS = 3;
-  static const unsigned DESIRED_COLUMN_WIDTH;
+  static constexpr unsigned MAX_COLUMNS = 3;
 
-  void CalculateColumnWidth(unsigned available_width) noexcept;
+  /**
+   * Choose #column_width and #row_height so that the longest word and
+   * the tallest caption fit into a button.  A small screen or a large
+   * font gets fewer columns and rows, and more pages.
+   */
+  void CalculateCellSize(unsigned available_width) noexcept;
   PixelRect CalculateConstrainedGridRect(const PixelRect &rc) const noexcept;
 
 public:
@@ -84,8 +91,6 @@ QuickMenu::Prepare(ContainerWindow &parent, [[maybe_unused]] const PixelRect &rc
 
   const auto &dialog_look = UIGlobals::GetDialogLook();
 
-  const auto &font = *dialog_look.button.font;
-
   titlebar_height = dialog_look.caption.font->GetHeight();
 
   PixelRect client_rc = dialog.GetClientAreaWindow().GetClientRect();
@@ -94,16 +99,8 @@ QuickMenu::Prepare(ContainerWindow &parent, [[maybe_unused]] const PixelRect &rc
     client_rc.bottom = client_rc.top + (original_height - titlebar_height);
   }
 
-  const unsigned available_width = client_rc.GetWidth();
-  unsigned num_cols = std::max(MIN_COLUMNS,
-                                std::min(DESIRED_COLUMNS,
-                                        available_width / DESIRED_COLUMN_WIDTH));
-  if (num_cols == 0) num_cols = 1;
-  column_width = available_width / num_cols;
-
-  row_height =
-    std::max(2 * (Layout::GetTextPadding() + font.GetHeight()),
-             Layout::GetMaximumControlHeight());
+  /* no captions to measure yet */
+  CalculateCellSize(client_rc.GetWidth());
 
   const PixelRect constrained_grid_rc = CalculateConstrainedGridRect(client_rc);
   auto grid_view = std::make_unique<GridView>();
@@ -148,22 +145,53 @@ QuickMenu::Prepare(ContainerWindow &parent, [[maybe_unused]] const PixelRect &rc
     grid_view->AddItem(button);
   }
 
+  CalculateCellSize(client_rc.GetWidth());
+  grid_view->SetColumnWidth(column_width);
+  grid_view->SetRowHeight(row_height);
   grid_view->RefreshLayout();
 
   SetWindow(std::move(grid_view));
   UpdateCaption();
 }
 
-const unsigned QuickMenu::DESIRED_COLUMN_WIDTH = Layout::PtScale(160);
-
 void
-QuickMenu::CalculateColumnWidth(unsigned available_width) noexcept
+QuickMenu::CalculateCellSize(unsigned available_width) noexcept
 {
-  unsigned num_cols = std::max(MIN_COLUMNS,
-                               std::min(DESIRED_COLUMNS,
-                                       available_width / DESIRED_COLUMN_WIDTH));
-  if (num_cols == 0) num_cols = 1;
-  column_width = available_width / num_cols;
+  const Font &font = *UIGlobals::GetDialogLook().button.font;
+
+  /* what ButtonFrameRenderer::GetDrawingRect() takes on both sides */
+  const unsigned frame = 4 * ButtonFrameRenderer::GetMargin();
+  const unsigned horizontal_space = frame + 2 * Layout::GetTextPadding();
+
+  const auto get_caption = [](const Button &button) -> std::string_view {
+    return static_cast<const TextButtonRenderer &>(button.GetRenderer())
+      .GetCaption();
+  };
+
+  unsigned word_width = 0;
+  for (const Button &button : buttons)
+    for (const auto line : IterableSplitString(get_caption(button), '\n'))
+      for (const auto word : IterableSplitString(line, ' '))
+        word_width = std::max(word_width, font.TextSize(word).width);
+
+  const unsigned num_columns =
+    std::clamp(available_width / (word_width + horizontal_space),
+               1U, MAX_COLUMNS);
+  column_width = available_width / num_columns;
+
+  const unsigned text_width = column_width > horizontal_space
+    ? column_width - horizontal_space
+    : 1;
+
+  unsigned text_height = 2 * font.GetHeight();
+  const TextRenderer text_renderer;
+  for (const Button &button : buttons)
+    text_height = std::max(text_height,
+                           text_renderer.GetHeight(font, text_width,
+                                                   get_caption(button)));
+
+  row_height = std::max(text_height + frame + 2 * Layout::GetTextPadding(),
+                        Layout::GetMaximumControlHeight());
 }
 
 void
@@ -195,13 +223,14 @@ QuickMenu::CalculateConstrainedGridRect(const PixelRect &rc) const noexcept
 void
 QuickMenu::Show(const PixelRect &rc) noexcept
 {
-  CalculateColumnWidth(rc.GetWidth());
+  CalculateCellSize(rc.GetWidth());
 
   const PixelRect constrained_rc = CalculateConstrainedGridRect(rc);
   WindowWidget::Show(constrained_rc);
 
   auto &grid_view = GetWindow();
   grid_view.SetColumnWidth(column_width);
+  grid_view.SetRowHeight(row_height);
   grid_view.RefreshLayout();
 
   UpdateCaption();
@@ -210,13 +239,14 @@ QuickMenu::Show(const PixelRect &rc) noexcept
 void
 QuickMenu::Move(const PixelRect &rc) noexcept
 {
-  CalculateColumnWidth(rc.GetWidth());
+  CalculateCellSize(rc.GetWidth());
 
   const PixelRect constrained_rc = CalculateConstrainedGridRect(rc);
   WindowWidget::Move(constrained_rc);
 
   auto &grid_view = GetWindow();
   grid_view.SetColumnWidth(column_width);
+  grid_view.SetRowHeight(row_height);
   grid_view.RefreshLayout();
 
   UpdateCaption();

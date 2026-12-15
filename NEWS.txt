@@ -34,7 +34,8 @@ Version 7.48 - not yet released
   - show a floating dialog's title as a heading on the page, in line
     with the contents. A dialog that fills the screen keeps a title
     bar
-  - draw the Quick Menu as a grid of buttons
+  - draw the Quick Menu as a grid of buttons, with as many columns
+    and rows as the captions leave room for
   - show a grouped list's explanation under the selected row, on
     the page, when the page scrolls or the text does not fit below
     the settings. When both fit, the explanation stays below the
