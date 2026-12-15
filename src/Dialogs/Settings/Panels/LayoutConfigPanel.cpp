@@ -168,12 +168,11 @@ LayoutConfigPanel::Fill() noexcept
   if (IsExpert()) {
     AddGroup();
 
-    AddToggleItem(_("Show Menu button"), _("Show the Menu button"),
+    AddToggleItem(_("Show Menu button"), nullptr,
                   show_menu_button);
-    AddToggleItem(_("Show Zoom button"), _("Show the Zoom button"),
+    AddToggleItem(_("Show Zoom button"), nullptr,
                   show_zoom_button);
-    AddToggleItem(C_("Setting", "Show QuickMenu button"),
-                  _("Show the QuickMenu button"),
+    AddToggleItem(C_("Setting", "Show QuickMenu button"), nullptr,
                   show_quickmenu_button);
   }
 }

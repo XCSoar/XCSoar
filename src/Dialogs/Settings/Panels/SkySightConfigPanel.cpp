@@ -130,8 +130,7 @@ SkySightConfigPanel::Fill() noexcept
               email);
 
   AddTextItem(C_("Setting", "SkySight Password"),
-              _("Your SkySight password."),
-              password, true);
+              nullptr, password, true);
 
   AddGroup();
 

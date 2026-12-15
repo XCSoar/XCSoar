@@ -66,8 +66,7 @@ XCThermConfigPanel::Fill() noexcept
               email);
 
   AddTextItem(_("XC Therm password"),
-              _("Password for your XC Therm account."),
-              password, true);
+              nullptr, password, true);
 
   AddGroup();
 
