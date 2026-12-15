@@ -3,14 +3,17 @@
 
 #include "ArrowPagerWidget.hpp"
 #include "ArrowPagerGesture.hpp"
+#include "ButtonPanelWidget.hpp"
 #include "QuickGuidePageWidget.hpp"
 #include "VScrollWidget.hpp"
 #include "WindowWidget.hpp"
+#include "Form/ButtonPanel.hpp"
 #include "Screen/Layout.hpp"
 #include "ui/event/KeyCode.hpp"
 #include "ui/window/ContainerWindow.hpp"
 #include "Language/Language.hpp"
 #include "Form/Form.hpp"
+#include "Renderer/ButtonRenderer.hpp"
 #include "Renderer/SymbolButtonRenderer.hpp"
 #include "Renderer/TextButtonRenderer.hpp"
 
@@ -22,6 +25,10 @@ ArrowPagerWidget::Layout::Layout(const ButtonLook &look, PixelRect rc,
 {
   const unsigned width = rc.GetWidth(), height = rc.GetHeight();
   const unsigned button_height = ::Layout::GetMaximumControlHeight();
+
+  /* the buttons keep the gap to the dialog edges that they have
+     between each other */
+  const int margin = (int)ButtonFrameRenderer::GetEdgeMargin(rc);
 
   if (width > height) {
     /* landscape */
@@ -42,7 +49,8 @@ ArrowPagerWidget::Layout::Layout(const ButtonLook &look, PixelRect rc,
         left_column_width = max_size.width;
     }
 
-    auto left_column_rect = main.CutLeftSafe(left_column_width);
+    auto left_column_rect = main.CutLeftSafe(left_column_width + 2 * margin);
+    left_column_rect.Grow(-margin);
 
     /* close button on the bottom left */
 
@@ -60,7 +68,8 @@ ArrowPagerWidget::Layout::Layout(const ButtonLook &look, PixelRect rc,
   } else {
     /* portrait */
 
-    auto bottom_row_rect = main.CutBottomSafe(button_height);
+    auto bottom_row_rect = main.CutBottomSafe(button_height + 2 * margin);
+    bottom_row_rect.Grow(-margin);
 
     /* buttons distributed on the bottom line */
 
@@ -69,12 +78,16 @@ ArrowPagerWidget::Layout::Layout(const ButtonLook &look, PixelRect rc,
     std::tie(previous_button, next_button) = a.VerticalSplit();
     close_button = b;
 
-    /* "extra" gets another row */
+    /* "extra" gets another row, as long as it asks for room */
 
-    if (extra_widget != nullptr) {
+    if (extra_widget != nullptr &&
+        extra_widget->GetMinimumSize().height > 0) {
       extra = main.BottomAligned(button_height);
       main = rc.RemainingAboveSafe(extra);
-    }
+    } else
+      /* an empty rectangle, so that the widget is still placed
+         somewhere */
+      extra = main.BottomAligned(0);
   }
 }
 
@@ -322,6 +335,11 @@ ArrowPagerWidget::PageHandsOffToChrome(bool key_up) const noexcept
     /* Down: only from the bottom bar (content goes there first).
        Up: from content at the top (bottom bar handles Up itself). */
     return key_up || qg->IsBottomBarFocused();
+
+  if (auto *bp = dynamic_cast<const ButtonPanelWidget *>(&page))
+    /* Down leads from the content to the buttons of the page, and
+       only from there to the pager. */
+    return !key_up && bp->GetButtonPanel().HasFocus();
 
   /* Credits / Checklist: reserved-scrollbar rich text. */
   if (auto *vs = dynamic_cast<const VScrollWidget *>(&page))

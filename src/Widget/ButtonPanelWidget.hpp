@@ -48,6 +48,12 @@ public:
     return *buttons;
   }
 
+  const ButtonPanel &GetButtonPanel() const noexcept {
+    assert(buttons != nullptr);
+
+    return *buttons;
+  }
+
 private:
   PixelRect UpdateLayout(const PixelRect &rc) noexcept;
 

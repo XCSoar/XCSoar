@@ -2,39 +2,30 @@
 // Copyright The XCSoar Project
 
 #include "LiveTrack24ConfigPanel.hpp"
+#include "ConfigListPanel.hpp"
 #include "TrackingIntervalChoices.hpp"
 #include "Profile/Keys.hpp"
-#include "Form/Edit.hpp"
-#include "Form/DataField/Boolean.hpp"
+#include "Profile/Profile.hpp"
 #include "Form/DataField/Enum.hpp"
-#include "Form/DataField/Listener.hpp"
 #include "Language/Language.hpp"
 #include "Tracking/Features.hpp"
 #include "Tracking/TrackingSettings.hpp"
-#include "Widget/RowFormWidget.hpp"
 #include "Interface.hpp"
-#include "UIGlobals.hpp"
+#include "util/StaticString.hxx"
 
 #ifdef HAVE_LIVETRACK24
-
-enum ControlIndex {
-  LT24_ENABLED,
-  LT24_INVERVAL,
-  LT24_VEHICLE_TYPE,
-  LT24_VEHICLE_NAME,
-  LT24_USERNAME,
-  LT24_PASSWORD,
-  LT24_PRIVACY,
-  LT24_ASK_STATUS,
-};
 
 static constexpr StaticEnumChoice vehicle_type_list[] = {
   { LiveTrack24::Settings::VehicleType::GLIDER, N_("Glider") },
   { LiveTrack24::Settings::VehicleType::PARAGLIDER, N_("Paraglider") },
-  { LiveTrack24::Settings::VehicleType::POWERED_AIRCRAFT, N_("Powered aircraft") },
-  { LiveTrack24::Settings::VehicleType::HOT_AIR_BALLOON, N_("Hot-air balloon") },
-  { LiveTrack24::Settings::VehicleType::HANGGLIDER_FLEX, N_("Hangglider (Flex/FAI1)") },
-  { LiveTrack24::Settings::VehicleType::HANGGLIDER_RIGID, N_("Hangglider (Rigid/FAI5)") },
+  { LiveTrack24::Settings::VehicleType::POWERED_AIRCRAFT,
+    N_("Powered aircraft") },
+  { LiveTrack24::Settings::VehicleType::HOT_AIR_BALLOON,
+    N_("Hot-air balloon") },
+  { LiveTrack24::Settings::VehicleType::HANGGLIDER_FLEX,
+    N_("Hangglider (Flex/FAI1)") },
+  { LiveTrack24::Settings::VehicleType::HANGGLIDER_RIGID,
+    N_("Hangglider (Rigid/FAI5)") },
   nullptr,
 };
 
@@ -48,77 +39,75 @@ static constexpr StaticEnumChoice privacy_list[] = {
   nullptr,
 };
 
-class LiveTrack24ConfigPanel final
-  : public RowFormWidget, DataFieldListener {
+/** LiveTrack24: whether to track, and which account to use. */
+class LiveTrack24ConfigPanel final : public ConfigListPanel {
+  bool enabled;
+  unsigned interval;
+  LiveTrack24::Settings::VehicleType vehicle_type;
+  StaticString<64> vehicle_name, username, password;
+  LiveTrack24::Settings::Privacy privacy;
+  bool ask_status;
+
+protected:
+  /* virtual methods from class ConfigListPanel */
+  void LoadSettings() noexcept override;
+  void Fill() noexcept override;
+
 public:
-  LiveTrack24ConfigPanel()
-    :RowFormWidget(UIGlobals::GetDialogLook()) {}
-
-  void SetEnabled(bool enabled);
-
-  void Prepare(ContainerWindow &parent, const PixelRect &rc) noexcept override;
+  /* virtual methods from class Widget */
   bool Save(bool &changed) noexcept override;
-
-private:
-  void OnModified(DataField &df) noexcept override;
 };
 
 void
-LiveTrack24ConfigPanel::SetEnabled(bool enabled)
+LiveTrack24ConfigPanel::LoadSettings() noexcept
 {
-  SetRowEnabled(LT24_INVERVAL, enabled);
-  SetRowEnabled(LT24_VEHICLE_TYPE, enabled);
-  SetRowEnabled(LT24_VEHICLE_NAME, enabled);
-  SetRowEnabled(LT24_USERNAME, enabled);
-  SetRowEnabled(LT24_PASSWORD, enabled);
-  SetRowEnabled(LT24_PRIVACY, enabled);
-  SetRowEnabled(LT24_ASK_STATUS, enabled);
+  const auto &settings =
+    CommonInterface::GetComputerSettings().tracking.livetrack24;
+
+  enabled = settings.enabled;
+  interval = ClosestTrackingInterval(settings.interval);
+  vehicle_type = settings.vehicleType;
+  vehicle_name = settings.vehicle_name;
+  username = settings.username;
+  password = settings.password;
+  privacy = settings.privacy;
+  ask_status = settings.ask_status;
 }
 
 void
-LiveTrack24ConfigPanel::OnModified(DataField &df) noexcept
+LiveTrack24ConfigPanel::Fill() noexcept
 {
-  if (IsDataField(LT24_ENABLED, df)) {
-    const DataFieldBoolean &dfb = (const DataFieldBoolean &)df;
-    SetEnabled(dfb.GetValue());
-  }
-}
+  AddGroup();
 
-void
-LiveTrack24ConfigPanel::Prepare(ContainerWindow &parent,
-                                const PixelRect &rc) noexcept
-{
-  const TrackingSettings &settings =
-    CommonInterface::GetComputerSettings().tracking;
+  AddToggleItem(_("Enable"), nullptr, enabled);
 
-  RowFormWidget::Prepare(parent, rc);
+  StaticString<16> interval_text;
+  FormatTrackingInterval(interval_text, interval);
+  AddItem(_("Tracking Interval"), [this](){
+    if (PickTrackingInterval(interval))
+      Refresh();
+  },
+          {.value = interval_text.c_str(), .chevron = enabled,
+           .disabled = !enabled});
 
-  AddBoolean(_("Enable"), "", settings.livetrack24.enabled, this);
-
-  AddTrackingIntervalRow(*this, settings.livetrack24.interval);
-
-  AddEnum(_("Vehicle Type"), _("Type of vehicle used."), vehicle_type_list,
-          (unsigned)settings.livetrack24.vehicleType);
-  AddText(_("Vehicle Name"), _("Name of vehicle used."),
-          settings.livetrack24.vehicle_name);
-
-  AddText(_("Username"),
-          _("Your LiveTrack24 account.  Without an account, no position "
-            "is sent."),
-          settings.livetrack24.username);
-  AddPassword(_("Password"), "", settings.livetrack24.password);
-
-  AddEnum(_("Privacy"), _("Who can see your track on LiveTrack24."),
-          privacy_list, (unsigned)settings.livetrack24.privacy);
-
-  AddBoolean(_("Ask for the end-of-flight status"),
-             _("After landing, ask how the flight ended and report the "
-               "answer to LiveTrack24 (as the LiveTracker24 trackers do "
-               "with their buttons).  When disabled, \"Everything OK\" "
-               "is reported without asking."),
-             settings.livetrack24.ask_status);
-
-  SetEnabled(settings.livetrack24.enabled);
+  const bool off = !enabled;
+  AddEnumItem(_("Vehicle Type"), _("Type of vehicle used."),
+              vehicle_type_list, vehicle_type, off);
+  AddTextItem(_("Vehicle Name"), _("Name of vehicle used."),
+              vehicle_name, false, off);
+  AddTextItem(_("Username"),
+              _("Your LiveTrack24 account.  Without an account, no position "
+                "is sent."),
+              username, false, off);
+  AddTextItem(_("Password"), nullptr, password, true, off);
+  AddEnumItem(_("Privacy"), _("Who can see your track on LiveTrack24."),
+              privacy_list, privacy, off);
+  AddToggleItem(_("Ask for the end-of-flight status"),
+                _("After landing, ask how the flight ended and report the "
+                  "answer to LiveTrack24 (as the LiveTracker24 trackers do "
+                  "with their buttons).  When disabled, \"Everything OK\" "
+                  "is reported without asking."),
+                ask_status, nullptr, off);
 }
 
 bool
@@ -126,35 +115,26 @@ LiveTrack24ConfigPanel::Save(bool &_changed) noexcept
 {
   bool changed = false;
 
-  TrackingSettings &settings =
-    CommonInterface::SetComputerSettings().tracking;
+  auto &settings =
+    CommonInterface::SetComputerSettings().tracking.livetrack24;
 
-  changed |= SaveValue(LT24_ENABLED, ProfileKeys::LiveTrack24Enabled,
-                       settings.livetrack24.enabled);
+  changed |= Profile::Update(ProfileKeys::LiveTrack24Enabled,
+                             settings.enabled, enabled);
+  changed |= Profile::Update(ProfileKeys::LiveTrack24TrackingInterval,
+                             settings.interval, interval);
+  changed |= Profile::Update(ProfileKeys::LiveTrack24TrackingVehicleType,
+                             settings.vehicleType, vehicle_type);
+  changed |= Profile::Update(ProfileKeys::LiveTrack24TrackingVehicleName,
+                             settings.vehicle_name, vehicle_name);
 
-  changed |= SaveValueEnum(LT24_INVERVAL,
-                           ProfileKeys::LiveTrack24TrackingInterval,
-                           settings.livetrack24.interval);
-
-  changed |= SaveValueEnum(LT24_VEHICLE_TYPE,
-                           ProfileKeys::LiveTrack24TrackingVehicleType,
-                           settings.livetrack24.vehicleType);
-
-  changed |= SaveValue(LT24_VEHICLE_NAME,
-                       ProfileKeys::LiveTrack24TrackingVehicleName,
-                       settings.livetrack24.vehicle_name);
-
-  changed |= SaveValue(LT24_USERNAME, ProfileKeys::LiveTrack24Username,
-                       settings.livetrack24.username);
-
-  changed |= SaveValue(LT24_PASSWORD, ProfileKeys::LiveTrack24Password,
-                       settings.livetrack24.password);
-
-  changed |= SaveValueEnum(LT24_PRIVACY, ProfileKeys::LiveTrack24Privacy,
-                           settings.livetrack24.privacy);
-
-  changed |= SaveValue(LT24_ASK_STATUS, ProfileKeys::LiveTrack24AskStatus,
-                       settings.livetrack24.ask_status);
+  changed |= Profile::Update(ProfileKeys::LiveTrack24Username,
+                             settings.username, username);
+  changed |= Profile::Update(ProfileKeys::LiveTrack24Password,
+                             settings.password, password);
+  changed |= Profile::Update(ProfileKeys::LiveTrack24Privacy,
+                             settings.privacy, privacy);
+  changed |= Profile::Update(ProfileKeys::LiveTrack24AskStatus,
+                             settings.ask_status, ask_status);
 
   _changed |= changed;
   return true;

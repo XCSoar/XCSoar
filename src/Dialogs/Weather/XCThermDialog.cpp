@@ -17,14 +17,14 @@
 #include "Form/Button.hpp"
 #include "Form/CheckBox.hpp"
 #include "Form/ButtonPanel.hpp"
+#include "Dialogs/GroupedListPicker.hpp"
 #include "Form/DataField/Enum.hpp"
-#include "Form/Edit.hpp"
 #include "Look/DialogLook.hpp"
 #include "Renderer/TwoTextRowsRenderer.hpp"
 #include "Screen/Layout.hpp"
 #include "Widget/ButtonPanelWidget.hpp"
 #include "Widget/MultiSelectListWidget.hpp"
-#include "Widget/RowFormWidget.hpp"
+#include "Widget/GroupedListWidget.hpp"
 #include "Widget/TwoWidgets.hpp"
 #include "Profile/Profile.hpp"
 #include "Profile/Keys.hpp"
@@ -259,86 +259,57 @@ FormatLayerStatus(unsigned model, unsigned layer_index,
   return text;
 }
 
-class XCThermOptionsPanel final : public RowFormWidget {
-  enum Controls {
-    SPAN,
-    DELETE_BUTTON,
-    SPACER_AFTER_DELETE,
-    TIME,
-    ALTITUDE,
-    APPLY_TO_PAGE,
-    ADD_PAGE,
-    SPACER_AFTER_ADD,
-  };
-
-  Button *apply_to_page_button = nullptr;
-  Button *add_page_button = nullptr;
+/**
+ * The strip under the layer list: how much to download, and the time
+ * and altitude of the page the map shows now.  This strip is only as
+ * tall as its rows, so the layers keep the rest of the page.
+ */
+class XCThermOptionsPanel final : public GroupedListWidget {
   WeatherOverlayDraft::State overlay;
 
-  static XCThermOptionsPanel *active;
-  /** Panel this one replaced, restored when this one is destroyed. */
-  XCThermOptionsPanel *replaced_active = nullptr;
+  bool job_running = false;
 
 public:
   XCThermOptionsPanel() noexcept
-    :RowFormWidget(UIGlobals::GetDialogLook()) {}
+    :GroupedListWidget(UIGlobals::GetDialogLook()) {}
 
-  ~XCThermOptionsPanel() noexcept override {
-    if (active == this)
-      active = replaced_active;
+  /* virtual methods from class Widget */
+  PixelSize GetMinimumSize() const noexcept override {
+    /* on a low screen this strip scrolls, so that the layer list
+       keeps more than a row or two */
+    PixelSize size = GetMaximumSize();
+    size.height = std::min(size.height,
+                           5 * Layout::GetMaximumControlHeight());
+    return size;
+  }
+
+  PixelSize GetMaximumSize() const noexcept override {
+    const unsigned height = GetContentHeight();
+    PixelSize size = GroupedListWidget::GetMinimumSize();
+    if (height != 0)
+      size.height = height;
+    return size;
   }
 
   void Prepare(ContainerWindow &parent, const PixelRect &rc) noexcept override;
   void Show(const PixelRect &rc) noexcept override;
-  void Unprepare() noexcept override;
 
-  void OnDownloadActivityChanged() noexcept {
-    if (!controls_ready)
+  /** Fill the rows again, unless they do not exist yet. */
+  void Refresh() noexcept;
+
+  void SetJobRunning(bool running) noexcept {
+    if (running == job_running)
       return;
 
-    GetControl(SPAN).SetEnabled(active_job_count == 0);
-    GetControl(SPAN).RefreshDisplay();
-    if (delete_button != nullptr)
-      delete_button->SetEnabled(active_job_count == 0);
-  }
-
-  void RefreshPageSection() noexcept {
-    if (!controls_ready)
-      return;
-
-    UpdateTimeControl();
-    UpdateAltitudeControl();
-    overlay.SyncButtons(apply_to_page_button, add_page_button);
-  }
-
-  void SetActiveJobCount(unsigned count) noexcept {
-    active_job_count = count;
-    OnDownloadActivityChanged();
+    job_running = running;
+    Refresh();
   }
 
 private:
-  Button *delete_button = nullptr;
-  unsigned active_job_count = 0;
-  bool controls_ready = false;
-
-  void SaveSettings() noexcept;
-  void UpdateSpanControl() noexcept;
-  void OnSpanModified() noexcept;
-  void ApplyToPageClicked() noexcept;
-  void AddPageClicked() noexcept;
+  void Fill() noexcept;
+  void PickSpan() noexcept;
   void DeleteAllClicked() noexcept;
-  bool EditTime(DataField &df) noexcept;
-  bool EditAltitude(DataField &df) noexcept;
-  void UpdateTimeControl() noexcept;
-  void UpdateAltitudeControl() noexcept;
-
-  static bool EditTimeCallback(const char *caption, DataField &df,
-                               const char *help_text) noexcept;
-  static bool EditAltitudeCallback(const char *caption, DataField &df,
-                                   const char *help_text) noexcept;
 };
-
-XCThermOptionsPanel *XCThermOptionsPanel::active = nullptr;
 
 class XCThermLayerListWidget final : public MultiSelectListWidget {
   TwoTextRowsRenderer row_renderer;
@@ -411,33 +382,37 @@ protected:
 XCThermLayerListWidget *XCThermLayerListWidget::active = nullptr;
 
 void
-XCThermOptionsPanel::SaveSettings() noexcept
+XCThermOptionsPanel::Refresh() noexcept
 {
-  const auto &settings =
-    CommonInterface::GetComputerSettings().weather.xctherm;
+  if (GetItemCount() == 0)
+    return;
+
+  Clear();
+  Fill();
+  UpdateValues();
+  UpdateLayout();
+}
+
+void
+XCThermOptionsPanel::PickSpan() noexcept
+{
+  if (job_running)
+    return;
+
+  auto &settings = CommonInterface::SetComputerSettings().weather.xctherm;
+  unsigned span = settings.download_span_hours;
+  if (!PickEnum(C_("Weather control", "Span"),
+                _("How many forecast hours to download for each selected layer."),
+                span_list, span))
+    return;
+
+  settings.download_span_hours = span;
   Profile::Set(ProfileKeys::XCThermModel, (int)settings.model);
   Profile::Set(ProfileKeys::XCThermParameter, (int)settings.parameter);
   Profile::Set(ProfileKeys::XCThermWaveHeight, (int)settings.wave_height);
   Profile::Set(ProfileKeys::XCThermVerticalWindAGL,
                (int)settings.vertical_wind_agl);
-}
-
-void
-XCThermOptionsPanel::UpdateSpanControl() noexcept
-{
-  const auto &settings =
-    CommonInterface::GetComputerSettings().weather.xctherm;
-  LoadValueEnum(SPAN, settings.download_span_hours);
-  GetControl(SPAN).SetEnabled(active_job_count == 0);
-  GetControl(SPAN).RefreshDisplay();
-}
-
-void
-XCThermOptionsPanel::OnSpanModified() noexcept
-{
-  auto &settings = CommonInterface::SetComputerSettings().weather.xctherm;
-  settings.download_span_hours = GetValueEnum(SPAN);
-  SaveSettings();
+  UpdateValues();
 
   /* Row status shows how many of the span hours are cached. */
   if (XCThermLayerListWidget::active != nullptr)
@@ -445,84 +420,9 @@ XCThermOptionsPanel::OnSpanModified() noexcept
 }
 
 void
-XCThermOptionsPanel::ApplyToPageClicked() noexcept
-{
-  if (!overlay.ApplyIfDirty())
-    return;
-
-  UpdateTimeControl();
-  UpdateAltitudeControl();
-  overlay.SyncButtons(apply_to_page_button, add_page_button);
-}
-
-void
-XCThermOptionsPanel::AddPageClicked() noexcept
-{
-  overlay.AddPage(apply_to_page_button, add_page_button);
-}
-
-void
-XCThermOptionsPanel::UpdateTimeControl() noexcept
-{
-  StaticString<64> label;
-  XCTherm::FormatTimeLabelForPage(label, overlay.draft);
-  WeatherOverlayDraft::SetAxisLabel(GetControl(TIME), label.c_str(), true);
-}
-
-void
-XCThermOptionsPanel::UpdateAltitudeControl() noexcept
-{
-  StaticString<64> label;
-  XCTherm::FormatLayerLabelForPage(label, overlay.draft);
-  WeatherOverlayDraft::SetAxisLabel(GetControl(ALTITUDE), label.c_str(),
-                                    true);
-}
-
-bool
-XCThermOptionsPanel::EditTime([[maybe_unused]] DataField &df) noexcept
-{
-  if (!XCTherm::EditTimeOnLayout(overlay.draft))
-    return true;
-
-  UpdateTimeControl();
-  overlay.SyncButtons(apply_to_page_button, add_page_button);
-  return true;
-}
-
-bool
-XCThermOptionsPanel::EditAltitude([[maybe_unused]] DataField &df) noexcept
-{
-  const auto result = XCTherm::EditLayerOnLayout(overlay.draft, false);
-  if (result == XCTherm::LayerPickerResult::OPEN_SETUP)
-    return false;
-  if (result != XCTherm::LayerPickerResult::CHANGED)
-    return true;
-
-  UpdateAltitudeControl();
-  overlay.SyncButtons(apply_to_page_button, add_page_button);
-  return true;
-}
-
-bool
-XCThermOptionsPanel::EditTimeCallback([[maybe_unused]] const char *caption,
-                                      DataField &df,
-                                      [[maybe_unused]] const char *help_text) noexcept
-{
-  return active != nullptr ? active->EditTime(df) : false;
-}
-
-bool
-XCThermOptionsPanel::EditAltitudeCallback([[maybe_unused]] const char *caption,
-                                          DataField &df,
-                                          [[maybe_unused]] const char *help_text) noexcept
-{
-  return active != nullptr ? active->EditAltitude(df) : false;
-}
-
-void
 XCThermOptionsPanel::DeleteAllClicked() noexcept
 {
-  if (active_job_count > 0)
+  if (job_running)
     return;
 
   if (ShowMessageBox(_("Delete all cached XC Therm forecast data? "
@@ -549,85 +449,111 @@ XCThermOptionsPanel::DeleteAllClicked() noexcept
   if (XCThermLayerListWidget::active != nullptr)
     XCThermLayerListWidget::active->InvalidateList();
 
-  RefreshPageSection();
+  Refresh();
   PageActions::Update();
 }
 
 void
-XCThermOptionsPanel::Prepare(ContainerWindow &parent,
-                             const PixelRect &rc) noexcept
+XCThermOptionsPanel::Fill() noexcept
 {
-  RowFormWidget::Prepare(parent, rc);
-  /* Configuration prepares its own XC Therm page while a weather
-     dialog panel is still current. */
-  replaced_active = active == this ? nullptr : active;
-  active = this;
+  AddGroup();
 
-  AddEnum(C_("Weather control", "Span"),
-          _("How many forecast hours to download for each selected layer."),
-          span_list,
-          CommonInterface::GetComputerSettings().weather.xctherm
-            .download_span_hours);
-  GetControl(SPAN).GetDataField()->SetOnModified([this]{
-    OnSpanModified();
+  AddValue(C_("Weather control", "Span"),
+           _("How many forecast hours to download for each selected layer."),
+           [this](ValueState &state) {
+             const auto &settings =
+               CommonInterface::GetComputerSettings().weather.xctherm;
+             state.text = GetEnumCaption(span_list,
+                                         settings.download_span_hours);
+             state.disabled = job_running;
+           },
+           [this]{ PickSpan(); });
+
+  AddButtonRow({
+    {C_("Button", "Delete"), [this]{ DeleteAllClicked(); }, job_running},
   });
 
-  delete_button = AddButton(C_("Button", "Delete"), [this]{
-    DeleteAllClicked();
-  });
-  AddSpacer();
+  const auto &ui_state = CommonInterface::GetUIState();
+  const auto &ui_settings = CommonInterface::GetUISettings();
+  const unsigned page_index = ui_state.pages.current_index;
+  const PageLayout &page = ui_settings.pages.pages[page_index];
+
+  StaticString<64> title_buffer;
+  const char *title =
+    page.MakeTitle(ui_settings.info_boxes,
+                   std::span{title_buffer.data(), title_buffer.capacity()});
+
+  StaticString<128> caption;
+  caption.Format("%s %u: %s", _("Page"), page_index + 1, title);
+  AddGroup(caption);
 
   StaticString<256> time_help;
   time_help.Format(_("Forecast time for the current map page %s overlay. "
                      "Opens the same picker as the weather controls "
                      "(Auto, Now, or a UTC hour)."),
                    "XC Therm");
-  auto *time = AddEnum(C_("Weather control", "Time"), time_help.c_str());
-  time->SetEditCallback(EditTimeCallback);
 
-  auto *altitude = AddEnum(C_("Weather control", "Altitude"),
-                           _("Altitude band for the current map page. "
-                             "Use Apply to page to commit changes."));
-  altitude->SetEditCallback(EditAltitudeCallback);
+  AddValue(C_("Weather control", "Time"), time_help.c_str(),
+           [this](ValueState &state) {
+             StaticString<64> label;
+             XCTherm::FormatTimeLabelForPage(label, overlay.draft);
+             state.text = label.c_str();
+           },
+           [this]{
+             if (XCTherm::EditTimeOnLayout(overlay.draft))
+               Refresh();
+           });
 
-  apply_to_page_button = AddButton(C_("Button", "Apply to page"), [this]{
-    ApplyToPageClicked();
+  AddValue(C_("Weather control", "Altitude"),
+           _("Altitude band for the current map page. "
+             "Use Apply to page to commit changes."),
+           [this](ValueState &state) {
+             StaticString<64> label;
+             XCTherm::FormatLayerLabelForPage(label, overlay.draft);
+             state.text = label.c_str();
+           },
+           [this]{
+             const auto result =
+               XCTherm::EditLayerOnLayout(overlay.draft, false);
+             if (result == XCTherm::LayerPickerResult::CHANGED)
+               Refresh();
+           });
+
+  AddButtonRow({
+    {C_("Button", "Apply to page"), [this]{
+      if (overlay.ApplyIfDirty())
+        Refresh();
+    }, !overlay.IsDirty()},
+    {C_("Button", "Add page"), [this]{
+      overlay.AddPage(nullptr, nullptr);
+      Refresh();
+    }, !overlay.CanAddPage()},
   });
-  add_page_button = AddButton(C_("Button", "Add page"), [this]{
-    AddPageClicked();
-  });
-  AddSpacer();
 
+  AddGroup();
   AddButton(C_("Button", "Pages setup"), [this]{
     WeatherOverlayDraft::OpenPagesConfig();
     overlay.Load(PageLayout::Overlay::XCTHERM);
-    RefreshPageSection();
+    Refresh();
   });
+}
 
-  controls_ready = true;
-  OnDownloadActivityChanged();
+void
+XCThermOptionsPanel::Prepare(ContainerWindow &parent,
+                             const PixelRect &rc) noexcept
+{
+  overlay.Load(PageLayout::Overlay::XCTHERM);
+  Fill();
+  GroupedListWidget::Prepare(parent, rc);
+  UpdateValues();
 }
 
 void
 XCThermOptionsPanel::Show(const PixelRect &rc) noexcept
 {
-  RowFormWidget::Show(rc);
+  GroupedListWidget::Show(rc);
   overlay.Load(PageLayout::Overlay::XCTHERM);
-  UpdateSpanControl();
-  RefreshPageSection();
-}
-
-void
-XCThermOptionsPanel::Unprepare() noexcept
-{
-  if (active == this)
-    active = replaced_active;
-  replaced_active = nullptr;
-  controls_ready = false;
-  delete_button = nullptr;
-  apply_to_page_button = nullptr;
-  add_page_button = nullptr;
-  RowFormWidget::Unprepare();
+  Refresh();
 }
 
 void
@@ -655,7 +581,7 @@ XCThermLayerListWidget::SyncButtons() noexcept
     stop_button->SetEnabled(job_running);
 
   if (options_panel != nullptr)
-    options_panel->SetActiveJobCount(job_running ? 1u : 0u);
+    options_panel->SetJobRunning(job_running);
 }
 
 void
@@ -992,7 +918,7 @@ XCThermLayerListWidget::FinishDownload() noexcept
   InvalidateList();
 
   if (options_panel != nullptr)
-    options_panel->RefreshPageSection();
+    options_panel->Refresh();
 
   if (nu > 0)
     PageActions::Update();
@@ -1086,7 +1012,7 @@ XCThermLayerListWidget::Show(const PixelRect &rc) noexcept
   InvalidateList();
 
   if (options_panel != nullptr)
-    options_panel->RefreshPageSection();
+    options_panel->Refresh();
 }
 
 void

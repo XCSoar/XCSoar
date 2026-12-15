@@ -96,6 +96,15 @@ public:
    */
   void OnButtonGainedFocus(Button &b) noexcept;
 
+  /**
+   * Move the keyboard focus to the next or the previous button which
+   * can be pressed.  Without a focused button, it goes to the first
+   * or the last one.
+   *
+   * @return false if there is no further button
+   */
+  bool MoveFocus(bool forward) noexcept;
+
   const ButtonLook &GetLook() const noexcept {
     return look;
   }

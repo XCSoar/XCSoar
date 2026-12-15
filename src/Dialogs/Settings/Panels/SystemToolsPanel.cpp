@@ -9,13 +9,10 @@
 #include "Language/Language.hpp"
 #include "LocalPath.hpp"
 #include "LogFile.hpp"
-#include "Look/DialogLook.hpp"
-#include "Renderer/TwoTextRowsRenderer.hpp"
 #include "SystemTools.hpp"
 #include "UIActions.hpp"
 #include "UIGlobals.hpp"
-#include "Widget/ListWidget.hpp"
-#include "util/StaticString.hxx"
+#include "Widget/GroupedListWidget.hpp"
 
 #include <algorithm>
 #include <cstdlib>
@@ -168,16 +165,14 @@ catch (...)
            "Failed to display exclusive system-tool result");
 }
 
-class SystemToolsPanel final : public ListWidget {
+class SystemToolsPanel final : public GroupedListWidget {
   std::vector<SystemTools::InstalledTool> tools = LoadSystemTools();
-  TwoTextRowsRenderer row_renderer;
 
 public:
+  SystemToolsPanel() noexcept
+    :GroupedListWidget(UIGlobals::GetDialogLook()) {}
+
   void Prepare(ContainerWindow &parent, const PixelRect &rc) noexcept override;
-  void OnPaintItem(Canvas &canvas, PixelRect rc,
-                   unsigned index) noexcept override;
-  bool CanActivateItem(unsigned index) const noexcept override;
-  void OnActivateItem(unsigned index) noexcept override;
 };
 
 void
@@ -188,39 +183,19 @@ SystemToolsPanel::Prepare(ContainerWindow &parent,
     return !IsSupportedSystemTool(tool);
   });
 
-  const auto &look = UIGlobals::GetDialogLook();
-  CreateList(parent, look, rc,
-             row_renderer.CalculateLayout(look.text_font, look.small_font));
-  GetList().SetLength(tools.size());
-}
+  AddGroup();
 
-void
-SystemToolsPanel::OnPaintItem(Canvas &canvas, PixelRect rc,
-                              unsigned index) noexcept
-{
-  if (index >= tools.size())
-    return;
+  /* a tap on the name only selects the row: some tools start without
+     asking */
+  for (const auto &tool : tools)
+    AddValue(tool.descriptor.name.c_str(),
+             [&tool]{ RunSystemTool(tool); },
+             {.value = tool.origin == SystemTools::Origin::USER
+              ? _("User") : _("System"),
+              .description = tool.descriptor.description.c_str(),
+              .description_size = TextSize::SMALL});
 
-  row_renderer.DrawFirstRow(canvas, rc, tools[index].descriptor.name.c_str());
-  StaticString<320> second_row;
-  second_row.Format("%s: %s",
-                    tools[index].origin == SystemTools::Origin::USER
-                      ? _("User") : _("System"),
-                    tools[index].descriptor.description.c_str());
-  row_renderer.DrawSecondRow(canvas, rc, second_row);
-}
-
-bool
-SystemToolsPanel::CanActivateItem(unsigned index) const noexcept
-{
-  return index < tools.size();
-}
-
-void
-SystemToolsPanel::OnActivateItem(unsigned index) noexcept
-{
-  if (index < tools.size())
-    RunSystemTool(tools[index]);
+  GroupedListWidget::Prepare(parent, rc);
 }
 
 std::unique_ptr<Widget>
