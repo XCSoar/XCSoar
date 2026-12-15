@@ -5,7 +5,6 @@
 
 #include "ui/canvas/Color.hpp"
 #include "ui/canvas/Brush.hpp"
-#include "ui/canvas/Pen.hpp"
 
 class Font;
 
@@ -16,7 +15,7 @@ struct CheckBoxLook {
 
   struct StateLook {
     Brush box_brush;
-    Pen box_pen;
+    Brush border_brush;
 
     Brush check_brush;
 

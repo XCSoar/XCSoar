@@ -8,6 +8,7 @@
 #include "ui/event/KeyCode.hpp"
 #include "Screen/Layout.hpp"
 #include "Form/Button.hpp"
+#include "Renderer/ButtonRenderer.hpp"
 #include "Asset.hpp"
 #include "util/Macros.hpp"
 
@@ -27,9 +28,25 @@ DrawCheckBox(Canvas &canvas, const DialogLook &look,
           : cb_look.standard))
     : cb_look.disabled;
 
-  canvas.Select(state_look.box_brush);
-  canvas.Select(state_look.box_pen);
-  canvas.DrawRectangle(box_rc);
+  /* two filled rectangles like the face of a button, whose outline
+     does not wobble around the corners */
+  const unsigned diameter = ButtonFrameRenderer::GetCornerDiameter(box_rc);
+  const unsigned border = Layout::ScaleFinePenWidth(1);
+
+  PixelRect inner = box_rc;
+  inner.Grow(-(int)border);
+
+  canvas.SelectNullPen();
+  canvas.Select(state_look.border_brush);
+  canvas.DrawRoundRectangle(box_rc, PixelSize{diameter});
+
+  if (inner.left < inner.right && inner.top < inner.bottom) {
+    canvas.Select(state_look.box_brush);
+    canvas.DrawRoundRectangle(inner,
+                              PixelSize{diameter > 2 * border
+                                        ? diameter - 2 * border
+                                        : 2});
+  }
 
   unsigned box_size = box_rc.right - box_rc.left;
   if (checked && box_size > 4) {
