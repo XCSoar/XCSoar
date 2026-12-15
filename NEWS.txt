@@ -1,12 +1,5 @@
 Version 7.48 - not yet released
 * ui
-  - describe the Devices list flags: a filled badge means XCSoar
-    is using that device's value, an outlined badge means an
-    earlier device already supplies it; a red badge on a colour
-    display for Bad GPS, Battery N% below 10%, or a port error,
-    and yellow No data and Debug; and Baro (QNH height), QNE
-    (pressure altitude) and Alt IGC (logger altitude)
-  - describe that explanation below the device list
   - show Bad GPS, Battery N% below 10%, and a port error as a
     red badge on a colour display, and No data and Debug in yellow
   - show that explanation below the device list
@@ -27,9 +20,9 @@ Version 7.48 - not yet released
     pages buttons as the same list, under the layer list
   - show the EDL weather page as the same list: the cached day,
     Auto update, and the time and level of the current page
-  - show the XC Therm weather page as the same list: the layer
-    to download, its status, and the time and altitude of the
-    current page
+  - show the download span and the time and altitude of the current
+    page on the XC Therm weather page as the same list, under the
+    layer list
   - show Edit device as the same list. The port still opens the
     scanner, and the other rows appear only when that port uses
     them
@@ -38,8 +31,6 @@ Version 7.48 - not yet released
     when the rows do not fit
   - show whether each service on the Services page is in use, with
     the same badge as the weather pages
-  - size dialog rows and buttons to at least 30 pt on a mouse,
-    the same as on a touch screen #3021
   - show a floating dialog's title as a heading on the page, in line
     with the contents. A dialog that fills the screen keeps a title
     bar
@@ -93,8 +84,8 @@ Version 7.48 - not yet released
     the pilot has entered. A speed of 0 does the same
   - show Replay as a floating list. Flight opens the log list, and
     Rate opens a list from 0x to 10x. A tap on the label selects
-    the row; a tap on the value opens it. Start, Stop and +10'
-    stay dialog buttons
+    the row; a tap on the value opens it. The play, stop and seek
+    controls stay dialog buttons
   - show Team code as a floating list. Reference, Mate code and
     Flarm Lock open when the value is tapped; a tap on the label
     selects the row. Own code, range and the bearings stay on the
