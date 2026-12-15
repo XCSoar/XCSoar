@@ -88,6 +88,7 @@
 #include "Panels/WeGlideConfigPanel.hpp"
 #ifdef HAVE_HTTP
 #include "Panels/SoaringScoringConfigPanel.hpp"
+#include "WeGlideDeviceSignIn.hpp"
 #include "net/client/SoaringScoring/Account.hpp"
 #endif
 #include "Panels/NetworkConfigPanel.hpp"
@@ -302,7 +303,12 @@ IsSkyLinesActive() noexcept
 static bool
 IsWeGlideActive() noexcept
 {
-  return CommonInterface::GetComputerSettings().weglide.IsConfigured();
+#ifdef HAVE_HTTP
+  return CommonInterface::GetComputerSettings().weglide.enabled &&
+    WeGlideAccountConnected();
+#else
+  return false;
+#endif
 }
 
 #ifdef HAVE_HTTP
