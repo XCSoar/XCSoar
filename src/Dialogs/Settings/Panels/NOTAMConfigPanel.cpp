@@ -241,13 +241,11 @@ NOTAMConfigPanel::Fill() noexcept
 
   StaticString<64> count;
 
-  AddToggleItem(_("Show IFR-Only NOTAMs"),
-                _("Include NOTAMs for IFR traffic only."),
+  AddToggleItem(_("Show IFR-Only NOTAMs"), nullptr,
                 settings.show_ifr,
                 FormatFilterCount(count, stats.filtered_by_ifr));
 
-  AddToggleItem(_("Show Only Currently Effective"),
-                _("Filter out NOTAMs not currently in effect."),
+  AddToggleItem(_("Show Only Currently Effective"), nullptr,
                 settings.show_only_effective,
                 FormatFilterCount(count, stats.filtered_by_time));
 

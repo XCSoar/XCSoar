@@ -334,8 +334,7 @@ InterfaceConfigPanel::Fill() noexcept
               startup_mode_list, startup_mode);
 #endif
 
-  AddToggleItem(C_("Setting", "Show Quick Guide"),
-                _("If enabled, the Quick Guide is shown when XCSoar starts."),
+  AddToggleItem(C_("Setting", "Show Quick Guide at startup"), nullptr,
                 show_quick_guide);
 
   AddToggleItem(C_("Setting", "Show release notes"),
@@ -350,9 +349,7 @@ InterfaceConfigPanel::Fill() noexcept
                 warn_radar_expired);
 
   if (IsExpert())
-    AddToggleItem(_("Safety disclaimer accepted"),
-                  _("Whether the safety disclaimer has been accepted for this "
-                    "version."),
+    AddToggleItem(_("Safety disclaimer accepted"), nullptr,
                   disclaimer_accepted);
 }
 

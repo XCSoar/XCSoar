@@ -124,12 +124,11 @@ AirspaceConfigPanel::Fill() noexcept
 
   AddGroup();
 
-  AddToggleItem(_("Warnings"), _("Enable/disable all airspace warnings."),
+  AddToggleItem(_("Airspace Warnings"), nullptr,
                 enable_warnings);
 
   if (enable_warnings && IsExpert()) {
-    AddToggleItem(_("Warnings dialog"),
-                  _("Enable/disable displaying airspaces warnings dialog."),
+    AddToggleItem(_("Show warnings dialog"), nullptr,
                   warning_dialog);
 
     AddDurationItem(_("Warning time"),

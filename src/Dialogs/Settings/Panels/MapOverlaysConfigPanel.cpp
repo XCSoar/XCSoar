@@ -71,8 +71,7 @@ MapOverlaysConfigPanel::Fill() noexcept
                     "the final waypoint at MC zero."),
                   mc0);
 
-  AddToggleItem(_("Vario bar"),
-                _("If set to \"On\" the vario bar will be shown."),
+  AddToggleItem(_("Show vario bar"), nullptr,
                 vario_bar);
 }
 

@@ -427,7 +427,7 @@ DisplayConfigPanel::Fill() noexcept
       Refresh();
   }, {.value = zoom.c_str(), .chevron = true});
 
-  AddToggleItem(_("Invert cursor color"), _("Enable black cursor"),
+  AddToggleItem(_("Black cursor"), nullptr,
                 invert_cursor_colors);
 #endif
 }

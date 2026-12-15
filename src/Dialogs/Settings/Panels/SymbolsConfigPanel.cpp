@@ -175,8 +175,7 @@ SymbolsConfigPanel::Fill() noexcept
 
   AddGroup(_("Traffic"));
 
-  AddToggleItem(_("FLARM Traffic"),
-                _("This enables the display of FLARM traffic on the map window."),
+  AddToggleItem(_("Show FLARM traffic"), nullptr,
                 show_flarm_on_map);
 
   AddToggleItem(_("Fade traffic"),

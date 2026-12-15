@@ -121,8 +121,7 @@ ScoringConfigPanel::Fill() noexcept
 
   AddGroup();
 
-  AddToggleItem(_("FAI triangle areas"),
-                _("Show FAI triangle areas on the map."),
+  AddToggleItem(_("Show FAI triangle areas"), nullptr,
                 show_fai_triangle_areas);
 
   if (show_fai_triangle_areas)

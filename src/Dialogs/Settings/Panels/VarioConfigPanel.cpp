@@ -50,20 +50,16 @@ VarioConfigPanel::Fill() noexcept
                   "average netto airmass rate."),
                 settings.show_average);
 
-  AddToggleItem(_("Show MacReady"),
-                _("Whether to show the MacCready setting."),
+  AddToggleItem(_("Show MacCready"), nullptr,
                 settings.show_mc);
 
-  AddToggleItem(_("Show bugs"),
-                _("Whether to show the bugs percentage."),
+  AddToggleItem(_("Show bugs"), nullptr,
                 settings.show_bugs);
 
-  AddToggleItem(_("Show ballast"),
-                _("Whether to show the ballast percentage."),
+  AddToggleItem(_("Show ballast"), nullptr,
                 settings.show_ballast);
 
-  AddToggleItem(_("Show gross"),
-                _("Whether to show the gross climb rate."),
+  AddToggleItem(_("Show gross climb rate"), nullptr,
                 settings.show_gross);
 
   AddGroup();
