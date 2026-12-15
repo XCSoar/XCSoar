@@ -1,4 +1,4 @@
-Version 7.47.1 - not yet released
+Version 7.47.1 - 2026-12-15
 * dialogs
   - use one button to start or stop replay
   - use icons for port monitor pause and resume and for refreshing the

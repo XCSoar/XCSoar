@@ -31,7 +31,7 @@ xcsoar (7.47.1) unstable; urgency=low
     endpoint stopped serving the bucket, so the new primary endpoint is used and
     the backup is tried when it fails #3593.
 
- -- Philipp Wollschlegel <folken@kabelsalat.ch>  Wed, 09 Dec 2026 00:48:50 +0100
+ -- Philipp Wollschlegel <folken@kabelsalat.ch>  Tue, 15 Dec 2026 22:38:34 +0100
 
 xcsoar (7.47) unstable; urgency=low
 
