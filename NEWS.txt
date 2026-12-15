@@ -37,7 +37,8 @@ Version 7.48 - not yet released
   - open a dialog with Start, Stop and Restart for each system
     service, instead of starting or stopping it with a tap on the
     list
-  - draw check boxes with rounded corners
+  - draw check boxes with rounded corners, and Expert in the
+    configuration as a switch
   - draw the Quick Menu as a grid of buttons, with as many columns
     and rows as the captions leave room for
   - show a grouped list's explanation under the selected row, on

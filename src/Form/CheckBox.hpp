@@ -29,6 +29,9 @@ void DrawCheckBox(Canvas &canvas, const DialogLook &look,
 class CheckBoxControl : public PaintWindow {
   bool checked, dragging, pressed;
 
+  /** Draw a switch instead of a box? */
+  bool as_switch = false;
+
   const DialogLook *look;
   std::string caption;
 
@@ -52,9 +55,21 @@ public:
                           std::string::const_pointer caption, const PixelRect &rc,
                           Callback callback) noexcept;
 
+  /**
+   * Draw the switch of the settings lists instead of a box, for a
+   * control next to such a list.
+   */
+  void SetAsSwitch() noexcept {
+    as_switch = true;
+  }
+
+  /**
+   * @param as_switch see SetAsSwitch()
+   */
   [[gnu::pure]]
   static unsigned GetMinimumWidth(const DialogLook &look, unsigned height,
-                                  std::string::const_pointer caption) noexcept;
+                                  std::string::const_pointer caption,
+                                  bool as_switch=false) noexcept;
 
   /**
    * Set the function that will receive click events.

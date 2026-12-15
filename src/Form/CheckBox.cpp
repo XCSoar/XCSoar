@@ -9,6 +9,7 @@
 #include "Screen/Layout.hpp"
 #include "Form/Button.hpp"
 #include "Renderer/ButtonRenderer.hpp"
+#include "Renderer/ToggleRenderer.hpp"
 #include "Asset.hpp"
 #include "util/Macros.hpp"
 
@@ -105,10 +106,14 @@ CheckBoxControl::CreateInDialogForm(ContainerWindow &parent,
 
 unsigned
 CheckBoxControl::GetMinimumWidth(const DialogLook &look, unsigned height,
-                                 std::string::const_pointer caption) noexcept
+                                 std::string::const_pointer caption,
+                                 bool as_switch) noexcept
 {
   const unsigned padding = Layout::GetTextPadding();
-  return 3 * padding + height + look.check_box.font->TextSize(caption).width;
+  const unsigned box_width = as_switch
+    ? ToggleWidth(ToggleHeight(height))
+    : height;
+  return 3 * padding + box_width + look.check_box.font->TextSize(caption).width;
 }
 
 void
@@ -255,6 +260,31 @@ CheckBoxControl::OnPaint(Canvas &canvas) noexcept
 
   const unsigned padding = Layout::GetTextPadding();
   const unsigned height = canvas.GetHeight();
+
+  if (as_switch) {
+    const int switch_height = ToggleHeight(height);
+
+    PixelRect switch_rc;
+    switch_rc.left = (int)padding;
+    switch_rc.top = ((int)height - switch_height) / 2;
+    switch_rc.right = switch_rc.left + ToggleWidth(switch_height);
+    switch_rc.bottom = switch_rc.top + switch_height;
+
+    DrawToggle(canvas, switch_rc, checked, *look,
+               focused
+               ? look->focused.background_color
+               : look->background_color,
+               state_look.text_color);
+
+    canvas.Select(*cb_look.font);
+    canvas.SetTextColor(state_look.text_color);
+    canvas.SetBackgroundTransparent();
+    canvas.DrawText({switch_rc.right + 2 * (int)padding,
+                     ((int)height - (int)cb_look.font->GetHeight()) / 2},
+                    caption.c_str());
+    return;
+  }
+
   const unsigned width = canvas.GetWidth();
   const unsigned limit = width < height ? width : height;
   /* Unsigned wrap here scales the check mark to the whole screen. */

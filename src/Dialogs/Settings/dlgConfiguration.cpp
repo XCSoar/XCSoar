@@ -512,7 +512,7 @@ protected:
   PixelSize GetMinimumSize() const noexcept override {
     const unsigned height = ::Layout::GetMaximumControlHeight();
     unsigned width = CheckBoxControl::GetMinimumWidth(look, height,
-                                                      _("Expert"));
+                                                      _("Expert"), true);
     const ButtonLook &button_look = look.button;
     const char *const captions[] = {
       C_("Button", "Add"),
@@ -531,6 +531,7 @@ protected:
                const PixelRect &rc) noexcept override {
     position = rc;
 
+    expert.SetAsSwitch();
     expert.CreateInDialogForm(parent, look, _("Expert"), rc,
                               [](bool value){ OnUserLevel(value); });
 
