@@ -275,15 +275,20 @@ public:
 
   /* virtual methods from class Widget */
   PixelSize GetMinimumSize() const noexcept override {
+    /* on a low screen this strip scrolls, so that the layer list
+       keeps more than a row or two */
+    PixelSize size = GetMaximumSize();
+    size.height = std::min(size.height,
+                           5 * Layout::GetMaximumControlHeight());
+    return size;
+  }
+
+  PixelSize GetMaximumSize() const noexcept override {
     const unsigned height = GetContentHeight();
     PixelSize size = GroupedListWidget::GetMinimumSize();
     if (height != 0)
       size.height = height;
     return size;
-  }
-
-  PixelSize GetMaximumSize() const noexcept override {
-    return GetMinimumSize();
   }
 
   void Prepare(ContainerWindow &parent, const PixelRect &rc) noexcept override;
