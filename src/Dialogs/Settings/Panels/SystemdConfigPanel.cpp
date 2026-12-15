@@ -5,6 +5,8 @@
 
 #include "Dialogs/Error.hpp"
 #include "Dialogs/JobDialog.hpp"
+#include "Dialogs/WidgetDialog.hpp"
+#include "Form/Button.hpp"
 #include "Job/Job.hpp"
 #include "Language/Language.hpp"
 #include "Linux/SystemdServiceList.hpp"
@@ -18,6 +20,7 @@
 
 #include <chrono>
 #include <exception>
+#include <functional>
 #include <memory>
 #include <stdexcept>
 #include <string>
@@ -88,6 +91,9 @@ struct Fields
   std::vector<SystemdService> services;
   std::vector<ServiceStatus> statuses;
   GroupedListWidget *list = nullptr;
+
+  /** Update the dialog of a service while it is open. */
+  std::function<void()> update_dialog;
 };
 
 [[gnu::pure]]
@@ -175,6 +181,7 @@ Refresh(Fields &fields) noexcept
   }
 
   if (fields.list != nullptr) fields.list->UpdateValues();
+  if (fields.update_dialog) fields.update_dialog();
 }
 
 static void
@@ -198,6 +205,67 @@ RunAction(Fields &fields,
     Refresh(fields);
   }
   timer.Schedule(refresh_interval);
+}
+
+/**
+ * Show the state of one service, with the buttons which change it.
+ */
+static void
+ShowServiceDialog(Fields &fields,
+                  UI::PeriodicTimer &timer,
+                  std::size_t i) noexcept
+{
+  const auto &service    = fields.services[i];
+  const DialogLook &look = UIGlobals::GetDialogLook();
+
+  auto *list = new GroupedListWidget(look);
+  WidgetDialog dialog(WidgetDialog::Floating{},
+                      UIGlobals::GetMainWindow(),
+                      look,
+                      service.display_name,
+                      list);
+
+  const auto add_button = [&](const char *caption, SystemdAction action) {
+    return dialog.AddButton(caption, [&fields, &timer, &service, action] {
+      RunAction(fields, timer, action, service.unit_name);
+    });
+  };
+
+  /* the first button is the one Enter presses: let it be harmless */
+  dialog.AddButton(_("Close"), mrOK);
+
+  Button *const start   = add_button(_("Start"), SystemdAction::START);
+  Button *const stop    = add_button(_("Stop"), SystemdAction::STOP);
+  Button *const restart = add_button(_("Restart"), SystemdAction::RESTART);
+
+  dialog.PrepareFloatingList();
+
+  /* the row cannot be edited: leave Enter to the buttons */
+  list->AddGroup(
+    nullptr, {.enter_action = GroupedListWidget::EnterAction::ACTION_BAR});
+  list->AddValue(_("Status"),
+                 service.description,
+                 [&fields, i](GroupedListWidget::ValueState &state) {
+                   ApplyState(fields.statuses[i], state);
+                 });
+
+  fields.update_dialog = [&] {
+    const auto &status = fields.statuses[i];
+    const bool can_toggle = CanToggle(status);
+    const bool active     = status.state == Systemd::ActiveState::ACTIVE;
+
+    start->SetEnabled(can_toggle && !active);
+    stop->SetEnabled(can_toggle && active);
+    restart->SetEnabled(can_toggle && active);
+    dialog.ResyncButtonPanelSelection();
+
+    if (list->UpdateValues()) dialog.RefitList();
+  };
+  AtScopeExit(&fields) { fields.update_dialog = nullptr; };
+
+  fields.update_dialog();
+  dialog.RefitList();
+  dialog.ShowModal();
 }
 
 } // namespace
@@ -227,43 +295,19 @@ CreateSystemdConfigPanel()
       GroupedListWidget::ItemOptions options;
       options.description    = service.description;
       options.subtitle       = service.unit_name.c_str();
+      options.chevron        = true;
       options.value_callback = [fields,
                                 i](GroupedListWidget::ValueState &state) {
         ApplyState(fields->statuses[i], state);
+
+        /* the row only opens the dialog of the service, which is
+           possible in every state */
+        state.disabled = false;
       };
-      list->AddValue(
+      list->AddItem(
         service.display_name,
-        [fields, timer, i] {
-          if (!CanToggle(fields->statuses[i])) return;
-
-          const auto action =
-            fields->statuses[i].state == Systemd::ActiveState::ACTIVE
-              ? SystemdAction::STOP
-              : SystemdAction::START;
-          RunAction(*fields, *timer, action, fields->services[i].unit_name);
-        },
-        std::move(options));
-
-      GroupedListWidget::ItemOptions restart;
-      restart.value_callback = [fields,
-                                i](GroupedListWidget::ValueState &state) {
-        const auto &status = fields->statuses[i];
-        state.hidden =
-          !status.valid || status.state != Systemd::ActiveState::ACTIVE;
-      };
-      list->AddValue(
-        _("Restart"),
-        [fields, timer, i] {
-          if (i >= fields->statuses.size() || !fields->statuses[i].valid ||
-              fields->statuses[i].state != Systemd::ActiveState::ACTIVE)
-            return;
-
-          RunAction(*fields,
-                    *timer,
-                    SystemdAction::RESTART,
-                    fields->services[i].unit_name);
-        },
-        std::move(restart));
+        [fields, timer, i] { ShowServiceDialog(*fields, *timer, i); },
+        options);
     }
   }
 
