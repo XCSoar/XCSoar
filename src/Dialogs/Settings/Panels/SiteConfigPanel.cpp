@@ -211,11 +211,11 @@ SiteConfigPanel::Fill() noexcept
   expert = UIGlobals::GetDialogSettings().expert;
 
   AddGroup();
-  AddItem(_("XCSoar data path"),
-          {.value = GetPrimaryDataPath().c_str(),
-           .value_below = true,
-           .value_font = TextFont::MONO,
-           .value_all_lines = true});
+  AddValue(_("XCSoar data path"),
+           {.value = GetPrimaryDataPath().c_str(),
+            .value_below = true,
+            .value_font = TextFont::MONO,
+            .value_all_lines = true});
 
   AddGroup();
 

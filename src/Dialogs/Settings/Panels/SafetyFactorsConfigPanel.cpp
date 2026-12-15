@@ -189,7 +189,7 @@ SafetyFactorsConfigPanel::Fill() noexcept
                            Units::ToUserVSpeed(safety_mc));
     }
 
-    AddItem(_("Safety MC GR"), {.value = glide_ratio.c_str()});
+    AddValue(_("Safety MC GR"), {.value = glide_ratio.c_str()});
 
     StaticString<8> risk;
     risk.Format("%.1f", risk_gamma / 10.);
