@@ -13094,3 +13094,8 @@ msgstr ""
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Изкл. запазва текущия мащаб. Ръчно запомня отделни мащаби за кръжене и праволинеен полет. Автоматично следва завоя при набиране на височина."
+
+msgid ""
+"Defines the maximum zoom level up to which Auto Zoom is allowed "
+"to zoom out. (Auto Zoom is a feature in the Quick Menu.)"
+msgstr "Определя докъде може да се намали мащабът при автоматично мащабиране. (Функцията „Автом. мащаб“ е в „Бързо меню“.)"

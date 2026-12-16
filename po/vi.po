@@ -12923,3 +12923,8 @@ msgstr ""
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Tắt giữ nguyên mức thu phóng hiện tại. Chế độ thủ công ghi nhớ riêng mức thu phóng khi bay vòng và khi bay hành trình. Chế độ tự động điều chỉnh theo vòng lượn khi lên cao."
+
+msgid ""
+"Defines the maximum zoom level up to which Auto Zoom is allowed "
+"to zoom out. (Auto Zoom is a feature in the Quick Menu.)"
+msgstr "Quy định mức thu nhỏ bản đồ tối đa của chức năng Phóng tự động. (Phóng tự động có trong Menu nhanh.)"

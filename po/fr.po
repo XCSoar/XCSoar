@@ -13155,3 +13155,8 @@ msgstr ""
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Désactivé conserve le zoom actuel. Manuel mémorise des niveaux de zoom distincts pour la spirale et la transition. Automatique suit le virage en montée."
+
+msgid ""
+"Defines the maximum zoom level up to which Auto Zoom is allowed "
+"to zoom out. (Auto Zoom is a feature in the Quick Menu.)"
+msgstr "Définit jusqu’où le zoom auto peut dézoomer. (Le zoom auto est disponible dans le menu rapide.)"

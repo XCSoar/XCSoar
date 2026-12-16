@@ -12685,3 +12685,8 @@ msgstr ""
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "끄면 현재 배율을 유지합니다. 수동은 선회와 순항의 배율을 따로 기억합니다. 자동은 상승 중 선회에 맞춰 배율을 조절합니다."
+
+msgid ""
+"Defines the maximum zoom level up to which Auto Zoom is allowed "
+"to zoom out. (Auto Zoom is a feature in the Quick Menu.)"
+msgstr "자동 줌으로 지도를 얼마나 축소할 수 있는지 설정합니다. (자동 줌은 빠른 메뉴에 있습니다.)"

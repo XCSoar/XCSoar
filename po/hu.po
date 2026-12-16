@@ -13041,3 +13041,8 @@ msgstr ""
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Ki állásban megmarad az aktuális nagyítás. Kézi módban a körözés és a siklás nagyítása külön tárolódik. Automata módban a nagyítás emelkedéskor a fordulóhoz igazodik."
+
+msgid ""
+"Defines the maximum zoom level up to which Auto Zoom is allowed "
+"to zoom out. (Auto Zoom is a feature in the Quick Menu.)"
+msgstr "Megadja, hogy az automatikus nagyítás legfeljebb mennyire kicsinyítheti a térképet. (Az automatikus nagyítás a Gyorsmenüben érhető el.)"

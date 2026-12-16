@@ -13099,3 +13099,8 @@ msgstr ""
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Uit behoudt het huidige zoomniveau. Handmatig onthoudt aparte zoomniveaus voor cirkelen en steken. Automatisch volgt de bocht tijdens het stijgen."
+
+msgid ""
+"Defines the maximum zoom level up to which Auto Zoom is allowed "
+"to zoom out. (Auto Zoom is a feature in the Quick Menu.)"
+msgstr "Bepaalt hoe ver Autozoom mag uitzoomen. (Autozoom is beschikbaar in het Snelmenu.)"

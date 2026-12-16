@@ -12968,3 +12968,8 @@ msgstr ""
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Искључено задржава тренутну размеру. Ручни режим памти одвојене размере за кружење и крстарење. Аутоматски режим прилагођава размеру заокрету у пењању."
+
+msgid ""
+"Defines the maximum zoom level up to which Auto Zoom is allowed "
+"to zoom out. (Auto Zoom is a feature in the Quick Menu.)"
+msgstr "Određuje koliko automatsko uvećanje može da udalji prikaz karte. (Automatsko uvećanje je dostupno u brzom meniju.)"
