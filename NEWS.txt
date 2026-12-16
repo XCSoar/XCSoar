@@ -43,6 +43,7 @@ Version 7.48 - not yet released
     after selecting another contest during a flight
   - fix an invalid airspeed while standing still with a vario that
     sends the dynamic pressure (OpenVario, XCVario, C-Probe, BlueFly)
+  - correct the maximum speed of the SZD-54-2 Perkoz to 166 km/h
 
 * devices
   - drop the external wind as soon as the device marks it as invalid,
