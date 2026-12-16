@@ -30,8 +30,8 @@ Version 7.48 - not yet released
     on tasks without assigned task time
   - fix the contest analysis page zooming out to thousands of
     kilometres without a GPS fix, e.g. after a replay ended
-  - fix importing an unreadable polar file replacing the polar of the
-    plane with random values; show an error instead
+  - fix importing an unreadable or malformed polar file replacing the
+    polar of the plane with invalid values; show an error instead
 
 * glide computer
   - fix the contest score of the previous contest still showing
