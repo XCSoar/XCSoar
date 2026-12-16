@@ -1036,6 +1036,27 @@ generated once; it is not derived from any hardware number.
 
 
 %%%%%%%%%%%%%%%%%%
+\section{Services / FFVL}
+
+XCSoar sends your position to the VLSafe tracking service of the
+Fédération Française de Vol Libre (FFVL), so others can follow your
+flight live.  Positions are only sent while XCSoar detects a flight
+and has a fix from a real GPS, not in the simulator or during a replay.
+
+\begin{description}
+\item[Enable]  Switch this {\bf On} to enable the live stream of
+  your position to `{\em FFVL}'.
+\item[Tracking Interval]  The time interval for which one position is sent to
+  the tracking service.
+\item[Tracker Key]  Your FFVL tracking key, from the tracker tab of your
+  FFVL intranet (\url{https://intranet.ffvl.fr}), to identify your
+  positions at the tracking service.  On the FFVL test platform
+  (\texttt{data-test.ffvl.fr}), the API key can be used as the pilot
+  key.
+\end{description}
+
+
+%%%%%%%%%%%%%%%%%%
 \section{Services / SkyLines}
 
 `{\it Live}'-Tracking means using a GPS to determine your position and a mobile 

@@ -47,6 +47,9 @@ Version 7.48 - not yet released
     primary endpoint is used and the backup is tried when it fails
     #3593
 
+* tracking
+  - send live positions to the FFVL VLSafe tracking service
+
 Version 7.47 - 2026-12-06
 * highlights
   - sign in to WeGlide with a QR code and approve it on your

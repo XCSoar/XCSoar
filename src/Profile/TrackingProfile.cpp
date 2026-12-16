@@ -72,6 +72,13 @@ static void Load(const ProfileMap &map,
   map.Get(ProfileKeys::LiveTrack24AskStatus, settings.ask_status);
   map.Get(ProfileKeys::LiveTrack24DeviceID, settings.device_id);
 }
+
+static void Load(const ProfileMap &map,
+                 FFVL::Settings &settings) {
+  map.Get(ProfileKeys::FFVLEnabled, settings.enabled);
+  map.Get(ProfileKeys::FFVLTrackingInterval, settings.interval);
+  map.Get(ProfileKeys::FFVLTrackerKey, settings.tracker_key);
+}
 }
 
 void
@@ -80,6 +87,7 @@ Profile::Load(const ProfileMap &map, TrackingSettings &settings)
   Load(map, settings.skylines);
   Load(map, settings.cloud);
   Load(map, settings.livetrack24);
+  Load(map, settings.ffvl);
 }
 
 void
