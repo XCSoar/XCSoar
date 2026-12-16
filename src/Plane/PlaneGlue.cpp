@@ -70,6 +70,20 @@ PlaneGlue::FromProfile(Plane &plane, const ProfileMap &profile) noexcept
     plane.weglide_glider_type = 0;
 }
 
+void
+PlaneGlue::UpdateWithMaxSpeed(const Plane &plane, GlidePolar &gp) noexcept
+{
+  gp.SetVMax(DEFAULT_MAX_SPEED, false);
+  gp.Update();
+
+  if (plane.max_speed > 0 && gp.IsValid()) {
+    /* keep some room above the minimum sink speed, but never go above
+       the default, also not for a strange polar from a device */
+    const double lowest = std::min(gp.GetVMin() + 10, DEFAULT_MAX_SPEED);
+    gp.SetVMax(std::clamp(plane.max_speed, lowest, DEFAULT_MAX_SPEED));
+  }
+}
+
 bool
 PlaneGlue::Synchronize(const Plane &plane, ComputerSettings &settings,
                        GlidePolar &gp) noexcept
@@ -109,13 +123,7 @@ PlaneGlue::Synchronize(const Plane &plane, ComputerSettings &settings,
 
   gp.SetWingArea(plane.wing_area);
 
-  gp.SetVMax(DEFAULT_MAX_SPEED, false);
-
-  gp.Update();
-
-  if (plane.max_speed > 0 && gp.IsValid())
-    gp.SetVMax(std::clamp(plane.max_speed,
-                          gp.GetVMin() + 10, DEFAULT_MAX_SPEED));
+  UpdateWithMaxSpeed(plane, gp);
 
   return gp.IsValid();
 }
