@@ -3555,6 +3555,21 @@ msgstr "Inici només"
 msgid "Pilot name"
 msgstr "Nom del pilot"
 
+msgid "Pilots"
+msgstr "Pilots"
+
+msgid "Device"
+msgstr "Dispositiu"
+
+msgid "Region"
+msgstr "Regió"
+
+msgid "Regions"
+msgstr "Regions"
+
+msgid "This file is in use."
+msgstr "Aquest fitxer s'està utilitzant."
+
 msgid "Name of the pilot in command, recorded in the IGC flight log."
 msgstr "Nom del pilot al comandament, enregistrat al registre de vol IGC."
 
@@ -8652,6 +8667,18 @@ msgstr ""
 "Restauració completa. Reinicieu XCSoar per aplicar la configuració "
 "restaurada."
 
+msgid "Restart XCSoar to apply restored settings."
+msgstr ""
+
+msgid ""
+"The backup holds complete profiles from an older version, and these newer "
+"files would override them. Delete these files, and the settings they hold "
+"now, so that the backup's settings apply?"
+msgstr ""
+
+msgid "Could not delete file:"
+msgstr ""
+
 #, no-c-format
 msgctxt "Menu"
 msgid "Backup manager"
@@ -12717,7 +12744,8 @@ msgstr "Ara mateix no hi ha imatge de satèl·lit aquí"
 msgid "Countries"
 msgstr "Països"
 
-msgid "Show only the files of these countries - the same selection for maps, waypoints and airspaces, kept in the profile.  Files that concern every country stay listed."
+#, fuzzy
+msgid "Show only the files of these countries - the same selection for maps, waypoints and airspaces, kept in the region file.  Files that concern every country stay listed."
 msgstr ""
 "Mostra només els fitxers d'aquests països: la mateixa selecció per a mapes,"
 " punts i espais aeris, desada al perfil. Els fitxers de tots els països con"

@@ -3505,6 +3505,21 @@ msgstr "시작만 자동"
 msgid "Pilot name"
 msgstr "파일럿 이름"
 
+msgid "Pilots"
+msgstr "파일럿"
+
+msgid "Device"
+msgstr "기기"
+
+msgid "Region"
+msgstr "지역"
+
+msgid "Regions"
+msgstr "지역"
+
+msgid "This file is in use."
+msgstr "이 파일은 사용 중입니다."
+
 msgid "Name of the pilot in command, recorded in the IGC flight log."
 msgstr "IGC 비행 일지에 기록된 조종사의 이름입니다."
 
@@ -8426,6 +8441,18 @@ msgstr "복원 완료, 파일 %u개 실패. 복원된 설정을 적용하려면 
 msgid "Restore complete. Restart XCSoar to apply restored settings."
 msgstr "복원 완료. 복원된 설정을 적용하려면 XCSoar를 다시 시작하세요."
 
+msgid "Restart XCSoar to apply restored settings."
+msgstr ""
+
+msgid ""
+"The backup holds complete profiles from an older version, and these newer "
+"files would override them. Delete these files, and the settings they hold "
+"now, so that the backup's settings apply?"
+msgstr ""
+
+msgid "Could not delete file:"
+msgstr ""
+
 #, no-c-format
 msgctxt "Menu"
 msgid "Backup manager"
@@ -12325,7 +12352,8 @@ msgstr "지금은 여기에 위성 영상이 없습니다"
 msgid "Countries"
 msgstr "국가"
 
-msgid "Show only the files of these countries - the same selection for maps, waypoints and airspaces, kept in the profile.  Files that concern every country stay listed."
+#, fuzzy
+msgid "Show only the files of these countries - the same selection for maps, waypoints and airspaces, kept in the region file.  Files that concern every country stay listed."
 msgstr ""
 "이 국가들의 파일만 표시합니다. 지도, 웨이포인트, 공역에 같은 선택이 프로필에 저장됩니다. 모든 나라에 해당하는 파일은 목록에 남습니"
 "다."

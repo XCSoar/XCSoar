@@ -3544,6 +3544,21 @@ msgstr "Csak kezdés"
 msgid "Pilot name"
 msgstr "Pilóta neve"
 
+msgid "Pilots"
+msgstr "Pilóták"
+
+msgid "Device"
+msgstr "Eszköz"
+
+msgid "Region"
+msgstr "Régió"
+
+msgid "Regions"
+msgstr "Régiók"
+
+msgid "This file is in use."
+msgstr "Ez a fájl használatban van."
+
 msgid "Name of the pilot in command, recorded in the IGC flight log."
 msgstr "A parancsnokpilóta neve, rögzítve az IGC repülési naplójában."
 
@@ -8594,6 +8609,18 @@ msgid "Restore complete. Restart XCSoar to apply restored settings."
 msgstr ""
 "A visszaállítás kész. Indítsa újra az XCSoar-t a beállítások alkalmazásához."
 
+msgid "Restart XCSoar to apply restored settings."
+msgstr ""
+
+msgid ""
+"The backup holds complete profiles from an older version, and these newer "
+"files would override them. Delete these files, and the settings they hold "
+"now, so that the backup's settings apply?"
+msgstr ""
+
+msgid "Could not delete file:"
+msgstr ""
+
 #, no-c-format
 msgctxt "Menu"
 msgid "Backup manager"
@@ -12658,7 +12685,8 @@ msgstr "Itt most nincs műholdkép"
 msgid "Countries"
 msgstr "Országok"
 
-msgid "Show only the files of these countries - the same selection for maps, waypoints and airspaces, kept in the profile.  Files that concern every country stay listed."
+#, fuzzy
+msgid "Show only the files of these countries - the same selection for maps, waypoints and airspaces, kept in the region file.  Files that concern every country stay listed."
 msgstr ""
 "Csak ezeknek az országoknak a fájljait mutassa — ugyanaz a választás térkép"
 "ekre, fordulópontokra és légterekre, a profilban tárolva. A minden országra"

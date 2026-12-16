@@ -3467,6 +3467,21 @@ msgstr "మొదట ప్రారంభించండి"
 msgid "Pilot name"
 msgstr "పాలీతం"
 
+msgid "Pilots"
+msgstr "పైలట్లు"
+
+msgid "Device"
+msgstr "పరికరం"
+
+msgid "Region"
+msgstr "ప్రాంతం"
+
+msgid "Regions"
+msgstr "ప్రాంతాలు"
+
+msgid "This file is in use."
+msgstr "ఈ ఫైల్ వాడుకలో ఉంది."
+
 msgid "Name of the pilot in command, recorded in the IGC flight log."
 msgstr "కమాండ్‌లో ఉన్న పైలట్ పేరు, IGC ఫ్లైట్ లాగ్‌లో రికార్డ్ చేయబడింది."
 
@@ -8387,6 +8402,18 @@ msgstr ""
 "పునరుద్ధరించడం పూర్తయింది. పునరుద్ధరించబడిన సెట్టింగ్‌లను వర్తింపజేయడానికి "
 "XCSoarని పునఃప్రారంభించండి."
 
+msgid "Restart XCSoar to apply restored settings."
+msgstr ""
+
+msgid ""
+"The backup holds complete profiles from an older version, and these newer "
+"files would override them. Delete these files, and the settings they hold "
+"now, so that the backup's settings apply?"
+msgstr ""
+
+msgid "Could not delete file:"
+msgstr ""
+
 #, no-c-format
 msgctxt "Menu"
 msgid "Backup manager"
@@ -12438,7 +12465,8 @@ msgstr "ఇప్పుడు ఇక్కడ ఉపగ్రహ చిత్ర
 msgid "Countries"
 msgstr "దేశాలు"
 
-msgid "Show only the files of these countries - the same selection for maps, waypoints and airspaces, kept in the profile.  Files that concern every country stay listed."
+#, fuzzy
+msgid "Show only the files of these countries - the same selection for maps, waypoints and airspaces, kept in the region file.  Files that concern every country stay listed."
 msgstr ""
 "ఈ దేశాల ఫైళ్లను మాత్రమే చూపు — మ్యాప్‌లు, వే పాయింట్లు మరియు వాయు ప్రదేశాలక"
 "ు అదే ఎంపిక, ప్రొఫైల్‌లో ఉంచబడుతుంది. ప్రతి దేశానికి సంబంధించిన ఫైళ్లు జాబి"

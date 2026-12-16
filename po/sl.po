@@ -3539,6 +3539,21 @@ msgstr "Začetek samo"
 msgid "Pilot name"
 msgstr "Ime piletca"
 
+msgid "Pilots"
+msgstr "Letalci"
+
+msgid "Device"
+msgstr "Naprava"
+
+msgid "Region"
+msgstr "Regija"
+
+msgid "Regions"
+msgstr "Regije"
+
+msgid "This file is in use."
+msgstr "Ta datoteka je v uporabi."
+
 msgid "Name of the pilot in command, recorded in the IGC flight log."
 msgstr "Ime vodje letala, zapisano v dnevniku letenja IGC."
 
@@ -8543,6 +8558,18 @@ msgstr ""
 "Obnovitev dokončano. Znova zaženite XCSoar za uveljavitev obnovljenih "
 "nastavitev."
 
+msgid "Restart XCSoar to apply restored settings."
+msgstr ""
+
+msgid ""
+"The backup holds complete profiles from an older version, and these newer "
+"files would override them. Delete these files, and the settings they hold "
+"now, so that the backup's settings apply?"
+msgstr ""
+
+msgid "Could not delete file:"
+msgstr ""
+
 #, no-c-format
 msgctxt "Menu"
 msgid "Backup manager"
@@ -12577,7 +12604,8 @@ msgstr "Tu zdaj ni satelitske slike"
 msgid "Countries"
 msgstr "Države"
 
-msgid "Show only the files of these countries - the same selection for maps, waypoints and airspaces, kept in the profile.  Files that concern every country stay listed."
+#, fuzzy
+msgid "Show only the files of these countries - the same selection for maps, waypoints and airspaces, kept in the region file.  Files that concern every country stay listed."
 msgstr ""
 "Pokaži samo datoteke teh držav — ista izbira za zemljevide, točke in zračne"
 " prostore, shranjena v profilu. Datoteke, ki zadevajo vsako državo, ostanej"
