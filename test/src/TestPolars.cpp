@@ -107,6 +107,14 @@ TestFileImport()
   ok1(equals(polar.shape[2].v, 44.4444444));
   ok1(equals(polar.shape[2].w, -1.918));
   ok1(equals(polar.wing_area, 9.8));
+
+  /* a file without a polar is an error and leaves the polar alone */
+  try {
+    PolarGlue::LoadFromFile(polar, Path("test/data/olc-scores.txt"));
+    ok1(false);
+  } catch (...) {
+    ok1(equals(polar.shape.reference_mass, 318));
+  }
 }
 
 /**
@@ -231,7 +239,7 @@ TestBuiltInPolarsPlausibility()
 
 int main()
 try {
-  unsigned num_tests = 19 + 9 + 8 +
+  unsigned num_tests = 19 + 9 + 1 + 8 +
     PolarStore::GetAll().size() * 2 + 1 +
     /* LS-8 (15m), LS-8 (18m), default exact v_no */ 3;
 

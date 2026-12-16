@@ -4,6 +4,7 @@
 #include "PlaneDialogs.hpp"
 #include "PolarShapeEditWidget.hpp"
 #include "Dialogs/ComboPicker.hpp"
+#include "Dialogs/Error.hpp"
 #include "Dialogs/FilePicker.hpp"
 #include "Dialogs/WidgetDialog.hpp"
 #include "Form/DataField/ComboList.hpp"
@@ -187,6 +188,8 @@ PlanePolarWidget::ImportClicked() noexcept
   try {
     PolarGlue::LoadFromFile(polar, path);
   } catch (...) {
+    ShowError(std::current_exception(), _("Load Polar From File"));
+    return;
   }
 
   plane.polar_shape.reference_mass = polar.shape.reference_mass;
