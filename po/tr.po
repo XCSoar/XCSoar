@@ -12983,3 +12983,8 @@ msgstr ""
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Kapalı, geçerli yakınlaştırmayı korur. Elle ayarlama, dönüş ve seyir için ayrı yakınlaştırma düzeylerini hatırlar. Otomatik, tırmanışta dönüşü izler."
+
+msgid ""
+"Defines the maximum zoom level up to which Auto Zoom is allowed "
+"to zoom out. (Auto Zoom is a feature in the Quick Menu.)"
+msgstr "Otomatik yakınlaştırmanın haritayı ne kadar uzaklaştırabileceğini belirler. (Otomatik yakınlaştırma Hızlı menüde bulunur.)"

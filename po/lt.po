@@ -13007,3 +13007,8 @@ msgstr ""
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Išjungus išlaikomas esamas mastelis. Rankiniu režimu įsimenami atskiri sukimosi ir tiesaus skrydžio masteliai. Automatiniu režimu kylant mastelis pritaikomas prie posūkio."
+
+msgid ""
+"Defines the maximum zoom level up to which Auto Zoom is allowed "
+"to zoom out. (Auto Zoom is a feature in the Quick Menu.)"
+msgstr "Nustato, kiek automatinis mastelis gali sumažinti žemėlapio vaizdą. (Automatinio mastelio funkcija pasiekiama sparčiajame meniu.)"

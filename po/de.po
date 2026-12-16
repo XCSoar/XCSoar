@@ -13113,3 +13113,10 @@ msgstr ""
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Aus behält den aktuellen Zoom bei. Manuell merkt sich den Zoom für Steigflug und Reiseflug getrennt. Automatisch passt den Zoom im Steigflug an den geflogenen Kreis an."
+
+msgid ""
+"Defines the maximum zoom level up to which Auto Zoom is allowed "
+"to zoom out. (Auto Zoom is a feature in the Quick Menu.)"
+msgstr ""
+"Legt die maximale Zoomstufe fest, bis zu der der Auto-Zoom herauszoomen "
+"darf. (Auto-Zoom ist eine Funktion im Schnellmenü.)"

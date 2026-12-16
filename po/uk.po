@@ -13065,3 +13065,8 @@ msgstr ""
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "У вимкненому режимі зберігається поточний масштаб. У ручному режимі масштаб запам’ятовується окремо для спіралі й переходу. В автоматичному режимі масштаб під час набору висоти підлаштовується під віраж."
+
+msgid ""
+"Defines the maximum zoom level up to which Auto Zoom is allowed "
+"to zoom out. (Auto Zoom is a feature in the Quick Menu.)"
+msgstr "Визначає, наскільки автозум може зменшити масштаб карти. (Автозум доступний у швидкому меню.)"

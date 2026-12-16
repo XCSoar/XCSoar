@@ -12987,3 +12987,8 @@ msgstr ""
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Vypnuté zachová aktuálnu mierku. Ručný režim si pamätá zvlášť mierku pre krúženie a preskok. Automatický režim prispôsobuje mierku zákrute v stúpaní."
+
+msgid ""
+"Defines the maximum zoom level up to which Auto Zoom is allowed "
+"to zoom out. (Auto Zoom is a feature in the Quick Menu.)"
+msgstr "Určuje, ako ďaleko môže funkcia Automatická mierka oddialiť mapu. (Funkcia Automatická mierka je dostupná v rýchlom menu.)"

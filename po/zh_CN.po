@@ -12487,3 +12487,8 @@ msgstr ""
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "关闭时保持当前缩放级别。手动模式分别记忆盘旋和巡航时的缩放级别。自动模式在爬升时根据转弯情况调整缩放级别。"
+
+msgid ""
+"Defines the maximum zoom level up to which Auto Zoom is allowed "
+"to zoom out. (Auto Zoom is a feature in the Quick Menu.)"
+msgstr "设置自动缩放可以将地图缩小到什么程度。（自动缩放位于快捷菜单中。）"

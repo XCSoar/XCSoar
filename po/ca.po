@@ -13081,3 +13081,8 @@ msgstr ""
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Apagat manté el zoom actual. Manual recorda nivells de zoom diferents per al gir i el creuer. Automàtic segueix el gir durant l’ascens."
+
+msgid ""
+"Defines the maximum zoom level up to which Auto Zoom is allowed "
+"to zoom out. (Auto Zoom is a feature in the Quick Menu.)"
+msgstr "Defineix fins a quin punt el zoom automàtic pot allunyar la vista. (El zoom automàtic és al Menú ràpid.)"

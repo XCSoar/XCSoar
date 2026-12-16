@@ -140,7 +140,8 @@ MapDisplayConfigPanel::Prepare(ContainerWindow &parent,
   SetExpertRow(GliderScreenPosition);
 
   AddFloat(_("Max. auto zoom distance"),
-           _("The upper limit for auto zoom distance."),
+           _("Defines the maximum zoom level up to which Auto Zoom is allowed "
+             "to zoom out. (Auto Zoom is a feature in the Quick Menu.)"),
            "%.0f %s", "%.0f", 20, 250, 10, false,
            UnitGroup::DISTANCE, settings_map.max_auto_zoom_distance);
   SetExpertRow(MaxAutoZoomDistance);
