@@ -259,16 +259,20 @@ LarusDevice::PLARV(NMEAInputLine &line, NMEAInfo &info)
 
   // Parse barometric altitude
   double altitude;  // used in ProvideTrueAirspeedWithAltitude too
-  if (line.ReadChecked(altitude)) {
+  const bool have_altitude = line.ReadChecked(altitude);
+  if (have_altitude) {
     altitude = Units::ToSysUnit(altitude, Unit::METER);
     info.ProvidePressureAltitude(altitude);
   }
 
   // Parse true airspeed
-  if (line.ReadChecked(value))
-    info.ProvideTrueAirspeedWithAltitude(
-      Units::ToSysUnit(value, Unit::KILOMETER_PER_HOUR), altitude
-    );
+  if (line.ReadChecked(value)) {
+    const double tas = Units::ToSysUnit(value, Unit::KILOMETER_PER_HOUR);
+    if (have_altitude)
+      info.ProvideTrueAirspeedWithAltitude(tas, altitude);
+    else
+      info.ProvideTrueAirspeed(tas);
+  }
 
   // parse GLoad, if available
   if (line.ReadChecked(value))
