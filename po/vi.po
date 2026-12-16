@@ -3511,6 +3511,21 @@ msgstr "Chỉ bắt đầu"
 msgid "Pilot name"
 msgstr "Tên phi công"
 
+msgid "Pilots"
+msgstr "Phi công"
+
+msgid "Device"
+msgstr "Thiết bị"
+
+msgid "Region"
+msgstr "Khu vực"
+
+msgid "Regions"
+msgstr "Khu vực"
+
+msgid "This file is in use."
+msgstr "Tệp này đang được sử dụng."
+
 msgid "Name of the pilot in command, recorded in the IGC flight log."
 msgstr "Tên của phi công chỉ huy, được ghi trong nhật ký chuyến bay của IGC."
 
@@ -8527,6 +8542,18 @@ msgid "Restore complete. Restart XCSoar to apply restored settings."
 msgstr ""
 "Khôi phục hoàn tất. Khởi động lại XCSoar để áp dụng cài đặt đã khôi phục."
 
+msgid "Restart XCSoar to apply restored settings."
+msgstr ""
+
+msgid ""
+"The backup holds complete profiles from an older version, and these newer "
+"files would override them. Delete these files, and the settings they hold "
+"now, so that the backup's settings apply?"
+msgstr ""
+
+msgid "Could not delete file:"
+msgstr ""
+
 #, no-c-format
 msgctxt "Menu"
 msgid "Backup manager"
@@ -12527,7 +12554,8 @@ msgstr "Hiện không có ảnh vệ tinh ở đây"
 msgid "Countries"
 msgstr "Quốc gia"
 
-msgid "Show only the files of these countries - the same selection for maps, waypoints and airspaces, kept in the profile.  Files that concern every country stay listed."
+#, fuzzy
+msgid "Show only the files of these countries - the same selection for maps, waypoints and airspaces, kept in the region file.  Files that concern every country stay listed."
 msgstr ""
 "Chỉ hiện tệp của các quốc gia này — cùng lựa chọn cho bản đồ, điểm và không"
 " phận, lưu trong hồ sơ. Tệp liên quan mọi quốc gia vẫn ở trong danh sách."

@@ -3554,6 +3554,21 @@ msgstr "Nur Start"
 msgid "Pilot name"
 msgstr "Pilotenname"
 
+msgid "Pilots"
+msgstr "Piloten"
+
+msgid "Device"
+msgstr "Gerät"
+
+msgid "Region"
+msgstr "Region"
+
+msgid "Regions"
+msgstr "Regionen"
+
+msgid "This file is in use."
+msgstr "Diese Datei wird verwendet."
+
 msgid "Name of the pilot in command, recorded in the IGC flight log."
 msgstr "Name des verantwortlichen Piloten, gespeichert im IGC-Fluglog."
 
@@ -8660,6 +8675,18 @@ msgstr ""
 "Wiederherstellung abgeschlossen. XCSoar neu starten, um wiederhergestellte "
 "Einstellungen anzuwenden."
 
+msgid "Restart XCSoar to apply restored settings."
+msgstr ""
+
+msgid ""
+"The backup holds complete profiles from an older version, and these newer "
+"files would override them. Delete these files, and the settings they hold "
+"now, so that the backup's settings apply?"
+msgstr ""
+
+msgid "Could not delete file:"
+msgstr ""
+
 #, no-c-format
 msgctxt "Menu"
 msgid "Backup manager"
@@ -12727,7 +12754,8 @@ msgstr "Hier ist gerade kein Satellitenbild verfügbar"
 msgid "Countries"
 msgstr "Länder"
 
-msgid "Show only the files of these countries - the same selection for maps, waypoints and airspaces, kept in the profile.  Files that concern every country stay listed."
+#, fuzzy
+msgid "Show only the files of these countries - the same selection for maps, waypoints and airspaces, kept in the region file.  Files that concern every country stay listed."
 msgstr ""
 "Nur die Dateien dieser Länder anzeigen — dieselbe Auswahl für Karten, Wegpu"
 "nkte und Lufträume, im Profil gespeichert. Dateien, die jedes Land betreffe"

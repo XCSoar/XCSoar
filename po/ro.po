@@ -3553,6 +3553,21 @@ msgstr "Doar începe"
 msgid "Pilot name"
 msgstr "Nume pilot"
 
+msgid "Pilots"
+msgstr "Piloți"
+
+msgid "Device"
+msgstr "Dispozitiv"
+
+msgid "Region"
+msgstr "Regiune"
+
+msgid "Regions"
+msgstr "Regiuni"
+
+msgid "This file is in use."
+msgstr "Acest fișier este în uz."
+
 msgid "Name of the pilot in command, recorded in the IGC flight log."
 msgstr "Numele pilotului la comandă, înregistrat în jurnalul de zbor al IGC."
 
@@ -8594,6 +8609,18 @@ msgid "Restore complete. Restart XCSoar to apply restored settings."
 msgstr ""
 "Restaurare completă. Reporniți XCSoar pentru a aplica setările restaurate."
 
+msgid "Restart XCSoar to apply restored settings."
+msgstr ""
+
+msgid ""
+"The backup holds complete profiles from an older version, and these newer "
+"files would override them. Delete these files, and the settings they hold "
+"now, so that the backup's settings apply?"
+msgstr ""
+
+msgid "Could not delete file:"
+msgstr ""
+
 #, no-c-format
 msgctxt "Menu"
 msgid "Backup manager"
@@ -12643,7 +12670,8 @@ msgstr "Nu există imagine satelitară aici acum"
 msgid "Countries"
 msgstr "Țări"
 
-msgid "Show only the files of these countries - the same selection for maps, waypoints and airspaces, kept in the profile.  Files that concern every country stay listed."
+#, fuzzy
+msgid "Show only the files of these countries - the same selection for maps, waypoints and airspaces, kept in the region file.  Files that concern every country stay listed."
 msgstr ""
 "Arată doar fișierele acestor țări — aceeași selecție pentru hărți, puncte ș"
 "i spații aeriene, păstrată în profil. Fișierele care privesc orice țară răm"
