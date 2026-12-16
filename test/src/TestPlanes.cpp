@@ -147,6 +147,40 @@ TestWriter()
   ok1(found15);
 }
 
+/** a polar from a device must keep the plane's speed limit */
+static void
+TestUpdateWithMaxSpeed()
+{
+  Plane plane{};
+  GlidePolar gp(0);
+  gp.SetReferenceMass(300, false);
+  gp.SetEmptyMass(300, false);
+
+  plane.max_speed = 50;
+  gp.SetCoefficients(PolarCoefficients(0.00157, -0.0734, 1.48), false);
+  PlaneGlue::UpdateWithMaxSpeed(plane, gp);
+  ok1(gp.IsValid());
+  ok1(equals(gp.GetVMax(), 50));
+
+  /* another polar arrives */
+  gp.SetCoefficients(PolarCoefficients(0.0016, -0.075, 1.5), false);
+  PlaneGlue::UpdateWithMaxSpeed(plane, gp);
+  ok1(equals(gp.GetVMax(), 50));
+
+  /* the plane has no limit */
+  plane.max_speed = 0;
+  PlaneGlue::UpdateWithMaxSpeed(plane, gp);
+  ok1(equals(gp.GetVMax(), DEFAULT_MAX_SPEED));
+
+  /* a polar with its minimum sink at 70 m/s, less than 10 m/s below the
+     default: the limit must not go above the default */
+  plane.max_speed = 50;
+  gp.SetCoefficients(PolarCoefficients(0.0001, -0.014, 1), false);
+  PlaneGlue::UpdateWithMaxSpeed(plane, gp);
+  ok1(gp.IsValid());
+  ok1(equals(gp.GetVMax(), DEFAULT_MAX_SPEED));
+}
+
 static void
 TestOverMaxTakeoffMass()
 {
@@ -200,10 +234,11 @@ TestSynchronize()
 
 int main()
 try {
-  plan_tests(51);
+  plan_tests(51 + 6);
 
   TestReader();
   TestSynchronize();
+  TestUpdateWithMaxSpeed();
   TestOverMaxTakeoffMass();
   TestWriter();
 

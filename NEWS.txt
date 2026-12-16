@@ -49,6 +49,8 @@ Version 7.48 - not yet released
   - drop the external wind as soon as the device marks it as invalid,
     and one minute after it was last received instead of ten
   - fix a wrong indicated airspeed from Larus when it sends no altitude
+  - a polar received from a device no longer resets Max. Cruise Speed
+    to 270 km/h, also in the plane file
 
 * WeGlide
   - fix Upload Flight failing with "Unreadable WeGlide server
