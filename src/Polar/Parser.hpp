@@ -11,6 +11,10 @@ struct PolarInfo;
 bool
 ParsePolarShape(PolarShape &shape, const char *s) noexcept;
 
+/**
+ * @return false if the string is malformed or describes no valid polar;
+ * the parameter is then unmodified
+ */
 bool
 ParsePolar(PolarInfo &polar, const char *s) noexcept;
 

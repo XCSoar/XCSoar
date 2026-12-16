@@ -32,8 +32,8 @@ Version 7.48 - not yet released
     kilometres without a GPS fix, e.g. after a replay ended
   - show the reason when the FLARM refuses to start a simulation
     scenario, and an error when it does not answer
-  - fix importing an unreadable polar file replacing the polar of the
-    plane with random values; show an error instead
+  - fix importing an unreadable or malformed polar file replacing the
+    polar of the plane with invalid values; show an error instead
 
 * glide computer
   - prefer the wind of an external device over XCSoar's own estimate,

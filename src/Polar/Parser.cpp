@@ -7,6 +7,8 @@
 #include "Units/System.hpp"
 
 #include <cstdio>
+#include <iterator>
+
 bool
 ParsePolarShape(PolarShape &shape, const char *s) noexcept
 {
@@ -56,38 +58,39 @@ ParsePolar(PolarInfo &polar_r, const char *s) noexcept
     /* a comment */
     return false;
 
-  char *p;
-  polar.shape.reference_mass = ParseDouble(s, &p);
-  if (*p != ',')
-    return false;
+  /* reference mass, maximum ballast, then speed and sink rate of three
+     points; all of them are required */
+  double required[8];
+  char *p = nullptr;
+  for (std::size_t i = 0; i < std::size(required); ++i) {
+    if (i > 0 && *p != ',')
+      return false;
 
-  polar.max_ballast = ParseDouble(p + 1, &p);
-  if (*p != ',')
-    return false;
+    const char *const field = i > 0 ? p + 1 : s;
+    required[i] = ParseDouble(field, &p);
+    if (p == field)
+      /* empty or not a number */
+      return false;
+  }
 
-  polar.shape[0].v = Units::ToSysUnit(ParseDouble(p + 1, &p), Unit::KILOMETER_PER_HOUR);
-  if (*p != ',')
-    return false;
+  polar.shape.reference_mass = required[0];
+  polar.max_ballast = required[1];
+  for (std::size_t i = 0; i < 3; ++i) {
+    polar.shape[i].v = Units::ToSysUnit(required[2 + 2 * i],
+                                        Unit::KILOMETER_PER_HOUR);
+    polar.shape[i].w = required[3 + 2 * i];
+  }
 
-  polar.shape[0].w = ParseDouble(p + 1, &p);
-  if (*p != ',')
-    return false;
-
-  polar.shape[1].v = Units::ToSysUnit(ParseDouble(p + 1, &p), Unit::KILOMETER_PER_HOUR);
-  if (*p != ',')
-    return false;
-
-  polar.shape[1].w = ParseDouble(p + 1, &p);
-  if (*p != ',')
-    return false;
-
-  polar.shape[2].v = Units::ToSysUnit(ParseDouble(p + 1, &p), Unit::KILOMETER_PER_HOUR);
-  if (*p != ',')
-    return false;
-
-  polar.shape[2].w = ParseDouble(p + 1, &p);
   polar.wing_area = (*p != ',') ? 0. : ParseDouble(p + 1, &p);
   polar.v_no = (*p != ',') ? 0. : ParseDouble(p + 1, &p);
+
+  /* impossible values; 0 means unknown for the optional fields */
+  if (polar.shape.reference_mass <= 0 || polar.max_ballast < 0 ||
+      polar.wing_area < 0 || polar.v_no < 0)
+    return false;
+
+  if (!polar.IsValid())
+    return false;
 
   polar_r = polar;
   return true;

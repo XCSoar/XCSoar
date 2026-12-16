@@ -108,6 +108,22 @@ TestFileImport()
   ok1(equals(polar.shape[2].w, -1.918));
   ok1(equals(polar.wing_area, 9.8));
 
+  /* malformed or impossible polars are rejected and change nothing */
+  for (const char *s : {
+      "400,100,80,-0.6,120,-1.2,160,broken",
+      "400,100,80,-0.6,120,-1.2,160,",
+      "400,100,80,-0.6,80,-0.6,160,-2",
+      "0,100,80,-0.606,120,-0.99,160,-1.918",
+      "400,-100,80,-0.606,120,-0.99,160,-1.918",
+      "400,,80,-0.606,120,-0.99,160,-1.918",
+      "400,100,80,-0.606,120,,160,-1.918",
+      "400,100,80,-0.606,120,-0.99,160,-1.918,-9.8",
+      "400,100,80,-0.606,120,-0.99,160,-1.918,9.8,-50",
+    }) {
+    ok1(!ParsePolar(polar, s));
+    ok1(equals(polar.shape.reference_mass, 318));
+  }
+
   /* a file without a polar is an error and leaves the polar alone */
   try {
     PolarGlue::LoadFromFile(polar, Path("test/data/olc-scores.txt"));
@@ -239,7 +255,7 @@ TestBuiltInPolarsPlausibility()
 
 int main()
 try {
-  unsigned num_tests = 19 + 9 + 1 + 8 +
+  unsigned num_tests = 19 + 9 + 1 + 6 + 8 + 6 * 2 +
     PolarStore::GetAll().size() * 2 + 1 +
     /* LS-8 (15m), LS-8 (18m), default exact v_no */ 3;
 
