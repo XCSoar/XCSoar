@@ -34,6 +34,8 @@ Version 7.48 - not yet released
 * glide computer
   - fix the contest score of the previous contest still showing
     after selecting another contest during a flight
+  - fix an invalid airspeed while standing still with a vario that
+    sends the dynamic pressure (OpenVario, XCVario, C-Probe, BlueFly)
 
 * WeGlide
   - fix Upload Flight failing with "Unreadable WeGlide server
