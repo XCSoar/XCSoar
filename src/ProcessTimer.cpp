@@ -23,6 +23,7 @@
 #include "net/client/tim/Glue.hpp"
 #include "ui/event/Idle.hpp"
 #include "Monitor/NoPolarMonitor.hpp"
+#include "Monitor/NoTerrainMonitor.hpp"
 #include "Components.hpp"
 #include "NetComponents.hpp"
 #include "BackendComponents.hpp"
@@ -280,6 +281,7 @@ DarkModeProcessTimer() noexcept
 #endif
 
 static NoPolarMonitor no_polar_monitor;
+static NoTerrainMonitor no_terrain_monitor;
 
 static void
 CommonProcessTimer() noexcept
@@ -298,6 +300,7 @@ CommonProcessTimer() noexcept
   MessageProcessTimer();
   SystemProcessTimer();
   no_polar_monitor.Check();
+  no_terrain_monitor.Check();
 }
 
 static void

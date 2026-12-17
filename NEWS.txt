@@ -48,6 +48,8 @@ Version 7.48 - not yet released
     the arrival safety height above a start height limit AGL
 
 * airspace
+  - say once after the start when no terrain is loaded but airspaces
+    have limits above ground (AGL)
   - fix airspace limits above ground without terrain data: an
     airspace from the ground up to a height above ground was assumed
     to reach above the aircraft at any altitude, and one starting at
