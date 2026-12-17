@@ -12821,3 +12821,6 @@ msgid ""
 "Defines the maximum zoom level up to which Auto Zoom is allowed "
 "to zoom out. (Auto Zoom is a feature in the Quick Menu.)"
 msgstr "ఆటో జూమ్ మ్యాప్ వీక్షణను ఎంతవరకు చిన్నదిగా చేయగలదో నిర్ణయిస్తుంది. (ఆటో జూమ్ త్వరిత మెనూలో అందుబాటులో ఉంటుంది.)"
+
+msgid "No terrain loaded. AGL airspace limits are approximate."
+msgstr ""

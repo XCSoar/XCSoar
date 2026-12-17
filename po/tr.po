@@ -12988,3 +12988,6 @@ msgid ""
 "Defines the maximum zoom level up to which Auto Zoom is allowed "
 "to zoom out. (Auto Zoom is a feature in the Quick Menu.)"
 msgstr "Otomatik yakınlaştırmanın haritayı ne kadar uzaklaştırabileceğini belirler. (Otomatik yakınlaştırma Hızlı menüde bulunur.)"
+
+msgid "No terrain loaded. AGL airspace limits are approximate."
+msgstr "Arazi yüklenmedi. AGL hava sahası sınırları yaklaşıktır."

@@ -13070,3 +13070,6 @@ msgid ""
 "Defines the maximum zoom level up to which Auto Zoom is allowed "
 "to zoom out. (Auto Zoom is a feature in the Quick Menu.)"
 msgstr "Define até que ponto o zoom automático pode afastar a vista do mapa. (O zoom automático está disponível no Menu rápido.)"
+
+msgid "No terrain loaded. AGL airspace limits are approximate."
+msgstr "Nenhum terreno carregado. Os limites AGL dos espaços aéreos são aproximados."

@@ -4718,6 +4718,9 @@ msgstr ""
 msgid "Polar"
 msgstr ""
 
+msgid "No terrain loaded. AGL airspace limits are approximate."
+msgstr ""
+
 msgid "Handicap"
 msgstr ""
 

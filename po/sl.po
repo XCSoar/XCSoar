@@ -12962,3 +12962,6 @@ msgid ""
 "Defines the maximum zoom level up to which Auto Zoom is allowed "
 "to zoom out. (Auto Zoom is a feature in the Quick Menu.)"
 msgstr "Določa, kako daleč lahko samodejna povečava oddalji pogled na zemljevid. (Samodejna povečava je na voljo v hitrem meniju.)"
+
+msgid "No terrain loaded. AGL airspace limits are approximate."
+msgstr "Teren ni naložen. Meje zračnega prostora AGL so približne."

@@ -12992,3 +12992,6 @@ msgid ""
 "Defines the maximum zoom level up to which Auto Zoom is allowed "
 "to zoom out. (Auto Zoom is a feature in the Quick Menu.)"
 msgstr "Určuje, ako ďaleko môže funkcia Automatická mierka oddialiť mapu. (Funkcia Automatická mierka je dostupná v rýchlom menu.)"
+
+msgid "No terrain loaded. AGL airspace limits are approximate."
+msgstr "Terén nie je načítaný. Hranice vzdušného priestoru AGL sú približné."
