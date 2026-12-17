@@ -182,14 +182,18 @@ RadioProcess() noexcept
   static Validity last_standby_frequency;
   static Validity last_swap_frequencies;
 
+  /* Forward frequencies received from one radio to the other devices
+     (e.g. ACD), so they change on the physical radio as well.  Reflection
+     back to the source device is prevented by EliminateRedundant(): the
+     driver drops settings that match what was already sent to it. */
   if (basic.settings.has_active_frequency.Modified(last_active_frequency)) {
-    ActionInterface::SetActiveFrequency(basic.settings.active_frequency, basic.settings.active_freq_name, false);
+    ActionInterface::SetActiveFrequency(basic.settings.active_frequency, basic.settings.active_freq_name, true);
     last_active_frequency = basic.settings.has_active_frequency;
     modified = true;
   }
 
   if (basic.settings.has_standby_frequency.Modified(last_standby_frequency)) {
-    ActionInterface::SetStandbyFrequency(basic.settings.standby_frequency, basic.settings.standby_freq_name, false);
+    ActionInterface::SetStandbyFrequency(basic.settings.standby_frequency, basic.settings.standby_freq_name, true);
     last_standby_frequency = basic.settings.has_standby_frequency;
     modified = true;
   }
