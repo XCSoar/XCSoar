@@ -77,9 +77,10 @@ PlaneGlue::UpdateWithMaxSpeed(const Plane &plane, GlidePolar &gp) noexcept
   gp.Update();
 
   if (plane.max_cruise_speed > 0 && gp.IsValid()) {
-    /* keep some room above the minimum sink speed, but never go above
-       the default, also not for a strange polar from a device */
-    const double lowest = std::min(gp.GetMinSinkSpeed() + 10,
+    /* the minimum sink speed must stay below this when ballast and
+       altitude raise it; never go above the default, also not for a
+       strange polar */
+    const double lowest = std::min(gp.GetMinSinkSpeed() * 1.5,
                                    DEFAULT_MAX_CRUISE_SPEED);
     gp.SetMaxCruiseSpeed(std::clamp(plane.max_cruise_speed, lowest,
                                     DEFAULT_MAX_CRUISE_SPEED));
