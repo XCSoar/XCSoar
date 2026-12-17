@@ -3,31 +3,29 @@
 
 #include "Account.hpp"
 #include "Profile/Keys.hpp"
-#include "Profile/Profile.hpp"
 #include "time/SystemClock.hxx"
 
 namespace SkySight {
+namespace {
+
+constexpr Net::Client::Auth::TokenProfileKeys kTokenKeys{
+  ProfileKeys::SkySightAccessToken,
+  ProfileKeys::SkySightRefreshToken,
+  ProfileKeys::SkySightAccessExpiry,
+};
+
+} // namespace
 
 AccountToken
 LoadAccountToken() noexcept
 {
-  AccountToken account;
-  Profile::Get(ProfileKeys::SkySightAccessToken, account.access_token);
-  Profile::Get(ProfileKeys::SkySightRefreshToken, account.refresh_token);
-  unsigned expiry = 0;
-  if (Profile::Get(ProfileKeys::SkySightAccessExpiry, expiry))
-    account.access_expires_at = expiry;
-  return account;
+  return AccountToken{Net::Client::Auth::LoadStoredToken(kTokenKeys)};
 }
 
 void
 SaveAccountToken(const AccountToken &account) noexcept
 {
-  Profile::Set(ProfileKeys::SkySightAccessToken, account.access_token);
-  Profile::Set(ProfileKeys::SkySightRefreshToken, account.refresh_token);
-  Profile::Set(ProfileKeys::SkySightAccessExpiry,
-               account.access_expires_at);
-  Profile::Save();
+  Net::Client::Auth::SaveStoredToken(kTokenKeys, account);
 }
 
 void
