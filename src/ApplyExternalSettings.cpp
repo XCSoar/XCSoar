@@ -182,17 +182,16 @@ RadioProcess() noexcept
   static Validity last_standby_frequency;
   static Validity last_swap_frequencies;
 
-  /* Forward frequencies received from one radio to the other devices
-     (e.g. ACD), so they change on the physical radio as well.  Reflection
-     back to the source device is prevented by EliminateRedundant(): the
-     driver drops settings that match what was already sent to it. */
+  /* Do not forward received frequencies to other devices: each radio
+     link is independent, and echoing them would reflect commands back to
+     the source radio.  Only update XCSoar's own settings/infoboxes. */
   if (basic.settings.has_active_frequency.Modified(last_active_frequency)) {
     /* the $PGRMC01 status carries no station name; keep the name that
        was last set (e.g. via waypoint details) instead of clearing it */
     const char *name = basic.settings.active_freq_name.empty()
       ? CommonInterface::GetComputerSettings().radio.active_name.c_str()
       : basic.settings.active_freq_name.c_str();
-    ActionInterface::SetActiveFrequency(basic.settings.active_frequency, name, true);
+    ActionInterface::SetActiveFrequency(basic.settings.active_frequency, name, false);
     last_active_frequency = basic.settings.has_active_frequency;
     modified = true;
   }
@@ -201,7 +200,7 @@ RadioProcess() noexcept
     const char *name = basic.settings.standby_freq_name.empty()
       ? CommonInterface::GetComputerSettings().radio.standby_name.c_str()
       : basic.settings.standby_freq_name.c_str();
-    ActionInterface::SetStandbyFrequency(basic.settings.standby_frequency, name, true);
+    ActionInterface::SetStandbyFrequency(basic.settings.standby_frequency, name, false);
     last_standby_frequency = basic.settings.has_standby_frequency;
     modified = true;
   }
