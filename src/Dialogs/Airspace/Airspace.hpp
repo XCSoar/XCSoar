@@ -10,12 +10,29 @@ class Airspaces;
 class ProtectedAirspaceWarningManager;
 
 /**
- * True when the Airspace Filter dialog allows clearance for this
- * class.
+ * True when airspace clearance is switched on in the configuration.
+ */
+[[nodiscard]]
+bool
+IsAirspaceClearanceEnabled() noexcept;
+
+/**
+ * True when airspace clearance is switched on and the Airspace
+ * Filter dialog allows clearance for this class.
  */
 [[nodiscard]]
 bool
 IsAirspaceClearanceAllowed(AirspaceClass type) noexcept;
+
+/**
+ * Explain airspace clearance and its risk before the pilot switches
+ * it on.
+ *
+ * @return true if the pilot chose to enable it
+ */
+[[nodiscard]]
+bool
+ConfirmEnableAirspaceClearance() noexcept;
 
 /**
  * Grant or revoke clearance.  On failure, log the error and show

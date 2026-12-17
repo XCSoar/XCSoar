@@ -287,12 +287,16 @@ public:
   bool GetAckDay(const AbstractAirspace &airspace) const noexcept;
 
   /**
-   * Set or revoke clearance for an airspace for the whole day
+   * Set or revoke clearance for an airspace for the whole day.
+   * Setting does nothing while clearance is switched off in the
+   * configuration; revoking always works.
    *
    * @param airspace The airspace subject
    * @param set Whether to set or revoke clearance
+   * @return false if setting was refused because clearance is
+   * switched off
    */
-  void SetCleared(ConstAirspacePtr airspace,
+  bool SetCleared(ConstAirspacePtr airspace,
                   bool set = true);
 
   /**
@@ -319,6 +323,12 @@ private:
 
   /** Keep the most severe active warning at the front. */
   void Resort() noexcept;
+
+  /**
+   * Revoke every clearance, including those remembered for NOTAMs
+   * by station.
+   */
+  void RevokeAllClearances() noexcept;
 
   /**
    * While the aircraft is inside a cleared airspace, silence a

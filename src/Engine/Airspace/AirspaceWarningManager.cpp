@@ -126,6 +126,9 @@ AirspaceWarningManager::SetConfig(const AirspaceWarningConfig &_config)
     SetPredictionTimeGlide(config.warning_time);
     SetPredictionTimeFilter(config.warning_time);
   }
+
+  if (!config.clearance_enabled)
+    RevokeAllClearances();
 }
 
 void
@@ -697,6 +700,32 @@ AirspaceWarningManager::Resort() noexcept
   warnings.sort();
 }
 
+void
+AirspaceWarningManager::RevokeAllClearances() noexcept
+{
+  bool revoked = !notam_day_cleared_by_station.empty();
+  notam_day_cleared_by_station.clear();
+
+  for (auto &w : warnings) {
+    if (w.IsCleared()) {
+      w.SetCleared(false);
+      revoked = true;
+    }
+
+    /* nothing is cleared any more, so nothing is covered */
+    if (w.IsCoveredByClearance()) {
+      w.SetCoveredByClearance(false);
+      revoked = true;
+    }
+  }
+
+  if (!revoked)
+    return;
+
+  Resort();
+  ++serial;
+}
+
 bool
 AirspaceWarningManager::CoverOutsideAirspaces() noexcept
 {
@@ -938,10 +967,13 @@ AirspaceWarningManager::GetAckDay(const AbstractAirspace &airspace) const noexce
   return warning != nullptr && warning->GetAckDay();
 }
 
-void
+bool
 AirspaceWarningManager::SetCleared(ConstAirspacePtr airspace,
                                    const bool set)
 {
+  if (set && !config.clearance_enabled)
+    return false;
+
   const char *const key = NotamDayAckKey(*airspace);
   bool membership_changed = false;
   if (key != nullptr) {
@@ -978,10 +1010,11 @@ AirspaceWarningManager::SetCleared(ConstAirspacePtr airspace,
   // bump, toggling clearance on an existing warning would not refresh
   // the cached fill on the non-GL renderer.
   if (!membership_changed && !flag_changed && !covered)
-    return;
+    return true;
 
   Resort();
   ++serial;
+  return true;
 }
 
 bool

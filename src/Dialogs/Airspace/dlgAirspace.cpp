@@ -27,6 +27,7 @@
 
 #include <algorithm>
 #include <cassert>
+#include <string>
 
 static_assert(OTHER == 0,
               "Airspace settings list skips OTHER as the first enum value");
@@ -389,12 +390,16 @@ AirspaceSettingsListWidget::ApplyClassFlags(AirspaceClass type,
   auto &computer = CommonInterface::SetComputerSettings().airspace;
   auto &renderer = CommonInterface::SetMapSettings().airspace;
 
+  const bool clrnc_changed =
+    computer.warnings.class_clearance_allowed[type] != clrnc;
+
   renderer.classes[type].display = show;
   computer.warnings.class_warnings[type] = warn;
   computer.warnings.class_clearance_allowed[type] = clrnc;
 
   Profile::SetAirspaceMode(Profile::map, type, show, warn);
-  Profile::SetAirspaceClearance(Profile::map, type, clrnc);
+  if (clrnc_changed)
+    Profile::SetAirspaceClearance(Profile::map, type, clrnc);
 
   changed = true;
   ActionInterface::SendMapSettings();
@@ -559,15 +564,19 @@ dlgAirspaceShowModal(bool color_mode)
                       _("Airspace"));
   dialog.AddButton(_("Close"), mrOK);
   dialog.AddButton(_("Help"), [](){
-    HelpDialog(_("Airspace"),
-               _("Per-class filter settings. For airspaces where both\n"
-                 "type (CTR, FIR, ...) and class are given, the type\n"
-                 "takes precedence over class in XCSoar.\n"
-                 "Columns:\n"
-                 "  Show  - draw airspaces of this class on the map\n"
-                 "  Warn  - enable warnings when approaching / inside\n"
-                 "  Clrnc - allow granting a clearance to suppress\n"
-                 "           warnings from other overlapping airspaces"));
+    std::string text =
+      _("Per-class filter settings. For airspaces where both\n"
+        "type (CTR, FIR, ...) and class are given, the type\n"
+        "takes precedence over class in XCSoar.\n"
+        "Columns:\n"
+        "  Show  - draw airspaces of this class on the map\n"
+        "  Warn  - enable warnings when approaching / inside\n"
+        "  Clrnc - allow granting a clearance to suppress\n"
+        "           warnings from other overlapping airspaces");
+    text += "\n\n";
+    text += _("Clrnc only takes effect while Clearance is switched on "
+              "in the airspace settings.");
+    HelpDialog(_("Airspace"), text.c_str());
   });
   dialog.FinishPreliminary(std::move(pair));
   dialog.ShowModal();

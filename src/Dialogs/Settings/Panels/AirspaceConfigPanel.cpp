@@ -31,6 +31,7 @@ enum ControlIndex {
   WarningTime,
   RepetitiveSound,
   AcknowledgeTime,
+  ClearanceEnabled,
   SPACER_APPEARANCE,
   UseBlackOutline,
   AirspaceFillMode,
@@ -107,6 +108,7 @@ AirspaceConfigPanel::ShowWarningControls(bool visible)
   SetRowAvailable(WarningTime, visible);
   SetRowAvailable(RepetitiveSound, visible);
   SetRowAvailable(AcknowledgeTime, visible);
+  SetRowAvailable(ClearanceEnabled, visible);
 }
 
 void
@@ -143,6 +145,10 @@ AirspaceConfigPanel::OnModified(DataField &df) noexcept
   } else if (IsDataField(AirspaceWarnings, df)) {
     const DataFieldBoolean &dfb = (const DataFieldBoolean &)df;
     ShowWarningControls(dfb.GetValue());
+  } else if (IsDataField(ClearanceEnabled, df)) {
+    const DataFieldBoolean &dfb = (const DataFieldBoolean &)df;
+    if (dfb.GetValue() && !ConfirmEnableAirspaceClearance())
+      LoadValue(ClearanceEnabled, false);
   }
 }
 
@@ -212,6 +218,13 @@ AirspaceConfigPanel::Prepare(ContainerWindow &parent,
               computer.warnings.acknowledgement_time);
   SetExpertRow(AcknowledgeTime);
 
+  Add(_("Clearance"),
+      _("Allow marking an airspace as cleared. While you are "
+        "inside a cleared airspace, all warnings of other "
+        "airspaces in the same area are silenced."),
+      new DataFieldBoolean(computer.warnings.clearance_enabled,
+                           _("Enabled"), _("Disabled"), this));
+
   AddSpacer();
   SetExpertRow(SPACER_APPEARANCE);
 
@@ -267,6 +280,10 @@ AirspaceConfigPanel::Save(bool &_changed) noexcept
 
   changed |= SaveValue(AcknowledgeTime, ProfileKeys::AcknowledgementTime,
                        computer.warnings.acknowledgement_time);
+
+  changed |= SaveValue(ClearanceEnabled,
+                       ProfileKeys::AirspaceClearanceEnabled,
+                       computer.warnings.clearance_enabled);
 
   changed |= SaveValue(UseBlackOutline, ProfileKeys::AirspaceBlackOutline, renderer.black_outline);
 

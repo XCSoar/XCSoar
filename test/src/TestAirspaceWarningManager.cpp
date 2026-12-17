@@ -164,6 +164,7 @@ TestAckClearsActiveImmediately()
 
   AirspaceWarningConfig config;
   config.SetDefaults();
+  config.clearance_enabled = true;
   AirspaceWarningManager manager(config, airspaces);
 
   const auto inside_sol = MakeSolution(0, 5);

@@ -124,7 +124,8 @@ class MapItemListWidget final
   Button *settings_button, *details_button, *cancel_button, *goto_button;
   Button *sim_jump_button = nullptr;
   Button *ack_button, *enable_button;
-  Button *clearance_button, *revoke_clearance_button;
+  /** nullptr while airspace clearance is switched off */
+  Button *clearance_button = nullptr, *revoke_clearance_button = nullptr;
 
   WndForm *dialog = nullptr;
   Waypoints *waypoints = nullptr;
@@ -187,10 +188,12 @@ protected:
                                    item->type == MapItem::Type::LOCATION));
     ack_button->SetEnabled(item != nullptr && CanAckItem(*item));
     enable_button->SetEnabled(item != nullptr && CanEnableItem(*item));
-    clearance_button->SetEnabled(item != nullptr &&
-                                 CanSetClearanceItem(*item));
-    revoke_clearance_button->SetEnabled(item != nullptr &&
-                                        CanRevokeClearanceItem(*item));
+    if (clearance_button != nullptr)
+      clearance_button->SetEnabled(item != nullptr &&
+                                   CanSetClearanceItem(*item));
+    if (revoke_clearance_button != nullptr)
+      revoke_clearance_button->SetEnabled(item != nullptr &&
+                                          CanRevokeClearanceItem(*item));
   }
 
   void OnGotoClicked();
@@ -348,14 +351,16 @@ MapItemListWidget::CreateButtons(WidgetDialog &dialog,
     OnEnableClicked();
   });
 
-  clearance_button = dialog.AddButton(_("Set Clearance"), [this](){
-    OnClearanceClicked(true);
-  });
-
-  revoke_clearance_button =
-    dialog.AddButton(_("Revoke Clearance"), [this](){
-      OnClearanceClicked(false);
+  if (IsAirspaceClearanceEnabled()) {
+    clearance_button = dialog.AddButton(_("Set Clearance"), [this](){
+      OnClearanceClicked(true);
     });
+
+    revoke_clearance_button =
+      dialog.AddButton(_("Revoke Clearance"), [this](){
+        OnClearanceClicked(false);
+      });
+  }
 
   settings_button = dialog.AddButton(_("Settings"), [](){
     ShowMapItemListSettingsDialog();

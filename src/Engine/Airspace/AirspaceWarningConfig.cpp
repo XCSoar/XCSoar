@@ -21,8 +21,28 @@ AirspaceWarningConfig::SetDefaults()
   class_warnings[FIS_SECTOR] = false;
   class_warnings[FIR] = false;
 
-  std::fill_n(class_clearance_allowed, unsigned(AIRSPACECLASSCOUNT), true);
-  class_clearance_allowed[FIR] = false;
-  class_clearance_allowed[UIR] = false;
-  class_clearance_allowed[FIS_SECTOR] = false;
+  clearance_enabled = false;
+
+  /* Clearance is allowed by default only for airspace types only
+     entered with an ATC clearance, and for typical glider and 
+     sport areas "sector" airspace types.
+     Everything else stays out: These are not typically used
+     in a way that overrules overlapping airspaces, so using
+     clearance on them is likely to be unintended.
+     The user can still enable any class in the settings if
+     required */
+  std::fill_n(class_clearance_allowed, unsigned(AIRSPACECLASSCOUNT), false);
+
+  static constexpr AirspaceClass clearable[] = {
+    /* ATC clearance */
+    CLASSA, CLASSB, CLASSC, CLASSD,
+    CTR, TMA, CTA, ATZ, MATZ, TIZ, TIA, AWY, LTA, UTA,
+
+    /* glider and sport areas */
+    GLIDING_SECTOR, WAVE, TRA, TSA,
+    AERIAL_SPORTING_RECREATIONAL, ASRA, VFR_SECTOR,
+  };
+
+  for (const AirspaceClass cls : clearable)
+    class_clearance_allowed[cls] = true;
 }
