@@ -134,13 +134,14 @@ TestFileImport()
 }
 
 /**
- * PolarStore::Item::v_no is SI m/s (0 if unknown).  Values in the
+ * PolarStore::Item::max_cruise_speed is SI m/s (0 if unknown).  Values in the
  * typical km/h range (e.g. 190) indicate a unit mistake.
  */
 static bool
-MaxCruiseUnitPlausible(double v_no) noexcept
+MaxCruiseUnitPlausible(double max_cruise_speed) noexcept
 {
-  return v_no == 0 || (v_no > 0 && v_no <= DEFAULT_MAX_SPEED);
+  return max_cruise_speed == 0 ||
+    (max_cruise_speed > 0 && max_cruise_speed <= DEFAULT_MAX_CRUISE_SPEED);
 }
 
 static void
@@ -150,16 +151,17 @@ TestBuiltInPolars()
     PolarInfo polar = i.ToPolarInfo();
     ok(polar.IsValid(), i.name);
     /* keep ok(..., name): ok1() would hide which polar failed */
-    ok(MaxCruiseUnitPlausible(i.v_no), i.name);
+    ok(MaxCruiseUnitPlausible(i.max_cruise_speed), i.name);
 
     if (StringIsEqual(i.name, "LS-8 (15m)") ||
         StringIsEqual(i.name, "LS-8 (18m)"))
-      ok1(equals(i.v_no, 52.78));
+      ok1(equals(i.max_cruise_speed, 52.78));
   }
 
   const auto &default_polar = PolarStore::GetDefault();
-  ok(MaxCruiseUnitPlausible(default_polar.v_no), default_polar.name);
-  ok1(equals(default_polar.v_no, 52.78));
+  ok(MaxCruiseUnitPlausible(default_polar.max_cruise_speed),
+     default_polar.name);
+  ok1(equals(default_polar.max_cruise_speed, 52.78));
 }
 
 struct PerformanceItem {
@@ -257,7 +259,7 @@ int main()
 try {
   unsigned num_tests = 19 + 9 + 1 + 6 + 8 + 6 * 2 +
     PolarStore::GetAll().size() * 2 + 1 +
-    /* LS-8 (15m), LS-8 (18m), default exact v_no */ 3;
+    /* LS-8 (15m), LS-8 (18m), default exact max_cruise_speed */ 3;
 
   // NOTE: Plausibility tests disabled for now since many fail
   if (0)

@@ -69,7 +69,8 @@ TestGlide() noexcept
   ok1(std::fabs(at0.v_opt - mc0.GetVBestLD()) < 0.05);
 
   const MacCready mac(settings, mc0);
-  for (const double v : {mc0.GetVMin(), mc0.GetVBestLD(), mc0.GetVMax()}) {
+  for (const double v : {mc0.GetVMin(), mc0.GetVBestLD(),
+                         mc0.GetMaxCruiseSpeed()}) {
     const GlideResult other = mac.SolveGlide(high, v, false);
     ok1(at0.height_glide <= other.height_glide + 0.5);
   }
@@ -178,7 +179,7 @@ TestGlide() noexcept
   const GlideState long_glide = Leg(distance, 0, 15000, zero);
   const GlideResult capped    = Fly(limited, long_glide);
   const GlideResult free      = Fly(safety, long_glide);
-  ok1(equals(capped.v_opt, limited.GetVMax()));
+  ok1(equals(capped.v_opt, limited.GetMaxCruiseSpeed()));
   ok1(free.v_opt > capped.v_opt && free.height_glide > capped.height_glide);
 
   GlidePolar mc1 = FlyablePolar(1);
@@ -262,7 +263,8 @@ TestBranches() noexcept
         .validity == GlideResult::Validity::WIND_EXCESSIVE);
 
   GlidePolar slow = FlyablePolar(0.1);
-  const double hole         = (slow.GetVBestLD() + slow.GetVMax()) / 2;
+  const double hole =
+    (slow.GetVBestLD() + slow.GetMaxCruiseSpeed()) / 2;
   const GlideState hole_leg = Leg(15000, 0, 12000, WindFrom(0, hole));
   ok1(MacCready(settings, slow)
         .SolveGlide(hole_leg, slow.GetVBestLD(), false)
@@ -274,11 +276,14 @@ TestBranches() noexcept
 
   GlidePolar fast0 = FlyablePolar(0);
   const GlideResult almost =
-    Fly(fast0, Leg(5000, 0, 15000, WindFrom(0, fast0.GetVMax() - 1)));
+    Fly(fast0, Leg(5000, 0, 15000,
+                   WindFrom(0, fast0.GetMaxCruiseSpeed() - 1)));
   ok1(almost.IsOk() && almost.altitude_difference < 0);
-  ok1(Fly(fast0, Leg(5000, 0, 15000, WindFrom(0, fast0.GetVMax() + 5)))
+  ok1(Fly(fast0, Leg(5000, 0, 15000,
+                     WindFrom(0, fast0.GetMaxCruiseSpeed() + 5)))
         .validity == GlideResult::Validity::WIND_EXCESSIVE);
-  ok1(Fly(fast0, Leg(10000, 0, 8000, WindFrom(90, fast0.GetVMax() + 1)))
+  ok1(Fly(fast0, Leg(10000, 0, 8000,
+                     WindFrom(90, fast0.GetMaxCruiseSpeed() + 1)))
         .validity == GlideResult::Validity::WIND_EXCESSIVE);
 
   const GlidePolar bad      = GlidePolar::Invalid();

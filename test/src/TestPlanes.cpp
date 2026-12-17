@@ -49,7 +49,7 @@ TestReader()
   ok1(equals(plane.max_ballast, 100));
   ok1(equals(plane.max_takeoff_mass, 0));
   ok1(plane.dump_time == 90);
-  ok1(equals(plane.max_speed, 41.666));
+  ok1(equals(plane.max_cruise_speed, 41.666));
   ok1(equals(plane.wing_area, 9.8));
   ok1(equals(plane.weglide_glider_type, 261));
 
@@ -79,7 +79,7 @@ TestWriter()
   plane.max_ballast = 100;
   plane.max_takeoff_mass = 550;
   plane.dump_time = 90;
-  plane.max_speed = 41.666;
+  plane.max_cruise_speed = 41.666;
   plane.wing_area = 9.8;
   plane.weglide_glider_type = 160;
 
@@ -156,29 +156,29 @@ TestUpdateWithMaxSpeed()
   gp.SetReferenceMass(300, false);
   gp.SetEmptyMass(300, false);
 
-  plane.max_speed = 50;
+  plane.max_cruise_speed = 50;
   gp.SetCoefficients(PolarCoefficients(0.00157, -0.0734, 1.48), false);
   PlaneGlue::UpdateWithMaxSpeed(plane, gp);
   ok1(gp.IsValid());
-  ok1(equals(gp.GetVMax(), 50));
+  ok1(equals(gp.GetMaxCruiseSpeed(), 50));
 
   /* another polar arrives */
   gp.SetCoefficients(PolarCoefficients(0.0016, -0.075, 1.5), false);
   PlaneGlue::UpdateWithMaxSpeed(plane, gp);
-  ok1(equals(gp.GetVMax(), 50));
+  ok1(equals(gp.GetMaxCruiseSpeed(), 50));
 
   /* the plane has no limit */
-  plane.max_speed = 0;
+  plane.max_cruise_speed = 0;
   PlaneGlue::UpdateWithMaxSpeed(plane, gp);
-  ok1(equals(gp.GetVMax(), DEFAULT_MAX_SPEED));
+  ok1(equals(gp.GetMaxCruiseSpeed(), DEFAULT_MAX_CRUISE_SPEED));
 
   /* a polar with its minimum sink at 70 m/s, less than 10 m/s below the
      default: the limit must not go above the default */
-  plane.max_speed = 50;
+  plane.max_cruise_speed = 50;
   gp.SetCoefficients(PolarCoefficients(0.0001, -0.014, 1), false);
   PlaneGlue::UpdateWithMaxSpeed(plane, gp);
   ok1(gp.IsValid());
-  ok1(equals(gp.GetVMax(), DEFAULT_MAX_SPEED));
+  ok1(equals(gp.GetMaxCruiseSpeed(), DEFAULT_MAX_CRUISE_SPEED));
 }
 
 static void

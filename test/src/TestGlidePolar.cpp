@@ -49,7 +49,8 @@ GlidePolarTest::Init()
   // No ballast
   polar.SetBallastLitres(0);
 
-  polar.SetVMax(Units::ToSysUnit(200, Unit::KILOMETER_PER_HOUR), false);
+  polar.SetMaxCruiseSpeed(Units::ToSysUnit(200, Unit::KILOMETER_PER_HOUR),
+                          false);
 }
 
 void
@@ -65,7 +66,8 @@ GlidePolarTest::TestBasic()
   ok1(equals(polar.SinkRate(Units::ToSysUnit(120, Unit::KILOMETER_PER_HOUR)), 0.99));
   ok1(equals(polar.SinkRate(Units::ToSysUnit(160, Unit::KILOMETER_PER_HOUR)), 1.918));
 
-  ok1(equals(polar.GetSMax(), polar.SinkRate(polar.GetVMax())));
+  ok1(equals(polar.GetSinkRateAtMaxCruise(),
+             polar.SinkRate(polar.GetMaxCruiseSpeed())));
 
   ok1(equals(polar.GetVMin(), 19.934640523));
   ok1(equals(polar.GetSMin(), polar.SinkRate(polar.GetVMin())));
@@ -191,19 +193,19 @@ GlidePolarTest::TestSafetyMCPastCruise()
   const double cruise = Units::ToSysUnit(120, Unit::KILOMETER_PER_HOUR);
   polar.SetDensityRatio(1.0);
   polar.SetMC(0);
-  polar.SetVMax(cruise);
+  polar.SetMaxCruiseSpeed(cruise);
 
   polar.SetMC(4);
   const double expected = sqrt((polar.polar.c + 4) / polar.polar.a);
   ok1(expected > cruise);
   ok1(equals(polar.GetVBestLD(), cruise));
-  ok1(equals(polar.GetVMax(), cruise));
+  ok1(equals(polar.GetMaxCruiseSpeed(), cruise));
   const double ld_at_cap = polar.GetBestLD();
 
   polar.SetMCLimitedByCruise(false);
   ok1(equals(polar.GetVBestLD(), expected));
   ok1(equals(polar.GetVBestLD(), polar.GetBestGlideRatioSpeed(0)));
-  ok1(equals(polar.GetVMax(), cruise));
+  ok1(equals(polar.GetMaxCruiseSpeed(), cruise));
   ok1(polar.GetBestLD() < ld_at_cap);
   ok1(equals(polar.SpeedToFly(0, 0), cruise));
 
@@ -211,7 +213,7 @@ GlidePolarTest::TestSafetyMCPastCruise()
   ok1(equals(polar.GetVBestLD(), cruise));
 
   polar.SetMC(0);
-  polar.SetVMax(Units::ToSysUnit(200, Unit::KILOMETER_PER_HOUR));
+  polar.SetMaxCruiseSpeed(Units::ToSysUnit(200, Unit::KILOMETER_PER_HOUR));
 }
 
 void
@@ -315,7 +317,7 @@ GlidePolarTest::TestNextLegEqThermal()
       Units::ToSysUnit(174.3, Unit::KILOMETER_PER_HOUR),
       Units::ToSysUnit(213.04, Unit::KILOMETER_PER_HOUR),
       -0.77, -1.89, -3.3), false);
-  asw20.SetVMax(75, false);
+  asw20.SetMaxCruiseSpeed(75, false);
   asw20.Update();
   asw20.SetMC(1.5);
 

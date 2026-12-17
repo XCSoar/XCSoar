@@ -596,7 +596,8 @@ AirspaceWarningManager::UpdateTask(const AircraftState &state,
   const auto time_remaining = solution.time_elapsed;
 
   const GeoVector vector(state.location, location_tp);
-  auto max_distance = config.warning_time.count() * glide_polar.GetVMax();
+  auto max_distance =
+    config.warning_time.count() * glide_polar.GetMaxCruiseSpeed();
   if (vector.distance > max_distance)
     /* limit the distance to what our glider can actually fly within
        the configured warning time */

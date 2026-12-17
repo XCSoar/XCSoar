@@ -71,9 +71,9 @@ RenderGlidePolar(Canvas &canvas, const PixelRect rc,
   }
 
   const auto MACCREADY = glide_polar.GetMC();
-  const auto s_min = -glide_polar.GetSMax();
+  const auto s_min = -glide_polar.GetSinkRateAtMaxCruise();
   const auto vmin = glide_polar.GetVMin();
-  const auto vmax = glide_polar.GetVMax();
+  const auto vmax = glide_polar.GetMaxCruiseSpeed();
 
   chart.ScaleYFromValue(MACCREADY);
   chart.ScaleYFromValue(s_min);

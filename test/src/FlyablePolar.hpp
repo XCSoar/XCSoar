@@ -18,7 +18,7 @@ FlyablePolar(double mc) noexcept
   polar.SetEmptyMass(300, false);
   polar.SetCrewMass(90, false);
   polar.SetMaxBallast(90, false);
-  polar.SetVMax(75, false);
+  polar.SetMaxCruiseSpeed(75, false);
   polar.Update();
   polar.SetMC(mc);
   return polar;

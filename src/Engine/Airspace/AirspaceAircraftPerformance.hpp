@@ -65,9 +65,9 @@ public:
   explicit AirspaceAircraftPerformance(const GlidePolar &polar)
     :vertical_tolerance(0),
      cruise_speed(polar.GetVBestLD()), cruise_descent(polar.GetSBestLD()),
-     descent_rate(polar.GetSMax()),
+     descent_rate(polar.GetSinkRateAtMaxCruise()),
      climb_rate(polar.GetMC()),
-     max_speed(polar.GetVMax()) {
+     max_speed(polar.GetMaxCruiseSpeed()) {
     assert(polar.IsValid());
   }
 

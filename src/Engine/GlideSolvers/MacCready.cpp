@@ -368,7 +368,7 @@ MacCready::OptimiseGlide(const GlideState &task, const bool allow_partial) const
   assert(glide_polar.GetMC() <= 0);
 
   MacCreadyVopt mc_vopt(task, *this,
-                       glide_polar.GetVMin(), glide_polar.GetVMax(),
+                       glide_polar.GetVMin(), glide_polar.GetMaxCruiseSpeed(),
                        allow_partial);
 
   return mc_vopt.Result(glide_polar.GetVMin());
