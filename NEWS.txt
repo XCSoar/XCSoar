@@ -39,6 +39,8 @@ Version 7.48 - not yet released
   - fix an invalid airspeed while standing still with a vario that
     sends the dynamic pressure (OpenVario, XCVario, C-Probe, BlueFly)
   - correct the maximum speed of the SZD-54-2 Perkoz to 166 km/h
+  - fix the "Time under max. start height" InfoBox counting up to
+    the arrival safety height above a start height limit AGL
 
 * devices
   - fix a wrong indicated airspeed from Larus when it sends no altitude
