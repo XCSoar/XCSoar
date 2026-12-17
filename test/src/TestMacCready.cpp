@@ -76,7 +76,8 @@ Test(const double distance, const double altitude, const SpeedVector wind)
   const double height_climb = drifted_height_climb;
 
   const FloatDuration time_climb{height_climb / mc};
-  const FloatDuration time_glide{height_glide / glide_polar.GetSBestLD()};
+  const FloatDuration time_glide{
+    height_glide / glide_polar.GetMacCreadySinkRate()};
   const FloatDuration time_elapsed = time_climb + time_glide;
 
   /* more tolerance with strong wind because this unit test doesn't
@@ -127,7 +128,8 @@ TestArrivesAtBestGlide()
   const GlideResult at_mc =
     MacCready(glide_settings, polar).SolveStraight(probe);
   const GlideResult at_best =
-    MacCready(glide_settings, best).SolveGlide(probe, best.GetVBestLD());
+    MacCready(glide_settings, best)
+      .SolveGlide(probe, best.GetMacCreadySpeed());
   ok1(at_mc.IsOk() && at_best.IsOk());
   ok1(at_best.pure_glide_altitude_difference >
       at_mc.pure_glide_altitude_difference + 10);

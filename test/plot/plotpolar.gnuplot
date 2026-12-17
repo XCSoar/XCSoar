@@ -16,7 +16,7 @@ pause -1
 
 set title "Optimal solution variation with mc"
 set xlabel "M (m/s)"
-set ylabel "VbestLD (m/s)"
+set ylabel "mc_speed (m/s)"
 plot 'output/results/res-polar-m.txt' using 1:2 with lines notitle
 pause -1
 

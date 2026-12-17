@@ -51,12 +51,18 @@ class GlidePolar
   /** Cruise efficiency */
   double cruise_efficiency;
 
-  /** Best lift to drag ratio */
-  double bestLD;
-  /** Speed for best L/D (m/s) */
-  double VbestLD;
-  /** Sink rate at best L/D (m/s, positive down) */
-  double SbestLD;
+  /**
+   * Glide ratio at #mc_speed.  The best L/D only at MacCready 0.
+   */
+  double mc_glide_ratio;
+  /**
+   * MacCready speed (m/s) for the current MacCready setting, between
+   * #min_sink_speed and #max_cruise_speed.  The speed for best L/D only
+   * at MacCready 0.
+   */
+  double mc_speed;
+  /** Sink rate at #mc_speed (m/s, positive down) */
+  double mc_sink_rate;
 
   /**
    * Maximum cruise speed (m/s): the pilot's "Max. Cruise Speed", usually
@@ -117,7 +123,7 @@ public:
                        double _ballast=0) noexcept
     :mc(_mc), inv_mc(_mc > 0 ? 1 / _mc : 0),
      bugs(_bugs), ballast_litres(_ballast), cruise_efficiency(1),
-     bestLD(0), VbestLD(0), SbestLD(0),
+     mc_glide_ratio(0), mc_speed(0), mc_sink_rate(0),
      max_cruise_speed(0), sink_rate_at_max_cruise(0),
      min_sink_speed(0), min_sink_rate(0),
      reference_polar(0, 0, 0), polar(0, 0, 0),
@@ -204,36 +210,30 @@ public:
   }
 
   /**
-   * Accesses best L/D speed
-   *
-   * @return Speed of best LD (m/s)
+   * @return the MacCready speed (m/s), see #mc_speed
    */
-  constexpr double GetVBestLD() const noexcept {
+  constexpr double GetMacCreadySpeed() const noexcept {
     assert(IsValid());
 
-    return VbestLD;
+    return mc_speed;
   }
 
   /**
-   * Accesses best L/D sink rate (positive down)
-   *
-   * @return Sink rate at best L/D (m/s)
+   * @return the sink rate at the MacCready speed (m/s, positive down)
    */
-  constexpr double GetSBestLD() const noexcept {
+  constexpr double GetMacCreadySinkRate() const noexcept {
     assert(IsValid());
 
-    return SbestLD;
+    return mc_sink_rate;
   }
 
   /**
-   * Accesses best L/D ratio
-   *
-   * @return Best L/D ratio
+   * @return the glide ratio at the MacCready speed
    */
-  constexpr double GetBestLD() const noexcept {
+  constexpr double GetMacCreadyGlideRatio() const noexcept {
     assert(IsValid());
 
-    return bestLD;
+    return mc_glide_ratio;
   }
 
   /**
@@ -636,8 +636,8 @@ private:
   /** Update sink rate at max. cruise speed */
   void UpdateSinkRateAtMaxCruise() noexcept;
 
-  /** Solve for best LD at current MC/bugs/ballast setting. */
-  void UpdateBestLD() noexcept;
+  /** Solve for the MacCready speed at current MC/bugs/ballast setting. */
+  void UpdateMacCreadySpeed() noexcept;
 
   /** Solve for min sink rate at current bugs/ballast setting. */
   void UpdateMinSink() noexcept;

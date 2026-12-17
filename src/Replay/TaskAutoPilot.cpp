@@ -236,7 +236,7 @@ TaskAutoPilot::UpdateState(const TaskAccessor& task, AircraftState& state,
         stat.solution_remaining.v_opt > 0)
       state.true_airspeed = stat.solution_remaining.v_opt * speed_factor;
     else
-      state.true_airspeed = glide_polar.GetVBestLD();
+      state.true_airspeed = glide_polar.GetMacCreadySpeed();
 
     state.vario = -glide_polar.SinkRate(state.true_airspeed) * parms.sink_factor;
     UpdateCruiseBearing(task, state, timestep);

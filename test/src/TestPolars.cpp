@@ -238,11 +238,12 @@ TestBuiltInPolarsPlausibility()
 
     fprintf(stderr, " LD: ");
     ok(!performanceData[i].check_best_LD ||
-      ValuePlausible(performanceData[i].best_LD, gp.GetBestLD()),
+      ValuePlausible(performanceData[i].best_LD, gp.GetMacCreadyGlideRatio()),
       polarName);
     fprintf(stderr, "VLD: ");
     ok(!performanceData[i].check_best_LD_speed ||
-       ValuePlausible(performanceData[i].best_LD_speed, gp.GetVBestLD() * 3.6),
+       ValuePlausible(performanceData[i].best_LD_speed,
+                      gp.GetMacCreadySpeed() * 3.6),
        polarName);
     fprintf(stderr, " MS: ");
     ok(!performanceData[i].check_min_sink ||
