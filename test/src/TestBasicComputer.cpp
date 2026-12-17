@@ -3,6 +3,7 @@
 
 #include "Computer/BasicComputer.hpp"
 #include "Computer/Settings.hpp"
+#include "Atmosphere/Pressure.hpp"
 #include "NMEA/Derived.hpp"
 #include "NMEA/MoreData.hpp"
 #include "TestUtil.hpp"
@@ -56,7 +57,7 @@ Settle(BasicComputer &computer, const MoreData &sample,
 int
 main()
 {
-  plan_tests(18);
+  plan_tests(25);
 
   BasicComputer computer;
   /* One merge of the 15° roll must be the 50 ms ease step. */
@@ -138,6 +139,64 @@ main()
   Run(replay_computer, sensed_next, sensed, calculated, settings);
   ok1(equals(sensed_next.attitude.bank_angle, 7));
   ok1(equals(sensed_next.attitude.pitch_angle, -3));
+
+  /* #3627: the QNH must not be applied to a "weak" pressure altitude
+     (e.g. FLARM $PGRMZ) when a "strong" baro altitude (e.g. ClearNav
+     !w) is available */
+  const AtmosphericPressure qnh = AtmosphericPressure::HectoPascal(1003);
+
+  MoreData strong_baro;
+  strong_baro.Reset();
+  strong_baro.clock = TimeStamp{FloatDuration{40}};
+  strong_baro.ProvideBaroAltitudeTrue(450);
+  strong_baro.ProvideWeakPressureAltitude(400);
+  computer.Fill(strong_baro, qnh, settings.features);
+  ok1(strong_baro.baro_altitude_available);
+  ok1(equals(strong_baro.baro_altitude, 450));
+
+  /* a "strong" pressure altitude still replaces the baro altitude */
+  MoreData strong_pressure;
+  strong_pressure.Reset();
+  strong_pressure.clock = TimeStamp{FloatDuration{41}};
+  strong_pressure.ProvideBaroAltitudeTrue(450);
+  strong_pressure.ProvidePressureAltitude(400);
+  computer.Fill(strong_pressure, qnh, settings.features);
+  ok1(equals(strong_pressure.baro_altitude,
+             qnh.PressureAltitudeToQNHAltitude(400)));
+
+  /* a "weak" pressure altitude alone is still used as a fallback */
+  MoreData weak_only;
+  weak_only.Reset();
+  weak_only.clock = TimeStamp{FloatDuration{42}};
+  weak_only.ProvideWeakPressureAltitude(400);
+  computer.Fill(weak_only, qnh, settings.features);
+  ok1(weak_only.baro_altitude_available);
+  ok1(equals(weak_only.baro_altitude,
+             qnh.PressureAltitudeToQNHAltitude(400)));
+
+  /* #3627: the "weak" flag must survive the device merge
+     (NMEAInfo::Complement), otherwise ComputePressure() cannot tell
+     the FLARM pressure altitude apart from a "strong" one */
+  NMEAInfo flarm;
+  flarm.Reset();
+  flarm.clock = TimeStamp{FloatDuration{43}};
+  flarm.alive.Update(flarm.clock);
+  flarm.ProvideWeakPressureAltitude(400);
+
+  NMEAInfo clearnav;
+  clearnav.Reset();
+  clearnav.clock = TimeStamp{FloatDuration{43}};
+  clearnav.alive.Update(clearnav.clock);
+  clearnav.ProvideBaroAltitudeTrue(450);
+
+  MoreData merged;
+  merged.Reset();
+  merged.Complement(flarm);
+  merged.Complement(clearnav);
+  ok1(merged.pressure_altitude_weak);
+  merged.clock = TimeStamp{FloatDuration{44}};
+  computer.Fill(merged, qnh, settings.features);
+  ok1(equals(merged.baro_altitude, 450));
 
   return exit_status();
 }

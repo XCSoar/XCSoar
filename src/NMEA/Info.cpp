@@ -121,9 +121,11 @@ NMEAInfo::Reset() noexcept
 
   baro_altitude_available.Clear();
   baro_altitude = 0;
+  baro_altitude_weak = false;
 
   pressure_altitude_available.Clear();
   pressure_altitude = 0;
+  pressure_altitude_weak = false;
 
   igc_pressure_altitude_available.Clear();
   igc_pressure_altitude = 0;
@@ -327,12 +329,16 @@ NMEAInfo::Complement(const NMEAInfo &add) noexcept
      sensor_calibration_offset = add.sensor_calibration_offset;
   }
 
-  if (baro_altitude_available.Complement(add.baro_altitude_available))
+  if (baro_altitude_available.Complement(add.baro_altitude_available)) {
     baro_altitude = add.baro_altitude;
+    baro_altitude_weak = add.baro_altitude_weak;
+  }
 
   if (!have_ambient_pressure &&
-      pressure_altitude_available.Complement(add.pressure_altitude_available))
+      pressure_altitude_available.Complement(add.pressure_altitude_available)) {
     pressure_altitude = add.pressure_altitude;
+    pressure_altitude_weak = add.pressure_altitude_weak;
+  }
 
   if (igc_pressure_altitude_available.Complement(add.igc_pressure_altitude_available))
     igc_pressure_altitude = add.igc_pressure_altitude;
