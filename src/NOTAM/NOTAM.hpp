@@ -6,21 +6,9 @@
 #include "Engine/Airspace/AirspaceAltitude.hpp"
 #include "Geo/GeoPoint.hpp"
 #include <chrono>
+#include <optional>
 #include <vector>
 #include <string>
-
-namespace NOTAMAltitude {
-
-/**
- * Sentinel for an unset/invalid resolved altitude in parsed NOTAM limits.
- *
- * Special NOTAM concepts such as surface/GND/AGL and unlimited are carried by
- * the boundary reference/type information or by later fallback handling, not
- * by treating this negative value as a real aviation altitude.
- */
-constexpr double INVALID_ALTITUDE = -1.0;
-
-} // namespace NOTAMAltitude
 
 /**
  * Represents a single NOTAM (Notice to Airmen)
@@ -74,11 +62,11 @@ struct NOTAM {
     std::vector<GeoPoint> polygon_points;
   } geometry;
   
-  /** Lower altitude limit; negative altitude means unset/invalid sentinel. */
-  AirspaceAltitude lower_altitude;
-  
-  /** Upper altitude limit; negative altitude means unset/invalid sentinel. */
-  AirspaceAltitude upper_altitude;
+  /** Lower altitude limit; empty if the NOTAM gives none we can parse. */
+  std::optional<AirspaceAltitude> lower_altitude;
+
+  /** Upper altitude limit; empty if the NOTAM gives none we can parse. */
+  std::optional<AirspaceAltitude> upper_altitude;
   
   /** NOTAM classification/type */
   std::string classification;
