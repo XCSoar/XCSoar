@@ -4,6 +4,8 @@
 #include "Engine/GlideSolvers/GlidePolar.hpp"
 #include "Engine/Navigation/Aircraft.hpp"
 #include "Engine/Task/TaskEvents.hpp"
+#include "Engine/Task/TaskManager.hpp"
+#include "Engine/Waypoint/Waypoints.hpp"
 #include "Engine/Task/Ordered/Settings.hpp"
 #include "Engine/Task/Ordered/OrderedTask.hpp"
 #include "Engine/Task/Ordered/Points/StartPoint.hpp"
@@ -181,6 +183,49 @@ MakeTimedAircraft(double longitude, double latitude, double altitude,
   aircraft.time = TimeStamp{time};
   aircraft.flying = true;
   return aircraft;
+}
+
+/**
+ * The timer below the maximum start height must use the same limit as
+ * the start itself: above the start, not above its arrival altitude.
+ */
+static void
+TestTimeUnderStartMaxHeight()
+{
+  OrderedTaskSettings settings = ordered_task_settings;
+  settings.start_constraints.max_height = 1000;
+  settings.start_constraints.max_height_ref = AltitudeReference::AGL;
+
+  OrderedTask task(task_behaviour);
+  task.SetOrderedTaskSettings(settings);
+  task.Append(StartPoint(std::make_unique<LineSectorZone>(wp1->location),
+                         WaypointPtr(wp1), task_behaviour,
+                         settings.start_constraints));
+  task.Append(FinishPoint(std::make_unique<LineSectorZone>(wp3->location),
+                          WaypointPtr(wp3), task_behaviour,
+                          settings.finish_constraints, false));
+  task.UpdateGeometry();
+
+  const Waypoints waypoints;
+  TaskManager task_manager(task_behaviour, waypoints);
+  task_manager.SetOrderedTaskSettings(settings);
+  ok1(task_manager.Commit(task));
+
+  /* above the limit, but below the limit plus the arrival safety height */
+  const double altitude = wp1->elevation + 1000 + 100;
+  const auto aircraft = MakeTimedAircraft(0, 44.9, altitude,
+                                          FloatDuration{3600});
+  ok1(!settings.start_constraints.CheckHeight(aircraft, wp1->elevation));
+
+  task_manager.Update(aircraft, aircraft);
+  ok1(!task_manager.GetCommonStats().TimeUnderStartMaxHeight.IsDefined());
+
+  /* below the limit, the timer runs */
+  const auto low = MakeTimedAircraft(0, 44.9, altitude - 200,
+                                     FloatDuration{3610});
+  ok1(settings.start_constraints.CheckHeight(low, wp1->elevation));
+  task_manager.Update(low, aircraft);
+  ok1(task_manager.GetCommonStats().TimeUnderStartMaxHeight.IsDefined());
 }
 
 static void
@@ -1358,10 +1403,11 @@ TestAll()
 
 int main()
 {
-  plan_tests(746 + 8 + 31 + 5 + 49 + 123 + 62 + 4 + 12 + 3 + 4 + 6 + 6);
+  plan_tests(746 + 8 + 31 + 5 + 49 + 123 + 62 + 4 + 12 + 3 + 4 + 6 + 6 + 5);
 
   task_behaviour.SetDefaults();
 
+  TestTimeUnderStartMaxHeight();
   TestTravelledDistance();
   TestStartLegOrigin();
   TestStartNavigationLocation();
