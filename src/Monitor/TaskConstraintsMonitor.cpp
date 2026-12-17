@@ -35,9 +35,10 @@ TaskConstraintsMonitor::Check()
         !settings.start_constraints.CheckSpeed(basic.ground_speed) &&
         max_start_speed_clock.CheckUpdate(std::chrono::seconds(30))) {
       StaticString<256> msg;
+      const auto &start = settings.start_constraints;
       msg.Format("%s (%s > %s)", _("Maximum start speed exceeded"),
                  FormatUserSpeed(basic.ground_speed).c_str(),
-                 FormatUserSpeed(settings.start_constraints.max_speed).c_str());
+                 FormatUserSpeed(start.max_ground_speed).c_str());
       Message::AddMessage(msg);
     }
   } else {

@@ -28,7 +28,7 @@ void
 Profile::Load(const ProfileMap &map, TaskStartMargins &settings)
 {
   map.Get(ProfileKeys::StartMaxHeightMargin, settings.max_height_margin);
-  map.Get(ProfileKeys::StartMaxSpeedMargin, settings.max_speed_margin);
+  map.Get(ProfileKeys::StartMaxSpeedMargin, settings.max_ground_speed_margin);
 }
 
 void
@@ -47,7 +47,7 @@ Profile::Load(const ProfileMap &map, StartConstraints &constraints)
 {
   map.GetEnum(ProfileKeys::StartHeightRef, constraints.max_height_ref);
   map.Get(ProfileKeys::StartMaxHeight, constraints.max_height);
-  map.Get(ProfileKeys::StartMaxSpeed, constraints.max_speed);
+  map.Get(ProfileKeys::StartMaxSpeed, constraints.max_ground_speed);
   map.Get(ProfileKeys::PEVStartWaitTime, constraints.pev_start_wait_time);
   map.Get(ProfileKeys::PEVStartWindow, constraints.pev_start_window);
 }

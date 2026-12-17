@@ -41,7 +41,7 @@ TouringTaskFactory::UpdateOrderedTaskSettings(OrderedTaskSettings &to) noexcept
 
   to.aat_min_time = {};
 
-  to.start_constraints.max_speed = 0;
+  to.start_constraints.max_ground_speed = 0;
   to.start_constraints.max_height = 0;
   to.start_constraints.max_height_ref = AltitudeReference::AGL;
   to.finish_constraints.min_height = 0;

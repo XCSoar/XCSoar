@@ -258,7 +258,8 @@ Serialise(WritableDataNode &node, const OrderedTaskSettings &data)
                     data.start_constraints.require_arm);
   node.SetAttribute("start_score_exit",
                     data.start_constraints.score_exit);
-  node.SetAttribute("start_max_speed", data.start_constraints.max_speed);
+  node.SetAttribute("start_max_speed",
+                    data.start_constraints.max_ground_speed);
   node.SetAttribute("start_max_height", data.start_constraints.max_height);
   node.SetAttribute("start_max_height_ref",
                     GetHeightRef(data.start_constraints.max_height_ref));

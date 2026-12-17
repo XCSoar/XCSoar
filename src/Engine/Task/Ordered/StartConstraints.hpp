@@ -17,7 +17,7 @@ struct StartConstraints {
   TimeSpan open_time_span;
 
   /** Maximum ground speed (m/s) allowed in start sector */
-  double max_speed;
+  double max_ground_speed;
 
   /** Maximum height (m) allowed in start sector */
   unsigned max_height;

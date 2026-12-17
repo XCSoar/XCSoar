@@ -17,7 +17,7 @@ SectorDefaults::SetDefaults()
 void
 TaskStartMargins::SetDefaults()
 {
-  max_speed_margin = 0;
+  max_ground_speed_margin = 0;
   max_height_margin = 0u;
 }
 
