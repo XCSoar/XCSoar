@@ -57,7 +57,7 @@ Settle(BasicComputer &computer, const MoreData &sample,
 int
 main()
 {
-  plan_tests(25);
+  plan_tests(29);
 
   BasicComputer computer;
   /* One merge of the 15° roll must be the 50 ms ease step. */
@@ -197,6 +197,49 @@ main()
   merged.clock = TimeStamp{FloatDuration{44}};
   computer.Fill(merged, qnh, settings.features);
   ok1(equals(merged.baro_altitude, 450));
+
+  /* #3627: altitude conversions use the QNH of the device that
+     supplied the altitude, not the global QNH */
+  const AtmosphericPressure source_qnh = AtmosphericPressure::HectoPascal(1020);
+
+  MoreData pa_with_qnh;
+  pa_with_qnh.Reset();
+  pa_with_qnh.clock = TimeStamp{FloatDuration{45}};
+  pa_with_qnh.ProvidePressureAltitude(400);
+  pa_with_qnh.ambient_pressure_qnh = source_qnh;
+  pa_with_qnh.ambient_pressure_qnh_available.Update(pa_with_qnh.clock);
+  computer.Fill(pa_with_qnh, qnh, settings.features);
+  ok1(equals(pa_with_qnh.baro_altitude,
+             source_qnh.PressureAltitudeToQNHAltitude(400)));
+
+  MoreData baro_with_qnh;
+  baro_with_qnh.Reset();
+  baro_with_qnh.clock = TimeStamp{FloatDuration{46}};
+  baro_with_qnh.ProvideBaroAltitudeTrue(450);
+  baro_with_qnh.baro_altitude_qnh = source_qnh;
+  baro_with_qnh.baro_altitude_qnh_available.Update(baro_with_qnh.clock);
+  computer.Fill(baro_with_qnh, qnh, settings.features);
+  ok1(equals(baro_with_qnh.pressure_altitude,
+             source_qnh.QNHAltitudeToPressureAltitude(450)));
+
+  /* the per-source QNH survives the device merge */
+  NMEAInfo acd;
+  acd.Reset();
+  acd.clock = TimeStamp{FloatDuration{47}};
+  acd.alive.Update(acd.clock);
+  acd.ProvidePressureAltitude(400);
+  acd.settings.ProvideQNH(source_qnh, acd.clock);
+
+  MoreData merged2;
+  merged2.Reset();
+  merged2.Complement(acd);
+  ok1(merged2.ambient_pressure_qnh_available &&
+      equals(merged2.ambient_pressure_qnh.GetHectoPascal(), 1020.));
+
+  merged2.clock = TimeStamp{FloatDuration{48}};
+  computer.Fill(merged2, qnh, settings.features);
+  ok1(equals(merged2.baro_altitude,
+             source_qnh.PressureAltitudeToQNHAltitude(400)));
 
   return exit_status();
 }
