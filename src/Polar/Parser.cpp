@@ -82,11 +82,11 @@ ParsePolar(PolarInfo &polar_r, const char *s) noexcept
   }
 
   polar.wing_area = (*p != ',') ? 0. : ParseDouble(p + 1, &p);
-  polar.v_no = (*p != ',') ? 0. : ParseDouble(p + 1, &p);
+  polar.max_cruise_speed = (*p != ',') ? 0. : ParseDouble(p + 1, &p);
 
   /* impossible values; 0 means unknown for the optional fields */
   if (polar.shape.reference_mass <= 0 || polar.max_ballast < 0 ||
-      polar.wing_area < 0 || polar.v_no < 0)
+      polar.wing_area < 0 || polar.max_cruise_speed < 0)
     return false;
 
   if (!polar.IsValid())
@@ -126,7 +126,7 @@ FormatPolar(const PolarInfo &polar, char *buffer, size_t max_size,
              (double)v1, (double)polar.shape[0].w,
              (double)v2, (double)polar.shape[1].w,
              (double)v3, (double)polar.shape[2].w,
-             (double)polar.wing_area, (double)polar.v_no);
+             (double)polar.wing_area, (double)polar.max_cruise_speed);
   else
     snprintf(buffer, max_size,
              "%.0f,%.0f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f",

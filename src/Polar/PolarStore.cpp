@@ -33,7 +33,7 @@ Item::ToPolarInfo() const noexcept
   polar.max_ballast = max_ballast;
   polar.shape = ToPolarShape();
   polar.wing_area = wing_area;
-  polar.v_no = v_no;
+  polar.max_cruise_speed = max_cruise_speed;
 
   return polar;
 }

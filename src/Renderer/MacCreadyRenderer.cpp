@@ -60,7 +60,7 @@ RenderMacCready(Canvas &canvas, const PixelRect rc,
   chart.ScaleXFromValue(0);
   chart.ScaleXFromValue(MAX_MACCREADY);
   chart.ScaleYFromValue(0);
-  chart.ScaleYFromValue(glide_polar.GetVMax());
+  chart.ScaleYFromValue(glide_polar.GetMaxCruiseSpeed());
 
   chart.DrawXGrid(Units::ToSysVSpeed(1), 1, ChartRenderer::UnitFormat::NUMERIC);
   chart.DrawYGrid(Units::ToSysSpeed(10), 10, ChartRenderer::UnitFormat::NUMERIC);
@@ -84,7 +84,7 @@ RenderMacCready(Canvas &canvas, const PixelRect rc,
 
   // draw current MC setting
   chart.DrawLine({glide_polar.GetMC(), 0},
-                 {glide_polar.GetMC(), glide_polar.GetVMax()},
+                 {glide_polar.GetMC(), glide_polar.GetMaxCruiseSpeed()},
                  ChartLook::STYLE_REDTHICKDASH);
 
   // draw labels and other overlays

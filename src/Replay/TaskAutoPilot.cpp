@@ -212,7 +212,7 @@ MakeDemoPolar() noexcept
   polar.SetReferenceMass(300, false);
   polar.SetEmptyMass(300, false);
   polar.SetCrewMass(90, false);
-  polar.SetVMax(DEFAULT_MAX_SPEED, false);
+  polar.SetMaxCruiseSpeed(DEFAULT_MAX_CRUISE_SPEED, false);
   polar.Update();
   polar.SetMC(0);
   return polar;

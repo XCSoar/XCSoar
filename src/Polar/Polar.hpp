@@ -19,7 +19,8 @@ struct PolarInfo
   PolarShape shape;
 
   double wing_area;    /**< Reference wing area (m^2) */
-  double v_no;         /**< Maximum speed for normal operations (m/s) */
+  /** Maximum cruise speed (m/s), usually VRA; not VNE.  0 if unknown */
+  double max_cruise_speed;
 
   [[gnu::pure]]
   PolarCoefficients CalculateCoefficients() const noexcept;

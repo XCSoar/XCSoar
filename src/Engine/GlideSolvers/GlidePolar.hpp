@@ -58,18 +58,22 @@ class GlidePolar
   /** Sink rate at best L/D (m/s, positive down) */
   double SbestLD;
 
-  /** Maximum cruise speed (m/s) */
-  double Vmax;
+  /**
+   * Maximum cruise speed (m/s): the pilot's "Max. Cruise Speed", usually
+   * VRA (VNO in powered aircraft).  Not VNE.  Entered as IAS, used as TAS.
+   */
+  double max_cruise_speed;
 
   /**
-   * When true, the MacCready speed stops at #Vmax. The safety polar
-   * clears this so reach can fly faster than maximum cruise.
+   * When true, the MacCready speed stops at #max_cruise_speed. The
+   * safety polar clears this so reach can fly faster than maximum
+   * cruise.
    * Speed-to-fly leaves it set.
    */
   bool limit_mc_to_cruise = true;
 
   /** Sink rate at maximum cruise speed (m/s, positive down) */
-  double Smax;
+  double sink_rate_at_max_cruise;
 
   /** Speed for minimum sink (m/s) */
   double Vmin;
@@ -114,7 +118,7 @@ public:
     :mc(_mc), inv_mc(_mc > 0 ? 1 / _mc : 0),
      bugs(_bugs), ballast_litres(_ballast), cruise_efficiency(1),
      bestLD(0), VbestLD(0), SbestLD(0),
-     Vmax(0), Smax(0), Vmin(0), Smin(0),
+     max_cruise_speed(0), sink_rate_at_max_cruise(0), Vmin(0), Smin(0),
      reference_polar(0, 0, 0), polar(0, 0, 0),
      max_ballast(0), ballast_ratio(0),
      reference_mass(0), empty_mass(0), crew_mass(0),
@@ -142,7 +146,7 @@ public:
    * Perform basic checks on the validity of the object.
    */
   constexpr bool IsValid() const noexcept {
-    return Vmin < Vmax;
+    return Vmin < max_cruise_speed;
   }
 
   /**
@@ -172,16 +176,17 @@ public:
    *
    * @return Speed (m/s)
    */
-  constexpr double GetVMax() const noexcept {
+  constexpr double GetMaxCruiseSpeed() const noexcept {
     assert(IsValid());
-    return Vmax;
+    return max_cruise_speed;
   }
 
-  void SetVMax(double _v_max, bool update = true) noexcept {
-    Vmax = _v_max;
+  void SetMaxCruiseSpeed(double _max_cruise_speed,
+                         bool update = true) noexcept {
+    max_cruise_speed = _max_cruise_speed;
 
     if (update) {
-      UpdateSMax();
+      UpdateSinkRateAtMaxCruise();
       UpdateSMin();
     }
   }
@@ -191,10 +196,10 @@ public:
    *
    * @return Sink rate (m/s, positive down)
    */
-  constexpr double GetSMax() const noexcept {
+  constexpr double GetSinkRateAtMaxCruise() const noexcept {
     assert(IsValid());
 
-    return Smax;
+    return sink_rate_at_max_cruise;
   }
 
   /**
@@ -628,7 +633,7 @@ public:
 
 private:
   /** Update sink rate at max. cruise speed */
-  void UpdateSMax() noexcept;
+  void UpdateSinkRateAtMaxCruise() noexcept;
 
   /** Solve for best LD at current MC/bugs/ballast setting. */
   void UpdateBestLD() noexcept;

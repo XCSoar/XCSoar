@@ -27,7 +27,7 @@ Synchronize(const Plane &plane, ComputerSettings &settings,
 
 /**
  * Update the glide polar after its coefficients or masses were changed,
- * and apply the plane's maximum cruise speed, or #DEFAULT_MAX_SPEED if
+ * and apply the plane's maximum cruise speed, or #DEFAULT_MAX_CRUISE_SPEED if
  * the plane has none.
  */
 void

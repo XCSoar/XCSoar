@@ -38,8 +38,8 @@ struct Item {
   /** Reference wing area (m^2), 0.0 if unknown */
   double wing_area;
 
-  /** Maximum speed for normal operations (m/s), 0.0 if unknown */
-  double v_no;
+  /** Maximum cruise speed (m/s), usually VRA; not VNE.  0 if unknown */
+  double max_cruise_speed;
 
   /** Contest handicap, 0 if unknown */
   unsigned contest_handicap;
