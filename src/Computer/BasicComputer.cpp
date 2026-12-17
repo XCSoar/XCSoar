@@ -72,13 +72,18 @@ ComputePressure(NMEAInfo &basic, const AtmosphericPressure qnh) noexcept
   if (qnh_available) {
     /* if the current pressure and the QNH is known, then true baro
        altitude should be discarded, because the external device which
-       provided it may have a different QNH setting */
+       provided it may have a different QNH setting -- but never
+       replace a "strong" baro altitude with the QNH applied to a
+       "weak" pressure altitude (e.g. FLARM $PGRMZ), because that
+       would mix data from two different sources (#3627) */
 
     if (static_pressure_available) {
       basic.baro_altitude =
         qnh.StaticPressureToQNHAltitude(basic.static_pressure);
       basic.baro_altitude_available = basic.static_pressure_available;
-    } else if (pressure_altitude_available) {
+    } else if (pressure_altitude_available &&
+               !(basic.pressure_altitude_weak &&
+                 basic.baro_altitude_available && !basic.baro_altitude_weak)) {
       basic.baro_altitude =
         qnh.PressureAltitudeToQNHAltitude(basic.pressure_altitude);
       basic.baro_altitude_available = basic.pressure_altitude_available;

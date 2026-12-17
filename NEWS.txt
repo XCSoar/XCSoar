@@ -32,6 +32,9 @@ Version 7.48 - not yet released
     kilometres without a GPS fix, e.g. after a replay ended
 
 * glide computer
+  - keep a "strong" barometric altitude (e.g. from a device flagged
+    "Baro") instead of replacing it with the QNH applied to a "weak"
+    pressure altitude from another source such as FLARM #3627
   - fix the contest score of the previous contest still showing
     after selecting another contest during a flight
 
