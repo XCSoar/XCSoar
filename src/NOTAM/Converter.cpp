@@ -144,19 +144,19 @@ BuildNOTAMAirspace(const struct NOTAM &notam,
       return {};
     }
     
-    // Use the altitude objects directly from NOTAM
-    AirspaceAltitude base = notam.lower_altitude;
-    AirspaceAltitude top = notam.upper_altitude;
-    
-    // Use default altitudes if the parser left the NOTAM limit unset.
-    if (base.altitude == NOTAMAltitude::INVALID_ALTITUDE) {
-      base = AirspaceAltitude{};
+    // Use default altitudes if the NOTAM gives no limit.
+    AirspaceAltitude base{};
+    if (notam.lower_altitude) {
+      base = *notam.lower_altitude;
+    } else {
       base.altitude = 0; // Sea-level fallback for unknown lower limit
       base.reference = AltitudeReference::MSL;
     }
-    
-    if (top.altitude == NOTAMAltitude::INVALID_ALTITUDE) {
-      top = AirspaceAltitude{};
+
+    AirspaceAltitude top{};
+    if (notam.upper_altitude) {
+      top = *notam.upper_altitude;
+    } else {
       // Conservative fallback (~FL656) to avoid clipping valid NOTAMs.
       top.altitude = DEFAULT_CONSERVATIVE_FALLBACK_ALTITUDE_M;
       top.reference = AltitudeReference::MSL;
