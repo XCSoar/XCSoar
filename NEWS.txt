@@ -42,6 +42,13 @@ Version 7.48 - not yet released
   - fix the "Time under max. start height" InfoBox counting up to
     the arrival safety height above a start height limit AGL
 
+* airspace
+  - fix airspace limits above ground without terrain data: an
+    airspace from the ground up to a height above ground was assumed
+    to reach above the aircraft at any altitude, and one starting at
+    a height above ground was never reached.  Without terrain, these
+    limits are now taken above sea level
+
 * devices
   - fix a wrong indicated airspeed from Larus when it sends no altitude
   - a polar received from a device no longer resets Max. Cruise Speed

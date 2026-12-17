@@ -116,6 +116,7 @@ MakeAircraft(const GeoPoint &loc, double altitude,
   s.location = loc;
   s.altitude = altitude;
   s.altitude_agl = altitude;
+  s.altitude_agl_available = true;
   s.track = track;
   s.ground_speed = ground_speed;
   s.true_airspeed = ground_speed;

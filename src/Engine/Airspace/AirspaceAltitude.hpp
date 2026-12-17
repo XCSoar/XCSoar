@@ -48,7 +48,7 @@ struct AirspaceAltitude
   /**
    * Get Altitude AMSL (m) resolved from type.
    * For AGL types, this assumes the terrain height
-   * is the terrain height at the aircraft.
+   * is the terrain height at the aircraft, if that is known.
    */
   [[gnu::pure]]
   double GetAltitude(const AltitudeState &state) const noexcept;

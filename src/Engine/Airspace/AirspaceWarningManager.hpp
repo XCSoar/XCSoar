@@ -67,6 +67,7 @@ class AirspaceWarningManager {
   GeoPoint last_location = GeoPoint::Invalid();
   double last_altitude = 0;
   double last_altitude_agl = 0;
+  bool last_altitude_agl_available = false;
   /** Climb rate (m/s) from the last Update(). Positive is up. */
   double last_vario = 0;
 
@@ -319,6 +320,10 @@ private:
 
   /** Keep the most severe active warning at the front. */
   void Resort() noexcept;
+
+  /** The altitudes from the last Update(), for the airspace limits */
+  [[gnu::pure]]
+  AltitudeState GetLastAltitudeState() const noexcept;
 
   /**
    * While the aircraft is inside a cleared airspace, silence a

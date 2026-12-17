@@ -102,6 +102,7 @@ NearestAirspace::FindVertical(const MoreData &basic,
   AltitudeState altitude;
   altitude.altitude = basic.nav_altitude;
   altitude.altitude_agl = calculated.altitude_agl;
+  altitude.altitude_agl_available = calculated.altitude_agl_valid;
 
   const AbstractAirspace *nearest = nullptr;
   double nearest_delta = 100000;
@@ -243,6 +244,7 @@ NearestAirspace::FindNextWarningEntry(const MoreData &basic,
   AltitudeState altitude;
   altitude.altitude = basic.nav_altitude;
   altitude.altitude_agl = calculated.altitude_agl;
+  altitude.altitude_agl_available = calculated.altitude_agl_valid;
 
   AirspaceWarningCopy warnings;
   if (airspace_warnings != nullptr)
