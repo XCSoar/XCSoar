@@ -120,6 +120,30 @@ Rough dependency direction (see also project rules in
   layers below it. Helpers such as :file:`Storage/StorageUtil.cpp` that read
   :file:`BackendComponents` are backend/UI glue, not Foundation.
 
+Speed names
+~~~~~~~~~~~
+
+Speeds certified for the aircraft keep their V-speed names in the
+code, as in the flight manual: VNE (never exceed), VRA (rough air), VNO
+(maximum structural cruising), VA (manoeuvring), VS0 (stall in landing
+configuration).  A member holding VNE is called ``vne``.
+
+Every other speed is named after what it is, in words:
+
+- ``max_cruise_speed``: the pilot's upper limit for the speeds XCSoar
+  commands ("Max. Cruise Speed"), usually VRA.  It is not VNE.
+- ``min_sink_speed``: the speed of minimum sink on the polar, not a
+  stall speed.
+- ``mc_speed``: the MacCready speed for the current MacCready setting;
+  the speed of best L/D only at MacCready 0.
+- ``max_ground_speed``: the start rule, a ground speed.
+
+Do not make up V-codes such as "Vmax", "Vmin" or "VbestLD": pilots read
+"Vmax" as VNE and "Vmin" as a stall speed.  Say whether a speed is a
+true airspeed, an indicated airspeed or a ground speed.  Profile keys
+and file formats keep their old names, so that saved settings keep
+working.
+
 Threads and Locking
 -------------------
 
