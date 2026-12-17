@@ -7,27 +7,26 @@
 #include "time/SystemClock.hxx"
 
 namespace SoaringScoring {
+namespace {
+
+constexpr Net::Client::Auth::TokenProfileKeys kTokenKeys{
+  ProfileKeys::SoaringScoringAccessToken,
+  {},
+  ProfileKeys::SoaringScoringAccessExpiry,
+};
+
+} // namespace
 
 AccountToken
 LoadAccountToken() noexcept
 {
-  AccountToken account;
-  Profile::Get(ProfileKeys::SoaringScoringAccessToken,
-               account.access_token);
-  unsigned expiry = 0;
-  if (Profile::Get(ProfileKeys::SoaringScoringAccessExpiry, expiry))
-    account.access_expires_at = expiry;
-  return account;
+  return AccountToken{Net::Client::Auth::LoadStoredToken(kTokenKeys)};
 }
 
 void
 SaveAccountToken(const AccountToken &account) noexcept
 {
-  Profile::Set(ProfileKeys::SoaringScoringAccessToken,
-               account.access_token);
-  Profile::Set(ProfileKeys::SoaringScoringAccessExpiry,
-               account.access_expires_at);
-  Profile::Save();
+  Net::Client::Auth::SaveStoredToken(kTokenKeys, account);
 }
 
 void
