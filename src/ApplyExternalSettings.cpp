@@ -187,13 +187,21 @@ RadioProcess() noexcept
      back to the source device is prevented by EliminateRedundant(): the
      driver drops settings that match what was already sent to it. */
   if (basic.settings.has_active_frequency.Modified(last_active_frequency)) {
-    ActionInterface::SetActiveFrequency(basic.settings.active_frequency, basic.settings.active_freq_name, true);
+    /* the $PGRMC01 status carries no station name; keep the name that
+       was last set (e.g. via waypoint details) instead of clearing it */
+    const char *name = basic.settings.active_freq_name.empty()
+      ? CommonInterface::GetComputerSettings().radio.active_name.c_str()
+      : basic.settings.active_freq_name.c_str();
+    ActionInterface::SetActiveFrequency(basic.settings.active_frequency, name, true);
     last_active_frequency = basic.settings.has_active_frequency;
     modified = true;
   }
 
   if (basic.settings.has_standby_frequency.Modified(last_standby_frequency)) {
-    ActionInterface::SetStandbyFrequency(basic.settings.standby_frequency, basic.settings.standby_freq_name, true);
+    const char *name = basic.settings.standby_freq_name.empty()
+      ? CommonInterface::GetComputerSettings().radio.standby_name.c_str()
+      : basic.settings.standby_freq_name.c_str();
+    ActionInterface::SetStandbyFrequency(basic.settings.standby_frequency, name, true);
     last_standby_frequency = basic.settings.has_standby_frequency;
     modified = true;
   }
