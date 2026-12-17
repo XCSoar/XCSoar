@@ -62,7 +62,7 @@ TaskPropertiesPanel::RefreshView()
   LoadValue(START_CLOSE_TIME, p.start_constraints.open_time_span.GetRoughEnd());
 
   SetRowVisible(START_MAX_SPEED, !fai_start_finish);
-  LoadValue(START_MAX_SPEED, p.start_constraints.max_speed,
+  LoadValue(START_MAX_SPEED, p.start_constraints.max_ground_speed,
             UnitGroup::HORIZONTAL_SPEED);
 
   SetRowVisible(START_MAX_HEIGHT, !fai_start_finish);
@@ -123,9 +123,9 @@ TaskPropertiesPanel::ReadValues()
     changed = true;
   }
 
-  auto max_speed = Units::ToSysSpeed(GetValueFloat(START_MAX_SPEED));
-  if (max_speed != p.start_constraints.max_speed) {
-    p.start_constraints.max_speed = max_speed;
+  auto max_ground_speed = Units::ToSysSpeed(GetValueFloat(START_MAX_SPEED));
+  if (max_ground_speed != p.start_constraints.max_ground_speed) {
+    p.start_constraints.max_ground_speed = max_ground_speed;
     changed = true;
   }
 

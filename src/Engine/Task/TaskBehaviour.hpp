@@ -43,7 +43,7 @@ struct SectorDefaults
 
 struct TaskStartMargins {
   /** Margin in maximum ground speed (m/s) allowed in start sector */
-  double max_speed_margin;
+  double max_ground_speed_margin;
 
   /** Margin in maximum height (m) allowed in start sector */
   unsigned max_height_margin;

@@ -258,7 +258,8 @@ Deserialise(OrderedTaskSettings &data, const ConstDataNode &node)
                     data.start_constraints.require_arm);
   node.GetAttribute("start_score_exit",
                     data.start_constraints.score_exit);
-  node.GetAttribute("start_max_speed", data.start_constraints.max_speed);
+  node.GetAttribute("start_max_speed",
+                    data.start_constraints.max_ground_speed);
   node.GetAttribute("start_max_height", data.start_constraints.max_height);
   GetHeightRef(node, "start_max_height_ref",
                data.start_constraints.max_height_ref);
