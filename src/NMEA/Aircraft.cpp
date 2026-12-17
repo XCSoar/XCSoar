@@ -22,8 +22,9 @@ ToAircraftState(const MoreData &info, const DerivedInfo &calculated)
 
   aircraft.working_band_fraction = calculated.common_stats.height_fraction_working;
 
-  aircraft.altitude_agl =
-    info.NavAltitudeAvailable() && calculated.terrain_valid
+  aircraft.altitude_agl_available =
+    info.NavAltitudeAvailable() && calculated.terrain_valid;
+  aircraft.altitude_agl = aircraft.altitude_agl_available
     ? calculated.altitude_agl
     : 0.;
 

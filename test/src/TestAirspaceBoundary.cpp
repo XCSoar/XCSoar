@@ -150,6 +150,7 @@ struct Scene
     state.location = Offset(kOrigin, fix.east, fix.north);
     state.altitude = fix.alt;
     state.altitude_agl = fix.alt;
+    state.altitude_agl_available = true;
     state.track = Angle::Degrees(fix.track);
     state.ground_speed = fix.gs;
     state.true_airspeed = fix.gs;
@@ -276,7 +277,7 @@ constexpr unsigned kFixChecks = Checks(kOnce) + Checks(kClimbOut) +
                                 Checks(kLens);
 
 /* Exit, the descent filter, ack, clearance, class E. */
-constexpr unsigned kFollowOn = 2 + 5 + 11 + 8 + 4 + 1;
+constexpr unsigned kFollowOn = 2 + 5 + 11 + 8 + 4 + 1 + 2;
 
 void
 TestExitAndFilter()
@@ -383,6 +384,32 @@ TestClassDisabled()
   scene.Fly({"class E inside", 0, 0, 1500, 90, 40, 0, 1, 'q', '-'}, false);
 }
 
+/**
+ * Without terrain, the height above ground is unknown.  The ground must
+ * not be assumed at the aircraft: then an airspace up to 1000 m AGL
+ * would reach above it at any altitude.
+ */
+void
+TestAGLWithoutTerrain()
+{
+  AirspaceAltitude top{};
+  top.reference = AltitudeReference::AGL;
+  top.altitude_above_terrain = 1000;
+  top.altitude = 1000;
+
+  /* what ToAircraftState() gives without terrain */
+  AltitudeState state{};
+  state.Reset();
+  state.altitude = 3000;
+
+  ok1(!top.IsAbove(state));
+
+  /* with terrain at 2500 m */
+  state.altitude_agl = 500;
+  state.altitude_agl_available = true;
+  ok1(top.IsAbove(state));
+}
+
 } // namespace
 
 int
@@ -397,6 +424,7 @@ main()
     Run(climb, kClimbOut, false);
   }
 
+  TestAGLWithoutTerrain();
   TestExitAndFilter();
 
   {
