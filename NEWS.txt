@@ -35,6 +35,9 @@ Version 7.48 - not yet released
   - keep a "strong" barometric altitude (e.g. from a device flagged
     "Baro") instead of replacing it with the QNH applied to a "weak"
     pressure altitude from another source such as FLARM #3627
+  - convert between barometric and pressure altitude using the QNH
+    reported by the device that supplied the altitude, so altitudes
+    from different devices are not mixed #3627
   - fix the contest score of the previous contest still showing
     after selecting another contest during a flight
 
