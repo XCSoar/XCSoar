@@ -84,7 +84,7 @@ constexpr bool CheckLargeTriangle(unsigned a, unsigned b, unsigned c) noexcept
   const auto total = a + b + c;
   const auto [shortest, longest] = std::minmax({a, b, c});
   /* 25% / 45% */
-  return shortest * 4 >= total && longest * 20 < total * 9;
+  return shortest * 4 >= total && longest * 20 <= total * 9;
 }
 
 [[gnu::pure]]

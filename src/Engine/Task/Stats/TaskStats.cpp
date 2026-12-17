@@ -19,6 +19,7 @@ TaskStats::reset() noexcept
   effective_mc = 0;
   mc_best = 0;
   distance_nominal = 0;
+  distance_max_total = 0;
   distance_max = 0;
   distance_min = 0;
   distance_scored = 0;

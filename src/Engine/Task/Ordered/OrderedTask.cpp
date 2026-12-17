@@ -749,7 +749,7 @@ OrderedTask::CheckTask() const noexcept
 AATPoint*
 OrderedTask::GetAATTaskPoint(unsigned TPindex) const noexcept
 {
- if (TPindex > task_points.size() - 1) {
+ if (task_points.empty() || TPindex >= task_points.size()) {
    return nullptr;
  }
 
@@ -1277,7 +1277,7 @@ inline void
 OrderedTask::UpdateStartTransition(const AircraftState &state,
                                    OrderedTaskPoint &start) noexcept
 {
-  if (active_task_point == 0) {
+  if (active_task_point == 0 && task_points.size() > 1) {
     // find boundary point that produces shortest
     // distance from state to that point to next tp point
     taskpoint_start->find_best_start(state, *task_points[1], task_projection);

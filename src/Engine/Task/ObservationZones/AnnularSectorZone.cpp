@@ -14,7 +14,7 @@ AnnularSectorZone::GetBoundary() const noexcept
   const Angle delta = Angle::FullCircle() / steps;
   const Angle start = GetStartRadial().AsBearing();
   Angle end = GetEndRadial().AsBearing();
-  if (end <= start + Angle::FullCircle() / 512)
+  if (end <= start)
     end += Angle::FullCircle();
 
   const GeoPoint inner_start =
