@@ -122,6 +122,14 @@ preferentially to GPS altitude in detecting airspace incursions.  This
 makes the system conform to normal conventions of having airspace
 violations based on QNH-adjusted altitude.
 
+Limits above ground (AGL) need the terrain below the glider.  Without
+terrain data, or outside the terrain area, XCSoar takes such a limit
+above the terrain at the centre of the airspace, or above sea level if
+no terrain is loaded.  These limits are then only approximate; in
+hilly terrain they can be wrong by hundreds of metres.  If no terrain
+is loaded but airspaces have AGL limits, XCSoar says so once when the
+map is shown after the start.
+
 
 \section{Airspace warnings}
 

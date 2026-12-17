@@ -49,12 +49,12 @@ TaskRulesConfigPanel::Prepare(ContainerWindow &parent,
 
   AddFloat(_("Start max. speed"), _("Maximum speed allowed in start observation zone. Set to 0 for no limit."),
            "%.0f %s", "%.0f", 0, 300, 5, false, UnitGroup::HORIZONTAL_SPEED,
-           task_behaviour.ordered_defaults.start_constraints.max_speed);
+           task_behaviour.ordered_defaults.start_constraints.max_ground_speed);
 
   AddFloat(_("Start max. speed margin"),
            _("Maximum speed above maximum start speed to tolerate. Set to 0 for no tolerance."),
            "%.0f %s", "%.0f", 0, 300, 5, false, UnitGroup::HORIZONTAL_SPEED,
-           task_behaviour.start_margins.max_speed_margin);
+           task_behaviour.start_margins.max_ground_speed_margin);
   SetExpertRow(StartMaxSpeedMargin);
 
   AddSpacer();
@@ -135,10 +135,10 @@ TaskRulesConfigPanel::Save(bool &_changed) noexcept
 
   changed |= SaveValue(StartMaxSpeed, UnitGroup::HORIZONTAL_SPEED,
                        ProfileKeys::StartMaxSpeed,
-                       otb.start_constraints.max_speed);
+                       otb.start_constraints.max_ground_speed);
 
   changed |= SaveValue(StartMaxSpeedMargin, UnitGroup::HORIZONTAL_SPEED, ProfileKeys::StartMaxSpeedMargin,
-                       task_behaviour.start_margins.max_speed_margin);
+                       task_behaviour.start_margins.max_ground_speed_margin);
 
   changed |= SaveValue(StartMaxHeight, UnitGroup::ALTITUDE,
                        ProfileKeys::StartMaxHeight,

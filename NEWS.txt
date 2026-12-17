@@ -30,10 +30,33 @@ Version 7.48 - not yet released
     on tasks without assigned task time
   - fix the contest analysis page zooming out to thousands of
     kilometres without a GPS fix, e.g. after a replay ended
+  - fix importing an unreadable or malformed polar file replacing the
+    polar of the plane with invalid values; show an error instead
 
 * glide computer
   - fix the contest score of the previous contest still showing
     after selecting another contest during a flight
+  - fix an invalid airspeed while standing still with a vario that
+    sends the dynamic pressure (OpenVario, XCVario, C-Probe, BlueFly)
+  - correct the maximum speed of the SZD-54-2 Perkoz to 166 km/h
+  - fix the "Time under max. start height" InfoBox counting up to
+    the arrival safety height above a start height limit AGL
+  - keep the maximum cruise speed of slow aircraft such as
+    paragliders; it was raised to 36 km/h above the minimum sink speed
+
+* airspace
+  - say once after the start when no terrain is loaded but airspaces
+    have limits above ground (AGL)
+  - fix airspace limits above ground without terrain data: an
+    airspace from the ground up to a height above ground was assumed
+    to reach above the aircraft at any altitude, and one starting at
+    a height above ground was never reached.  Without terrain, these
+    limits are now taken above sea level
+
+* devices
+  - fix a wrong indicated airspeed from Larus when it sends no altitude
+  - a polar received from a device no longer resets Max. Cruise Speed
+    to 270 km/h, also in the plane file
 
 * WeGlide
   - fix Upload Flight failing with "Unreadable WeGlide server

@@ -49,7 +49,8 @@ GlidePolarTest::Init()
   // No ballast
   polar.SetBallastLitres(0);
 
-  polar.SetVMax(Units::ToSysUnit(200, Unit::KILOMETER_PER_HOUR), false);
+  polar.SetMaxCruiseSpeed(Units::ToSysUnit(200, Unit::KILOMETER_PER_HOUR),
+                          false);
 }
 
 void
@@ -65,15 +66,18 @@ GlidePolarTest::TestBasic()
   ok1(equals(polar.SinkRate(Units::ToSysUnit(120, Unit::KILOMETER_PER_HOUR)), 0.99));
   ok1(equals(polar.SinkRate(Units::ToSysUnit(160, Unit::KILOMETER_PER_HOUR)), 1.918));
 
-  ok1(equals(polar.GetSMax(), polar.SinkRate(polar.GetVMax())));
+  ok1(equals(polar.GetSinkRateAtMaxCruise(),
+             polar.SinkRate(polar.GetMaxCruiseSpeed())));
 
-  ok1(equals(polar.GetVMin(), 19.934640523));
-  ok1(equals(polar.GetSMin(), polar.SinkRate(polar.GetVMin())));
-  ok1(equals(polar.GetVTakeoff(), polar.GetVMin() / 2));
+  ok1(equals(polar.GetMinSinkSpeed(), 19.934640523));
+  ok1(equals(polar.GetMinSinkRate(), polar.SinkRate(polar.GetMinSinkSpeed())));
+  ok1(equals(polar.GetVTakeoff(), polar.GetMinSinkSpeed() / 2));
 
-  ok1(equals(polar.GetVBestLD(), 25.830434162));
-  ok1(equals(polar.GetSBestLD(), polar.SinkRate(polar.GetVBestLD())));
-  ok1(equals(polar.GetBestLD(), polar.GetVBestLD() / polar.GetSBestLD()));
+  ok1(equals(polar.GetMacCreadySpeed(), 25.830434162));
+  ok1(equals(polar.GetMacCreadySinkRate(),
+             polar.SinkRate(polar.GetMacCreadySpeed())));
+  ok1(equals(polar.GetMacCreadyGlideRatio(),
+             polar.GetMacCreadySpeed() / polar.GetMacCreadySinkRate()));
 
   ok1(equals(polar.GetTotalMass(), 318));
   ok1(equals(polar.GetWingLoading(), 32.448979592));
@@ -111,8 +115,8 @@ GlidePolarTest::TestBallast()
   ok1(equals(polar.SinkRate(Units::ToSysUnit(160, Unit::KILOMETER_PER_HOUR)),
              1.722908));
 
-  ok1(equals(polar.GetVMin(), 21.44464));
-  ok1(equals(polar.GetVBestLD(), 27.78703));
+  ok1(equals(polar.GetMinSinkSpeed(), 21.44464));
+  ok1(equals(polar.GetMacCreadySpeed(), 27.78703));
 
   polar.SetBallastLitres(0);
   ok1(!polar.HasBallast());
@@ -169,8 +173,8 @@ GlidePolarTest::TestBugs()
   ok1(equals(polar.SinkRate(Units::ToSysUnit(160, Unit::KILOMETER_PER_HOUR)),
              2.557333));
 
-  ok1(equals(polar.GetVMin(), 19.93464));
-  ok1(equals(polar.GetVBestLD(), 25.83043));
+  ok1(equals(polar.GetMinSinkSpeed(), 19.93464));
+  ok1(equals(polar.GetMacCreadySpeed(), 25.83043));
 
   polar.SetBugs(1);
 }
@@ -179,10 +183,10 @@ void
 GlidePolarTest::TestMC()
 {
   polar.SetMC(1);
-  ok1(equals(polar.GetVBestLD(), 33.482780452));
+  ok1(equals(polar.GetMacCreadySpeed(), 33.482780452));
 
   polar.SetMC(0);
-  ok1(equals(polar.GetVBestLD(), 25.830434162));
+  ok1(equals(polar.GetMacCreadySpeed(), 25.830434162));
 }
 
 void
@@ -191,27 +195,27 @@ GlidePolarTest::TestSafetyMCPastCruise()
   const double cruise = Units::ToSysUnit(120, Unit::KILOMETER_PER_HOUR);
   polar.SetDensityRatio(1.0);
   polar.SetMC(0);
-  polar.SetVMax(cruise);
+  polar.SetMaxCruiseSpeed(cruise);
 
   polar.SetMC(4);
   const double expected = sqrt((polar.polar.c + 4) / polar.polar.a);
   ok1(expected > cruise);
-  ok1(equals(polar.GetVBestLD(), cruise));
-  ok1(equals(polar.GetVMax(), cruise));
-  const double ld_at_cap = polar.GetBestLD();
+  ok1(equals(polar.GetMacCreadySpeed(), cruise));
+  ok1(equals(polar.GetMaxCruiseSpeed(), cruise));
+  const double ld_at_cap = polar.GetMacCreadyGlideRatio();
 
   polar.SetMCLimitedByCruise(false);
-  ok1(equals(polar.GetVBestLD(), expected));
-  ok1(equals(polar.GetVBestLD(), polar.GetBestGlideRatioSpeed(0)));
-  ok1(equals(polar.GetVMax(), cruise));
-  ok1(polar.GetBestLD() < ld_at_cap);
+  ok1(equals(polar.GetMacCreadySpeed(), expected));
+  ok1(equals(polar.GetMacCreadySpeed(), polar.GetBestGlideRatioSpeed(0)));
+  ok1(equals(polar.GetMaxCruiseSpeed(), cruise));
+  ok1(polar.GetMacCreadyGlideRatio() < ld_at_cap);
   ok1(equals(polar.SpeedToFly(0, 0), cruise));
 
   polar.SetMCLimitedByCruise(true);
-  ok1(equals(polar.GetVBestLD(), cruise));
+  ok1(equals(polar.GetMacCreadySpeed(), cruise));
 
   polar.SetMC(0);
-  polar.SetVMax(Units::ToSysUnit(200, Unit::KILOMETER_PER_HOUR));
+  polar.SetMaxCruiseSpeed(Units::ToSysUnit(200, Unit::KILOMETER_PER_HOUR));
 }
 
 void
@@ -219,10 +223,10 @@ GlidePolarTest::TestDensityRatio()
 {
   // Baseline values at sea level (density_ratio == 1.0 by default)
   polar.SetDensityRatio(1.0);
-  const double vmin_sl    = polar.GetVMin();
-  const double vbld_sl    = polar.GetVBestLD();
-  const double sbld_sl    = polar.GetSBestLD();
-  const double bestld_sl  = polar.GetBestLD();
+  const double vmin_sl    = polar.GetMinSinkSpeed();
+  const double vbld_sl    = polar.GetMacCreadySpeed();
+  const double sbld_sl    = polar.GetMacCreadySinkRate();
+  const double bestld_sl  = polar.GetMacCreadyGlideRatio();
   const double sink80_sl  = polar.SinkRate(Units::ToSysUnit(80, Unit::KILOMETER_PER_HOUR));
 
   // Apply a density ratio representing high altitude (e.g. ~3500m MSL -> DR ~1.1)
@@ -230,14 +234,14 @@ GlidePolarTest::TestDensityRatio()
   polar.SetDensityRatio(dr);
 
   // All optimal airspeeds scale by DR
-  ok1(equals(polar.GetVMin(),    vmin_sl * dr));
-  ok1(equals(polar.GetVBestLD(), vbld_sl * dr));
+  ok1(equals(polar.GetMinSinkSpeed(),    vmin_sl * dr));
+  ok1(equals(polar.GetMacCreadySpeed(), vbld_sl * dr));
 
   // Sink rates at corresponding TAS scale by DR
-  ok1(equals(polar.GetSBestLD(), sbld_sl * dr));
+  ok1(equals(polar.GetMacCreadySinkRate(), sbld_sl * dr));
 
   // Best L/D ratio (dimensionless) is preserved at altitude
-  ok1(equals(polar.GetBestLD(), bestld_sl));
+  ok1(equals(polar.GetMacCreadyGlideRatio(), bestld_sl));
 
   // SinkRate(V_TAS) at altitude == DR * SinkRate_IAS(V_TAS / DR)
   // i.e. the same IAS as 80 km/h at sea level gives DR times the sea-level sink
@@ -245,12 +249,13 @@ GlidePolarTest::TestDensityRatio()
   ok1(equals(polar.SinkRate(v_tas_80ias), sink80_sl * dr));
 
   // SinkRate at the altitude-corrected VBestLD must equal SBestLD
-  ok1(equals(polar.SinkRate(polar.GetVBestLD()), polar.GetSBestLD()));
+  ok1(equals(polar.SinkRate(polar.GetMacCreadySpeed()),
+             polar.GetMacCreadySinkRate()));
 
   // Reset to sea level: values must return to baseline
   polar.SetDensityRatio(1.0);
-  ok1(equals(polar.GetVMin(),    vmin_sl));
-  ok1(equals(polar.GetVBestLD(), vbld_sl));
+  ok1(equals(polar.GetMinSinkSpeed(),    vmin_sl));
+  ok1(equals(polar.GetMacCreadySpeed(), vbld_sl));
 }
 
 void
@@ -264,26 +269,27 @@ GlidePolarTest::TestDensityRatioMC()
   for (const double mc : {0.5, 1.0, 2.0}) {
     polar.SetDensityRatio(1.0);
     polar.SetMC(mc);
-    const double vbld_sl = polar.GetVBestLD();
+    const double vbld_sl = polar.GetMacCreadySpeed();
 
     polar.SetDensityRatio(dr);
 
     // analytic optimum of w'(v) = (a/DR) v^2 + b v + c DR plus mc
     const double expected =
       sqrt((polar.polar.c * dr + mc) * dr / polar.polar.a);
-    ok1(equals(polar.GetVBestLD(), expected));
+    ok1(equals(polar.GetMacCreadySpeed(), expected));
 
     // consistent with GetBestGlideRatioSpeed() (no wind)
-    ok1(equals(polar.GetVBestLD(), polar.GetBestGlideRatioSpeed(0)));
+    ok1(equals(polar.GetMacCreadySpeed(), polar.GetBestGlideRatioSpeed(0)));
 
     // consistent with the STF solver (no netto, no wind)
-    ok1(equals(polar.GetVBestLD(), polar.SpeedToFly(0, 0), 1000));
+    ok1(equals(polar.GetMacCreadySpeed(), polar.SpeedToFly(0, 0), 1000));
 
     // slower than naive scaling of the sea-level value
-    ok1(polar.GetVBestLD() < vbld_sl * dr);
+    ok1(polar.GetMacCreadySpeed() < vbld_sl * dr);
 
     // SinkRate at VBestLD is still SBestLD
-    ok1(equals(polar.SinkRate(polar.GetVBestLD()), polar.GetSBestLD()));
+    ok1(equals(polar.SinkRate(polar.GetMacCreadySpeed()),
+               polar.GetMacCreadySinkRate()));
   }
 
   polar.SetDensityRatio(1.0);
@@ -315,7 +321,7 @@ GlidePolarTest::TestNextLegEqThermal()
       Units::ToSysUnit(174.3, Unit::KILOMETER_PER_HOUR),
       Units::ToSysUnit(213.04, Unit::KILOMETER_PER_HOUR),
       -0.77, -1.89, -3.3), false);
-  asw20.SetVMax(75, false);
+  asw20.SetMaxCruiseSpeed(75, false);
   asw20.Update();
   asw20.SetMC(1.5);
 

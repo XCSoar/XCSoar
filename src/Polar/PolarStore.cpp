@@ -33,7 +33,7 @@ Item::ToPolarInfo() const noexcept
   polar.max_ballast = max_ballast;
   polar.shape = ToPolarShape();
   polar.wing_area = wing_area;
-  polar.v_no = v_no;
+  polar.max_cruise_speed = max_cruise_speed;
 
   return polar;
 }
@@ -243,9 +243,9 @@ static constexpr Item internal_polars[] = {
   { "SZD-50 Puchacz", 435, 135, 100, -1.00, 120, -1.42, 150, -2.35, 18.16, 41.67, 84, 370 },
   { "SZD-51-1 Junior", 333, 0, 70, -0.58, 130, -1.6, 180, -3.6, 12.51, 43.06, 90, 242 },
   // From Perkoz handbook
-  { "SZD-54-2 Perkoz (FT 17m)" /* flat tip */,     442, 0, 98, -0.92, 174, -4.35, 250, -13.22, 16.36, 47.05, 98, 375 },
-  { "SZD-54-2 Perkoz (WL 17m)" /* winglet */,      442, 0, 99, -0.86, 175, -4.22, 250, -13.01, 16.36, 47.05, 98, 375 },
-  { "SZD-54-2 Perkoz (WL 20m)" /* long winglet */, 442, 0, 91, -0.69, 170, -3.98, 250, -12.66, 17.30, 47.05, 102, 380 },
+  { "SZD-54-2 Perkoz (FT 17m)" /* flat tip */,     442, 0, 98, -0.92, 174, -4.35, 250, -13.22, 16.36, 46.11, 98, 375 },
+  { "SZD-54-2 Perkoz (WL 17m)" /* winglet */,      442, 0, 99, -0.86, 175, -4.22, 250, -13.01, 16.36, 46.11, 98, 375 },
+  { "SZD-54-2 Perkoz (WL 20m)" /* long winglet */, 442, 0, 91, -0.69, 170, -3.98, 250, -12.66, 17.30, 46.11, 102, 380 },
   { "SZD-55-1 Promyk", 350, 200, 100.0, -0.66, 120, -0.86, 150, -1.4, 9.60, 0.0, 106, 215 },
   { "SZD-55-2 Diana 2", 270, 250, 100.5, -0.557, 146.3, -1.147, 185.6, -2.146, 8.64, 55.0, 116, 280 }, // from LK8000
   { "Taurus", 472, 0, 100, -0.71, 120, -0.83, 150, -1.35, 12.26, 0.0, 99, 306 },

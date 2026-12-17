@@ -13007,3 +13007,6 @@ msgstr ""
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Išjungus išlaikomas esamas mastelis. Rankiniu režimu įsimenami atskiri sukimosi ir tiesaus skrydžio masteliai. Automatiniu režimu kylant mastelis pritaikomas prie posūkio."
+
+msgid "No terrain loaded. AGL airspace limits are approximate."
+msgstr "Teritorija neįkelta. AGL oro erdvės ribos yra apytikslės."

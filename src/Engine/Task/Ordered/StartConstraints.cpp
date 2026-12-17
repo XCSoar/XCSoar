@@ -9,7 +9,7 @@ void
 StartConstraints::SetDefaults()
 {
   open_time_span = TimeSpan::Invalid();
-  max_speed = 0;
+  max_ground_speed = 0;
   max_height = 0;
   max_height_ref = AltitudeReference::AGL;
   require_arm = false;
@@ -23,17 +23,17 @@ bool
 StartConstraints::CheckSpeed(double ground_speed,
                              const TaskStartMargins *margins) const
 {
-  if (max_speed == 0)
+  if (max_ground_speed == 0)
     return true;
 
   if (fai_finish)
     return true;
 
   const auto margin = margins != nullptr
-    ? margins->max_speed_margin
+    ? margins->max_ground_speed_margin
     : 0;
 
-  return ground_speed <= max_speed + margin;
+  return ground_speed <= max_ground_speed + margin;
 }
 
 bool

@@ -23,7 +23,7 @@ MacCready::MacCready(const GlideSettings &_settings,
 GlideResult 
 MacCready::SolveVertical(const GlideState &task) const
 {
-  GlideResult result(task, glide_polar.GetVBestLD());
+  GlideResult result(task, glide_polar.GetMacCreadySpeed());
 
   // distance relation
   //   V*t_cr = W*(t_cl+t_cr)
@@ -46,7 +46,7 @@ MacCready::SolveVertical(const GlideState &task) const
     return result;
   }
   
-  const auto v = glide_polar.GetVBestLD() * cruise_efficiency;
+  const auto v = glide_polar.GetMacCreadySpeed() * cruise_efficiency;
   const auto denom1 = v - task.wind.norm;
 
   if (denom1 <= 0) {
@@ -95,12 +95,12 @@ GlideResult
 MacCready::SolveCruise(const GlideState &task) const
 {
   // cruise speed for current MC (m/s)
-  const auto mc_speed = glide_polar.GetVBestLD();
+  const auto mc_speed = glide_polar.GetMacCreadySpeed();
 
   GlideResult result(task, mc_speed);
 
   // sink rate at current MC speed (m/s)
-  const auto mc_sink_rate = glide_polar.GetSBestLD();
+  const auto mc_sink_rate = glide_polar.GetMacCreadySinkRate();
 
   // MC value (m/s)
   const auto mc = glide_polar.GetMC();
@@ -233,7 +233,7 @@ MacCready::SolveGlide(const GlideState &task, const double v_set,
 GlideResult
 MacCready::SolveSink(const GlideState &task, const double sink_rate) const
 {
-  return SolveGlide(task, glide_polar.GetVBestLD(), sink_rate);
+  return SolveGlide(task, glide_polar.GetMacCreadySpeed(), sink_rate);
 }
 
 GlideResult
@@ -253,7 +253,7 @@ MacCready::SolveStraight(const GlideState &task) const
     // whole task must be glide
     return OptimiseGlide(task);
 
-  return SolveGlide(task, glide_polar.GetVBestLD());
+  return SolveGlide(task, glide_polar.GetMacCreadySpeed());
 }
 
 GlideResult
@@ -280,7 +280,8 @@ MacCready::Solve(const GlideState &task) const
   // task partial climb-cruise, partial glide
 
   // calc first final glide part
-  GlideResult result_fg = SolveGlide(task, glide_polar.GetVBestLD(), true);
+  GlideResult result_fg =
+    SolveGlide(task, glide_polar.GetMacCreadySpeed(), true);
   if (result_fg.validity == GlideResult::Validity::OK &&
       task.vector.distance - result_fg.vector.distance <= 0)
     // whole task final glided
@@ -368,10 +369,11 @@ MacCready::OptimiseGlide(const GlideState &task, const bool allow_partial) const
   assert(glide_polar.GetMC() <= 0);
 
   MacCreadyVopt mc_vopt(task, *this,
-                       glide_polar.GetVMin(), glide_polar.GetVMax(),
+                       glide_polar.GetMinSinkSpeed(),
+                       glide_polar.GetMaxCruiseSpeed(),
                        allow_partial);
 
-  return mc_vopt.Result(glide_polar.GetVMin());
+  return mc_vopt.Result(glide_polar.GetMinSinkSpeed());
 }
 
 bool
@@ -388,7 +390,7 @@ MacCready::ArrivesAtBestGlide(const GlidePolar &polar,
      calls this for every unreachable landable on screen, so evaluate
      the best-L/D speed once instead. */
   const GlideResult result =
-    MacCready(settings, best).SolveGlide(state, best.GetVBestLD());
+    MacCready(settings, best).SolveGlide(state, best.GetMacCreadySpeed());
   return result.IsOk() && result.pure_glide_altitude_difference > 0;
 }
 

@@ -13060,3 +13060,6 @@ msgstr ""
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Desligado mantém o zoom atual. Manual memoriza níveis de zoom separados para o voo em círculo e o cruzeiro. Automático acompanha a curva durante a subida."
+
+msgid "No terrain loaded. AGL airspace limits are approximate."
+msgstr "Nenhum terreno carregado. Os limites AGL dos espaços aéreos são aproximados."

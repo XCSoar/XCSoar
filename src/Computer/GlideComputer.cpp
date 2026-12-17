@@ -379,5 +379,5 @@ GlideComputer::CalculateVarioScale()
                glide_polar.GetMC());
   calculated.common_stats.vario_scale_negative =
       std::min(calculated.common_stats.vario_scale_negative,
-               -glide_polar.GetSBestLD());
+               -glide_polar.GetMacCreadySinkRate());
 }

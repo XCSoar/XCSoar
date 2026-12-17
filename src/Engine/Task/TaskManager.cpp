@@ -158,7 +158,7 @@ TaskManager::UpdateCommonStatsTimes(const AircraftState &state) noexcept
       start_constraints.max_height +
       (start_constraints.max_height_ref == AltitudeReference::MSL
        ? 0
-       : ordered_task->GetPoint(0).GetElevation());
+       : ordered_task->GetPoint(0).GetWaypoint().GetElevationOrZero());
     if (start_max_height > 0 &&
         state.location.IsValid() && state.flying) {
       if (!common_stats.TimeUnderStartMaxHeight.IsDefined() &&

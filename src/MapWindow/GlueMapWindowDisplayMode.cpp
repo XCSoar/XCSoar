@@ -433,7 +433,7 @@ GlueMapWindow::SwitchZoomClimb(bool follow) noexcept
   const auto &polar =
     CommonInterface::GetComputerSettings().polar.glide_polar_task;
   if (polar.IsValid()) {
-    double speed = polar.GetVMin();
+    double speed = polar.GetMinSinkSpeed();
     double turn_rate = 0;
     double wind = 0;
     if (circling) {

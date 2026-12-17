@@ -25,4 +25,12 @@ bool
 Synchronize(const Plane &plane, ComputerSettings &settings,
             GlidePolar &gp) noexcept;
 
+/**
+ * Update the glide polar after its coefficients or masses were changed,
+ * and apply the plane's maximum cruise speed, or #DEFAULT_MAX_CRUISE_SPEED if
+ * the plane has none.
+ */
+void
+UpdateWithMaxSpeed(const Plane &plane, GlidePolar &gp) noexcept;
+
 } // namespace PlaneGlue

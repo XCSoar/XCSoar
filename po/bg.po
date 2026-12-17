@@ -13094,3 +13094,6 @@ msgstr ""
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Изкл. запазва текущия мащаб. Ръчно запомня отделни мащаби за кръжене и праволинеен полет. Автоматично следва завоя при набиране на височина."
+
+msgid "No terrain loaded. AGL airspace limits are approximate."
+msgstr "Няма зареден релеф. AGL границите на въздушното пространство са приблизителни."

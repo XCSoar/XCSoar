@@ -12876,3 +12876,6 @@ msgstr ""
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "במצב כבוי נשמר קנה המידה הנוכחי. במצב ידני נשמרים קני מידה נפרדים לסיבוב ולשיוט. במצב אוטומטי קנה המידה מותאם לפנייה בטיפוס."
+
+msgid "No terrain loaded. AGL airspace limits are approximate."
+msgstr "לא נטענו פני השטח. גבולות AGL של מרחבים אוויריים משוערים."

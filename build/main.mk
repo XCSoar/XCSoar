@@ -634,6 +634,8 @@ XCSOAR_SOURCES := \
 	$(SRC)/Monitor/MatTaskMonitor.cpp \
 	$(SRC)/Monitor/TrafficMonitor.cpp \
 	$(SRC)/Monitor/ClimbRateMonitor.cpp \
+	$(SRC)/Monitor/NoPolarMonitor.cpp \
+	$(SRC)/Monitor/NoTerrainMonitor.cpp \
 	$(SRC)/Monitor/AllMonitors.cpp \
 	\
 	$(SRC)/Hardware/PowerGlobal.cpp \

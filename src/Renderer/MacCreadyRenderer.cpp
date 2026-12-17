@@ -31,7 +31,7 @@ MacCreadyCaption(char *sTmp, size_t buffer_size,
   StringFormat(sTmp, buffer_size,
                "%s: %d %s\r\n%s: %d %s",
                _("Vopt"),
-               (int)Units::ToUserSpeed(glide_polar.GetVBestLD()),
+               (int)Units::ToUserSpeed(glide_polar.GetMacCreadySpeed()),
                Units::GetSpeedName(),
                C_("Average velocity abbreviation", "Vave"),
                (int)Units::ToUserTaskSpeed(glide_polar.GetAverageSpeed()),
@@ -60,7 +60,7 @@ RenderMacCready(Canvas &canvas, const PixelRect rc,
   chart.ScaleXFromValue(0);
   chart.ScaleXFromValue(MAX_MACCREADY);
   chart.ScaleYFromValue(0);
-  chart.ScaleYFromValue(glide_polar.GetVMax());
+  chart.ScaleYFromValue(glide_polar.GetMaxCruiseSpeed());
 
   chart.DrawXGrid(Units::ToSysVSpeed(1), 1, ChartRenderer::UnitFormat::NUMERIC);
   chart.DrawYGrid(Units::ToSysSpeed(10), 10, ChartRenderer::UnitFormat::NUMERIC);
@@ -68,13 +68,13 @@ RenderMacCready(Canvas &canvas, const PixelRect rc,
   GlidePolar gp = glide_polar;
   double m = 0;
   gp.SetMC(m);
-  double v_last = gp.GetVBestLD();
+  double v_last = gp.GetMacCreadySpeed();
   double vav_last = 0;
   do {
     double m_last = m;
     m+= MAX_MACCREADY/STEPS_MACCREADY;
     gp.SetMC(m);
-    const double v = gp.GetVBestLD();
+    const double v = gp.GetMacCreadySpeed();
     const double vav = gp.GetAverageSpeed();
     chart.DrawLine({m_last, v_last}, {m, v}, ChartLook::STYLE_BLACK);
     chart.DrawLine({m_last, vav_last}, {m, vav}, ChartLook::STYLE_BLUETHINDASH);
@@ -84,13 +84,13 @@ RenderMacCready(Canvas &canvas, const PixelRect rc,
 
   // draw current MC setting
   chart.DrawLine({glide_polar.GetMC(), 0},
-                 {glide_polar.GetMC(), glide_polar.GetVMax()},
+                 {glide_polar.GetMC(), glide_polar.GetMaxCruiseSpeed()},
                  ChartLook::STYLE_REDTHICKDASH);
 
   // draw labels and other overlays
 
   gp.SetMC(0.9*MAX_MACCREADY);
-  chart.DrawLabel({0.9*MAX_MACCREADY, gp.GetVBestLD()}, "Vopt");
+  chart.DrawLabel({0.9*MAX_MACCREADY, gp.GetMacCreadySpeed()}, "Vopt");
   gp.SetMC(0.9*MAX_MACCREADY);
   chart.DrawLabel({0.9*MAX_MACCREADY, gp.GetAverageSpeed()}, "Vave");
 

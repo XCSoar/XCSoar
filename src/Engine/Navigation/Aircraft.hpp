@@ -65,13 +65,17 @@ struct AltitudeState
   /** Fraction of working band height */
   double working_band_fraction;
 
-  /** Altitude over terrain */
+  /** Altitude over terrain; only valid if #altitude_agl_available */
   double altitude_agl;
+
+  /** Is the height of the terrain below the aircraft known? */
+  bool altitude_agl_available;
 
   constexpr void Reset() noexcept {
     altitude = 0;
     working_band_fraction = 0;
     altitude_agl = 0;
+    altitude_agl_available = false;
   }
 };
 

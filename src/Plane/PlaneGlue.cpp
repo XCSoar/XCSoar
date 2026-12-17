@@ -51,10 +51,10 @@ PlaneGlue::FromProfile(Plane &plane, const ProfileMap &profile) noexcept
     plane.wing_area = 0;
   }
 
-  if (polar_loaded && polar.v_no > 0)
-    plane.max_speed = polar.v_no;
-  else if (!profile.Get(ProfileKeys::SafteySpeed, plane.max_speed))
-    plane.max_speed = 0;
+  if (polar_loaded && polar.max_cruise_speed > 0)
+    plane.max_cruise_speed = polar.max_cruise_speed;
+  else if (!profile.Get(ProfileKeys::SafteySpeed, plane.max_cruise_speed))
+    plane.max_cruise_speed = 0;
 
   double crew_mass; // for compatibility reasons, to be removed later
   if (profile.Get(ProfileKeys::CrewWeightTemplate, crew_mass))
@@ -68,6 +68,23 @@ PlaneGlue::FromProfile(Plane &plane, const ProfileMap &profile) noexcept
 
   if (!profile.Get(ProfileKeys::WeGlideAircraftType, plane.weglide_glider_type))
     plane.weglide_glider_type = 0;
+}
+
+void
+PlaneGlue::UpdateWithMaxSpeed(const Plane &plane, GlidePolar &gp) noexcept
+{
+  gp.SetMaxCruiseSpeed(DEFAULT_MAX_CRUISE_SPEED, false);
+  gp.Update();
+
+  if (plane.max_cruise_speed > 0 && gp.IsValid()) {
+    /* the minimum sink speed must stay below this when ballast and
+       altitude raise it; never go above the default, also not for a
+       strange polar */
+    const double lowest = std::min(gp.GetMinSinkSpeed() * 1.5,
+                                   DEFAULT_MAX_CRUISE_SPEED);
+    gp.SetMaxCruiseSpeed(std::clamp(plane.max_cruise_speed, lowest,
+                                    DEFAULT_MAX_CRUISE_SPEED));
+  }
 }
 
 bool
@@ -109,13 +126,7 @@ PlaneGlue::Synchronize(const Plane &plane, ComputerSettings &settings,
 
   gp.SetWingArea(plane.wing_area);
 
-  gp.SetVMax(DEFAULT_MAX_SPEED, false);
-
-  gp.Update();
-
-  if (plane.max_speed > 0 && gp.IsValid())
-    gp.SetVMax(std::clamp(plane.max_speed,
-                          gp.GetVMin() + 10, DEFAULT_MAX_SPEED));
+  UpdateWithMaxSpeed(plane, gp);
 
   return gp.IsValid();
 }

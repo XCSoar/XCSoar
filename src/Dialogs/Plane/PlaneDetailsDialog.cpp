@@ -174,7 +174,7 @@ PlaneEditWidget::Prepare([[maybe_unused]] ContainerWindow &parent, [[maybe_unuse
              "unrealistically high cruise speeds. A typical choice is "
              "the rough-air / green-arc limit from the flight manual."),
            "%.0f %s", "%.0f", 0, 300, 5,
-           false, UnitGroup::HORIZONTAL_SPEED, plane.max_speed);
+           false, UnitGroup::HORIZONTAL_SPEED, plane.max_cruise_speed);
 
   auto *row = AddInteger(_("WeGlide Type"), nullptr, "%u", "%u", 0,
                          9999, 1, plane.weglide_glider_type, this);
@@ -201,7 +201,7 @@ PlaneEditWidget::Save(bool &_changed) noexcept
   changed |= SaveValue(MAX_BALLAST, plane.max_ballast);
   changed |= SaveValueInteger(DUMP_TIME, plane.dump_time);
   changed |= SaveValue(MAX_SPEED, UnitGroup::HORIZONTAL_SPEED,
-                       plane.max_speed);
+                       plane.max_cruise_speed);
   changed |= SaveValueInteger(WEGLIDE_ID, plane.weglide_glider_type);
 
   _changed |= changed;
@@ -226,7 +226,7 @@ PlaneEditWidget::PolarButtonClicked() noexcept
   LoadValue(EMPTY_MASS, plane.empty_mass, UnitGroup::MASS);
   LoadValue(MTOW, plane.max_takeoff_mass, UnitGroup::MASS);
   LoadValue(MAX_BALLAST, plane.max_ballast);
-  LoadValue(MAX_SPEED, plane.max_speed, UnitGroup::HORIZONTAL_SPEED);
+  LoadValue(MAX_SPEED, plane.max_cruise_speed, UnitGroup::HORIZONTAL_SPEED);
 }
 
 bool

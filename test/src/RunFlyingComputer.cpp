@@ -79,11 +79,13 @@ GlidePolarFromStoreItem(const PolarStore::Item &item) noexcept
   gp.SetCrewMass(crew, false);
   gp.SetMaxBallast(info.max_ballast, false);
   gp.SetWingArea(info.wing_area);
-  gp.SetVMax(DEFAULT_MAX_SPEED, false);
+  gp.SetMaxCruiseSpeed(DEFAULT_MAX_CRUISE_SPEED, false);
   gp.Update();
 
-  if (info.v_no > 0 && gp.IsValid())
-    gp.SetVMax(std::clamp(info.v_no, gp.GetVMin() + 10, DEFAULT_MAX_SPEED));
+  if (info.max_cruise_speed > 0 && gp.IsValid())
+    gp.SetMaxCruiseSpeed(std::clamp(info.max_cruise_speed,
+                                    gp.GetMinSinkSpeed() + 10,
+                                    DEFAULT_MAX_CRUISE_SPEED));
 
   return gp;
 }

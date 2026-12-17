@@ -4,6 +4,7 @@
 #include "PlaneDialogs.hpp"
 #include "PolarShapeEditWidget.hpp"
 #include "Dialogs/ComboPicker.hpp"
+#include "Dialogs/Error.hpp"
 #include "Dialogs/FilePicker.hpp"
 #include "Dialogs/WidgetDialog.hpp"
 #include "Form/DataField/ComboList.hpp"
@@ -162,8 +163,8 @@ PlanePolarWidget::ListClicked() noexcept
   if (item.wing_area > 0.0)
     plane.wing_area = item.wing_area;
 
-  if (item.v_no > 0.0)
-    plane.max_speed = item.v_no;
+  if (item.max_cruise_speed > 0.0)
+    plane.max_cruise_speed = item.max_cruise_speed;
 
   plane.polar_shape = item.ToPolarShape();
 
@@ -187,6 +188,8 @@ PlanePolarWidget::ImportClicked() noexcept
   try {
     PolarGlue::LoadFromFile(polar, path);
   } catch (...) {
+    ShowError(std::current_exception(), _("Load Polar From File"));
+    return;
   }
 
   plane.polar_shape.reference_mass = polar.shape.reference_mass;
@@ -196,8 +199,8 @@ PlanePolarWidget::ImportClicked() noexcept
   if (polar.wing_area > 0)
     plane.wing_area = polar.wing_area;
 
-  if (polar.v_no > 0)
-    plane.max_speed = polar.v_no;
+  if (polar.max_cruise_speed > 0)
+    plane.max_cruise_speed = polar.max_cruise_speed;
 
   plane.polar_shape = polar.shape;
 

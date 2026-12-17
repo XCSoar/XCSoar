@@ -77,15 +77,6 @@ UnwrapLongitude(double longitude, double reference) noexcept
 static std::optional<AirspaceAltitude>
 ParseAltitudeString(const std::string &alt_str)
 {
-  if (alt_str.empty()) {
-    AirspaceAltitude altitude{};
-    altitude.reference = AltitudeReference::MSL;
-    altitude.altitude = NOTAMAltitude::INVALID_ALTITUDE;
-    altitude.flight_level = 0;
-    altitude.altitude_above_terrain = 0;
-    return altitude;
-  }
-
   ParseAirspaceAltitudeOptions options;
   options.strict_unknown_tokens = true;
   options.accept_amsl = true;
@@ -135,12 +126,6 @@ ParseNOTAMTime(const std::string &iso_string)
 static void
 ParseNOTAMProperties(NOTAM &notam, const boost::json::object &notam_obj)
 {
-  bool has_lower_limit = false;
-  bool has_upper_limit = false;
-
-  notam.lower_altitude = ParseAltitudeString("").value();
-  notam.upper_altitude = ParseAltitudeString("").value();
-
   // Parse NOTAM properties from the nested object
   if (auto it = notam_obj.find("id"); it != notam_obj.end()) {
     notam.id = boost::json::value_to<std::string>(it->value());
@@ -177,20 +162,14 @@ ParseNOTAMProperties(NOTAM &notam, const boost::json::object &notam_obj)
   if (auto it = notam_obj.find("lowerLimit"); it != notam_obj.end()) {
     const auto lower_str = boost::json::value_to<std::string>(it->value());
     if (!Strip(std::string_view{lower_str}).empty()) {
-      if (const auto altitude = ParseAltitudeString(lower_str)) {
-        notam.lower_altitude = *altitude;
-        has_lower_limit = true;
-      }
+      notam.lower_altitude = ParseAltitudeString(lower_str);
     }
   }
   
   if (auto it = notam_obj.find("upperLimit"); it != notam_obj.end()) {
     const auto upper_str = boost::json::value_to<std::string>(it->value());
     if (!Strip(std::string_view{upper_str}).empty()) {
-      if (const auto altitude = ParseAltitudeString(upper_str)) {
-        notam.upper_altitude = *altitude;
-        has_upper_limit = true;
-      }
+      notam.upper_altitude = ParseAltitudeString(upper_str);
     }
   }
   
@@ -219,7 +198,7 @@ ParseNOTAMProperties(NOTAM &notam, const boost::json::object &notam_obj)
     it = notam_obj.find("minimumFl");
   if (it != notam_obj.end()) {
     notam.minimum_fl = boost::json::value_to<std::string>(it->value());
-    if (!has_lower_limit) {
+    if (!notam.lower_altitude) {
       const auto altitude = ParseFlightLevelLimit(notam.minimum_fl);
       if (!altitude)
         throw std::runtime_error("Malformed minimumFL '" + notam.minimum_fl +
@@ -234,7 +213,7 @@ ParseNOTAMProperties(NOTAM &notam, const boost::json::object &notam_obj)
     it = notam_obj.find("maximumFl");
   if (it != notam_obj.end()) {
     notam.maximum_fl = boost::json::value_to<std::string>(it->value());
-    if (!has_upper_limit) {
+    if (!notam.upper_altitude) {
       const auto altitude = ParseFlightLevelLimit(notam.maximum_fl);
       if (!altitude)
         throw std::runtime_error("Malformed maximumFL '" + notam.maximum_fl +

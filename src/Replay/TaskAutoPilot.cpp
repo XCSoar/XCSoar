@@ -132,10 +132,12 @@ TaskAutoPilot::GetTargetHeight(const TaskAccessor& task) const
 void
 TaskAutoPilot::UpdateMode(const TaskAccessor& task, const AircraftState& state)
 {
+  const auto above_final_glide = task.GetRemainingAltitudeDifference();
+
   switch (acstate) {
   case Cruise:
     /* XXX this condition is probably broken */
-    if (awp > 0 && task.GetRemainingAltitudeDifference() >= 0) {
+    if (awp > 0 && above_final_glide && *above_final_glide >= 0) {
       acstate = FinalGlide;
       OnModeChange();
     } else if (state.altitude <= GetTargetHeight(task)) {
@@ -144,14 +146,14 @@ TaskAutoPilot::UpdateMode(const TaskAccessor& task, const AircraftState& state)
     }
     break;
   case FinalGlide:
-    if (task.GetRemainingAltitudeDifference() < -20) {
+    if (above_final_glide && *above_final_glide < -20) {
       acstate = Climb;
       OnModeChange();
     }
     break;
   case Climb:
     /* XXX this condition is probably broken */
-    if (awp > 0 && task.GetRemainingAltitudeDifference() >= 0) {
+    if (awp > 0 && above_final_glide && *above_final_glide >= 0) {
       acstate = FinalGlide;
       OnModeChange();
     } else if (state.altitude >= 1500) {
@@ -210,7 +212,7 @@ MakeDemoPolar() noexcept
   polar.SetReferenceMass(300, false);
   polar.SetEmptyMass(300, false);
   polar.SetCrewMass(90, false);
-  polar.SetVMax(DEFAULT_MAX_SPEED, false);
+  polar.SetMaxCruiseSpeed(DEFAULT_MAX_CRUISE_SPEED, false);
   polar.Update();
   polar.SetMC(0);
   return polar;
@@ -234,14 +236,14 @@ TaskAutoPilot::UpdateState(const TaskAccessor& task, AircraftState& state,
         stat.solution_remaining.v_opt > 0)
       state.true_airspeed = stat.solution_remaining.v_opt * speed_factor;
     else
-      state.true_airspeed = glide_polar.GetVBestLD();
+      state.true_airspeed = glide_polar.GetMacCreadySpeed();
 
     state.vario = -glide_polar.SinkRate(state.true_airspeed) * parms.sink_factor;
     UpdateCruiseBearing(task, state, timestep);
     break;
   }
   case Climb: {
-    state.true_airspeed = glide_polar.GetVMin();
+    state.true_airspeed = glide_polar.GetMinSinkSpeed();
     auto d = parms.turn_speed * timestep.count();
     if (d < 360)
       heading += Angle::Degrees(d);

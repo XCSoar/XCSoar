@@ -65,7 +65,7 @@ SetSafetyMacCready(InfoBoxData &data, const DerivedInfo &calculated,
   }
 
   char ratio[16];
-  FormatGlideRatio(ratio, sizeof(ratio), safety.GetBestLD());
+  FormatGlideRatio(ratio, sizeof(ratio), safety.GetMacCreadyGlideRatio());
   data.FmtComment("{}:1", ratio);
 }
 

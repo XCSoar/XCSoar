@@ -17,10 +17,21 @@
 #include <memory>
 #include <string>
 
+static constexpr AirspaceAltitude
+Msl(double altitude) noexcept
+{
+  AirspaceAltitude a{};
+  a.reference = AltitudeReference::MSL;
+  a.altitude = altitude;
+  return a;
+}
+
 static AirspacePtr
 MakeAirspace(AirspaceClass cls,
              const char *name,
-             const char *station_name = "")
+             const char *station_name = "",
+             AirspaceAltitude base = Msl(0),
+             AirspaceAltitude top = Msl(1000))
 {
   ok1(name != nullptr);
   ok1(station_name != nullptr);
@@ -29,14 +40,6 @@ MakeAirspace(AirspaceClass cls,
 
   auto airspace = std::make_shared<AirspaceCircle>(
     GeoPoint{Angle::Degrees(8), Angle::Degrees(50)}, 1000);
-
-  AirspaceAltitude base;
-  base.reference = AltitudeReference::MSL;
-  base.altitude = 0;
-
-  AirspaceAltitude top;
-  top.reference = AltitudeReference::MSL;
-  top.altitude = 1000;
 
   airspace->SetProperties(std::string{name},
                           false,                      // has_activation_time
@@ -323,10 +326,57 @@ TestAckDayDropsRemovedAirspace()
   ok1(manager.GetAckDay(*refreshed));
 }
 
+/**
+ * Acknowledging an airspace for the day also acknowledges the other
+ * airspaces the aircraft is in that share its height band.  The band of
+ * a limit above ground must use the known terrain.
+ */
+static void
+TestAckDayBandAboveGround()
+{
+  /* GND to 1000 m AGL, over terrain at 2000 m */
+  AirspaceAltitude ground{};
+  ground.reference = AltitudeReference::AGL;
+  ground.altitude_above_terrain = -1;
+  AirspaceAltitude agl_top{};
+  agl_top.reference = AltitudeReference::AGL;
+  agl_top.altitude_above_terrain = 1000;
+  agl_top.altitude = 1000;
+
+  Airspaces airspaces;
+  const auto acked = MakeAirspace(AirspaceClass::CLASSD, "AGL", "",
+                                  ground, agl_top);
+  const auto other = MakeAirspace(AirspaceClass::CLASSC, "MSL", "",
+                                  Msl(1500), Msl(2200));
+  airspaces.Add(acked);
+  airspaces.Add(other);
+  airspaces.Optimise();
+
+  AirspaceWarningConfig config;
+  config.SetDefaults();
+  AirspaceWarningManager manager(config, airspaces);
+
+  AircraftState state{};
+  state.Reset();
+  state.location = GeoPoint{Angle::Degrees(8), Angle::Degrees(50)};
+  state.altitude = 2100;
+  state.altitude_agl = 100;
+  state.altitude_agl_available = true;
+  manager.Update(state, GlidePolar(), TaskStats{}, false,
+                 std::chrono::seconds{1});
+
+  manager.GetWarning(other).UpdateSolution(AirspaceWarning::WARNING_INSIDE,
+                                           MakeSolution(0, 5));
+
+  /* the band is 2000 to 3000 m and overlaps 1500 to 2200 m */
+  manager.AcknowledgeDay(acked, true);
+  ok1(manager.GetAckDay(*other));
+}
+
 int
 main()
 {
-  plan_tests(31 + 20 + 10 + 12 + 16);
+  plan_tests(31 + 20 + 10 + 12 + 16 + 5);
 
   TestNonNotamAckDayClear();
   TestNotamAckDayClearAfterRefresh();
@@ -335,6 +385,7 @@ main()
   TestEraseIfLeavesNotam();
   TestAckDayClearedWithEmptyDatabase();
   TestAckDayDropsRemovedAirspace();
+  TestAckDayBandAboveGround();
 
   return exit_status();
 }

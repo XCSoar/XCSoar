@@ -40,7 +40,8 @@ WindComputer::Compute(const WindSettings &settings,
     return;
 
   if (settings.CirclingWindEnabled()) {
-    const double vmin = glide_polar.IsValid() ? glide_polar.GetVMin() : 0;
+    const double vmin =
+      glide_polar.IsValid() ? glide_polar.GetMinSinkSpeed() : 0;
     CirclingWind::Result result =
       circling_wind.NewSample(basic, calculated, vmin);
     if (result.IsValid())

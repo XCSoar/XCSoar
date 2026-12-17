@@ -356,7 +356,8 @@ GlueMapWindow::OnMouseUp(PixelPoint p) noexcept
       const Angle old_bearing = CommonInterface::Basic().track;
       const auto &polar =
         CommonInterface::GetComputerSettings().polar.glide_polar_task;
-      const auto min_speed = polar.IsValid() ? 1.1 * polar.GetVMin() : 0.;
+      const auto min_speed =
+        polar.IsValid() ? 1.1 * polar.GetMinSinkSpeed() : 0.;
       const Angle new_bearing = drag_start_geopoint.Bearing(location);
 
       auto &device_blackboard = *backend_components->device_blackboard;

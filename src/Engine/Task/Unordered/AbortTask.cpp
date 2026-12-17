@@ -84,7 +84,7 @@ AbortTask::GetAbortRange(const AircraftState &state,
                          const GlidePolar &glide_polar) const noexcept
 {
   // always scan at least min range or approx glide range
-  return std::clamp(state.altitude * glide_polar.GetBestLD(),
+  return std::clamp(state.altitude * glide_polar.GetMacCreadyGlideRatio(),
                     min_search_range, max_search_range);
 }
 

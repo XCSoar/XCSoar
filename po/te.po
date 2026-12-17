@@ -12816,3 +12816,6 @@ msgstr ""
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "ఆఫ్‌లో ప్రస్తుత జూమ్ అలాగే ఉంటుంది. మాన్యువల్ మోడ్‌లో చుట్టూ తిరిగేటప్పుడు, నేరుగా ప్రయాణించేటప్పుడు వాడే జూమ్ స్థాయులు విడివిడిగా గుర్తుంటాయి. ఆటోమేటిక్ మోడ్‌లో ఎత్తు పెరుగుతున్నప్పుడు మలుపుకు అనుగుణంగా జూమ్ మారుతుంది."
+
+msgid "No terrain loaded. AGL airspace limits are approximate."
+msgstr ""
