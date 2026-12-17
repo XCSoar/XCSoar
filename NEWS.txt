@@ -48,7 +48,9 @@ Version 7.48 - not yet released
     #3593
 
 * tracking
-  - send live positions to the FFVL VLSafe tracking service
+  - send live positions to the FFVL VLSafe tracking service (inactive
+    in public builds until the FFVL issues an API key, which it does
+    not want published in the source code)
 
 Version 7.47 - 2026-12-06
 * highlights

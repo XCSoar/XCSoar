@@ -7,6 +7,8 @@
 #include "Form/Edit.hpp"
 #include "Language/Language.hpp"
 #include "Tracking/Features.hpp"
+#include "Tracking/FFVL/AppKey.hpp"
+#include "Tracking/FFVL/Settings.hpp"
 #include "Tracking/TrackingSettings.hpp"
 #include "Widget/RowFormWidget.hpp"
 #include "Interface.hpp"
@@ -39,14 +41,26 @@ FFVLConfigPanel::Prepare(ContainerWindow &parent,
 
   RowFormWidget::Prepare(parent, rc);
 
-  AddBoolean(_("Enable"), "", settings.ffvl.enabled);
+  /* Without an app key (see AppKey.cpp — the FFVL does not want it in
+     the public source), no position can ever be uploaded, so do not
+     let the pilot enable the service. */
+  const bool available = !FFVL::GetAppKey().empty();
 
-  AddTrackingIntervalRow(*this, settings.ffvl.interval);
+  AddBoolean(_("Enable"),
+             available
+             ? ""
+             : _("Not available in this build: the FFVL has not issued "
+                 "an API key for public XCSoar builds."),
+             settings.ffvl.enabled);
+  if (!available)
+    SetRowEnabled(FFVL_ENABLED, false);
+
+  /* the FFVL server rate-limits, so shorter intervals are not offered */
+  AddTrackingIntervalRow(*this, settings.ffvl.interval, FFVL::MIN_INTERVAL);
 
   AddText(_("Tracker Key"),
           _("Your FFVL tracking key from the tracker tab of your FFVL "
-            "intranet. On the FFVL test platform (data-test.ffvl.fr), "
-            "the API key can be used as the pilot key."),
+            "intranet."),
           settings.ffvl.tracker_key);
 }
 

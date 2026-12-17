@@ -834,6 +834,7 @@ XCSOAR_SOURCES += \
 XCSOAR_SOURCES += \
 	$(SRC)/Tracking/FFVL/AppKey.cpp \
 	$(SRC)/Tracking/FFVL/Glue.cpp \
+	$(SRC)/Tracking/FFVL/Payload.cpp \
 	$(SRC)/Tracking/FFVL/Client.cpp
 
 XCSOAR_SOURCES += \

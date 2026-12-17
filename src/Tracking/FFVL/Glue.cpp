@@ -19,12 +19,6 @@
 
 namespace FFVL {
 
-/**
- * The FFVL server rate-limits to 60 requests per minute per IP; ask
- * for at least this much time between two positions.
- */
-static constexpr std::chrono::seconds MIN_INTERVAL{5};
-
 /** How long to pause after the server reports a rate limit (429). */
 static constexpr std::chrono::minutes RATE_LIMIT_PAUSE{5};
 
@@ -90,7 +84,7 @@ Glue::OnTimer(const MoreData &basic, const DerivedInfo &calculated)
     return;
 
   if (!clock.CheckUpdate(std::max(std::chrono::seconds(settings.interval),
-                                  MIN_INTERVAL)))
+                                  std::chrono::seconds(MIN_INTERVAL))))
     /* later */
     return;
 
@@ -108,6 +102,7 @@ Glue::OnTimer(const MoreData &basic, const DerivedInfo &calculated)
   fix.altitude = basic.NavAltitudeAvailable()
     ? (int)std::lround(basic.nav_altitude)
     : -1;
+  fix.heading_available = basic.track_available;
   fix.heading = basic.track_available
     ? (unsigned)std::lround(basic.track.AsBearing().Degrees()) % 360
     : 0u;
@@ -119,13 +114,19 @@ Glue::OnTimer(const MoreData &basic, const DerivedInfo &calculated)
 Co::InvokeTask
 Glue::Tick(Settings settings)
 {
+  /* The UI-thread deadline check can be stale by now: the completion
+     callback may have stored a longer pause (e.g. after HTTP 429)
+     while this task was being scheduled.  Recheck before sending. */
+  if (std::chrono::steady_clock::now() < next_request.load())
+    co_return;
+
   co_await PushPosition(curl, settings.tracker_key.c_str(), fix);
 }
 
 void
 Glue::OnCompletion(std::exception_ptr error) noexcept
 {
-  auto next = std::chrono::steady_clock::now() + MIN_INTERVAL;
+  auto next = std::chrono::steady_clock::now() + std::chrono::seconds(MIN_INTERVAL);
 
   if (error) {
     LogError(error, "FFVL error");

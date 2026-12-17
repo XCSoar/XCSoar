@@ -7,6 +7,7 @@
 #include "Widget/RowFormWidget.hpp"
 #include "util/StaticString.hxx"
 
+#include <algorithm>
 #include <cstdlib>
 
 static constexpr unsigned tracking_interval_seconds[] = {
@@ -33,24 +34,30 @@ FindClosestTrackingInterval(unsigned value) noexcept
 }
 
 static void
-FillTrackingIntervalChoices(DataFieldEnum &df, unsigned value) noexcept
+FillTrackingIntervalChoices(DataFieldEnum &df, unsigned value,
+                            unsigned min_seconds) noexcept
 {
   StaticString<16> buffer;
   for (unsigned seconds : tracking_interval_seconds) {
+    if (seconds < min_seconds)
+      continue;
     if (seconds < 60)
       buffer.Format(_("%u sec"), seconds);
     else
       buffer.Format(_("%u min"), seconds / 60);
     df.AddChoice(seconds, buffer);
   }
-  df.SetValue(FindClosestTrackingInterval(value));
+  /* a stored value below the minimum is clamped up to the shortest
+     offered choice */
+  df.SetValue(FindClosestTrackingInterval(std::max(value, min_seconds)));
 }
 
 void
-AddTrackingIntervalRow(RowFormWidget &form, unsigned value) noexcept
+AddTrackingIntervalRow(RowFormWidget &form, unsigned value,
+                       unsigned min_seconds) noexcept
 {
   WndProperty *interval = form.AddEnum(_("Tracking Interval"), nullptr);
   FillTrackingIntervalChoices(*(DataFieldEnum *)interval->GetDataField(),
-                              value);
+                              value, min_seconds);
   interval->RefreshDisplay();
 }

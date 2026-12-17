@@ -4,8 +4,6 @@
 #include "Client.hpp"
 #include "AppKey.hpp"
 #include "co/Task.hxx"
-#include "io/StringOutputStream.hxx"
-#include "json/Serialize.hxx"
 #include "lib/curl/CoRequest.hxx"
 #include "lib/curl/Easy.hxx"
 #include "lib/curl/Global.hxx"
@@ -13,9 +11,6 @@
 #include "lib/curl/Slist.hxx"
 #include "lib/fmt/RuntimeError.hxx"
 
-#include <boost/json.hpp>
-
-#include <cstdint>
 #include <string>
 
 namespace FFVL {
@@ -39,22 +34,7 @@ PushPosition(CurlGlobal &curl, const char *tracker_key, const Fix &fix)
   easy.SetRequestHeaders(headers.Get());
   easy.SetPost();
 
-  const auto ts = std::chrono::system_clock::to_time_t(fix.timestamp);
-
-  boost::json::object payload{
-    {"ts", (std::int64_t)ts},
-    {"latitude", fix.location.latitude.Degrees()},
-    {"longitude", fix.location.longitude.Degrees()},
-    {"heading", fix.heading},
-    {"flying_state", fix.flying ? 1 : 0},
-  };
-  if (fix.altitude >= 0)
-    payload.emplace("altitude", fix.altitude);
-
-  StringOutputStream json_stream;
-  Json::Serialize(json_stream, payload);
-  auto json = std::move(json_stream).GetValue();
-  easy.SetRequestBody(json);
+  easy.SetRequestBody(SerializePosition(fix));
 
   const auto response = co_await Curl::CoRequest(curl, std::move(easy));
   if (response.status == 429)

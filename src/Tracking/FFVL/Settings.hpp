@@ -9,6 +9,12 @@
 
 namespace FFVL {
 
+/**
+ * The FFVL server rate-limits to 60 requests per minute per IP; ask
+ * for at least this much time between two positions.
+ */
+static constexpr unsigned MIN_INTERVAL = 5;
+
 struct Settings {
   bool enabled;
 
