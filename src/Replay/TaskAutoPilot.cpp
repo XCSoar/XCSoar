@@ -132,10 +132,12 @@ TaskAutoPilot::GetTargetHeight(const TaskAccessor& task) const
 void
 TaskAutoPilot::UpdateMode(const TaskAccessor& task, const AircraftState& state)
 {
+  const auto above_final_glide = task.GetRemainingAltitudeDifference();
+
   switch (acstate) {
   case Cruise:
     /* XXX this condition is probably broken */
-    if (awp > 0 && task.GetRemainingAltitudeDifference() >= 0) {
+    if (awp > 0 && above_final_glide && *above_final_glide >= 0) {
       acstate = FinalGlide;
       OnModeChange();
     } else if (state.altitude <= GetTargetHeight(task)) {
@@ -144,14 +146,14 @@ TaskAutoPilot::UpdateMode(const TaskAccessor& task, const AircraftState& state)
     }
     break;
   case FinalGlide:
-    if (task.GetRemainingAltitudeDifference() < -20) {
+    if (above_final_glide && *above_final_glide < -20) {
       acstate = Climb;
       OnModeChange();
     }
     break;
   case Climb:
     /* XXX this condition is probably broken */
-    if (awp > 0 && task.GetRemainingAltitudeDifference() >= 0) {
+    if (awp > 0 && above_final_glide && *above_final_glide >= 0) {
       acstate = FinalGlide;
       OnModeChange();
     } else if (state.altitude >= 1500) {

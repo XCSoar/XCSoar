@@ -7,6 +7,8 @@
 #include "Engine/Task/Ordered/OrderedTask.hpp"
 #include "Engine/Task/Ordered/Points/OrderedTaskPoint.hpp"
 
+#include <optional>
+
 class TaskAccessor final {
   TaskManager &task_manager;
   const double floor_alt;
@@ -85,9 +87,18 @@ public:
     return floor_alt;
   }
 
+  /**
+   * @return the height above final glide for the rest of the task, or
+   * nothing if the glide cannot be solved (also with too much wind or
+   * too little MacCready: then it is only the height above the arrival)
+   */
   [[gnu::pure]]
-  double GetRemainingAltitudeDifference() const noexcept {
-    return task_manager.GetStats().total.solution_remaining.altitude_difference;
+  std::optional<double> GetRemainingAltitudeDifference() const noexcept {
+    const auto &solution = task_manager.GetStats().total.solution_remaining;
+    if (!solution.IsOk())
+      return std::nullopt;
+
+    return solution.altitude_difference;
   }
 
   [[gnu::pure]]
