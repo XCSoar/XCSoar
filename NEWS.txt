@@ -72,6 +72,9 @@ Version 7.48 - not yet released
   - prefer the wind of an external device over XCSoar's own estimate,
     and fall back to the estimate when the connection is lost; switch
     off "External wind" to keep using the estimate
+  - keep a "strong" barometric altitude (e.g. from a device flagged
+    "Baro") instead of replacing it with the QNH applied to a "weak"
+    pressure altitude from another source such as FLARM #3627
   - fix the contest score of the previous contest still showing
     after selecting another contest during a flight
 
