@@ -22,6 +22,12 @@
 static std::ostream &
 operator<<(std::ostream &f, const GlideResult &gl)
 {
+  if (!gl.IsDefined()) {
+    /* the other attributes are not initialised */
+    f << "#     No solution\n";
+    return f;
+  }
+
   if (gl.validity != GlideResult::Validity::OK) {
     f << "#     Solution NOT OK\n";
   }
@@ -257,8 +263,13 @@ PrintHelper::abstracttask_print(const AbstractTask &task,
      << " " << (stats.task_valid
                 ? stats.inst_speed_slow
                 : -1)
-     << " " << stats.total.solution_remaining.altitude_difference
-     << "\n";
+     << " ";
+  /* without a solution, the altitude difference is not initialised */
+  if (stats.total.solution_remaining.IsDefined())
+    f6 << stats.total.solution_remaining.altitude_difference;
+  else
+    f6 << "nan";
+  f6 << "\n";
   f6.flush();
 }
 
