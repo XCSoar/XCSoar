@@ -3,15 +3,12 @@
 
 #pragma once
 
-#include <cstdint>
-#include <string>
+#include "net/client/auth/StoredToken.hpp"
 
 namespace SoaringScoring {
 
-struct AccountToken {
-  std::string access_token;
-  uint32_t access_expires_at = 0;
-};
+/** No refresh token: SoaringScoring access tokens do not expire. */
+struct AccountToken : Net::Client::Auth::StoredToken {};
 
 [[nodiscard]] AccountToken
 LoadAccountToken() noexcept;
