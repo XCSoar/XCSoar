@@ -172,8 +172,20 @@ TestUpdateWithMaxSpeed()
   PlaneGlue::UpdateWithMaxSpeed(plane, gp);
   ok1(equals(gp.GetMaxCruiseSpeed(), DEFAULT_MAX_CRUISE_SPEED));
 
-  /* a polar with its minimum sink at 70 m/s, less than 10 m/s below the
-     default: the limit must not go above the default */
+  /* a paraglider with its minimum sink at 7.4 m/s keeps 55 km/h; the
+     old margin of 10 m/s raised it to 17.4 m/s */
+  plane.max_cruise_speed = 15.3;
+  gp.SetCoefficients(PolarCoefficients(0.05, -0.74, 3.74), false);
+  PlaneGlue::UpdateWithMaxSpeed(plane, gp);
+  ok1(equals(gp.GetMaxCruiseSpeed(), 15.3));
+
+  /* below 1.5 times the minimum sink speed, the limit is raised */
+  plane.max_cruise_speed = 10;
+  PlaneGlue::UpdateWithMaxSpeed(plane, gp);
+  ok1(equals(gp.GetMaxCruiseSpeed(), 11.1));
+
+  /* a polar with its minimum sink at 70 m/s, where 1.5 times that is
+     above the default: the limit must not go above the default */
   plane.max_cruise_speed = 50;
   gp.SetCoefficients(PolarCoefficients(0.0001, -0.014, 1), false);
   PlaneGlue::UpdateWithMaxSpeed(plane, gp);
@@ -234,7 +246,7 @@ TestSynchronize()
 
 int main()
 try {
-  plan_tests(51 + 6);
+  plan_tests(51 + 8);
 
   TestReader();
   TestSynchronize();

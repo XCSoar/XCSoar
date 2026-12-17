@@ -41,6 +41,8 @@ Version 7.48 - not yet released
   - correct the maximum speed of the SZD-54-2 Perkoz to 166 km/h
   - fix the "Time under max. start height" InfoBox counting up to
     the arrival safety height above a start height limit AGL
+  - keep the maximum cruise speed of slow aircraft such as
+    paragliders; it was raised to 36 km/h above the minimum sink speed
 
 * airspace
   - say once after the start when no terrain is loaded but airspaces
