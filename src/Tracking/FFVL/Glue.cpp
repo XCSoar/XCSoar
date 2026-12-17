@@ -22,6 +22,14 @@ namespace FFVL {
 /** How long to pause after the server reports a rate limit (429). */
 static constexpr std::chrono::minutes RATE_LIMIT_PAUSE{5};
 
+/**
+ * The FFVL server rejects timestamps more than 30 min in the past or
+ * 5 min in the future.  Trust the GPS time only when it roughly
+ * matches the system clock; a GPS (or simulator) with a wrong but
+ * "plausible" date must not produce out-of-window timestamps.
+ */
+static constexpr std::chrono::minutes MAX_CLOCK_SKEW{25};
+
 Glue::Glue(CurlGlobal &_curl) noexcept
   :curl(_curl), task(_curl.GetEventLoop())
 {
@@ -92,11 +100,16 @@ Glue::OnTimer(const MoreData &basic, const DerivedInfo &calculated)
     /* still running, skip this submission */
     return;
 
-  if (basic.time_available && basic.date_time_utc.IsPlausible())
-    fix.timestamp = basic.date_time_utc.ToTimePoint();
-  else
-    /* use the system clock if the GPS didn't provide a time */
-    fix.timestamp = std::chrono::system_clock::now();
+  const auto system_now = std::chrono::system_clock::now();
+  if (basic.time_available && basic.date_time_utc.IsPlausible()) {
+    const auto gps_time = basic.date_time_utc.ToTimePoint();
+    const auto skew = gps_time - system_now;
+    fix.timestamp = (skew <= MAX_CLOCK_SKEW && skew >= -MAX_CLOCK_SKEW)
+      ? gps_time
+      : system_now;
+  } else
+    /* use the system clock if the GPS didn't provide a usable time */
+    fix.timestamp = system_now;
 
   fix.location = basic.location;
   fix.altitude = basic.NavAltitudeAvailable()
