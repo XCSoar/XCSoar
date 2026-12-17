@@ -13042,3 +13042,6 @@ msgstr ""
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Dezactivat păstrează scara actuală. Modul manual reține scări separate pentru spirală și croazieră. Modul automat urmărește virajul în urcare."
+
+msgid "No terrain loaded. AGL airspace limits are approximate."
+msgstr "Niciun teren încărcat. Limitele AGL ale spațiilor aeriene sunt aproximative."

@@ -13132,3 +13132,6 @@ msgstr ""
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Η απενεργοποίηση διατηρεί την τρέχουσα μεγέθυνση. Η χειροκίνητη λειτουργία θυμάται χωριστές μεγεθύνσεις για κύκλους και πτήση πορείας. Η αυτόματη ακολουθεί τη στροφή κατά την άνοδο."
+
+msgid "No terrain loaded. AGL airspace limits are approximate."
+msgstr "Δεν έχει φορτωθεί έδαφος. Τα όρια AGL του εναέριου χώρου είναι κατά προσέγγιση."

@@ -12936,3 +12936,6 @@ msgstr ""
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Vypnuto zachová aktuální měřítko. Ruční si pamatuje zvlášť měřítko pro kroužení a přelet. Automatické přizpůsobuje měřítko zatáčce ve stoupání."
+
+msgid "No terrain loaded. AGL airspace limits are approximate."
+msgstr "Není načten terén. Hranice prostorů AGL jsou přibližné."

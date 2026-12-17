@@ -12874,3 +12874,6 @@ msgstr ""
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "オフでは現在の縮尺を維持します。手動では旋回時と巡航時の縮尺を別々に記憶します。自動では上昇中の旋回に合わせて縮尺を調整します。"
+
+msgid "No terrain loaded. AGL airspace limits are approximate."
+msgstr "地形が読み込まれていません。AGL の空域境界は概算です。"

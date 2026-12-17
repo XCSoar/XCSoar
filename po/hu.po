@@ -13041,3 +13041,6 @@ msgstr ""
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Ki állásban megmarad az aktuális nagyítás. Kézi módban a körözés és a siklás nagyítása külön tárolódik. Automata módban a nagyítás emelkedéskor a fordulóhoz igazodik."
+
+msgid "No terrain loaded. AGL airspace limits are approximate."
+msgstr "Nincs betöltött terep. Az AGL légtérhatárok csak közelítőek."

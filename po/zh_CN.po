@@ -12487,3 +12487,6 @@ msgstr ""
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "关闭时保持当前缩放级别。手动模式分别记忆盘旋和巡航时的缩放级别。自动模式在爬升时根据转弯情况调整缩放级别。"
+
+msgid "No terrain loaded. AGL airspace limits are approximate."
+msgstr "未加载地形。AGL 空域界限为近似值。"
