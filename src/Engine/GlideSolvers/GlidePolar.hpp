@@ -76,9 +76,9 @@ class GlidePolar
   double sink_rate_at_max_cruise;
 
   /** Speed for minimum sink (m/s) */
-  double Vmin;
+  double min_sink_speed;
   /** Minimum sink rate (m/s, positive down) */
-  double Smin;
+  double min_sink_rate;
 
   /** coefficients of glide polar empty/clean */
   PolarCoefficients reference_polar;
@@ -118,7 +118,8 @@ public:
     :mc(_mc), inv_mc(_mc > 0 ? 1 / _mc : 0),
      bugs(_bugs), ballast_litres(_ballast), cruise_efficiency(1),
      bestLD(0), VbestLD(0), SbestLD(0),
-     max_cruise_speed(0), sink_rate_at_max_cruise(0), Vmin(0), Smin(0),
+     max_cruise_speed(0), sink_rate_at_max_cruise(0),
+     min_sink_speed(0), min_sink_rate(0),
      reference_polar(0, 0, 0), polar(0, 0, 0),
      max_ballast(0), ballast_ratio(0),
      reference_mass(0), empty_mass(0), crew_mass(0),
@@ -146,7 +147,7 @@ public:
    * Perform basic checks on the validity of the object.
    */
   constexpr bool IsValid() const noexcept {
-    return Vmin < max_cruise_speed;
+    return min_sink_speed < max_cruise_speed;
   }
 
   /**
@@ -154,9 +155,9 @@ public:
    *
    * @return Sink rate (m/s, positive down)
    */
-  constexpr double GetSMin() const noexcept {
+  constexpr double GetMinSinkRate() const noexcept {
     assert(IsValid());
-    return Smin;
+    return min_sink_rate;
   }
 
   /**
@@ -164,9 +165,9 @@ public:
    *
    * @return Speed (m/s)
    */
-  constexpr double GetVMin() const noexcept {
+  constexpr double GetMinSinkSpeed() const noexcept {
     assert(IsValid());
-    return Vmin;
+    return min_sink_speed;
   }
 
   /**
@@ -187,7 +188,7 @@ public:
 
     if (update) {
       UpdateSinkRateAtMaxCruise();
-      UpdateSMin();
+      UpdateMinSink();
     }
   }
 
@@ -639,7 +640,7 @@ private:
   void UpdateBestLD() noexcept;
 
   /** Solve for min sink rate at current bugs/ballast setting. */
-  void UpdateSMin() noexcept;
+  void UpdateMinSink() noexcept;
 };
 
 static_assert(std::is_trivially_copyable<GlidePolar>::value, "type is not trivially copyable");

@@ -29,8 +29,8 @@ polar_mc(std::ofstream &ofile, const double mc)
   ofile << (double)mc << " " 
         << (double)polar.GetVBestLD() << " " 
         << (double)polar.GetBestLD() << " " 
-        << (double)polar.GetVMin() << " " 
-        << (double)polar.GetSMin() << " " 
+        << (double)polar.GetMinSinkSpeed() << " "
+        << (double)polar.GetMinSinkRate() << " "
         << (double)polar.GetMaxCruiseSpeed() << " "
         << (double)polar.GetSinkRateAtMaxCruise() << "\n";
 }

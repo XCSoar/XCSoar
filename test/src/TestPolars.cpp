@@ -246,11 +246,12 @@ TestBuiltInPolarsPlausibility()
        polarName);
     fprintf(stderr, " MS: ");
     ok(!performanceData[i].check_min_sink ||
-       ValuePlausible(performanceData[i].min_sink, gp.GetSMin()),
+       ValuePlausible(performanceData[i].min_sink, gp.GetMinSinkRate()),
        polarName);
     fprintf(stderr, "VMS: ");
     ok(!performanceData[i].check_min_sink_speed ||
-       ValuePlausible(performanceData[i].min_sink_speed, gp.GetVMin() * 3.6),
+       ValuePlausible(performanceData[i].min_sink_speed,
+                      gp.GetMinSinkSpeed() * 3.6),
        polarName);
   }
 }
