@@ -41,18 +41,27 @@ FillVario(MoreData &data) noexcept
 static void
 ComputePressure(NMEAInfo &basic, const AtmosphericPressure qnh) noexcept
 {
-  const bool qnh_available = qnh.IsPlausible();
   const bool static_pressure_available = basic.static_pressure_available;
   const bool pressure_altitude_available = basic.pressure_altitude_available;
+
+  /* Use the QNH reported by the device that supplied each altitude, so
+     QNH values from different devices are not mixed; fall back to the
+     global QNH when the source device did not report one (#3627). */
+  const AtmosphericPressure baro_qnh =
+    basic.baro_altitude_qnh_available && basic.baro_altitude_qnh.IsPlausible()
+    ? basic.baro_altitude_qnh : qnh;
+  const AtmosphericPressure ambient_qnh =
+    basic.ambient_pressure_qnh_available && basic.ambient_pressure_qnh.IsPlausible()
+    ? basic.ambient_pressure_qnh : qnh;
 
   if (!static_pressure_available) {
     if (pressure_altitude_available) {
       basic.static_pressure =
         AtmosphericPressure::PressureAltitudeToStaticPressure(basic.pressure_altitude);
       basic.static_pressure_available = basic.pressure_altitude_available;
-    } else if (basic.baro_altitude_available && qnh_available) {
+    } else if (basic.baro_altitude_available && baro_qnh.IsPlausible()) {
       basic.static_pressure =
-        qnh.QNHAltitudeToStaticPressure(basic.baro_altitude);
+        baro_qnh.QNHAltitudeToStaticPressure(basic.baro_altitude);
       basic.static_pressure_available = basic.baro_altitude_available;
     }
   }
@@ -62,14 +71,14 @@ ComputePressure(NMEAInfo &basic, const AtmosphericPressure qnh) noexcept
       basic.pressure_altitude =
         AtmosphericPressure::StaticPressureToPressureAltitude(basic.static_pressure);
       basic.pressure_altitude_available = basic.static_pressure_available;
-    } else if (basic.baro_altitude_available && qnh_available) {
+    } else if (basic.baro_altitude_available && baro_qnh.IsPlausible()) {
       basic.pressure_altitude =
-        qnh.QNHAltitudeToPressureAltitude(basic.baro_altitude);
+        baro_qnh.QNHAltitudeToPressureAltitude(basic.baro_altitude);
       basic.pressure_altitude_available = basic.baro_altitude_available;
     }
   }
 
-  if (qnh_available) {
+  if (ambient_qnh.IsPlausible()) {
     /* if the current pressure and the QNH is known, then true baro
        altitude should be discarded, because the external device which
        provided it may have a different QNH setting -- but never
@@ -79,13 +88,13 @@ ComputePressure(NMEAInfo &basic, const AtmosphericPressure qnh) noexcept
 
     if (static_pressure_available) {
       basic.baro_altitude =
-        qnh.StaticPressureToQNHAltitude(basic.static_pressure);
+        ambient_qnh.StaticPressureToQNHAltitude(basic.static_pressure);
       basic.baro_altitude_available = basic.static_pressure_available;
     } else if (pressure_altitude_available &&
                !(basic.pressure_altitude_weak &&
                  basic.baro_altitude_available && !basic.baro_altitude_weak)) {
       basic.baro_altitude =
-        qnh.PressureAltitudeToQNHAltitude(basic.pressure_altitude);
+        ambient_qnh.PressureAltitudeToQNHAltitude(basic.pressure_altitude);
       basic.baro_altitude_available = basic.pressure_altitude_available;
     }
   } else if (!basic.baro_altitude_available && pressure_altitude_available)

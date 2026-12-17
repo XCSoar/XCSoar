@@ -535,22 +535,38 @@ without temperature correction to true altitude.
 Derivation and selection
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
+Across devices, ``NMEAInfo::Complement()`` fills only values that are
+still missing, so the first device in list order wins.  Static pressure
+and pressure altitude count as one ambient-pressure source, so only the
+earlier form is used.  The Devices list shows the winning flags in bold.
+
 ``BasicComputer::ComputePressure()``
 (:file:`src/Computer/BasicComputer.cpp`) fills missing values from
-each other: static pressure from pressure altitude or from
-barometric altitude with the QNH, pressure altitude from static
-pressure, and barometric altitude from static pressure or pressure
-altitude with the global QNH.  When a plausible QNH is known and
-static pressure or pressure altitude is available, a device-reported
-barometric altitude is discarded and recomputed with the global QNH
-on the assumption that the device may use a different altimeter
-setting — the behaviour that
-`#3627 <https://github.com/XCSoar/XCSoar/issues/3627>`__ questions.
-(A device supplying only barometric altitude keeps its value until
-static pressure or pressure altitude becomes available.)  Without a
-QNH, the pressure altitude is copied into ``baro_altitude`` without
-setting its availability flag, but only when no barometric altitude
-is already available; a device-provided value is kept.
+each other: static pressure from pressure altitude or from barometric
+altitude with the QNH, pressure altitude from static pressure or
+barometric altitude, and barometric altitude from static pressure or
+pressure altitude with QNH.  Each conversion uses the QNH reported by
+the device that supplied the altitude (``ambient_pressure_qnh`` for the
+static-pressure / pressure-altitude group, ``baro_altitude_qnh`` for
+barometric altitude), falling back to the global QNH only when that
+device did not report one.  ``Complement()`` copies the QNH from the
+winning device during the merge, keeping each conversion within one
+device where possible and avoiding mixed QNH values
+(`#3627 <https://github.com/XCSoar/XCSoar/issues/3627>`__).  The global
+QNH still drives the QNH InfoBox and is pushed to all devices with
+``PutQNH()``.
+
+When a plausible QNH is known and static pressure or pressure altitude
+is available, a device-reported barometric altitude is discarded and
+recomputed with that QNH on the assumption that the device may use a
+different altimeter setting.  A strong barometric altitude is not
+replaced by QNH applied to a weak pressure altitude, since that would
+mix data from two sources.  (A device supplying only barometric
+altitude keeps its value until static pressure or pressure altitude
+becomes available.)  Without a QNH, the pressure altitude is copied
+into ``baro_altitude`` without setting its availability flag, but only
+when no barometric altitude is already available; a device-provided
+value is kept.
 
 ``ComputeNavAltitude()`` selects the navigation altitude: barometric
 altitude if ``nav_baro_altitude_enabled`` and available, otherwise
@@ -575,7 +591,8 @@ one it is treated as barometric altitude.
 (:file:`src/NMEA/Info.hpp`) never overwrite a “strong” value from a
 dedicated driver, and ``ClearWeakBaroAltitude()`` /
 ``ClearWeakPressureAltitude()`` drop weak values when a strong
-source appears.
+source appears.  The weak flags are propagated by
+``NMEAInfo::Complement()`` when the per-device data is merged.
 
 IGC file
 ~~~~~~~~
