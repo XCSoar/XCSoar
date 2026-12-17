@@ -42,15 +42,20 @@ IsSignInOpen() noexcept
   return sign_in_open.load(std::memory_order_relaxed);
 }
 
+namespace {
+
+constexpr Net::Client::Auth::TokenProfileKeys kTokenKeys{
+  ProfileKeys::WeGlideAccessToken,
+  ProfileKeys::WeGlideRefreshToken,
+  ProfileKeys::WeGlideAccessExpiry,
+};
+
+} // namespace
+
 AccountToken
 LoadAccountToken() noexcept
 {
-  AccountToken account;
-  Profile::Get(ProfileKeys::WeGlideAccessToken, account.access_token);
-  Profile::Get(ProfileKeys::WeGlideRefreshToken, account.refresh_token);
-  unsigned expiry = 0;
-  if (Profile::Get(ProfileKeys::WeGlideAccessExpiry, expiry))
-    account.access_expires_at = expiry;
+  AccountToken account{Net::Client::Auth::LoadStoredToken(kTokenKeys)};
   unsigned user_id = 0;
   if (Profile::Get(ProfileKeys::WeGlideUserId, user_id))
     account.user_id = user_id;
@@ -71,11 +76,8 @@ SaveAccountToken(const AccountToken &account,
       user_id = existing;
   }
 
-  Profile::Set(ProfileKeys::WeGlideAccessToken, account.access_token);
-  Profile::Set(ProfileKeys::WeGlideRefreshToken, account.refresh_token);
-  Profile::Set(ProfileKeys::WeGlideAccessExpiry, account.access_expires_at);
   Profile::Set(ProfileKeys::WeGlideUserId, user_id);
-  Profile::Save();
+  Net::Client::Auth::SaveStoredToken(kTokenKeys, account);
 }
 
 bool
