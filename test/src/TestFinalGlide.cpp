@@ -69,7 +69,7 @@ TestGlide() noexcept
   ok1(std::fabs(at0.v_opt - mc0.GetVBestLD()) < 0.05);
 
   const MacCready mac(settings, mc0);
-  for (const double v : {mc0.GetVMin(), mc0.GetVBestLD(),
+  for (const double v : {mc0.GetMinSinkSpeed(), mc0.GetVBestLD(),
                          mc0.GetMaxCruiseSpeed()}) {
     const GlideResult other = mac.SolveGlide(high, v, false);
     ok1(at0.height_glide <= other.height_glide + 0.5);
@@ -311,10 +311,11 @@ TestSpeedToFly() noexcept
 
   ac.netto_vario       = 0.8;
   const double lifting = polar.SpeedToFly(ac, into, false);
-  ok1(lifting < cruise - 0.5 && lifting > polar.GetVMin());
+  ok1(lifting < cruise - 0.5 && lifting > polar.GetMinSinkSpeed());
 
-  ac.netto_vario = polar.GetMC() + polar.GetSMin() + 1;
-  ok1(std::fabs(polar.SpeedToFly(ac, into, false) - polar.GetVMin()) < 0.01);
+  ac.netto_vario = polar.GetMC() + polar.GetMinSinkRate() + 1;
+  ok1(std::fabs(polar.SpeedToFly(ac, into, false) -
+                polar.GetMinSinkSpeed()) < 0.01);
   ok1(std::fabs(polar.SpeedToFly(ac, into, true) - cruise) < 0.05);
 
   ac.netto_vario      = 0;
@@ -323,7 +324,8 @@ TestSpeedToFly() noexcept
   ok1(std::fabs(loaded - 2 * cruise) < 0.15);
   ok1(std::fabs(polar.SpeedToFly(ac, into, true) - cruise) < 0.05);
   ac.g_load = 0;
-  ok1(std::fabs(polar.SpeedToFly(ac, into, false) - polar.GetVMin()) < 0.01);
+  ok1(std::fabs(polar.SpeedToFly(ac, into, false) -
+                polar.GetMinSinkSpeed()) < 0.01);
   ac.g_load = -4;
   ok1(std::fabs(polar.SpeedToFly(ac, into, false) - loaded) < 0.15);
 

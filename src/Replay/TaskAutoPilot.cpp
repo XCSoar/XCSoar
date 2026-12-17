@@ -243,7 +243,7 @@ TaskAutoPilot::UpdateState(const TaskAccessor& task, AircraftState& state,
     break;
   }
   case Climb: {
-    state.true_airspeed = glide_polar.GetVMin();
+    state.true_airspeed = glide_polar.GetMinSinkSpeed();
     auto d = parms.turn_speed * timestep.count();
     if (d < 360)
       heading += Angle::Degrees(d);

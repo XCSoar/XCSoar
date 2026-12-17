@@ -20,12 +20,12 @@ GlidePolar::Update() noexcept
   assert(bugs > 0);
 
   if (!reference_polar.IsValid()) {
-    Vmin = max_cruise_speed = 0;
+    min_sink_speed = max_cruise_speed = 0;
     return;
   }
 
   if (reference_mass <= 0 || GetTotalMass() <= 0) {
-    Vmin = max_cruise_speed = 0;
+    min_sink_speed = max_cruise_speed = 0;
     return;
   }
 
@@ -39,7 +39,7 @@ GlidePolar::Update() noexcept
   assert(polar.IsValid());
 
   UpdateSinkRateAtMaxCruise();
-  UpdateSMin();
+  UpdateMinSink();
 }
 
 void
@@ -206,7 +206,7 @@ GlidePolar::UpdateBestLD() noexcept
 {
 #if 0
   // this method to be used if polar is not parabolic
-  GlidePolarVopt gpvopt(*this, Vmin, max_cruise_speed);
+  GlidePolarVopt gpvopt(*this, min_sink_speed, max_cruise_speed);
   VbestLD = gpvopt.find_min(VbestLD);
 #else
   assert(polar.IsValid());
@@ -221,7 +221,7 @@ GlidePolar::UpdateBestLD() noexcept
   /* Speed-to-fly stops at maximum cruise. Reach on the safety polar
      does not, so a Safety MC whose speed lies past that cap still
      steepens the glide. */
-  VbestLD = std::max(vbld, Vmin);
+  VbestLD = std::max(vbld, min_sink_speed);
   if (limit_mc_to_cruise)
     VbestLD = std::min(VbestLD, max_cruise_speed);
   SbestLD = SinkRate(VbestLD);
@@ -260,17 +260,18 @@ public:
 #endif
 
 void 
-GlidePolar::UpdateSMin() noexcept
+GlidePolar::UpdateMinSink() noexcept
 {
 #if 0
   // this method to be used if polar is not parabolic
   GlidePolarMinSink gpminsink(*this, max_cruise_speed);
-  Vmin = gpminsink.find_min(Vmin);
+  min_sink_speed = gpminsink.find_min(min_sink_speed);
 #else
   assert(polar.IsValid());
 
-  Vmin = std::min(max_cruise_speed, -0.5 * polar.b / polar.a * density_ratio);
-  Smin = SinkRate(Vmin);
+  min_sink_speed = std::min(max_cruise_speed,
+                            -0.5 * polar.b / polar.a * density_ratio);
+  min_sink_rate = SinkRate(min_sink_speed);
 #endif
 
   UpdateBestLD();
@@ -355,7 +356,7 @@ GlidePolar::SpeedToFly(const double stf_sink_rate,
                        const double head_wind) const noexcept
 {
   assert(IsValid());
-  GlidePolarSpeedToFly gp_stf(*this, stf_sink_rate, head_wind, Vmin,
+  GlidePolarSpeedToFly gp_stf(*this, stf_sink_rate, head_wind, min_sink_speed,
                               max_cruise_speed);
   return gp_stf.solve(max_cruise_speed);
 }
@@ -372,9 +373,9 @@ GlidePolar::SpeedToFly(const AircraftState &state,
     ? 1.
     : sqrt(fabs(state.g_load));
 
-  if (!block_stf && (state.netto_vario > mc + Smin)) {
+  if (!block_stf && (state.netto_vario > mc + min_sink_rate)) {
     // stop to climb
-    V_stf = Vmin;
+    V_stf = min_sink_speed;
   } else {
     const auto head_wind = GetMC() <= 0 && solution.IsDefined()
       ? solution.head_wind
@@ -386,7 +387,7 @@ GlidePolar::SpeedToFly(const AircraftState &state,
     V_stf = SpeedToFly(stf_sink_rate, head_wind);
   }
 
-  return std::max(Vmin, V_stf * g_scaling);
+  return std::max(min_sink_speed, V_stf * g_scaling);
 }
 
 double
@@ -449,7 +450,7 @@ GlidePolar::GetBestGlideRatioSpeed(double head_wind) const noexcept
 double
 GlidePolar::GetVTakeoff() const noexcept
 {
-  return GetVMin() / 2;
+  return GetMinSinkSpeed() / 2;
 }
 
 double

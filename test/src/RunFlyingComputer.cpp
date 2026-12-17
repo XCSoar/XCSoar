@@ -83,7 +83,8 @@ GlidePolarFromStoreItem(const PolarStore::Item &item) noexcept
   gp.Update();
 
   if (info.max_cruise_speed > 0 && gp.IsValid())
-    gp.SetMaxCruiseSpeed(std::clamp(info.max_cruise_speed, gp.GetVMin() + 10,
+    gp.SetMaxCruiseSpeed(std::clamp(info.max_cruise_speed,
+                                    gp.GetMinSinkSpeed() + 10,
                                     DEFAULT_MAX_CRUISE_SPEED));
 
   return gp;

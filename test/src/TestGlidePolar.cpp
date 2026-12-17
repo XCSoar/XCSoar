@@ -69,9 +69,9 @@ GlidePolarTest::TestBasic()
   ok1(equals(polar.GetSinkRateAtMaxCruise(),
              polar.SinkRate(polar.GetMaxCruiseSpeed())));
 
-  ok1(equals(polar.GetVMin(), 19.934640523));
-  ok1(equals(polar.GetSMin(), polar.SinkRate(polar.GetVMin())));
-  ok1(equals(polar.GetVTakeoff(), polar.GetVMin() / 2));
+  ok1(equals(polar.GetMinSinkSpeed(), 19.934640523));
+  ok1(equals(polar.GetMinSinkRate(), polar.SinkRate(polar.GetMinSinkSpeed())));
+  ok1(equals(polar.GetVTakeoff(), polar.GetMinSinkSpeed() / 2));
 
   ok1(equals(polar.GetVBestLD(), 25.830434162));
   ok1(equals(polar.GetSBestLD(), polar.SinkRate(polar.GetVBestLD())));
@@ -113,7 +113,7 @@ GlidePolarTest::TestBallast()
   ok1(equals(polar.SinkRate(Units::ToSysUnit(160, Unit::KILOMETER_PER_HOUR)),
              1.722908));
 
-  ok1(equals(polar.GetVMin(), 21.44464));
+  ok1(equals(polar.GetMinSinkSpeed(), 21.44464));
   ok1(equals(polar.GetVBestLD(), 27.78703));
 
   polar.SetBallastLitres(0);
@@ -171,7 +171,7 @@ GlidePolarTest::TestBugs()
   ok1(equals(polar.SinkRate(Units::ToSysUnit(160, Unit::KILOMETER_PER_HOUR)),
              2.557333));
 
-  ok1(equals(polar.GetVMin(), 19.93464));
+  ok1(equals(polar.GetMinSinkSpeed(), 19.93464));
   ok1(equals(polar.GetVBestLD(), 25.83043));
 
   polar.SetBugs(1);
@@ -221,7 +221,7 @@ GlidePolarTest::TestDensityRatio()
 {
   // Baseline values at sea level (density_ratio == 1.0 by default)
   polar.SetDensityRatio(1.0);
-  const double vmin_sl    = polar.GetVMin();
+  const double vmin_sl    = polar.GetMinSinkSpeed();
   const double vbld_sl    = polar.GetVBestLD();
   const double sbld_sl    = polar.GetSBestLD();
   const double bestld_sl  = polar.GetBestLD();
@@ -232,7 +232,7 @@ GlidePolarTest::TestDensityRatio()
   polar.SetDensityRatio(dr);
 
   // All optimal airspeeds scale by DR
-  ok1(equals(polar.GetVMin(),    vmin_sl * dr));
+  ok1(equals(polar.GetMinSinkSpeed(),    vmin_sl * dr));
   ok1(equals(polar.GetVBestLD(), vbld_sl * dr));
 
   // Sink rates at corresponding TAS scale by DR
@@ -251,7 +251,7 @@ GlidePolarTest::TestDensityRatio()
 
   // Reset to sea level: values must return to baseline
   polar.SetDensityRatio(1.0);
-  ok1(equals(polar.GetVMin(),    vmin_sl));
+  ok1(equals(polar.GetMinSinkSpeed(),    vmin_sl));
   ok1(equals(polar.GetVBestLD(), vbld_sl));
 }
 
