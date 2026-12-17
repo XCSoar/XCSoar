@@ -31,10 +31,10 @@ GlideResult::InstantSpeed(const AircraftState& aircraft,
 #endif
 
   // cruise speed for current MC (m/s)
-  const auto d_v = glide_polar.GetVBestLD();
+  const auto d_v = glide_polar.GetMacCreadySpeed();
 
   // sink rate at current MC speed (m/s)
-  const auto d_s = glide_polar.GetSBestLD();
+  const auto d_s = glide_polar.GetMacCreadySinkRate();
 
   double rho_c = 0, rho_g = 0;
   const double omega = aircraft.vario / d_mc;

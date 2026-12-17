@@ -94,7 +94,7 @@ CheckLeg(const TaskWaypoint &tp, const AircraftState &aircraft,
   const auto safety_height = GetSafetyHeight(tp);
   const auto min_arrival_alt = tp.GetWaypoint().elevation + safety_height;
   const auto vector = aircraft.location.DistanceBearing(destination);
-  const auto ld = glide_polar.GetBestLD();
+  const auto ld = glide_polar.GetMacCreadyGlideRatio();
   const auto height_above_min = aircraft.altitude - min_arrival_alt;
   const auto height_consumption = vector.distance / ld;
   const auto &leg = stats.current_leg;
@@ -142,7 +142,7 @@ CheckTotal(const AircraftState &aircraft, const TaskStats &stats,
     aircraft.location.DistanceBearing(tp1.GetWaypoint().location);
   const auto vector2 =
     tp1.GetWaypoint().location.DistanceBearing(finish.GetWaypoint().location);
-  const auto ld = glide_polar.GetBestLD();
+  const auto ld = glide_polar.GetMacCreadyGlideRatio();
   const auto height_consumption1 = vector1.distance / ld;
 
   const auto height_consumption2 = vector2.distance / ld;

@@ -113,7 +113,7 @@ GlidePolar::SetMC(const double _mc) noexcept
     inv_mc = 0;
 
   if (IsValid())
-    UpdateBestLD();
+    UpdateMacCreadySpeed();
 }
 
 void
@@ -125,7 +125,7 @@ GlidePolar::SetMCLimitedByCruise(const bool limited) noexcept
   limit_mc_to_cruise = limited;
 
   if (IsValid())
-    UpdateBestLD();
+    UpdateMacCreadySpeed();
 }
 
 void
@@ -158,9 +158,9 @@ double
 GlidePolar::SinkRate(const double V, const double n) const noexcept
 {
   const auto w0 = SinkRate(V);
-  const auto vl = VbestLD / std::max(VbestLD / 2, V);
+  const auto vl = mc_speed / std::max(mc_speed / 2, V);
   return std::max(0.,
-                  w0 + (0.5 * V / bestLD) * (n * n - 1) * vl * vl);
+                  w0 + (0.5 * V / mc_glide_ratio) * (n * n - 1) * vl * vl);
 }
 
 #if 0
@@ -202,12 +202,12 @@ public:
 #endif
 
 void
-GlidePolar::UpdateBestLD() noexcept
+GlidePolar::UpdateMacCreadySpeed() noexcept
 {
 #if 0
   // this method to be used if polar is not parabolic
   GlidePolarVopt gpvopt(*this, min_sink_speed, max_cruise_speed);
-  VbestLD = gpvopt.find_min(VbestLD);
+  mc_speed = gpvopt.find_min(mc_speed);
 #else
   assert(polar.IsValid());
   assert(mc >= 0);
@@ -221,11 +221,11 @@ GlidePolar::UpdateBestLD() noexcept
   /* Speed-to-fly stops at maximum cruise. Reach on the safety polar
      does not, so a Safety MC whose speed lies past that cap still
      steepens the glide. */
-  VbestLD = std::max(vbld, min_sink_speed);
+  mc_speed = std::max(vbld, min_sink_speed);
   if (limit_mc_to_cruise)
-    VbestLD = std::min(VbestLD, max_cruise_speed);
-  SbestLD = SinkRate(VbestLD);
-  bestLD = VbestLD / SbestLD;
+    mc_speed = std::min(mc_speed, max_cruise_speed);
+  mc_sink_rate = SinkRate(mc_speed);
+  mc_glide_ratio = mc_speed / mc_sink_rate;
 #endif
 }
 
@@ -274,7 +274,7 @@ GlidePolar::UpdateMinSink() noexcept
   min_sink_rate = SinkRate(min_sink_speed);
 #endif
 
-  UpdateBestLD();
+  UpdateMacCreadySpeed();
 }
 
 bool
@@ -284,8 +284,8 @@ GlidePolar::IsGlidePossible(const GlideState &task) const noexcept
     return false;
 
   // broad test assuming tailwind at best LD (best case)
-  if ((VbestLD + task.wind.norm) * task.altitude_difference
-      < task.vector.distance * SbestLD)
+  if ((mc_speed + task.wind.norm) * task.altitude_difference
+      < task.vector.distance * mc_sink_rate)
     return false;
 
   return true;
@@ -457,16 +457,16 @@ double
 GlidePolar::GetLDOverGround(Angle track, SpeedVector wind) const noexcept
 {
   if (wind.IsZero())
-    return bestLD;
+    return mc_glide_ratio;
 
   const auto c_theta = (wind.bearing.Reciprocal() - track).cos();
 
   /* convert the wind speed into some sort of "virtual L/D" to put it
      in relation to the polar's best L/D */
-  const auto wind_ld = wind.norm / GetSBestLD();
+  const auto wind_ld = wind.norm / GetMacCreadySinkRate();
 
   Quadratic q(-2 * wind_ld * c_theta,
-              Square(wind_ld) - Square(bestLD));
+              Square(wind_ld) - Square(mc_glide_ratio));
 
   if (q.Check())
     return std::max(0., q.SolutionMax());
@@ -487,7 +487,7 @@ GlidePolar::GetNextLegEqThermal(double current_wind,
   assert(polar.IsValid());
 
   const auto no_wind_thermal =
-      mc - (mc + SbestLD) / VbestLD * current_wind;
+      mc - (mc + mc_sink_rate) / mc_speed * current_wind;
 
   /* calculate coefficients of the polar shifted to the right
      by an amount equal to head wind (ground speed polar) */
@@ -506,8 +506,8 @@ double GlidePolar::GetAverageSpeed() const noexcept
 {
   const double m = GetMC();
   if (m>0) {
-    const double v = GetVBestLD();
-    const double d_s = GetSBestLD();
+    const double v = GetMacCreadySpeed();
+    const double d_s = GetMacCreadySinkRate();
     const double rho = d_s/m;
     return v/(1+rho);
   } else

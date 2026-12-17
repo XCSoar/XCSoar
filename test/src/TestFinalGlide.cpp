@@ -66,10 +66,10 @@ TestGlide() noexcept
   GlidePolar mc0 = FlyablePolar(0);
   const GlideResult at0 = Fly(mc0, high);
   CheckHeight(mc0, high, at0);
-  ok1(std::fabs(at0.v_opt - mc0.GetVBestLD()) < 0.05);
+  ok1(std::fabs(at0.v_opt - mc0.GetMacCreadySpeed()) < 0.05);
 
   const MacCready mac(settings, mc0);
-  for (const double v : {mc0.GetMinSinkSpeed(), mc0.GetVBestLD(),
+  for (const double v : {mc0.GetMinSinkSpeed(), mc0.GetMacCreadySpeed(),
                          mc0.GetMaxCruiseSpeed()}) {
     const GlideResult other = mac.SolveGlide(high, v, false);
     ok1(at0.height_glide <= other.height_glide + 0.5);
@@ -83,7 +83,7 @@ TestGlide() noexcept
   GlidePolar mc2 = FlyablePolar(2);
   const GlideResult at2 = Fly(mc2, high);
   CheckHeight(mc2, high, at2);
-  ok1(equals(at2.v_opt, mc2.GetVBestLD()));
+  ok1(equals(at2.v_opt, mc2.GetMacCreadySpeed()));
   ok1(at2.height_glide > at0.height_glide);
 
   /* Above best L/D, below the MacCready speed: still reachable,
@@ -203,7 +203,7 @@ static void
 TestBranches() noexcept
 {
   GlidePolar polar = FlyablePolar(2);
-  const double v            = polar.GetVBestLD();
+  const double v            = polar.GetMacCreadySpeed();
   const double sink         = polar.SinkRate(v);
   constexpr double distance = 30000;
   const double need         = distance / v * sink;
@@ -254,20 +254,21 @@ TestBranches() noexcept
   GlidePolar strong = FlyablePolar(4);
   const GlideResult drifted =
     Fly(strong, Leg(0, 0, -deficit, WindFrom(0, wind)));
-  const double denom1     = strong.GetVBestLD() - wind;
+  const double denom1     = strong.GetMacCreadySpeed() - wind;
   const double denom2     = strong.GetMC() * denom1 - wind;
   const double time_climb = deficit * denom1 / denom2;
   ok1(equals(drifted.time_elapsed.count(),
              time_climb + wind * time_climb / denom1));
-  ok1(Fly(strong, Leg(0, 0, -deficit, WindFrom(0, strong.GetVBestLD() + 1)))
+  ok1(Fly(strong, Leg(0, 0, -deficit,
+                      WindFrom(0, strong.GetMacCreadySpeed() + 1)))
         .validity == GlideResult::Validity::WIND_EXCESSIVE);
 
   GlidePolar slow = FlyablePolar(0.1);
   const double hole =
-    (slow.GetVBestLD() + slow.GetMaxCruiseSpeed()) / 2;
+    (slow.GetMacCreadySpeed() + slow.GetMaxCruiseSpeed()) / 2;
   const GlideState hole_leg = Leg(15000, 0, 12000, WindFrom(0, hole));
   ok1(MacCready(settings, slow)
-        .SolveGlide(hole_leg, slow.GetVBestLD(), false)
+        .SolveGlide(hole_leg, slow.GetMacCreadySpeed(), false)
         .validity == GlideResult::Validity::WIND_EXCESSIVE);
   GlidePolar searching = slow;
   searching.SetMC(0);
@@ -302,7 +303,7 @@ TestSpeedToFly() noexcept
   AircraftState ac;
   ac.Reset();
   const double cruise = polar.SpeedToFly(ac, into, false);
-  ok1(std::fabs(cruise - polar.GetVBestLD()) < 0.05);
+  ok1(std::fabs(cruise - polar.GetMacCreadySpeed()) < 0.05);
   ok1(std::fabs(polar.SpeedToFly(ac, away, false) - cruise) < 0.05);
 
   ac.netto_vario = -1.5;
@@ -354,7 +355,7 @@ TestPossibleAndDrift() noexcept
 
   constexpr double alt = 300;
   const double optimistic =
-    (polar.GetVBestLD() + 25) * alt / polar.GetSBestLD();
+    (polar.GetMacCreadySpeed() + 25) * alt / polar.GetMacCreadySinkRate();
   const SpeedVector head  = WindFrom(0, 25);
   const GlideState tricky = Leg(optimistic * 0.5, 0, alt, head);
   ok1(polar.IsGlidePossible(tricky) && !Fly(polar, tricky).IsFinalGlide());
@@ -510,7 +511,7 @@ TestPilotWatch() noexcept
       at_zero.altitude_difference > at_day.altitude_difference);
   ok1(!at_day.IsFinalGlide());
 
-  const double ld = flat.GetBestLD();
+  const double ld = flat.GetMacCreadyGlideRatio();
   ok1(std::fabs(distance / best.height_glide - ld) < 0.2);
   const double short_height = best.height_glide * 0.9;
   ok1(distance / short_height > ld);
@@ -519,7 +520,7 @@ TestPilotWatch() noexcept
   const GlideResult into = Fly(flat, Leg(distance, 0, 6000, WindFrom(0, 12)));
   ok1(distance / into.height_glide < ld);
 
-  const double v          = day.GetVBestLD();
+  const double v          = day.GetMacCreadySpeed();
   const double sink       = day.SinkRate(v);
   constexpr double pad    = 80;
   const GlideState padded = Leg(distance, 0, distance / v * sink + pad, zero);
@@ -548,8 +549,8 @@ static void
 TestStrategies() noexcept
 {
   GlidePolar polar = FlyablePolar(2);
-  const double v         = polar.GetVBestLD();
-  const double sink      = polar.GetSBestLD();
+  const double v         = polar.GetMacCreadySpeed();
+  const double sink      = polar.GetMacCreadySinkRate();
   const double mc        = polar.GetMC();
   const double k         = 1 + sink / mc;
   const SpeedVector zero = SpeedVector::Zero();

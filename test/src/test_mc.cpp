@@ -27,8 +27,8 @@ polar_mc(std::ofstream &ofile, const double mc)
 {
   GlidePolar polar = FlyablePolar(mc);
   ofile << (double)mc << " " 
-        << (double)polar.GetVBestLD() << " " 
-        << (double)polar.GetBestLD() << " " 
+        << (double)polar.GetMacCreadySpeed() << " "
+        << (double)polar.GetMacCreadyGlideRatio() << " "
         << (double)polar.GetMinSinkSpeed() << " "
         << (double)polar.GetMinSinkRate() << " "
         << (double)polar.GetMaxCruiseSpeed() << " "
@@ -55,12 +55,12 @@ basic_polar(const double mc)
   mfile << (double)mc 
         << " " << 0
         << " " << (double)mc
-        << " " << (double)polar.GetBestLD() 
+        << " " << (double)polar.GetMacCreadyGlideRatio()
         << "\n";
   mfile << (double)mc 
-        << " " << (double)polar.GetVBestLD() 
-        << " " << -(double)polar.GetSBestLD() 
-        << " " << (double)polar.GetBestLD() 
+        << " " << (double)polar.GetMacCreadySpeed()
+        << " " << -(double)polar.GetMacCreadySinkRate()
+        << " " << (double)polar.GetMacCreadyGlideRatio()
         << "\n";
 }
 

@@ -38,8 +38,9 @@ GlidePolarCaption(char *sTmp, size_t buffer_size,
 
   auto result = fmt::format_to_n(sTmp, buffer_size - 1, fmt::runtime(format),
                                  _("L/D"),
-                                 (int)glide_polar.GetBestLD(),
-                                 (int)Units::ToUserSpeed(glide_polar.GetVBestLD()),
+                                 (int)glide_polar.GetMacCreadyGlideRatio(),
+                                 (int)Units::ToUserSpeed(
+                                   glide_polar.GetMacCreadySpeed()),
                                  Units::GetSpeedName(),
                                  _("MC"),
                                  mc.c_str(),
@@ -135,8 +136,8 @@ RenderGlidePolar(Canvas &canvas, const PixelRect rc,
   }
 
   // draw best L/D line
-  auto sb = -glide_polar.GetSBestLD();
-  auto slope = (sb - MACCREADY) / glide_polar.GetVBestLD();
+  auto sb = -glide_polar.GetMacCreadySinkRate();
+  auto slope = (sb - MACCREADY) / glide_polar.GetMacCreadySpeed();
 
   chart.DrawLine({vmin, MACCREADY + slope * vmin},
                  {vmax, MACCREADY + slope * vmax},
