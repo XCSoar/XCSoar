@@ -13,11 +13,15 @@ namespace SLES {
     SLObjectItf object;
 
   public:
-    Object() = default;
+    Object() noexcept : object(nullptr) {}
     explicit Object(SLObjectItf _object):object(_object) {}
 
     operator SLObjectItf() {
       return object;
+    }
+
+    explicit operator bool() const noexcept {
+      return object != nullptr;
     }
 
     SLresult Realize(bool async) {

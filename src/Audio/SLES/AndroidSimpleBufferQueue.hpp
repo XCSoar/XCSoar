@@ -14,9 +14,13 @@ namespace SLES {
     SLAndroidSimpleBufferQueueItf queue;
 
   public:
-    AndroidSimpleBufferQueue() = default;
+    AndroidSimpleBufferQueue() noexcept : queue(nullptr) {}
     explicit AndroidSimpleBufferQueue(SLAndroidSimpleBufferQueueItf _queue)
       :queue(_queue) {}
+
+    explicit operator bool() const noexcept {
+      return queue != nullptr;
+    }
 
     SLresult Enqueue(const void *pBuffer, SLuint32 size) {
       return (*queue)->Enqueue(queue, pBuffer, size);
