@@ -903,29 +903,6 @@ jobs:
           name: ${{ env.VT_ARTIFACT_WIN32OPENGL }}
           path: output/WIN32OPENGL/bin/XCSoar.exe
 
-      - name: Upload Release Asset
-        id: upload-release-asset
-        uses: actions/upload-release-asset@v1
-        if: ${{ startsWith(github.ref, 'refs/tags/v') && matrix.target_upload == true && needs.release.outputs.upload_url != '' }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ needs.release.outputs.upload_url }}
-          asset_path: output/${{ matrix.target }}/${{ matrix.target_bin_path }}/${{ matrix.target_bin }}${{ matrix.target_ext }}
-          asset_name: ${{ matrix.target_final }}-${{ matrix.target }}${{ matrix.target_ext }}
-          asset_content_type: application/zip
-
-      - name: Upload Release Asset (Installer)
-        uses: actions/upload-release-asset@v1
-        if: ${{ startsWith(github.ref, 'refs/tags/v') && (matrix.target == 'WIN64OPENGL' || matrix.target == 'WIN32OPENGL') && needs.release.outputs.upload_url != '' }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ needs.release.outputs.upload_url }}
-          asset_path: output/${{ matrix.target }}/bin/${{ matrix.target_final }}-${{ needs.release.outputs.version }}-${{ matrix.target }}-Installer.exe
-          asset_name: ${{ matrix.target_final }}-${{ matrix.target }}-Installer.exe
-          asset_content_type: application/vnd.microsoft.portable-executable
-
       - name: Choose iOS deploy artifact
         if: ${{ matrix.target == 'IOS64' }}
         run: |
@@ -996,6 +973,44 @@ jobs:
           SCRIPT_BEFORE: mkdir -p ${{ secrets.REPOSITORY_REMOTE_PATH }}/releases/${{ needs.release.outputs.version }}/${{ matrix.target }}
           SCRIPT_AFTER: find "${{ secrets.REPOSITORY_REMOTE_PATH }}/releases/${{ needs.release.outputs.version }}/${{ matrix.target }}" -type f -exec chmod 644 {} +
           SCRIPT_AFTER_REQUIRED: "true"
+
+      # Release assets upload last, so a re-run of a failed job reaches the
+      # deploy steps even when the asset upload fails. A deploy failure
+      # fails the job (so it stays re-runnable) and skips these uploads;
+      # re-run the job once the download server is reachable again.
+      - name: Upload Release Asset
+        id: upload-release-asset
+        uses: actions/upload-release-asset@v1
+        if: ${{ startsWith(github.ref, 'refs/tags/v') && matrix.target_upload == true && needs.release.outputs.upload_url != '' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ needs.release.outputs.upload_url }}
+          asset_path: output/${{ matrix.target }}/${{ matrix.target_bin_path }}/${{ matrix.target_bin }}${{ matrix.target_ext }}
+          asset_name: ${{ matrix.target_final }}-${{ matrix.target }}${{ matrix.target_ext }}
+          asset_content_type: application/zip
+
+      - name: Upload Release Asset (Installer)
+        uses: actions/upload-release-asset@v1
+        if: ${{ startsWith(github.ref, 'refs/tags/v') && (matrix.target == 'WIN64OPENGL' || matrix.target == 'WIN32OPENGL') && needs.release.outputs.upload_url != '' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ needs.release.outputs.upload_url }}
+          asset_path: output/${{ matrix.target }}/bin/${{ matrix.target_final }}-${{ needs.release.outputs.version }}-${{ matrix.target }}-Installer.exe
+          asset_name: ${{ matrix.target_final }}-${{ matrix.target }}-Installer.exe
+          asset_content_type: application/vnd.microsoft.portable-executable
+
+      - name: Upload Release Asset (Android symbols)
+        uses: actions/upload-release-asset@v1
+        if: ${{ startsWith(github.ref, 'refs/tags/v') && matrix.target == 'ANDROID' && steps.upload-release-asset.outcome == 'success' && needs.release.outputs.upload_url != '' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ needs.release.outputs.upload_url }}
+          asset_path: output/${{ matrix.target }}/symbols.zip
+          asset_name: ${{ matrix.target_final }}-${{ matrix.target }}-symbols.zip
+          asset_content_type: application/zip
 
       - name: Show ccache stats
         run: ccache --show-stats || true
