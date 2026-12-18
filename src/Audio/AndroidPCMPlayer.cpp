@@ -13,8 +13,6 @@
 
 #include <SLES/OpenSLES_Android.h>
 
-#include <cassert>
-
 AndroidPCMPlayer::~AndroidPCMPlayer()
 {
   Stop();
@@ -24,6 +22,11 @@ bool
 AndroidPCMPlayer::Start(PCMSynthesiser &_source)
 {
   /* why, oh why is OpenSL/ES so complicated? */
+
+  /* Configure() calls Start() every time the settings are applied, so
+     this may be a restart: tear down the previous session first.  A
+     failure below must not leave #source set with a dangling #play. */
+  Stop();
 
   SLObjectItf _object;
   SLresult result = SLES::CreateEngine(&_object, 0, nullptr,
@@ -194,23 +197,57 @@ AndroidPCMPlayer::Start(PCMSynthesiser &_source)
 void
 AndroidPCMPlayer::Stop()
 {
+  /* the buffer-queue callback runs on another thread and calls
+     Enqueue(), so the whole teardown must hold the mutex */
+  const std::lock_guard lock{mutex};
+
   if (source == nullptr)
     return;
 
-  play.SetPlayState(SL_PLAYSTATE_PAUSED);
-  play_object.Destroy();
-  mix_object.Destroy();
-  engine_object.Destroy();
-
+  /* clear this first, so a callback which is still running does not
+     touch the source (or the queue) anymore */
   source = nullptr;
+
+  /* the OpenSL/ES objects may already be gone (e.g. the audio server
+     tears them down while the process shuts down), so every interface
+     must be checked before it is called */
+  if (play)
+    play.SetPlayState(SL_PLAYSTATE_PAUSED);
+
+  /* stop the callback before destroying the object it is bound to */
+  if (queue) {
+    queue.RegisterCallback(nullptr, nullptr);
+    queue = {};
+  }
+
+  if (play_object) {
+    play_object.Destroy();
+    play_object = {};
+  }
+
+  play = {};
+
+  if (mix_object) {
+    mix_object.Destroy();
+    mix_object = {};
+  }
+
+  if (engine_object) {
+    engine_object.Destroy();
+    engine_object = {};
+  }
 }
 
 void
 AndroidPCMPlayer::Enqueue()
 {
-  assert(source != nullptr);
-
   const std::lock_guard lock{mutex};
+
+  /* Stop() holds the same mutex and clears these, so a callback which
+     arrives after Stop() returns early here instead of touching a
+     destroyed object (release builds compile the old assert() out) */
+  if (source == nullptr || !queue)
+    return;
 
   if (!filled) {
     filled = true;

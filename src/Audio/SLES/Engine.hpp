@@ -13,8 +13,12 @@ namespace SLES {
     SLEngineItf engine;
 
   public:
-    Engine() = default;
+    Engine() noexcept : engine(nullptr) {}
     explicit Engine(SLEngineItf _engine):engine(_engine) {}
+
+    explicit operator bool() const noexcept {
+      return engine != nullptr;
+    }
 
     SLresult CreateAudioPlayer(SLObjectItf *pPlayer,
                                SLDataSource *pAudioSrc, SLDataSink *pAudioSnk,
