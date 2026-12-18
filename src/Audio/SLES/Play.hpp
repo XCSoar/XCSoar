@@ -13,8 +13,12 @@ namespace SLES {
     SLPlayItf play;
 
   public:
-    Play() = default;
+    Play() noexcept : play(nullptr) {}
     explicit Play(SLPlayItf _play):play(_play) {}
+
+    explicit operator bool() const noexcept {
+      return play != nullptr;
+    }
 
     SLresult SetPlayState(SLuint32 state) {
       return (*play)->SetPlayState(play, state);

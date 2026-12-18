@@ -337,6 +337,22 @@ InfoBoxArrange::Cancel() noexcept
 void
 InfoBoxArrange::Reset() noexcept
 {
+  if (overlay != nullptr && InfoBoxArrangeWindow::IsModalDialogOpen()) {
+    /* A modal dialog of the overlay (e.g. the InfoBox picker in
+       ShowPicker()) runs a nested event loop, and a resize during
+       that loop ends up here via InfoBoxManager::Destroy().  Then an
+       arrange-window method is on the call stack, so freeing the
+       overlay would be a use-after-free: only hide it, and let the
+       next Reset() (once no modal is open) free it.  At shutdown,
+       MainWindow::Deinitialise() runs while the event loop is over, so
+       no modal can be open there and the overlay is freed normally. */
+    overlay->Hide();
+    /* Hide() does not clear the keyboard focus; move it to a visible
+       window, so the hidden overlay does not keep receiving keys */
+    overlay->FocusParent();
+    return;
+  }
+
   overlay.reset();
 }
 
