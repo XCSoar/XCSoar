@@ -197,28 +197,36 @@ AndroidPCMPlayer::Start(PCMSynthesiser &_source)
 void
 AndroidPCMPlayer::Stop()
 {
-  /* the buffer-queue callback runs on another thread and calls
-     Enqueue(), so the whole teardown must hold the mutex */
-  const std::lock_guard lock{mutex};
+  {
+    /* the buffer-queue callback runs on another thread and calls
+       Enqueue(), so source and the callback registration must only be
+       touched under the mutex; this also waits for a callback which is
+       currently inside Enqueue() */
+    const std::lock_guard lock{mutex};
 
-  if (source == nullptr)
-    return;
+    if (source == nullptr)
+      return;
 
-  /* clear this first, so a callback which is still running does not
-     touch the source (or the queue) anymore */
-  source = nullptr;
+    /* clear this first, so a callback which starts afterwards does not
+       touch the source (or the queue) anymore */
+    source = nullptr;
 
-  /* the OpenSL/ES objects may already be gone (e.g. the audio server
+    /* stop the callback before the object it is bound to is
+       destroyed */
+    if (queue)
+      queue.RegisterCallback(nullptr, nullptr);
+  }
+
+  /* outside the lock now: no callback can be inside Enqueue() anymore,
+     because it would have to see source != nullptr under the mutex.
+     The OpenSL/ES objects may already be gone (e.g. the audio server
      tears them down while the process shuts down), so every interface
-     must be checked before it is called */
+     must be checked before it is called.  Destroying must not hold the
+     mutex, so destruction cannot wait for a callback blocked on it. */
   if (play)
     play.SetPlayState(SL_PLAYSTATE_PAUSED);
 
-  /* stop the callback before destroying the object it is bound to */
-  if (queue) {
-    queue.RegisterCallback(nullptr, nullptr);
-    queue = {};
-  }
+  queue = {};
 
   if (play_object) {
     play_object.Destroy();

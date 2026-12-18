@@ -749,7 +749,10 @@ InfoBoxArrangeWindow::ShowPicker(unsigned slot) noexcept
   }
 
   OnArrangeActivity();
-  SetFocus();
+  /* the overlay may have been hidden while the dialog was open (see
+     InfoBoxArrange::Reset()); never focus a hidden window */
+  if (IsVisible())
+    SetFocus();
 }
 
 void
@@ -784,7 +787,9 @@ InfoBoxArrangeWindow::ShowHelp() noexcept
   HelpDialog(_("Arrange InfoBoxes"), text);
   --modal_dialogs;
   OnArrangeActivity();
-  SetFocus();
+  /* see ShowPicker(): never focus a hidden window */
+  if (IsVisible())
+    SetFocus();
 }
 
 /*
