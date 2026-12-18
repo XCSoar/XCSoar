@@ -56,6 +56,16 @@ public:
     return card_floating;
   }
 
+  /**
+   * Is a modal dialog (picker/help) of this window open right now?
+   * While it is, an instance of this window may be on the call stack,
+   * so it must not be destroyed.
+   */
+  [[gnu::pure]]
+  static bool IsModalDialogOpen() noexcept {
+    return modal_dialogs > 0;
+  }
+
 private:
   /** How is the InfoBox the user is working with drawn? */
   enum class CardState {
@@ -132,6 +142,9 @@ private:
 
   /** @see IsCardFloating() */
   static bool card_floating;
+
+  /** @see IsModalDialogOpen() */
+  static unsigned modal_dialogs;
 
   std::optional<DragState> drag;
 
