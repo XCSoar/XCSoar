@@ -13,6 +13,23 @@ struct PixelSize;
 struct PixelRect;
 class Canvas;
 class LabelBlock;
+
+/**
+ * Does this display draw labels on an alias raster (e-paper)?  There
+ * a white halo becomes extra ink, so outlined text has none.
+ */
+[[gnu::pure]]
+bool
+LabelUsesAliasRaster() noexcept;
+
+/**
+ * The outline width of RenderShadowedText() for a font of
+ * @p font_height pixels.
+ */
+[[gnu::const]]
+unsigned
+GetTextHaloWidth(unsigned font_height) noexcept;
+
 void
 RenderShadowedText(Canvas &canvas, const char *text,
                    PixelPoint p,

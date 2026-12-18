@@ -3093,6 +3093,14 @@ msgstr "Полоса вариометра"
 msgid "If set to \"On\" the vario bar will be shown."
 msgstr "Если установлено значение \"Включено\" - строка варио будет отображена"
 
+msgid "Direction commander"
+msgstr "Указатель направления"
+
+msgid ""
+"Shows the bearing difference to the active task point at the top of the map."
+msgstr ""
+"Показывает разницу курсов до активной точки задания в верхней части карты."
+
 msgid "No position target"
 msgstr "Идти на цель"
 

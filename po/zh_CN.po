@@ -3015,6 +3015,13 @@ msgstr "高度条"
 msgid "If set to \"On\" the vario bar will be shown."
 msgstr "如果设置ON将打开高度条"
 
+msgid "Direction commander"
+msgstr "方向指示器"
+
+msgid ""
+"Shows the bearing difference to the active task point at the top of the map."
+msgstr "在地图顶部显示到当前任务点的方位差。"
+
 msgid "No position target"
 msgstr "进入目标"
 

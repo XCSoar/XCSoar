@@ -3077,6 +3077,13 @@ msgstr "Indikátor vária"
 msgid "If set to \"On\" the vario bar will be shown."
 msgstr "Při zapnutí bude zobrazen indikátor vária"
 
+msgid "Direction commander"
+msgstr "Ukazatel směru"
+
+msgid ""
+"Shows the bearing difference to the active task point at the top of the map."
+msgstr "Zobrazí rozdíl kurzů k aktivnímu bodu úlohy v horní části mapy."
+
 msgid "No position target"
 msgstr "Leť k cíli"
 

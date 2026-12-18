@@ -74,5 +74,6 @@ struct MapLook {
   TopographyLook topography;
 
   void Initialise(const MapSettings &settings,
-                  const Font &font, const Font &bold_font);
+                  const Font &font, const Font &bold_font,
+                  bool dark_mode);
 };

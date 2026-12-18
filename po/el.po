@@ -3107,6 +3107,15 @@ msgstr "Πίνακας βαριομέτρου"
 msgid "If set to \"On\" the vario bar will be shown."
 msgstr "Αν είναι \"Ενεργό\", ο πίνακας βαριομέτρου θα εμφανιζεται."
 
+msgid "Direction commander"
+msgstr "Δείκτης κατεύθυνσης"
+
+msgid ""
+"Shows the bearing difference to the active task point at the top of the map."
+msgstr ""
+"Εμφανίζει τη διαφορά διόπτευσης προς το ενεργό σημείο της εργασίας στο πάνω "
+"μέρος του χάρτη."
+
 msgid "No position target"
 msgstr "Χωρίς στόχο θέσης"
 

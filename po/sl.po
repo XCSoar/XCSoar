@@ -3082,6 +3082,13 @@ msgstr "Mica variometra"
 msgid "If set to \"On\" the vario bar will be shown."
 msgstr "Če je nastavljeno na \"Vključeno\", bo mica variometra prikazana."
 
+msgid "Direction commander"
+msgstr "Kazalnik smeri"
+
+msgid ""
+"Shows the bearing difference to the active task point at the top of the map."
+msgstr "Prikaže razliko v smeri do aktivne točke naloge na vrhu zemljevida."
+
 msgid "No position target"
 msgstr "Brez ciljnega položaja"
 

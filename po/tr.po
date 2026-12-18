@@ -3077,6 +3077,13 @@ msgstr ""
 "Vario çubuğunun gösterilmesi etkinleştirildiğinde varyometre göstergesinde "
 "varyometre çubuğu gösterilecektir."
 
+msgid "Direction commander"
+msgstr "Yön göstergesi"
+
+msgid ""
+"Shows the bearing difference to the active task point at the top of the map."
+msgstr "Etkin görev noktasına olan yön farkını haritanın üstünde gösterir."
+
 msgid "No position target"
 msgstr "Konum hedefi yok"
 

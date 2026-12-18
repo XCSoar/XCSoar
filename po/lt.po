@@ -3079,6 +3079,13 @@ msgstr "Variometros lango"
 msgid "If set to \"On\" the vario bar will be shown."
 msgstr "Jei nustatytas į \"Įjungta\", variometro baro bus rodomas."
 
+msgid "Direction commander"
+msgstr "Krypties rodyklė"
+
+msgid ""
+"Shows the bearing difference to the active task point at the top of the map."
+msgstr "Rodo kurso skirtumą iki aktyvaus užduoties taško žemėlapio viršuje."
+
 msgid "No position target"
 msgstr "Nėra pozicijos tikslo"
 

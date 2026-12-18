@@ -3081,6 +3081,13 @@ msgstr "Vário lišta"
 msgid "If set to \"On\" the vario bar will be shown."
 msgstr "Ak je nastavené ako zapnuté, tak vário lišta sa zobrazí."
 
+msgid "Direction commander"
+msgstr "Ukazovateľ smeru"
+
+msgid ""
+"Shows the bearing difference to the active task point at the top of the map."
+msgstr "Zobrazí kurzový rozdiel k aktívnemu bodu úlohy v hornej časti mapy."
+
 msgid "No position target"
 msgstr "Choď na cieľ (definuj)"
 

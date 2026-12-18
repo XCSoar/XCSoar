@@ -3102,6 +3102,13 @@ msgstr "Variobalk"
 msgid "If set to \"On\" the vario bar will be shown."
 msgstr "Indien AAN wordt de variobalk getoond"
 
+msgid "Direction commander"
+msgstr "Richtingaanwijzer"
+
+msgid ""
+"Shows the bearing difference to the active task point at the top of the map."
+msgstr "Toont het koersverschil naar het actieve taakpunt bovenaan de kaart."
+
 msgid "No position target"
 msgstr "Ga naar doel"
 

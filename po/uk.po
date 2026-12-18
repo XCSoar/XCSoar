@@ -3091,6 +3091,14 @@ msgstr "Шкала варіо"
 msgid "If set to \"On\" the vario bar will be shown."
 msgstr "Якщо встановлено \"Вкл.\", шкала варіо буде на екрані"
 
+msgid "Direction commander"
+msgstr "Покажчик напрямку"
+
+msgid ""
+"Shows the bearing difference to the active task point at the top of the map."
+msgstr ""
+"Показує різницю курсів до активної точки завдання у верхній частині карти."
+
 msgid "No position target"
 msgstr "Навігація на ціль"
 

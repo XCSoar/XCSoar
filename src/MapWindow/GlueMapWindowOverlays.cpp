@@ -20,9 +20,11 @@
 #include "Formatter/UserUnits.hpp"
 #include "Formatter/UserGeoPointFormatter.hpp"
 #include "UIState.hpp"
+#include "Interface.hpp"
 #include "Renderer/FinalGlideBarRenderer.hpp"
 #include "Terrain/RasterTerrain.hpp"
 #include "util/Macros.hpp"
+#include "Math/Util.hpp"
 #include "util/StringAPI.hxx"
 #include "Look/GestureLook.hpp"
 #include "Renderer/GestureRenderer.hpp"
@@ -44,6 +46,7 @@
 #endif
 
 #include <algorithm> // for std::clamp()
+#include <optional>
 
 #if DEBUG_ALL_MAP_OVERLAYS
 #include "Engine/Task/Stats/ElementStat.hpp"
@@ -119,6 +122,35 @@ DebugThermalBandBasic(MoreData basic) noexcept
 }
 #endif
 
+/**
+ * The bearing difference shown at the top of the map, or nothing
+ * while it is hidden, when the Bearing difference InfoBox shows
+ * dashes.  The gesture label asks with the UI thread's data, the map
+ * with its own copy.
+ */
+[[gnu::pure]]
+static std::optional<Angle>
+ShownBearingDifference(const MapSettings &settings, const NMEAInfo &basic,
+                       const TaskStats &task_stats) noexcept
+{
+  if (!settings.bearing_difference_enabled)
+    return std::nullopt;
+
+  const GeoVector &vector_remaining = task_stats.current_leg.vector_remaining;
+  if (!basic.track_available || !task_stats.task_valid ||
+      !vector_remaining.IsValid() || vector_remaining.distance <= 10)
+    return std::nullopt;
+
+  return vector_remaining.bearing - basic.track;
+}
+
+[[gnu::pure]]
+static int
+BearingDifferenceTop(const MapHudLayout &layout) noexcept
+{
+  return layout.top_right.top + int(Layout::GetTextPadding());
+}
+
 void
 GlueMapWindow::DrawGesture(Canvas &canvas) const noexcept
 {
@@ -153,7 +185,17 @@ GlueMapWindow::DrawGesture(Canvas &canvas) const noexcept
   mode.align = TextInBoxMode::Alignment::CENTER;
   mode.move_in_view = true;
 
-  TextInBox(canvas, label, {rc.GetCenter().x, rc.top + Layout::Scale(12)},
+  int top = rc.top + Layout::Scale(12);
+  if (DEBUG_ALL_MAP_OVERLAYS ||
+      (IsNearSelf() &&
+       ShownBearingDifference(CommonInterface::GetMapSettings(),
+                              CommonInterface::Basic(),
+                              CommonInterface::Calculated().task_stats)))
+    top = std::max(top, BearingDifferenceTop(GetHudLayout()) +
+                   int(look.overlay.value_font.GetHeight() +
+                       Layout::GetTextPadding()));
+
+  TextInBox(canvas, label, {rc.GetCenter().x, top},
             mode, rc);
 }
 
@@ -646,6 +688,129 @@ GlueMapWindow::DrawVario(Canvas &canvas,
                                 polar,
                                 true); //NOTE: AVG enabled for now, make it configurable ;
 #endif
+}
+
+/**
+ * Fill a chevron with its tip at @p tip, pointing left for @p dir -1
+ * and right for +1.
+ */
+static void
+DrawChevron(Canvas &canvas, PixelPoint tip, int dir,
+            int size, int thickness) noexcept
+{
+  const int back = tip.x - dir * size;
+  const int inset = -dir * thickness;
+  const BulkPixelPoint chevron[] = {
+    tip,
+    {back, tip.y - size},
+    {back + inset, tip.y - size},
+    {tip.x + inset, tip.y},
+    {back + inset, tip.y + size},
+    {back, tip.y + size},
+  };
+  canvas.DrawPolygon(chevron, ARRAY_SIZE(chevron));
+}
+
+void
+GlueMapWindow::DrawBearingDifference(Canvas &canvas,
+                                     const MapHudLayout &layout) const noexcept
+{
+#if DEBUG_ALL_MAP_OVERLAYS
+  const Angle delta = Angle::Degrees(12);
+  const bool inside_oz = false;
+#else
+  const TaskStats &task_stats = Calculated().task_stats;
+  const auto shown = ShownBearingDifference(GetMapSettings(), Basic(),
+                                            task_stats);
+  if (!shown)
+    return;
+
+  const Angle delta = *shown;
+  const bool inside_oz = task_stats.inside_oz;
+#endif
+
+  const Angle difference = delta.AsDelta();
+  const unsigned magnitude = uround(difference.AbsoluteDegrees());
+  /* up to 1° is on course: only the chevrons, the same as the "«»"
+     of the Bearing difference InfoBox */
+  const bool on_course = magnitude <= 1;
+
+  const Font &font = look.overlay.value_font;
+  canvas.Select(font);
+
+  StaticString<8> text;
+  int text_width = 0;
+  if (!on_course) {
+    text.Format("%u", magnitude);
+    text_width = int(canvas.CalcTextSize(text.c_str()).width);
+  }
+
+  const int gap = int(Layout::GetTextPadding());
+  const int digit_half_height = int(font.GetCapitalHeight()) / 2;
+  const int size = digit_half_height * 9 / 10;
+  const int thickness = std::max(2, size * 2 / 5);
+  const int step = thickness * 5 / 2;
+  const auto tip_offset = [&](int number_width){
+    return number_width / 2 + gap + size + thickness;
+  };
+
+  /* the number does not move when the side or the digits change:
+     the clamp to the button column and the compass uses the widest
+     case; where both do not fit, the left edge wins, so that nothing
+     is cut off the screen */
+  int right = layout.top_right.right;
+  if (compass_visible)
+    right -= int(CompassRenderer::GetSlotHeight());
+  const int half_width =
+    tip_offset(int(canvas.CalcTextSize("180").width)) + step;
+  const int center_x = std::max(std::min(layout.content.GetCenter().x,
+                                         right - half_width),
+                                layout.content.left + half_width);
+  const int top = BearingDifferenceTop(layout);
+  const PixelPoint text_at{center_x - text_width / 2, top};
+
+  const bool alias_raster = LabelUsesAliasRaster();
+  /* RenderShadowedText() keeps black ink on e-paper */
+  const bool dark = look.overlay.dark_mode && !alias_raster;
+  /* green inside the observation zone, as in the InfoBox */
+  const bool green = inside_oz && HasColors();
+  Color ink = dark ? COLOR_WHITE : COLOR_BLACK;
+  if (green)
+    ink = dark ? COLOR_INVERSE_GREEN : COLOR_LIGHT_GREEN;
+
+  if (!on_course) {
+    RenderShadowedText(canvas, text.c_str(), text_at, dark);
+    if (green) {
+      canvas.SetTextColor(ink);
+      canvas.DrawText(text_at, text.c_str());
+    }
+  }
+
+  const int mark_y = top + int(font.GetAscentHeight()) -
+    digit_half_height;
+  const int first_tip = tip_offset(text_width);
+  const auto draw_marks = [&]{
+    for (const int dir : {-1, 1}) {
+      if (!on_course && (dir < 0) != difference.IsNegative())
+        continue;
+
+      for (const int offset : {first_tip, first_tip + step})
+        DrawChevron(canvas, {center_x + dir * offset, mark_y}, dir,
+                    size, thickness);
+    }
+  };
+
+  /* the same outline as the number */
+  if (!alias_raster) {
+    const unsigned halo = GetTextHaloWidth(font.GetHeight());
+    canvas.Select(Pen(2 * halo, dark ? COLOR_BLACK : COLOR_WHITE));
+    canvas.SelectHollowBrush();
+    draw_marks();
+  }
+
+  canvas.SelectNullPen();
+  canvas.Select(Brush(ink));
+  draw_marks();
 }
 
 void
