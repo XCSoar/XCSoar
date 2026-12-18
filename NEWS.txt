@@ -46,6 +46,13 @@ Version 7.48 - not yet released
     old cloud endpoint stopped serving the bucket, so the new
     primary endpoint is used and the backup is tried when it fails
     #3593
+* android
+  - fix a crash when the window is resized while the InfoBox picker
+    is open in the arrange-InfoBoxes mode
+  - fix a crash shutting down with the vario sound enabled (OpenSL ES
+    objects already torn down)
+  - fix a topography drawing crash on MediaTek Mali-G57 GPUs (e.g.
+    MT6855) by falling back to glDrawElements there
 
 Version 7.47 - 2026-12-06
 * highlights
