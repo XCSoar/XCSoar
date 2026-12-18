@@ -11676,6 +11676,15 @@ msgid "Ask for the end-of-flight status"
 msgstr ""
 msgid "After landing, ask how the flight ended and report the answer to LiveTrack24 (as the LiveTracker24 trackers do with their buttons).  When disabled, \"Everything OK\" is reported without asking."
 msgstr ""
+
+msgid "Not available in this build: the FFVL has not issued an API key for public XCSoar builds."
+msgstr ""
+
+msgid "Tracker Key"
+msgstr ""
+
+msgid "Your FFVL tracking key from the tracker tab of your FFVL intranet."
+msgstr ""
 #, c-format
 msgid "When XCSoar starts, download the task declared on %s and set it as the active task. The task file stored on this device is kept."
 msgstr ""
