@@ -1003,7 +1003,7 @@ jobs:
 
       - name: Upload Release Asset (Android symbols)
         uses: actions/upload-release-asset@v1
-        if: ${{ startsWith(github.ref, 'refs/tags/v') && matrix.target == 'ANDROID' && needs.release.outputs.upload_url != '' }}
+        if: ${{ startsWith(github.ref, 'refs/tags/v') && matrix.target == 'ANDROID' && steps.upload-release-asset.outcome == 'success' && needs.release.outputs.upload_url != '' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
