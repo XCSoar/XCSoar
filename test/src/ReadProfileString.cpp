@@ -2,6 +2,7 @@
 // Copyright The XCSoar Project
 
 #include "Profile/Profile.hpp"
+#include "Session/SessionState.hpp"
 #include "LocalPath.hpp"
 #include "system/Args.hpp"
 
@@ -14,6 +15,7 @@ int main(int argc, char **argv) {
 
   InitialiseDataPath();
   Profile::SetFiles(nullptr);
+  Session::Load();
   Profile::Load();
   DeinitialiseDataPath();
 

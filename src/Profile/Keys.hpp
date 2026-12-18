@@ -384,6 +384,7 @@ constexpr std::string_view GDL90HorizontalRange = "GDL90HorizontalRange";
 constexpr std::string_view GDL90VerticalRange = "GDL90VerticalRange";
 constexpr std::string_view GDL90UseSystemUtcDate = "GDL90UseSystemUtcDate";
 
+constexpr std::string_view StartupMode = "StartupMode";
 constexpr std::string_view HideQuickGuideDialogOnStartup =
   "HideQuickGuideDialogOnStartup";
 constexpr std::string_view HideRadarStaleWarning =
@@ -404,4 +405,9 @@ constexpr std::string_view MosmixManualEntry = "MosmixManualEntry";
 
 /* what that fetch said, in Kelvin; zero when it said nothing */
 constexpr std::string_view MosmixForecast = "MosmixForecast";
+
+constexpr std::string_view LastProfile = "LastProfile";
+constexpr std::string_view PilotFile = "PilotFile";
+constexpr std::string_view RegionFile = "RegionFile";
+constexpr std::string_view DeviceFile = "DeviceFile";
 }

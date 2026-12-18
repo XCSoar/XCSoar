@@ -3532,6 +3532,21 @@ msgstr "Iba štart"
 msgid "Pilot name"
 msgstr "Meno pilota"
 
+msgid "Pilots"
+msgstr "Piloti"
+
+msgid "Device"
+msgstr "Zariadenie"
+
+msgid "Region"
+msgstr "Región"
+
+msgid "Regions"
+msgstr "Regióny"
+
+msgid "This file is in use."
+msgstr "Tento súbor sa používa."
+
 msgid "Name of the pilot in command, recorded in the IGC flight log."
 msgstr "Meno veliteľa lietadla, zaznamenané v letovom denníku IGC."
 
@@ -8579,6 +8594,18 @@ msgid "Restore complete. Restart XCSoar to apply restored settings."
 msgstr ""
 "Obnovenie dokončené. Restartujte XCSoar pro použitie obnoveného nastavenie."
 
+msgid "Restart XCSoar to apply restored settings."
+msgstr ""
+
+msgid ""
+"The backup holds complete profiles from an older version, and these newer "
+"files would override them. Delete these files, and the settings they hold "
+"now, so that the backup's settings apply?"
+msgstr ""
+
+msgid "Could not delete file:"
+msgstr ""
+
 #, no-c-format
 msgctxt "Menu"
 msgid "Backup manager"
@@ -12590,7 +12617,8 @@ msgstr "Tu teraz nie je družicový snímok"
 msgid "Countries"
 msgstr "Krajiny"
 
-msgid "Show only the files of these countries - the same selection for maps, waypoints and airspaces, kept in the profile.  Files that concern every country stay listed."
+#, fuzzy
+msgid "Show only the files of these countries - the same selection for maps, waypoints and airspaces, kept in the region file.  Files that concern every country stay listed."
 msgstr ""
 "Ukazuj len súbory týchto krajín — rovnaký výber pre mapy, body a priestory,"
 " uložený v profile. Súbory pre všetky krajiny ostanú v zozname."

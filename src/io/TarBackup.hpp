@@ -4,10 +4,12 @@
 #pragma once
 
 #include "BackupPaths.hpp"
+#include "system/Path.hpp"
 
 #include <functional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 class OperationEnvironment;
 class OutputStream;
@@ -43,11 +45,15 @@ CreateBackup(Path source_root, OutputStream &output,
  * into @p destination_root.
  *
  * The caller is responsible for opening the stream.
+ *
+ * @param restored_files receives where each restored file was put
+ * @param failed_files receives where each file that could not be put
+ * in place should have gone
  */
 bool
 RestoreBackup(Reader &input, Path destination_root,
               const ArchiveExcludePathFn &exclude,
               OperationEnvironment &env,
-              unsigned &restored_files,
-              unsigned &failed_files,
+              std::vector<AllocatedPath> &restored_files,
+              std::vector<AllocatedPath> &failed_files,
               std::string &error_message) noexcept;

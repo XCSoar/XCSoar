@@ -3532,6 +3532,21 @@ msgstr "Sadece başlat"
 msgid "Pilot name"
 msgstr "Pilot adı"
 
+msgid "Pilots"
+msgstr "Pilotlar"
+
+msgid "Device"
+msgstr "Cihaz"
+
+msgid "Region"
+msgstr "Bölge"
+
+msgid "Regions"
+msgstr "Bölgeler"
+
+msgid "This file is in use."
+msgstr "Bu dosya kullanımda."
+
 msgid "Name of the pilot in command, recorded in the IGC flight log."
 msgstr "IGC uçuş günlüğüne kaydedilen, sorumlu pilotun adı."
 
@@ -8554,6 +8569,18 @@ msgstr ""
 "Geri yükleme tamamlandı. Geri yüklenen ayarlar için XCSoar'ı yeniden "
 "başlatın."
 
+msgid "Restart XCSoar to apply restored settings."
+msgstr ""
+
+msgid ""
+"The backup holds complete profiles from an older version, and these newer "
+"files would override them. Delete these files, and the settings they hold "
+"now, so that the backup's settings apply?"
+msgstr ""
+
+msgid "Could not delete file:"
+msgstr ""
+
 #, no-c-format
 msgctxt "Menu"
 msgid "Backup manager"
@@ -12586,7 +12613,8 @@ msgstr "Şu anda burada uydu görüntüsü yok"
 msgid "Countries"
 msgstr "Ülkeler"
 
-msgid "Show only the files of these countries - the same selection for maps, waypoints and airspaces, kept in the profile.  Files that concern every country stay listed."
+#, fuzzy
+msgid "Show only the files of these countries - the same selection for maps, waypoints and airspaces, kept in the region file.  Files that concern every country stay listed."
 msgstr ""
 "Yalnızca bu ülkelerin dosyalarını göster — haritalar, yol noktaları ve hava"
 " sahaları için aynı seçim, profilde saklanır. Her ülkeyi ilgilendiren dosya"

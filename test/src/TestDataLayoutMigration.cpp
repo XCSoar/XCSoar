@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright The XCSoar Project
 
+#include "DataFileLayout.hpp"
 #include "DataLayoutMigration.hpp"
+#include "DeviceFile.hpp"
 #include "LocalPath.hpp"
 #include "Profile/Current.hpp"
 #include "Profile/File.hpp"
@@ -9,6 +11,7 @@
 #include "Profile/Map.hpp"
 #include "Profile/Profile.hpp"
 #include "Repository/FileType.hpp"
+#include "Session/SessionState.hpp"
 #include "io/FileOutputStream.hxx"
 #include "io/OutputStream.hxx"
 #include "system/FileUtil.hpp"
@@ -50,6 +53,11 @@ TestMigratesFilesAndAllProfiles()
                     "name=test\n"));
   ok1(WriteTextFile(AllocatedPath::Build(data_path, Path("notams.json")),
                     "{}\n"));
+  /* the device file of XCSoar 7.47 is not one of the named device
+     files; Profile::Load() moves its startup mode to the session
+     file */
+  ok1(WriteTextFile(AllocatedPath::Build(data_path, Path("device.xcd")),
+                    "StartupMode=\"1\"\n"));
 
   const auto default_prf =
     AllocatedPath::Build(data_path, Path("default.prf"));
@@ -68,8 +76,16 @@ TestMigratesFilesAndAllProfiles()
   Profile::SetFiles(default_prf);
 
   MigrateDataLayoutToSubdirs();
+  ok1(File::Exists(AllocatedPath::Build(data_path, Path("device.xcd"))));
+  ok1(!File::Exists(LocalPath("devices/device.xcd")));
+  /* restoring a backup asks the same question */
+  ok1(DataFileLayout::GetLayoutSubdirForDataFile(Path("device.xcd")) ==
+      nullptr);
 
   Profile::Load();
+  /* the startup mode has moved on to the session file */
+  ok1(Session::GetStartupMode(Session::Settings()) == StartupMode::FLY);
+  ok1(!DeviceFile::Map().Exists("StartupMode"));
 
   const auto map_path =
     AllocatedPath::Build(AllocatedPath::Build(data_path, Path("maps")),
@@ -100,14 +116,16 @@ TestMigratesFilesAndAllProfiles()
 
   /* the selected profile is now updated directly on disk as well (it
      used to be skipped in favour of the in-memory map, which is not
-     loaded yet at migration time) */
+     loaded yet at migration time); loading it has then moved the map
+     to its region file */
   const auto moved_default_prf =
     AllocatedPath::Build(AllocatedPath::Build(data_path, Path("profiles")),
                          Path("default.prf"));
   ok1(!File::Exists(default_prf));
 
+  ok1(File::Exists(moved_default_prf));
   ProfileMap default_map;
-  Profile::LoadFile(default_map, moved_default_prf);
+  Profile::LoadFile(default_map, LocalPath("regions/default.xcr"));
   std::string raw_default_map;
   ok1(default_map.Get(ProfileKeys::MapFile, raw_default_map));
   ok1(StringFind(raw_default_map.c_str(), "maps") != nullptr);
@@ -262,7 +280,7 @@ TestDoesNotWriteMarkerWhenAllMovesFail()
 int
 main()
 {
-  plan_tests(62);
+  plan_tests(69);
   TestMigratesFilesAndAllProfiles();
   TestMovesPlanesOutOfProfiles();
   TestRewritesPlanePathWhenAlreadyMoved();

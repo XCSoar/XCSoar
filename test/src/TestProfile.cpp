@@ -3,6 +3,8 @@
 
 #include "Profile/Profile.hpp"
 #include "Profile/Keys.hpp"
+#include "Profile/File.hpp"
+#include "Profile/KeyStore.hpp"
 #include "Profile/Current.hpp"
 #include "Profile/PageProfile.hpp"
 #include "PageSettings.hpp"
@@ -13,6 +15,10 @@
 #include "Engine/Task/TaskBehaviour.hpp"
 #include "InfoBoxes/InfoBoxSettings.hpp"
 #include "Weather/Settings.hpp"
+#include "DeviceFile.hpp"
+#include "LocalPath.hpp"
+#include "Repository/FileType.hpp"
+#include "Session/SessionState.hpp"
 #include "io/FileLineReader.hpp"
 #include "system/FileUtil.hpp"
 #include "system/Path.hpp"
@@ -20,8 +26,18 @@
 #include "util/StringAPI.hxx"
 #include "util/StaticString.hxx"
 #include "util/PrintException.hxx"
+#include "util/ScopeExit.hxx"
+#include "Compatibility/path.h"
+
+#include <algorithm>
+#include <string>
 
 #include <stdlib.h>
+
+#ifdef HAVE_POSIX
+#include <sys/stat.h>
+#include <unistd.h>
+#endif
 
 static void
 TestMap()
@@ -226,6 +242,29 @@ FileContains(Path path, const char *needle) noexcept
   return StringFind(buffer, needle) != nullptr;
 }
 
+/**
+ * LocalPath() with the separator of this platform, as the file lists
+ * build paths: on Windows, '/' does not separate the folder from the
+ * name that Profile::GetStorePathLike() looks at.
+ */
+static AllocatedPath
+DataFile(std::string relative) noexcept
+{
+  std::replace(relative.begin(), relative.end(), '/', DIR_SEPARATOR);
+  return LocalPath(relative.c_str());
+}
+
+/**
+ * Delete the pilot, region and device file named like this profile,
+ * which loading it from before the split has created.
+ */
+static void
+DeleteStoreFilesLike(Path profile) noexcept
+{
+  for (const auto type : Profile::companion_types)
+    File::Delete(Profile::GetStorePathLike(profile, type));
+}
+
 static void
 WriteSampleProfile(Path path)
 {
@@ -307,6 +346,788 @@ TestFailedLoadThenSave()
 
   File::Delete(kMissingPath);
   File::Delete(kLifecyclePath);
+}
+
+static void
+TestKeyStore()
+{
+  using Profile::GetKeyStore;
+  using Profile::Store;
+
+  ok1(GetKeyStore("InfoBoxGeometry") == Store::PROFILE);
+  ok1(GetKeyStore("PilotName") == Store::PILOT);
+  ok1(GetKeyStore("SpeedUnit") == Store::PILOT);
+  ok1(GetKeyStore("MapFile") == Store::REGION);
+  ok1(GetKeyStore("HomeWaypoint") == Store::REGION);
+  ok1(GetKeyStore("PlanePath") == Store::SESSION);
+  ok1(GetKeyStore("InputFile") == Store::DEVICE);
+  ok1(GetKeyStore("LastProfile") == Store::SESSION);
+  ok1(!GetKeyStore("FutureKey"));
+
+  /* the device list */
+  ok1(GetKeyStore("PortPath") == Store::DEVICE);
+  ok1(GetKeyStore("Port2BaudRate") == Store::DEVICE);
+  ok1(GetKeyStore("DeviceA") == Store::DEVICE);
+  ok1(GetKeyStore("DeviceH") == Store::DEVICE);
+  ok1(GetKeyStore("SpeedIndex") == Store::DEVICE);
+  ok1(GetKeyStore("Speed2Index") == Store::DEVICE);
+  ok1(GetKeyStore("DeviceFile") == Store::SESSION);
+  ok1(!GetKeyStore("DeviceX"));
+
+  /* pages, InfoBox sets, airspace classes */
+  ok1(GetKeyStore("Page3Layout") == Store::PROFILE);
+  ok1(GetKeyStore("Page3RaspTime") == Store::SESSION);
+  ok1(GetKeyStore("Page3SkySightTime") == Store::SESSION);
+  ok1(GetKeyStore("CruiseMapScale") == Store::SESSION);
+  ok1(GetKeyStore("AutoMc") == Store::SESSION);
+  ok1(GetKeyStore("PagesDistinctZoom") == Store::PROFILE);
+  ok1(GetKeyStore("InfoBoxPanel7Box0") == Store::PROFILE);
+  ok1(GetKeyStore("AirspaceMode12") == Store::PROFILE);
+  ok1(GetKeyStore("AirspaceFillMode") == Store::PROFILE);
+
+  /* the session file has an in-flight value of the same name, which
+     the profile key must not be confused with */
+  ok1(Session::IsNativeKey("ChecklistFile"));
+  ok1(GetKeyStore("ChecklistFile") == Store::DEVICE);
+}
+
+namespace {
+
+/**
+ * The stores, without a disk.
+ */
+struct Stores {
+  ProfileMap maps[std::size_t(Profile::Store::COUNT)];
+
+  ProfileMap &operator[](Profile::Store store) noexcept {
+    return maps[std::size_t(store)];
+  }
+
+  Profile::StoreImages Images() noexcept {
+    Profile::StoreImages images;
+    for (std::size_t i = 0; i < images.size(); ++i)
+      images[i] = {&maps[i]};
+    images[std::size_t(Profile::Store::SESSION)].is_native =
+      Session::IsNativeKey;
+    return images;
+  }
+
+  void Load(ProfileMap &map) noexcept {
+    Profile::LoadStores(map, Images());
+  }
+
+  void Sync(const ProfileMap &map) noexcept {
+    Profile::SyncStores(Images(), map);
+    Profile::DropMovedKeys(Images());
+  }
+
+  void SetUnmodified() noexcept {
+    for (auto &i : maps)
+      i.SetModified(false);
+  }
+};
+
+} // namespace
+
+static void
+TestStoreMigration()
+{
+  using Profile::Store;
+
+  /* a profile from before the split */
+  Stores stores;
+  stores[Store::PROFILE].Set("InfoBoxGeometry", "3");
+  stores[Store::PROFILE].Set("InputFile", "alps.xcp");
+  stores[Store::PROFILE].Set("PortPath", "/dev/ttyS0");
+  stores[Store::PROFILE].Set("PilotName", "John");
+  stores[Store::PROFILE].Set("LastSeenNewsVersion", "7.47");
+  stores[Store::PROFILE].Set("FutureKey", "1");
+  stores.SetUnmodified();
+
+  ProfileMap map;
+  stores.Load(map);
+  ok1(StringIsEqual(map.Get("InputFile", ""), "alps.xcp"));
+
+  /* the profile keeps a key until the file it moves to is written */
+  ok1(!Profile::HasMovedKeys(stores.Images()));
+  Profile::SyncStores(stores.Images(), map);
+  ok1(stores[Store::DEVICE].Exists("InputFile"));
+  ok1(stores[Store::PROFILE].Exists("InputFile"));
+  ok1(Profile::HasMovedKeys(stores.Images()));
+
+  stores.Sync(map);
+  ok1(!Profile::HasMovedKeys(stores.Images()));
+  ok1(!stores[Store::PROFILE].Exists("InputFile"));
+  ok1(!stores[Store::PROFILE].Exists("PortPath"));
+  ok1(!stores[Store::PROFILE].Exists("PilotName"));
+  ok1(!stores[Store::PROFILE].Exists("LastSeenNewsVersion"));
+  ok1(stores[Store::PROFILE].Exists("InfoBoxGeometry"));
+  ok1(stores[Store::PROFILE].Exists("FutureKey"));
+  ok1(StringIsEqual(stores[Store::DEVICE].Get("InputFile", ""), "alps.xcp"));
+  ok1(stores[Store::DEVICE].Exists("PortPath"));
+  ok1(!stores[Store::DEVICE].Exists("FutureKey"));
+  ok1(StringIsEqual(stores[Store::PILOT].Get("PilotName", ""), "John"));
+  ok1(stores[Store::SESSION].Exists("LastSeenNewsVersion"));
+  ok1(stores[Store::PROFILE].IsModified());
+
+  /* nothing left to move */
+  stores.SetUnmodified();
+  ProfileMap again;
+  stores.Load(again);
+  stores.Sync(again);
+  for (const auto &i : stores.maps)
+    ok1(!i.IsModified());
+
+  /* a change dirties only the file that owns the key */
+  again.Set("InputFile", "pyrenees.xcp");
+  stores.Sync(again);
+  ok1(stores[Store::DEVICE].IsModified());
+  ok1(!stores[Store::PROFILE].IsModified());
+  ok1(!stores[Store::PILOT].IsModified());
+  ok1(!stores[Store::SESSION].IsModified());
+
+  /* a removed key leaves its file */
+  again.Remove("PilotName");
+  stores.Sync(again);
+  ok1(!stores[Store::PILOT].Exists("PilotName"));
+}
+
+static void
+TestStorePrecedence()
+{
+  using Profile::Store;
+
+  Stores stores;
+  /* an old profile copied over a migrated one: the device file wins */
+  stores[Store::PROFILE].Set("InputFile", "copied.xcp");
+  stores[Store::DEVICE].Set("InputFile", "local.xcp");
+  /* a key in two files that own neither: the local one wins */
+  stores[Store::PROFILE].Set("PilotName", "shared");
+  stores[Store::DEVICE].Set("PilotName", "local");
+  /* not a profile setting */
+  stores[Store::SESSION].Set("Flying", "1");
+  /* XCSoar 7.47 kept it in its device file */
+  stores[Store::DEVICE].Set("StartupMode", "1");
+  /* written by a newer version */
+  stores[Store::DEVICE].Set("FutureKey", "1");
+  stores.SetUnmodified();
+
+  ProfileMap map;
+  stores.Load(map);
+  ok1(StringIsEqual(map.Get("InputFile", ""), "local.xcp"));
+  ok1(StringIsEqual(map.Get("PilotName", ""), "local"));
+  ok1(!map.Exists("Flying"));
+  ok1(map.Exists("FutureKey"));
+
+  map.Set("FutureKey", "2");
+  map.Set("AnotherFutureKey", "1");
+  /* e.g. typed into a profile by hand */
+  map.Set("Flying", "0");
+  stores.Sync(map);
+  ok1(StringIsEqual(stores[Store::SESSION].Get("Flying", ""), "1"));
+  ok1(StringIsEqual(stores[Store::SESSION].Get("StartupMode", ""), "1"));
+  ok1(!stores[Store::DEVICE].Exists("StartupMode"));
+  ok1(StringIsEqual(stores[Store::DEVICE].Get("FutureKey", ""), "2"));
+  ok1(!stores[Store::PROFILE].Exists("FutureKey"));
+  ok1(stores[Store::PROFILE].Exists("AnotherFutureKey"));
+  ok1(!stores[Store::DEVICE].Exists("AnotherFutureKey"));
+}
+
+/**
+ * When a later version gives a key to another file, the value has to
+ * follow: here "InputFile" is found in the pilot file, as if pilots had
+ * owned it once.
+ */
+static void
+TestStoreReassignedKey()
+{
+  using Profile::Store;
+
+  Stores stores;
+  stores[Store::PILOT].Set("InputFile", "alps.xcp");
+  stores[Store::PILOT].Set("PilotName", "John");
+  stores.SetUnmodified();
+
+  ProfileMap map;
+  stores.Load(map);
+  ok1(StringIsEqual(map.Get("InputFile", ""), "alps.xcp"));
+
+  stores.Sync(map);
+  ok1(StringIsEqual(stores[Store::DEVICE].Get("InputFile", ""), "alps.xcp"));
+  ok1(!stores[Store::PILOT].Exists("InputFile"));
+  ok1(stores[Store::PILOT].Exists("PilotName"));
+  ok1(stores[Store::PILOT].IsModified());
+  ok1(stores[Store::DEVICE].IsModified());
+}
+
+/**
+ * The same with real files: an old profile is split on the first
+ * Save(), and after that a change writes only the file it belongs to.
+ */
+static void
+TestStoreFiles()
+{
+  const auto profile_path = DataFile("profiles/club.prf");
+  const auto pilot_path = DataFile("pilots/club.xpl");
+  const auto region_path = DataFile("regions/club.xcr");
+  const auto device_path = DataFile("devices/club.xcd");
+  const auto session_path = LocalPath("xcsoar-session.txt");
+
+  {
+    ProfileMap old;
+    old.Set("InfoBoxGeometry", "3");
+    old.Set("MapFile", "alps.xcm");
+    old.Set("InputFile", "ls4.xcp");
+    old.Set("PilotName", "John");
+    Profile::SaveFile(old, profile_path);
+  }
+
+  for (const auto type : Profile::companion_types)
+    ok1(Profile::NeedsStoreFile(profile_path, type));
+
+  Profile::Clear();
+  Profile::SetFiles(profile_path);
+  Session::Load();
+  Profile::Load();
+
+  ok1(Profile::IsFileInUse(pilot_path));
+  ok1(Profile::IsFileInUse(region_path));
+  ok1(Profile::IsFileInUse(device_path));
+  ok1(!Profile::IsFileInUse(DataFile("regions/other.xcr")));
+  ok1(FileContains(session_path, "LastProfile="));
+  /* moved out at once, not at exit */
+  ok1(!Profile::IsModified());
+  ok1(File::Exists(device_path));
+
+  Profile::Save();
+  ok1(!Profile::IsModified());
+  ok1(FileContains(region_path, "MapFile=\"alps.xcm\""));
+  ok1(!FileContains(device_path, "MapFile"));
+  ok1(FileContains(device_path, "InputFile=\"ls4.xcp\""));
+  ok1(FileContains(pilot_path, "PilotName=\"John\""));
+  ok1(FileContains(profile_path, "InfoBoxGeometry=\"3\""));
+  ok1(!FileContains(profile_path, "MapFile"));
+  ok1(!FileContains(profile_path, "PilotName"));
+
+  /* an exported profile can be given to others, too */
+  const auto export_path = LocalPath("export.prf");
+  Profile::SaveFile(export_path);
+  ok1(FileContains(export_path, "InfoBoxGeometry=\"3\""));
+  ok1(!FileContains(export_path, "PilotName"));
+  ok1(!FileContains(export_path, "MapFile"));
+  File::Delete(export_path);
+
+  for (const auto type : Profile::companion_types)
+    ok1(!Profile::NeedsStoreFile(profile_path, type));
+
+  /* the next start finds nothing to move */
+  Profile::Clear();
+  Session::Load();
+  Profile::Load();
+  ok1(!Profile::IsModified());
+
+  /* a key of a newer version in the pilot file stays out of an
+     export, as it stays out of the profile */
+  {
+    ProfileMap pilot;
+    Profile::LoadFile(pilot, pilot_path);
+    pilot.Set("FutureKey", "1");
+    Profile::SaveFile(pilot, pilot_path);
+  }
+  Profile::Clear();
+  Session::Load();
+  Profile::Load();
+  Profile::SaveFile(export_path);
+  ok1(!FileContains(export_path, "FutureKey"));
+  ok1(FileContains(export_path, "InfoBoxGeometry=\"3\""));
+  File::Delete(export_path);
+
+  /* the plane chosen at startup is remembered in the session file */
+  Profile::Clear();
+  Profile::SetStoreFile(FileType::PLANE, DataFile("planes/ls8.xcp"));
+  ok1(Profile::GetChosenStoreFile(FileType::PROFILE) == nullptr);
+  Session::Load();
+  Profile::Load();
+  Profile::SetStoreFile(FileType::PLANE, nullptr);
+  ok1(Profile::GetPathIsEqual("PlanePath", DataFile("planes/ls8.xcp")));
+  Profile::Save();
+  ok1(FileContains(session_path, "PlanePath="));
+  ok1(!FileContains(device_path, "PlanePath"));
+
+  /* but a profile that still names its plane, as each of several
+     profiles for one glider did, selects it once more */
+  {
+    ProfileMap old;
+    old.Set("PlanePath", "duo.xcp");
+    Profile::SaveFile(old, profile_path);
+  }
+  {
+    const auto plane = Profile::GetLegacyPlanePath(profile_path);
+    ok1(plane && *plane != nullptr &&
+        StringIsEqual(plane->c_str(), "duo.xcp"));
+  }
+  Profile::Clear();
+  Session::Load();
+  Profile::Load();
+  ok1(StringIsEqual(Profile::Get("PlanePath", ""), "duo.xcp"));
+  Profile::Save();
+  ok1(!FileContains(profile_path, "PlanePath"));
+  ok1(!Profile::GetLegacyPlanePath(profile_path));
+  ok1(StringIsEqual(Profile::Get("MapFile", ""), "alps.xcm"));
+  ok1(StringIsEqual(Profile::Get("PilotName", ""), "John"));
+
+  /* a pilot setting must not rewrite the other files */
+  {
+    ProfileMap marker;
+    marker.Set("Untouched", "1");
+    Profile::SaveFile(marker, profile_path);
+  }
+  ok1(File::Delete(device_path));
+  ok1(File::Delete(region_path));
+  Profile::Set("PilotName", "Jane");
+  Profile::Save();
+  ok1(FileContains(pilot_path, "PilotName=\"Jane\""));
+  ok1(FileContains(profile_path, "Untouched"));
+  ok1(!File::Exists(device_path));
+  ok1(!File::Exists(region_path));
+
+  /* but a profile without a file gets one, to be found at the next
+     start */
+  ok1(File::Delete(profile_path));
+  Profile::Set("PilotName", "Joe");
+  Profile::Save();
+  ok1(File::Exists(profile_path));
+
+  Profile::Clear();
+}
+
+/**
+ * A backup from before the split puts a complete profile back: the
+ * files named like it would override what it holds.
+ */
+static void
+TestRestoredProfile()
+{
+  const auto profile_path = DataFile("profiles/old.prf");
+  const auto pilot_path = DataFile("pilots/old.xpl");
+  const auto region_path = DataFile("regions/old.xcr");
+  const auto device_path = DataFile("devices/old.xcd");
+
+  ProfileMap image;
+  image.Set("PilotName", "newer");
+  for (const Path path : {Path(pilot_path), Path(region_path),
+                          Path(device_path)}) {
+    Profile::SaveFile(image, path);
+  }
+
+  {
+    ProfileMap old;
+    old.Set("InfoBoxGeometry", "3");
+    old.Set("PilotName", "John");
+    old.Set("PortPath", "/dev/ttyS1");
+    Profile::SaveFile(old, profile_path);
+  }
+
+  /* the device file came with the backup; the profile has nothing
+     for a region file */
+  const AllocatedPath restored[] = {Path(device_path)};
+  const auto over =
+    Profile::FindStoreFilesOverRestoredProfile(profile_path, restored);
+  ok1(over.size() == 1);
+  ok1(!over.empty() && over.front() == pilot_path);
+  File::Delete(pilot_path);
+  ok1(Profile::NeedsStoreFile(profile_path, FileType::PILOT));
+
+  File::Delete(profile_path);
+  File::Delete(region_path);
+  File::Delete(device_path);
+}
+
+/**
+ * A profile from before the split is opened with another pilot's
+ * file: its own pilot settings go to the file named like it, not
+ * into the chosen one.
+ */
+static void
+TestLegacyKeysWithOtherFile()
+{
+  const auto profile_path = DataFile("profiles/mix.prf");
+  const auto own_path = DataFile("pilots/mix.xpl");
+  const auto other_path = DataFile("pilots/guest.xpl");
+  const auto other_region_path = DataFile("regions/guest.xcr");
+
+  {
+    ProfileMap old;
+    old.Set("InfoBoxGeometry", "3");
+    old.Set("PilotName", "John");
+    old.Set("CoPilotName", "Jim");
+    Profile::SaveFile(old, profile_path);
+
+    ProfileMap other;
+    other.Set("PilotName", "Guest");
+    Profile::SaveFile(other, other_path);
+
+    ProfileMap own;
+    own.Set("PilotName", "Jack");
+    Profile::SaveFile(own, own_path);
+
+    ProfileMap region;
+    region.Set("MapFile", "alps.xcm");
+    Profile::SaveFile(region, other_region_path);
+  }
+
+  Profile::Clear();
+  Profile::SetFiles(profile_path);
+  Profile::SetStoreFile(FileType::PILOT, other_path);
+  Session::Load();
+  Profile::Load();
+  ok1(StringIsEqual(Profile::Get("PilotName", ""), "Guest"));
+  ok1(StringIsEqual(Profile::Get("CoPilotName", ""), ""));
+  /* with its pilot settings set aside, it is still from before the
+     split: another region file is not taken over */
+  ok1(Profile::IsFileInUse(DataFile("regions/mix.xcr")));
+  ok1(StringIsEqual(Profile::Get("MapFile", ""), ""));
+  ok1(FileContains(own_path, "CoPilotName=\"Jim\""));
+  ok1(FileContains(own_path, "PilotName=\"Jack\""));
+
+  Profile::Save();
+  ok1(!FileContains(other_path, "Jim"));
+  ok1(!FileContains(profile_path, "PilotName"));
+  ok1(FileContains(profile_path, "InfoBoxGeometry"));
+
+  Profile::SetStoreFile(FileType::PILOT, nullptr);
+  Profile::Clear();
+  DeleteStoreFilesLike(profile_path);
+  File::Delete(profile_path);
+  File::Delete(other_path);
+  File::Delete(other_region_path);
+}
+
+/**
+ * The file named like an old profile cannot be written: its pilot
+ * settings stay with it and do not reach the chosen file.
+ */
+static void
+TestLegacyKeysNotWritable()
+{
+  const auto profile_path = DataFile("profiles/stuck.prf");
+  const auto own_path = DataFile("pilots/stuck.xpl");
+  const auto other_path = DataFile("pilots/guest.xpl");
+
+  {
+    ProfileMap old;
+    old.Set("PilotName", "John");
+    old.Set("CoPilotName", "Jim");
+    Profile::SaveFile(old, profile_path);
+
+    ProfileMap other;
+    other.Set("PilotName", "Guest");
+    Profile::SaveFile(other, other_path);
+  }
+
+  Directory::CreateRecursive(own_path);
+
+  Profile::Clear();
+  Profile::SetFiles(profile_path);
+  Profile::SetStoreFile(FileType::PILOT, other_path);
+  Session::Load();
+  Profile::Load();
+  ok1(StringIsEqual(Profile::Get("PilotName", ""), "John"));
+
+  Profile::Save();
+  ok1(!FileContains(other_path, "Jim"));
+  ok1(FileContains(profile_path, "CoPilotName=\"Jim\""));
+
+  Profile::SetStoreFile(FileType::PILOT, nullptr);
+  Profile::Clear();
+  Directory::Remove(own_path);
+  DeleteStoreFilesLike(profile_path);
+  File::Delete(profile_path);
+  File::Delete(other_path);
+}
+
+/**
+ * The profile given as the pilot file is not written over by the
+ * pilot settings, whatever its suffix.
+ */
+static void
+TestSameFileTwice(const char *profile_name)
+{
+  const auto profile_path = DataFile(profile_name);
+
+  {
+    ProfileMap old;
+    old.Set("InfoBoxGeometry", "3");
+    old.Set("PilotName", "John");
+    Profile::SaveFile(old, profile_path);
+  }
+
+  Profile::Clear();
+  Profile::SetFiles(profile_path);
+  Profile::SetStoreFile(FileType::PILOT, profile_path);
+  Session::Load();
+  Profile::Load();
+  Profile::Set("PilotName", "Jack");
+  Profile::Save();
+  ok1(FileContains(profile_path, "InfoBoxGeometry"));
+
+  Profile::SetStoreFile(FileType::PILOT, nullptr);
+  Profile::Clear();
+  DeleteStoreFilesLike(profile_path);
+  File::Delete(profile_path);
+}
+
+/**
+ * A profile from before the split without a plane file does not
+ * take over the plane used last.
+ */
+static void
+TestLegacyProfileWithoutPlane()
+{
+  const auto plane_path = DataFile("planes/other.xcp");
+  const auto profile_path = DataFile("profiles/vario.prf");
+
+  Profile::Clear();
+  Profile::SetFiles(DataFile("profiles/default.prf"));
+  Profile::SetStoreFile(FileType::PLANE, plane_path);
+  Session::Load();
+  Profile::Load();
+  Profile::Save();
+  Profile::SetStoreFile(FileType::PLANE, nullptr);
+
+  {
+    ProfileMap old;
+    old.Set("InfoBoxGeometry", "3");
+    old.Set("PilotName", "John");
+    Profile::SaveFile(old, profile_path);
+  }
+
+  {
+    const auto plane = Profile::GetLegacyPlanePath(profile_path);
+    ok1(plane && *plane == nullptr);
+  }
+
+  Profile::Clear();
+  Profile::SetFiles(profile_path);
+  Session::Load();
+  Profile::Load();
+  ok1(Profile::GetPath("PlanePath") == nullptr);
+
+  /* no plane chosen at startup wins over the one a profile names */
+  {
+    ProfileMap old;
+    old.Set("PlanePath", "duo.xcp");
+    old.Set("PilotName", "John");
+    Profile::SaveFile(old, profile_path);
+  }
+  Profile::Clear();
+  Profile::SetStoreFile(FileType::PLANE, Path(""));
+  Session::Load();
+  Profile::Load();
+  Profile::SetStoreFile(FileType::PLANE, nullptr);
+  ok1(Profile::GetPath("PlanePath") == nullptr);
+
+  Profile::Clear();
+  DeleteStoreFilesLike(profile_path);
+  File::Delete(profile_path);
+}
+
+/**
+ * A profile from before the split had the default pilot settings: it
+ * does not take over another pilot's file, on this start or the next.
+ */
+static void
+TestLegacyProfileWithoutPilot()
+{
+  const auto profile_path = DataFile("profiles/sim.prf");
+  const auto own_path = DataFile("pilots/sim.xpl");
+  const auto other_path = DataFile("pilots/anna.xpl");
+
+  {
+    ProfileMap old;
+    old.Set("InfoBoxGeometry", "3");
+    old.Set("PortPath", "/dev/ttyS1");
+    Profile::SaveFile(old, profile_path);
+
+    ProfileMap other;
+    other.Set("PilotName", "Anna");
+    Profile::SaveFile(other, other_path);
+  }
+
+  ok1(Profile::NeedsStoreFile(profile_path, FileType::PILOT));
+
+  for (unsigned start = 0; start < 2; ++start) {
+    Profile::Clear();
+    Profile::SetFiles(profile_path);
+    Session::Load();
+    Profile::Load();
+    ok1(StringIsEqual(Profile::Get("PilotName", ""), ""));
+    ok1(Profile::IsFileInUse(own_path));
+  }
+
+  ok1(File::Exists(own_path));
+
+  Profile::Clear();
+  DeleteStoreFilesLike(profile_path);
+  File::Delete(profile_path);
+  File::Delete(other_path);
+}
+
+/**
+ * A pilot or device file that exists but cannot be read is not
+ * written over.
+ */
+static void
+TestUnreadableStoreFile()
+{
+#ifdef HAVE_POSIX
+  if (geteuid() == 0) {
+    skip(4, 1, "root can read any file");
+    return;
+  }
+
+  const auto profile_path = DataFile("profiles/locked.prf");
+  const auto pilot_path = DataFile("pilots/locked.xpl");
+  const auto moved_path = DataFile("pilots/moved.xpl");
+  const auto device_path = DataFile("devices/locked.xcd");
+  const auto session_path = LocalPath("xcsoar-session.txt");
+  const auto session_aside = LocalPath("xcsoar-session.aside");
+  File::Rename(session_path, session_aside);
+
+  {
+    ProfileMap session;
+    session.Set("PilotFile", "pilots/kept.xpl");
+    Profile::SaveFile(session, session_path);
+
+    ProfileMap pilot;
+    pilot.Set("PilotName", "John");
+    Profile::SaveFile(pilot, pilot_path);
+
+    ProfileMap device;
+    device.Set("DeviceA", "FLARM");
+    Profile::SaveFile(device, device_path);
+  }
+
+  chmod(pilot_path.c_str(), 0);
+  chmod(device_path.c_str(), 0);
+  chmod(session_path.c_str(), 0);
+
+  Profile::Clear();
+  Profile::SetFiles(profile_path);
+  Session::Load();
+  Profile::Load();
+  Profile::Set("PilotName", "Jack");
+  Profile::Set("DeviceA", "Vega");
+  Profile::Save();
+
+  chmod(device_path.c_str(), 0644);
+  ok1(FileContains(device_path, "DeviceA=\"FLARM\""));
+  chmod(session_path.c_str(), 0644);
+  ok1(FileContains(session_path, "pilots/kept.xpl"));
+  chmod(session_path.c_str(), 0);
+
+  /* the file manager can move it without reading it */
+  File::Rename(pilot_path, moved_path);
+  Profile::StoreFileMoved(pilot_path, moved_path);
+  Profile::Set("PilotName", "Jill");
+  Profile::Save();
+
+  chmod(moved_path.c_str(), 0644);
+  ok1(!File::Exists(pilot_path));
+  ok1(FileContains(moved_path, "PilotName=\"John\""));
+
+  File::Delete(session_path);
+  File::Rename(session_aside, session_path);
+  Profile::Clear();
+  DeleteStoreFilesLike(profile_path);
+  File::Delete(moved_path);
+  File::Delete(profile_path);
+#else
+  skip(4, 1, "no file permissions here");
+#endif
+}
+
+/**
+ * The only device file is taken without asking.  The file XCSoar
+ * 7.47 left in the data directory does not count as a second one.
+ */
+static void
+TestOnlyDeviceFile()
+{
+  const auto device_path = DataFile("devices/panel.xcd");
+  const auto legacy_path = LocalPath("device.xcd");
+
+  ProfileMap image;
+  image.Set("DeviceA", "FLARM");
+  Profile::SaveFile(image, device_path);
+  Profile::SaveFile(image, legacy_path);
+
+  Profile::Clear();
+  Profile::SetFiles(DataFile("profiles/solo.prf"));
+  Session::Load();
+  Profile::Load();
+  ok1(Profile::IsFileInUse(device_path));
+  ok1(!Profile::IsFileInUse(legacy_path));
+
+  Profile::Clear();
+  File::Delete(device_path);
+  File::Delete(legacy_path);
+}
+
+/**
+ * After a restore, nothing in memory is written over the files.
+ * Must be the last test: there is no way back.
+ */
+static void
+TestStopSaving()
+{
+  const auto profile_path = DataFile("profiles/kept.prf");
+
+  Profile::Clear();
+  Profile::SetFiles(profile_path);
+  Session::Load();
+  Profile::Load();
+  Profile::Set("InfoBoxGeometry", "3");
+  Profile::Save();
+  ok1(FileContains(profile_path, "InfoBoxGeometry=\"3\""));
+
+  Profile::StopSaving();
+  Profile::Set("PilotName", "not written");
+  Profile::Set("InfoBoxGeometry", "5");
+  Profile::Save();
+  ok1(FileContains(profile_path, "InfoBoxGeometry=\"3\""));
+  ok1(!FileContains(DataFile("pilots/kept.xpl"), "not written"));
+  ok1(Profile::IsModified());
+
+  Profile::Clear();
+}
+
+static void
+TestStorePathLike()
+{
+  ok1(Profile::GetStorePathLike(DataFile("profiles/club.prf"),
+                                FileType::PILOT) ==
+      DataFile("pilots/club.xpl"));
+  ok1(Profile::ResolveFileName(Path("club"), FileType::PILOT) ==
+      DataFile("pilots/club.xpl"));
+  ok1(Profile::ResolveFileName(Path("ls8.xcp"), FileType::PLANE) ==
+      DataFile("planes/ls8.xcp"));
+  ok1(Profile::ResolveFileName(Path("/tmp/x.xcd"), FileType::DEVICE) ==
+      Path("/tmp/x.xcd"));
+  ok1(Profile::GetStorePathLike(DataFile("profiles/a/club.prf"),
+                                FileType::REGION) ==
+      DataFile("regions/a/club.xcr"));
+  /* not the files of profiles/club.prf */
+  ok1(Profile::GetStorePathLike(LocalPath("club.prf"),
+                                FileType::DEVICE) ==
+      LocalPath("club.xcd"));
+  ok1(Profile::GetStorePathLike(Path("/elsewhere/club.prf"),
+                                FileType::PILOT) ==
+      Path("/elsewhere/club.xpl"));
+  /* never the profile itself */
+  ok1(Profile::GetStorePathLike(Path("/elsewhere/club.xpl"),
+                                FileType::PILOT) ==
+      Path("/elsewhere/club.xpl.xpl"));
 }
 
 #ifdef HAVE_HTTP
@@ -448,6 +1269,7 @@ try {
              + 5 + 5 + 4
              + 15
              + 4
+             + 28 + 27 + 11 + 6 + 46 + 8 + 3 + 7 + 3 + 1 + 3 + 3 + 4 + 6 + 2 + 4
 #ifdef HAVE_HTTP
              + 8
 #endif
@@ -460,12 +1282,39 @@ try {
   TestWeatherPageCursorRoundTrip();
   TestInfoBoxCustomText();
   TestMacCreadyLimits();
+  TestKeyStore();
+  TestStoreMigration();
+  TestStorePrecedence();
+  TestStoreReassignedKey();
+
+  /* Profile::Load() and Profile::Save() need a data directory for
+     the companion and session files */
+  const Path data_path("output/TestProfileData");
+  /* an interrupted run leaves its files behind */
+  Directory::Remove(data_path);
+  Directory::CreateRecursive(data_path);
+  SetSingleDataPath(data_path);
+  AtScopeExit(data_path) { Directory::Remove(data_path); };
+  Session::Load();
+
   TestSaveBeforeLoad();
   TestLoadThenSave();
   TestFailedLoadThenSave();
+  TestStoreFiles();
+  TestStorePathLike();
+  TestRestoredProfile();
+  TestLegacyKeysWithOtherFile();
+  TestLegacyKeysNotWritable();
+  TestSameFileTwice("profiles/both.prf");
+  TestSameFileTwice("profiles/both.xpl");
+  TestLegacyProfileWithoutPlane();
+  TestLegacyProfileWithoutPilot();
+  TestOnlyDeviceFile();
+  TestUnreadableStoreFile();
 #ifdef HAVE_HTTP
   TestSkySightProfileCompatibility();
 #endif
+  TestStopSaving();
 
   return exit_status();
 } catch (...) {

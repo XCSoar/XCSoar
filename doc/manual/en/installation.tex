@@ -470,9 +470,14 @@ desktop.  The location of the executable file may be found using
 \verb|which xcsoar|.  Only landscape mode is  supported for now.
 
 Useful options include \verb|-datapath=...| for the data directory,
-\verb|-profile=...| to load a profile file, \verb|-simulator| or \verb|-fly|
+\verb|-profile=...| to load a profile file, \verb|-pilot=...|,
+\verb|-region=...|, \verb|-device=...| and \verb|-plane=...| to name the
+files that go with it (see Section~\ref{sec:setting-files}) so that XCSoar
+does not ask for them, \verb|-simulator| or \verb|-fly|
 when available to skip the startup mode prompt, and geometry switches such as
 \verb|-portrait|, \verb|-square|, and \verb|-small|.
+With \verb|-profile=...| alone, XCSoar still asks for the other files
+when there is more than one of a kind.
 The window cannot be resized below 320$\times$240 pixels, or
 240$\times$320 when it is taller than it is wide.
 On desktop Unix/macOS builds, \verb|-replay=PATH| may load flight replay data.
@@ -496,7 +501,12 @@ will be loaded automatically at run time.
 When XCSoar starts up, it will check for existing profiles. If multiple
 profiles are detected it will display a small window asking you which profile
 to load. To proceed, choose the desired profile and press Enter. If no
-profile is chosen the settings from the last session are loaded again. Profiles
+profile is chosen the settings from the last session are loaded again. When
+there is more than one pilot, region or device file
+(see Section~\ref{sec:setting-files}) or more than one plane, the same
+window also asks for those;
+the ones used at the last start are preselected. A row is only shown when
+there is more than one file to choose from. Profiles
 can be useful for example in the following cases:
 \begin{itemize}
 \item Different pilots
@@ -504,21 +514,13 @@ can be useful for example in the following cases:
 \item Flying in different locations
 \item Different planes (with different polars)
 \end{itemize}
-Profiles also might be understood as preserving a backup of a certain 
-configuration. Virtually every of XCSoar's settings is stored in a profile 
-file with extension \texttt{.prf}. Once you are happy with all your settings, 
-make two copies of your profile file. One carrying extension \texttt{.prf}, 
-the second copy carrying extension \texttt{.bak}.
-Whereas the \texttt{.prf} file will show up on startup and reflect all of 
-your changes made whilst XCSoar is running for the next startup, the file 
-\texttt{.bak} will keep the settings, you judged being worth it to preserve. 
-As an example you might create a set of files as is:
-\begin{itemize}
-\item \texttt{buddiesinArcus.prf}
-\item \texttt{buddiesinArcus.bak}
-\item \texttt{johninKa6atwonderland.prf}
-\item \texttt{johninKa6atwonderland.bak}
-\end{itemize}
+A profile holds the screens and the glide computer settings; the
+units, devices, files and logins are in the pilot, region and device
+files.  A copy of the profile alone is therefore no backup of a
+configuration.  Once you are happy with all your settings, make a
+backup in \button{Data Management}: it saves all of these files in the
+data directory, and restoring it brings them back.  Copy a file given
+on the command line from elsewhere separately.
 
 \subsection*{SIM mode}
 XCSoar comes with a simple interface allowing for conducting a simulated 

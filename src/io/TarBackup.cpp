@@ -368,12 +368,12 @@ bool
 RestoreBackup(Reader &input, Path destination_root,
               const ArchiveExcludePathFn &exclude,
               OperationEnvironment &env,
-              unsigned &restored_files,
-              unsigned &failed_files,
+              std::vector<AllocatedPath> &restored_files,
+              std::vector<AllocatedPath> &failed_files,
               std::string &error_message) noexcept
 try {
-  restored_files = 0;
-  failed_files = 0;
+  restored_files.clear();
+  failed_files.clear();
 
   AllocatedPath temp_root =
     AllocatedPath::Build(destination_root, Path(".restore_tmp"));
@@ -397,7 +397,7 @@ try {
                             progress_range);
 
   /* single pass: extract accepted entries to temp directory */
-  try {
+  {
     TarReader reader(input);
     std::string name;
     uint64_t size;
@@ -460,9 +460,6 @@ try {
                                  name);
       }
     }
-  } catch (...) {
-    failed_files = 1;
-    throw;
   }
 
   /* move extracted files to final destination */
@@ -496,9 +493,9 @@ try {
 
     try {
       MoveOrCopyFile(source, dest);
-      ++restored_files;
+      restored_files.emplace_back(std::move(dest));
     } catch (...) {
-      ++failed_files;
+      failed_files.emplace_back(std::move(dest));
     }
   }
 

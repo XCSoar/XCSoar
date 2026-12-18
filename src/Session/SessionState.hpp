@@ -7,11 +7,24 @@
 
 #include <array>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
 
 class Path;
+class ProfileMap;
+
+/**
+ * Which mode XCSoar starts in; ASK shows the fly/simulator prompt.
+ * Ignored when "-fly" or "-simulator" was passed on the command line.
+ */
+enum class StartupMode : uint_least8_t {
+  ASK,
+  FLY,
+  SIMULATOR,
+  COUNT
+};
 
 /** Pages kept in the session file. Matches the checklist dialog. */
 static constexpr unsigned SESSION_MAX_CHECKLIST_PAGES = 32;
@@ -54,7 +67,29 @@ struct SessionState {
    */
   bool restore_declined = false;
 
+  /**
+   * Set when this start flies another glider than the flight in the
+   * file: that flight is written in place of this state until this
+   * one takes off, so a start with its glider can still restore it.
+   * Not stored.  See Session::KeepOtherGliderFlight().
+   */
+  bool other_glider = false;
+
   bool flying = false;
+
+  /**
+   * The XCSoar version that wrote the file.  Empty for a file from
+   * before 7.48.
+   */
+  std::string app_version;
+
+  /**
+   * The plane and device file used last in Fly mode, empty for none:
+   * the glider that the ballast and crew of an unfinished flight
+   * belong to.
+   */
+  bool have_flight_glider = false;
+  std::string flight_plane, flight_device;
 
   bool have_ballast = false;
   bool have_crew = false;
@@ -98,6 +133,13 @@ struct SessionState {
                                     std::string &ticks) const noexcept;
 
   /**
+   * Can an unfinished flight have been flown with this plane and
+   * device file?
+   */
+  [[nodiscard]] bool IsFlightGlider(Path plane,
+                                    Path device) const noexcept;
+
+  /**
    * @return true when the persisted flying flag or polar snapshot changed
    */
   bool NoteFlying(bool now_flying, double ballast_litres, double crew_mass,
@@ -110,26 +152,62 @@ SessionHash(std::string_view text) noexcept;
 /**
  * Replace @p state with the file.  Throws on I/O error.
  * A missing key leaves that field at its default.
+ *
+ * @param settings if not nullptr, receives every key of the file
+ * that is not one of the in-flight values
  */
 void
-LoadSession(SessionState &state, Path path);
+LoadSession(SessionState &state, Path path, ProfileMap *settings=nullptr);
 
-/** Throws on I/O error.  Does not clear @c modified. */
+/**
+ * Throws on I/O error.  Does not clear @c modified.
+ *
+ * @param settings if not nullptr, written to the file along with the
+ * in-flight values
+ */
 void
-SaveSession(const SessionState &state, Path path);
+SaveSession(const SessionState &state, Path path,
+            const ProfileMap *settings=nullptr);
 
 namespace Session {
 
 SessionState &
 State() noexcept;
 
-/** Load @c xcsoar-session.txt.  A missing file keeps defaults. */
+/**
+ * The profile keys kept in the session file (#Profile::Store::SESSION),
+ * e.g. the last used profile.  Flush() writes them when modified.
+ */
+ProfileMap &
+Settings() noexcept;
+
+/**
+ * Is this one of the in-flight value names of the session file?
+ * Those are not profile keys, even where the name is the same
+ * ("ChecklistFile").
+ */
+[[gnu::pure]]
+bool
+IsNativeKey(std::string_view key) noexcept;
+
+/** Load @c xcsoar-session.txt.  A missing file resets to defaults. */
 void
 Load() noexcept;
 
-/** Write the file when @c modified is set. */
+/** Write the file when the state or the settings were modified. */
 void
 Flush() noexcept;
+
+/**
+ * The file was replaced behind our back (a backup was restored): do
+ * not write it again, so that the next start reads the new one.
+ */
+void
+StopSaving() noexcept;
+
+/** A restore has replaced nothing after all: undo StopSaving(). */
+void
+ResumeSaving() noexcept;
 
 /** ProcessTimer may call this after startup has applied the file. */
 [[nodiscard]] bool
@@ -138,9 +216,40 @@ IsReady() noexcept;
 void
 SetReady() noexcept;
 
+/**
+ * Record the running XCSoar version.  The next Flush() writes the
+ * file if another version wrote it last.
+ */
+void
+NoteAppVersion(std::string_view version) noexcept;
+
 /** Forget the in-flight snapshot.  The next start will not ask. */
 void
 DeclineRestore() noexcept;
+
+/**
+ * The startup mode stored in @p map, the session file's settings or
+ * a file from before they moved there.  std::nullopt if it has none
+ * or a value that does not fit the enum.
+ */
+[[gnu::pure]]
+std::optional<StartupMode>
+GetStartupMode(const ProfileMap &map) noexcept;
+
+/**
+ * This start flies another glider than the unfinished flight in the
+ * file: start with an empty state, and keep that flight in the file
+ * as loaded until this one takes off.
+ */
+void
+KeepOtherGliderFlight() noexcept;
+
+/**
+ * Record the plane and device file in use in Fly mode.  Writes the
+ * file when they change.
+ */
+void
+NoteFlightGlider(Path plane, Path device) noexcept;
 
 /** Record the live polar.  Does not write the file. */
 void

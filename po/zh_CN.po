@@ -3441,6 +3441,21 @@ msgstr "仅开始"
 msgid "Pilot name"
 msgstr "飞行员姓名"
 
+msgid "Pilots"
+msgstr "飞行员"
+
+msgid "Device"
+msgstr "设备"
+
+msgid "Region"
+msgstr "区域"
+
+msgid "Regions"
+msgstr "区域"
+
+msgid "This file is in use."
+msgstr "此文件正在使用中。"
+
 msgid "Name of the pilot in command, recorded in the IGC flight log."
 msgstr "机长姓名，记录在 IGC 飞行日志中。"
 
@@ -8274,6 +8289,18 @@ msgstr "恢复完成，但有 %u 个文件失败。请重启 XCSoar 以应用恢
 msgid "Restore complete. Restart XCSoar to apply restored settings."
 msgstr "恢复完成。请重启 XCSoar 以应用恢复的设置。"
 
+msgid "Restart XCSoar to apply restored settings."
+msgstr ""
+
+msgid ""
+"The backup holds complete profiles from an older version, and these newer "
+"files would override them. Delete these files, and the settings they hold "
+"now, so that the backup's settings apply?"
+msgstr ""
+
+msgid "Could not delete file:"
+msgstr ""
+
 #, no-c-format
 msgctxt "Menu"
 msgid "Backup manager"
@@ -12116,7 +12143,8 @@ msgstr "此处目前没有卫星图像"
 msgid "Countries"
 msgstr "国家"
 
-msgid "Show only the files of these countries - the same selection for maps, waypoints and airspaces, kept in the profile.  Files that concern every country stay listed."
+#, fuzzy
+msgid "Show only the files of these countries - the same selection for maps, waypoints and airspaces, kept in the region file.  Files that concern every country stay listed."
 msgstr "只显示这些国家的文件——地图、航点和空域使用同一选择，并保存在配置中。涉及所有国家的文件仍会列出。"
 
 msgid "Search"

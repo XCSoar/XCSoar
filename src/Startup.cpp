@@ -2,6 +2,7 @@
 // Copyright The XCSoar Project
 
 #include "Startup.hpp"
+#include "Version.hpp"
 #include "Interface.hpp"
 #include "ActionInterface.hpp"
 #include "Components.hpp"
@@ -12,6 +13,8 @@
 #include "ui/canvas/Features.hpp" // for SOFTWARE_ROTATE_DISPLAY
 #include "Profile/Profile.hpp"
 #include "Profile/Current.hpp"
+#include "Profile/Keys.hpp"
+#include "Profile/Map.hpp"
 #include "Profile/Settings.hpp"
 #include "Profile/TrackingProfile.hpp"
 #include "Asset.hpp"
@@ -166,6 +169,46 @@ static DeviceFactory *device_factory;
 /** @see WasStartupCancelledByUser() */
 static bool startup_cancelled_by_user = false;
 
+#ifdef SIMULATOR_AVAILABLE
+
+/**
+ * The startup mode is needed before a profile is chosen, so it is
+ * kept in the session file, not in a profile or a device file.
+ */
+static StartupMode
+LoadStartupMode() noexcept
+{
+  if (const auto mode = Session::GetStartupMode(Session::Settings()))
+    return *mode;
+
+  /* XCSoar 7.47 kept it in "device.xcd".  Move it now: the profile
+     may load a named device file, which does not have it. */
+  DeviceFile::Load();
+  const auto mode = Session::GetStartupMode(DeviceFile::Map());
+  if (!mode)
+    return StartupMode::ASK;
+
+  Session::Settings().Set(ProfileKeys::StartupMode, int(*mode));
+  Session::Flush();
+  return *mode;
+}
+
+#endif
+
+/**
+ * Run the data-layout migration BEFORE the startup mode and the
+ * profile are chosen: it moves root-level profiles into profiles/ -
+ * selecting or loading first ends up with an empty profile that later
+ * overwrites the migrated one on exit (settings loss on first start
+ * after an upgrade)
+ */
+static void
+MigrateAndLoadSession() noexcept
+{
+  MigrateDataLayoutToSubdirs();
+  Session::Load();
+}
+
 bool
 WasStartupCancelledByUser() noexcept
 {
@@ -175,21 +218,27 @@ WasStartupCancelledByUser() noexcept
 static bool
 LoadProfile()
 {
-  /* run the data-layout migration BEFORE the profile is selected and
-     loaded: it moves root-level profiles into profiles/ - selecting or
-     loading first ends up with an empty profile that later overwrites
-     the migrated one on exit (settings loss on first start after an
-     upgrade) */
-  MigrateDataLayoutToSubdirs();
-
-  if (Profile::GetPath() == nullptr &&
-      !dlgStartupShowModal()) {
-    LogString("LoadProfile: no profile path and startup dialog was cancelled");
+  if (!dlgStartupShowModal()) {
+    LogString("LoadProfile: startup dialog was cancelled");
     startup_cancelled_by_user = true;
     return false;
   }
 
+  /* again: the chosen profile may have brought its own data
+     directory */
+  Session::Load();
+  Session::NoteAppVersion(XCSoar_Version);
   Profile::Load();
+  if (!is_simulator()) {
+    const auto plane = Profile::GetPath("PlanePath");
+    const auto device = Profile::GetPath("DeviceFile");
+    if (!Session::State().IsFlightGlider(plane, device))
+      /* the ballast and crew of an unfinished flight belong to the
+         glider it was flown in */
+      Session::KeepOtherGliderFlight();
+
+    Session::NoteFlightGlider(plane, device);
+  }
 #ifdef HAVE_TRACKING
   Profile::InitLiveTrack24DeviceID(Profile::map);
 #endif
@@ -541,24 +590,24 @@ Startup(UI::Display &display)
   main_window->PublishSafeAreaInsets();
 #endif
 
-  /* load device.xcd before any profile; it is shared by all profiles */
-  DeviceFile::Load();
+  MigrateAndLoadSession();
 
 #ifdef SIMULATOR_AVAILABLE
   /* choose fly or simulator mode; the command line arguments
-     "-simulator" and "-fly" win over device.xcd, and the
+     "-simulator" and "-fly" win over the session file, and the
      prompt is shown only if neither has decided */
   if (!sim_set_in_cmd_line_flag) {
-    switch (DeviceFile::GetStartupMode()) {
-    case DeviceFile::StartupMode::FLY:
+    switch (LoadStartupMode()) {
+    case StartupMode::FLY:
       global_simulator_flag = false;
       break;
 
-    case DeviceFile::StartupMode::SIMULATOR:
+    case StartupMode::SIMULATOR:
       global_simulator_flag = true;
       break;
 
-    case DeviceFile::StartupMode::ASK:
+    case StartupMode::ASK:
+    case StartupMode::COUNT:
       switch (dlgSimulatorPromptShowModal()) {
       case SPR_QUIT:
         startup_cancelled_by_user = true;
@@ -774,8 +823,6 @@ Startup(UI::Display &display)
     startup_cancelled_by_user = true;
     return false;
   }
-
-  Session::Load();
 
   GlidePolar &gp =
     CommonInterface::SetComputerSettings().polar.glide_polar_task;

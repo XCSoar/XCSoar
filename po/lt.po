@@ -3535,6 +3535,21 @@ msgstr "Pradėti tik"
 msgid "Pilot name"
 msgstr "Pilotas pavadinimas"
 
+msgid "Pilots"
+msgstr "Pilotai"
+
+msgid "Device"
+msgstr "Įrenginys"
+
+msgid "Region"
+msgstr "Regionas"
+
+msgid "Regions"
+msgstr "Regionai"
+
+msgid "This file is in use."
+msgstr "Šis failas naudojamas."
+
 msgid "Name of the pilot in command, recorded in the IGC flight log."
 msgstr "Į IGC skrydžio žurnalą įrašytas įgulos vado piloto vardas."
 
@@ -8580,6 +8595,18 @@ msgstr ""
 "Atkūrimas baigtas. Paleiskite XCSoar iš naujo, kad pritaikytumėte atkurtus "
 "nustatymus."
 
+msgid "Restart XCSoar to apply restored settings."
+msgstr ""
+
+msgid ""
+"The backup holds complete profiles from an older version, and these newer "
+"files would override them. Delete these files, and the settings they hold "
+"now, so that the backup's settings apply?"
+msgstr ""
+
+msgid "Could not delete file:"
+msgstr ""
+
 #, no-c-format
 msgctxt "Menu"
 msgid "Backup manager"
@@ -12610,7 +12637,8 @@ msgstr "Čia dabar nėra palydovo vaizdo"
 msgid "Countries"
 msgstr "Šalys"
 
-msgid "Show only the files of these countries - the same selection for maps, waypoints and airspaces, kept in the profile.  Files that concern every country stay listed."
+#, fuzzy
+msgid "Show only the files of these countries - the same selection for maps, waypoints and airspaces, kept in the region file.  Files that concern every country stay listed."
 msgstr ""
 "Rodyti tik šių šalių failus — tas pats pasirinkimas žemėlapiams, taškams ir"
 " oro erdvėms, saugomas profilyje. Visas šalis liečiantys failai lieka sąraš"

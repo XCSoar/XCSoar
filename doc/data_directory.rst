@@ -100,13 +100,16 @@ API (:file:`Repository/FileType.hpp`).
    │       ├── skysight/      SkySight forecast and provider cache
    │       └── xctherm/<model>/  XCTherm GeoJSON slice cache
    ├── checklists/            Checklist files (*.xcc, xcsoar-checklist.txt)
+   ├── devices/               Device files (*.xcd)
    ├── flarm/                 FLARMNet database and FLARM message data
    ├── input/                 Custom input event files (*.xci)
    ├── logs/                  IGC and NMEA flight logs
    ├── lua/                   Lua scripts (*.lua); lua/lib/ for libraries
    ├── maps/                  Terrain files (*.xcm, *.lkm)
+   ├── pilots/                Pilot files (*.xpl)
    ├── planes/                Plane polar files (*.xcp)
    ├── profiles/              Profile files (*.prf)
+   ├── regions/               Region files (*.xcr)
    ├── tasks/                 Saved task files
    ├── waypoints/             Waypoint files (*.cup, *.dat, …)
    │   └── details/           Waypoint detail text files
@@ -162,6 +165,15 @@ recognised by :cpp:func:`GetFileTypePatterns`.
    * - :file:`profiles/`
      - ``PROFILE``
      - ``*.prf`` (including ``default.prf``)
+   * - :file:`pilots/`
+     - ``PILOT``
+     - ``*.xpl``
+   * - :file:`regions/`
+     - ``REGION``
+     - ``*.xcr``
+   * - :file:`devices/`
+     - ``DEVICE``
+     - ``*.xcd``
    * - :file:`planes/`
      - ``PLANE``
      - ``*.xcp``
@@ -255,16 +267,80 @@ Some paths intentionally remain at the top level of the data root:
   temperature, the ATC radial, the current Goto, and checklist ticks.
   When that file says the aircraft was still flying, startup asks
   whether to restore them and does so after 5 seconds.  No leaves
-  them unused.  This is not a profile: copying
+  them unused.  It also keeps the settings that change from one start
+  to the next, such as the profile, pilot and device file used last
+  (see :ref:`setting-stores`), and ``Version``, the XCSoar version
+  that wrote the file.  This is not a profile: copying
   a :file:`*.prf` does not copy it.
-- **This device** — :file:`device.xcd` (:file:`DeviceFile.cpp`).
-  Fly / Sim / Ask.  One file for this computer, shared by every
-  profile.  Copying a :file:`*.prf` does not copy it.
 - **Migration marker** — :file:`.xcsoar-subdir-layout-v1` — empty file
   written after the 7.45 layout migration; see :ref:`typed-layout-7-45`
 
 Kobo builds additionally use :file:`kobo/` for power-off text, Wi-Fi
 auto-on flags, OTG host state, and user scripts.
+
+.. _setting-stores:
+
+Where a setting is stored
+-------------------------
+
+All settings are read into one in-memory profile map
+(:file:`Profile/Current.hpp`), but they are kept in five files, so that
+a profile can be copied to another computer or to another pilot without
+taking anything local with it:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 18 27 55
+
+   * - Store
+     - File
+     - Holds
+   * - Profile
+     - :file:`profiles/<name>.prf`
+     - The shareable look: pages, InfoBoxes, map display, glide
+       computer, safety heights, task rules.
+   * - Pilot
+     - :file:`pilots/<name>.xpl`
+     - Names, crew weight, units, language, tracking and weather
+       logins.
+   * - Region
+     - :file:`regions/<name>.xcr`
+     - Where: map, waypoint, airspace and airfield files, home, time
+       zone, weather stations.  Shareable together with the data files
+       it names.
+   * - Device
+     - :file:`devices/<name>.xcd`
+     - This computer and what it is plugged into: display, audio,
+       logger id and device list.  One
+       computer can have several, for example one for a club glider
+       and one for a simulator.
+   * - Session
+     - :file:`xcsoar-session.txt`
+     - What changes from one start to the next: the files and the plane
+       used last, acknowledged notices, the in-flight values, and what
+       follows the pilot's hands: map and radar zoom, auto zoom and
+       auto MacCready, the forecast time of each weather page; and
+       the startup mode, which is needed before a profile is chosen.
+
+The table in :file:`Profile/KeyStore.cpp` names the owner of every key.
+Loading reads all five files completely; when a key is in more than one,
+the file of its owner wins.  Saving writes each key to its owner and
+removes it from the other files, and only writes the files whose
+contents changed.  To move a setting to another file, change its row:
+the value follows on the next start.  A key that the table does not know
+stays in the file it was read from.
+
+A profile from before the split still holds everything.  Loading it
+moves its pilot, region and device settings to new files named like the
+profile (:file:`pilots/<name>.xpl`, :file:`regions/<name>.xcr`,
+:file:`devices/<name>.xcd`), all three of them: one it has no settings
+for starts with the defaults, as the profile had them.  The
+:file:`device.xcd` that XCSoar 7.47 kept in the data root becomes the
+first device file.
+
+At startup, a pilot, region or device file chosen in the startup dialog
+is used; otherwise the one named like the profile, the one used last, or
+the only one there is.
 
 .. _profile-paths:
 

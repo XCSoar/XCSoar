@@ -2,7 +2,12 @@
 // Copyright The XCSoar Project
 
 #include "Session/SessionState.hpp"
+#include "LocalPath.hpp"
+#include "Profile/Map.hpp"
+#include "system/FileUtil.hpp"
 #include "system/Path.hpp"
+#include "util/ScopeExit.hxx"
+#include "util/StringAPI.hxx"
 
 #include "TestUtil.hpp"
 
@@ -205,10 +210,166 @@ TestNonFinite()
   ok1(loaded.goto_id == 7);
 }
 
+/**
+ * The profile keys of the session file and the in-flight values share
+ * one file; saving one must not lose the other.
+ */
+static void
+TestSettings()
+{
+  SessionState state;
+  state.flying = true;
+  state.app_version = "7.48-test";
+  state.checklist_file = "checklists/xcsoar-checklist.txt";
+
+  ProfileMap settings;
+  settings.Set("LastProfile", "profiles/club.prf");
+  /* a profile key must not pose as an in-flight value */
+  settings.Set("Flying", "0");
+  settings.Set("ChecklistFile", "other.xcc");
+  settings.Set("Checklist.0.Future", "1");
+  settings.Set("Checklist.Flying", "1");
+  settings.Set("Checklist.32.Ticks", "1");
+
+  const Path path("output/TestSessionSettings.txt");
+  SaveSession(state, path, &settings);
+
+  SessionState loaded;
+  ProfileMap loaded_settings;
+  loaded_settings.Set("stale", "1");
+  LoadSession(loaded, path, &loaded_settings);
+
+  ok1(loaded.flying);
+  ok1(loaded.app_version == "7.48-test");
+  ok1(!loaded_settings.Exists("Version"));
+  ok1(loaded.checklist_file == "checklists/xcsoar-checklist.txt");
+  ok1(StringIsEqual(loaded_settings.Get("LastProfile", ""),
+                    "profiles/club.prf"));
+  ok1(!loaded_settings.Exists("Flying"));
+  ok1(!loaded_settings.Exists("ChecklistFile"));
+  ok1(StringIsEqual(loaded_settings.Get("Checklist.0.Future", ""), "1"));
+  ok1(StringIsEqual(loaded_settings.Get("Checklist.Flying", ""), "1"));
+  ok1(StringIsEqual(loaded_settings.Get("Checklist.32.Ticks", ""), "1"));
+  ok1(!loaded_settings.Exists("stale"));
+  ok1(!loaded_settings.IsModified());
+
+  ok1(Session::IsNativeKey("GotoName"));
+  ok1(Session::IsNativeKey("Checklist.3.Ticks"));
+  ok1(Session::IsNativeKey("Checklist.12.Sum"));
+  ok1(Session::IsNativeKey("Checklist.31.Ticks"));
+  ok1(!Session::IsNativeKey("Checklist.00.Sum"));
+  ok1(!Session::IsNativeKey("Checklist.x.Ticks"));
+  ok1(!Session::IsNativeKey("Checklist.3.TicksMore"));
+  ok1(Session::IsNativeKey("ChecklistPage"));
+  ok1(!Session::IsNativeKey("LastProfile"));
+  /* a newer version's setting is kept, not taken for one of these */
+  ok1(!Session::IsNativeKey("GotoFuture"));
+  ok1(!Session::IsNativeKey("ChecklistFuture"));
+}
+
+static void
+TestFlightGlider()
+{
+  const Path ls8("planes/LS-8.xcp"), asg29("planes/ASG-29.xcp");
+  const Path club("devices/club.xcd"), own("devices/own.xcd");
+
+  SessionState state;
+  state.have_flight_glider = true;
+  state.flight_device = "devices/club.xcd";
+
+  const Path path("output/TestSessionFlightGlider.txt");
+  SaveSession(state, path);
+
+  SessionState loaded;
+  LoadSession(loaded, path);
+  ok1(loaded.have_flight_glider);
+  ok1(loaded.flight_plane.empty());
+
+  ok1(loaded.IsFlightGlider(nullptr, club));
+  ok1(!loaded.IsFlightGlider(ls8, club));
+  /* the polar of both comes from the vario */
+  ok1(!loaded.IsFlightGlider(nullptr, own));
+  ok1(SessionState().IsFlightGlider(ls8, own));
+
+  /* a plane activated in flight takes over the flight */
+  const Path data_path("output/TestSessionData");
+  Directory::Remove(data_path);
+  Directory::CreateRecursive(data_path);
+  SetSingleDataPath(data_path);
+  AtScopeExit(data_path) { Directory::Remove(data_path); };
+  auto &live = Session::State();
+  live.flying = true;
+  Session::NoteFlightGlider(ls8, club);
+  Session::NoteFlightGlider(asg29, club);
+  ok1(live.flying);
+  ok1(live.IsFlightGlider(asg29, club));
+  ok1(!live.IsFlightGlider(ls8, club));
+
+  /* started with another glider: the file keeps the unfinished
+     flight for a start with its own, until this one takes off */
+  live = {};
+  live.flying = true;
+  Session::NoteFlightGlider(ls8, club);
+  Session::NoteQNH(1013);
+  Session::NoteMaxTemp(300);
+  Session::KeepOtherGliderFlight();
+  ok1(!live.flying);
+
+  Session::NoteFlightGlider(asg29, own);
+  Session::NoteQNH(990);
+  Session::Flush();
+  const auto file = LocalPath("xcsoar-session.txt");
+  SessionState kept;
+  LoadSession(kept, file);
+  ok1(kept.flying);
+  ok1(kept.IsFlightGlider(ls8, club));
+  ok1(kept.qnh_hpa == 1013);
+
+  ok1(live.NoteFlying(true, 0, 80, 1));
+  Session::Flush();
+  SessionState taken_off;
+  LoadSession(taken_off, file);
+  ok1(taken_off.IsFlightGlider(asg29, own));
+  ok1(taken_off.qnh_hpa == 990);
+  ok1(!taken_off.have_max_temp);
+
+  /* a finished flight is not kept: this glider's values are saved */
+  live = {};
+  Session::NoteFlightGlider(ls8, club);
+  Session::KeepOtherGliderFlight();
+  Session::NoteFlightGlider(asg29, own);
+  Session::NoteQNH(1020);
+  Session::Flush();
+  SessionState landed;
+  LoadSession(landed, file);
+  ok1(landed.IsFlightGlider(asg29, own));
+  ok1(landed.qnh_hpa == 1020);
+}
+
+static void
+TestStartupMode()
+{
+  ProfileMap map;
+  ok1(!Session::GetStartupMode(map));
+
+  map.Set("StartupMode", "2");
+  ok1(Session::GetStartupMode(map) == StartupMode::SIMULATOR);
+
+  map.Set("StartupMode", "99");
+  ok1(!Session::GetStartupMode(map));
+
+  map.Set("StartupMode", "garbage");
+  ok1(!Session::GetStartupMode(map));
+
+  /* 257 truncates to FLY if stored in the enum's 8-bit type */
+  map.Set("StartupMode", "257");
+  ok1(!Session::GetStartupMode(map));
+}
+
 int
 main()
 {
-  plan_tests(22 + 4 + 3 + 5 + 2 + 12 + 7 + 7);
+  plan_tests(22 + 4 + 3 + 5 + 2 + 12 + 7 + 7 + 23 + 19 + 5);
 
   TestRoundTrip();
   TestFlyingClearIgnoresPolar();
@@ -218,6 +379,9 @@ main()
   TestFlyingLatch();
   TestDeclinedRestore();
   TestNonFinite();
+  TestSettings();
+  TestFlightGlider();
+  TestStartupMode();
 
   return exit_status();
 }

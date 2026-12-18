@@ -4,6 +4,7 @@
 #include "DataLayoutMigration.hpp"
 
 #include "DataFileLayout.hpp"
+#include "DeviceFile.hpp"
 #include "LocalPath.hpp"
 #include "LogFile.hpp"
 #include "Profile/Current.hpp"
@@ -44,7 +45,9 @@ BuildMigrationPlan(Path root)
       if (is_dir)
         return;
 
-      if (!filename.IsValidFilename() || filename == Path(MIGRATION_MARKER))
+      if (!filename.IsValidFilename() ||
+          filename == Path(MIGRATION_MARKER) ||
+          filename == Path(DeviceFile::LEGACY_FILENAME))
         return;
 
       const auto relative_path = RelativePath(full);
@@ -193,6 +196,8 @@ UpdateProfileReferences(Path old_path, Path new_path)
     changed = true;
   }
 
+  changed |= Profile::StoreFileMoved(old_path, new_path);
+
   return changed;
 }
 
@@ -264,6 +269,10 @@ UpdateAllProfilesFromMoves(const MovedEntries &moved_entries)
         Profile::SetFiles(entry->destination_path);
         break;
       }
+
+  /* the same for files named by "-pilot=" and the like */
+  for (const auto *entry : moved_entries)
+    Profile::StoreFileMoved(entry->source_path, entry->destination_path);
 }
 
 /**
