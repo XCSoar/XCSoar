@@ -347,6 +347,9 @@ InfoBoxArrange::Reset() noexcept
        MainWindow::Deinitialise() runs while the event loop is over, so
        no modal can be open there and the overlay is freed normally. */
     overlay->Hide();
+    /* Hide() does not clear the keyboard focus; move it to a visible
+       window, so the hidden overlay does not keep receiving keys */
+    overlay->FocusParent();
     return;
   }
 
