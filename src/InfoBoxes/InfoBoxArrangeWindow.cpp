@@ -139,6 +139,7 @@ IsShiftKeyPressed() noexcept
 } // namespace
 
 bool InfoBoxArrangeWindow::card_floating;
+unsigned InfoBoxArrangeWindow::modal_dialogs;
 
 InfoBoxArrangeWindow::InfoBoxArrangeWindow(const InfoBoxLook &_look,
                                            const DialogLook &_dialog_look,
@@ -729,9 +730,20 @@ InfoBoxArrangeWindow::OnPickerTimer() noexcept
 void
 InfoBoxArrangeWindow::ShowPicker(unsigned slot) noexcept
 {
+  /* release builds have no assert(): a null panel or an out-of-range
+     slot would crash in ShowInfoBoxPicker() */
+  if (panel == nullptr || slot >= InfoBoxSettings::Panel::MAX_CONTENTS)
+    return;
+
   OnArrangeSuspend();
 
-  if (InfoBoxManager::ShowInfoBoxPicker(*panel, slot)) {
+  /* while the modal picker is open, this window is on the call stack
+     and must not be destroyed (see InfoBoxArrange::Reset()) */
+  ++modal_dialogs;
+  const bool modified = InfoBoxManager::ShowInfoBoxPicker(*panel, slot);
+  --modal_dialogs;
+
+  if (modified) {
     Invalidate();
     OnArrangeModified();
   }
@@ -768,7 +780,9 @@ InfoBoxArrangeWindow::ShowHelp() noexcept
 
   /* the timeout must not end the mode behind the dialog */
   OnArrangeSuspend();
+  ++modal_dialogs;
   HelpDialog(_("Arrange InfoBoxes"), text);
+  --modal_dialogs;
   OnArrangeActivity();
   SetFocus();
 }
