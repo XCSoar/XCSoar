@@ -122,6 +122,12 @@ OpenGL::SetupContext()
       /* Allwinner A20 SoC has a Mali-400 GPU. Limit the map scale to
          250 km. */
       max_map_scale = 251*1000*2;
+    } else if (strstr(s, "Mali-G57") != nullptr) {
+      /* MediaTek MT6855 (libGLESv2_mtk) crashes inside the driver
+         while drawing batched topography polygons with
+         glMultiDrawElementsEXT.  Fall back to glDrawElements. */
+      disable_multi_draw = true;
+      LogFormat("GL: multi-draw disabled on Mali-G57");
     } else if (strstr(s, "PowerVR Rogue") != nullptr) {
       disable_multi_draw = true;
       LogFormat("GL: multi-draw disabled on PowerVR Rogue");
