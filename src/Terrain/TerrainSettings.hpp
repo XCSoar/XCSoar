@@ -4,6 +4,7 @@
 #pragma once
 
 #include <cstdint>
+#include <algorithm>
 
 enum class SlopeShading: uint8_t {
   OFF,
@@ -40,6 +41,17 @@ enum class Contours: uint8_t {
 unsigned
 ContourSpacing(Contours contours, unsigned height_scale,
                double pixel_size) noexcept;
+
+/**
+ * Colour ramp index of a terrain height, measured from
+ * @p height_offset.
+ */
+constexpr unsigned
+RampIndex(int h, int height_offset, unsigned height_scale) noexcept
+{
+  return std::min(254u,
+                  unsigned(std::max(0, h - height_offset)) >> height_scale);
+}
 
 struct TerrainRendererSettings {
   /** Number of available color ramps */

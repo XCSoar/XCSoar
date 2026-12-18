@@ -3,6 +3,7 @@
 
 #include "Terrain/RasterRenderer.hpp"
 #include "Terrain/RasterMap.hpp"
+#include "Terrain/TerrainSettings.hpp"
 #include "Math/Angle.hpp"
 #include "Math/Constants.hpp"
 #include "Screen/Layout.hpp"
@@ -741,7 +742,7 @@ RasterRenderer::GenerateUnshadedImage(const unsigned height_scale,
         const unsigned contour_interval =
           ContourInterval(h, contour_height_scale);
 
-        h = std::min(254u, h >> height_scale);
+        h = RampIndex(e.GetValue(), height_offset, height_scale);
         if (contour_interval != contour_row_base ||
             contour_interval != *contour_this_column_base) [[unlikely]] {
           const RawColor contour_color =
@@ -881,7 +882,7 @@ RasterRenderer::GenerateSlopeImage(unsigned height_scale,
         const unsigned contour_interval =
           ContourInterval(h, contour_height_scale);
 
-        h = std::min(254u, h >> height_scale);
+        h = RampIndex(e.GetValue(), height_offset, height_scale);
 
         const unsigned column_plus_index =
           SafePlusStep(x, matrix_size.x, quantisation_effective);
@@ -1357,6 +1358,7 @@ RasterRenderer::DrawHillshade(const WindowProjection &projection,
               GLfloat(height_slope_factor_for_draw));
   glUniform1f(OpenGL::hillshade_height_div,
               GLfloat(1u << height_scale_for_draw));
+  glUniform1f(OpenGL::hillshade_height_offset, GLfloat(height_offset));
   glUniform1f(OpenGL::hillshade_q, GLfloat(q));
   glUniform1f(OpenGL::hillshade_do_shading, shading_for_draw ? 1.f : 0.f);
   glUniform2f(OpenGL::hillshade_height_texel,
