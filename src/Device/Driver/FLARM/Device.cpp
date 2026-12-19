@@ -260,9 +260,35 @@ FlarmDevice::Restart(OperationEnvironment &env)
 void
 FlarmDevice::RunSimulation(unsigned scenario, OperationEnvironment &env)
 {
+  /* stop the Rx thread, which would take the answer */
+  TextMode(env);
+
+  PortNMEAReader reader(port, env);
+  reader.Flush();
+
   StaticString<32> buffer;
   buffer.Format("PFLAF,S,%u", scenario);
   Send(buffer, env);
+
+  /* FTD-012 8.18: "$PFLAF,A,<ScenarioNumber>" when started, else
+     "$PFLAF,A,ERROR,<ErrorType>" */
+  const char *answer;
+  try {
+    answer = reader.ExpectLine("PFLAF,A,",
+                               TimeoutClock(std::chrono::seconds(2)));
+  } catch (const DeviceTimeout &) {
+    answer = nullptr;
+  }
+
+  EnableNMEA(env);
+  port.StartRxThread();
+
+  if (answer == nullptr)
+    throw std::runtime_error("FLARM did not answer the simulation request");
+
+  if (StringStartsWith(answer, "ERROR,"))
+    throw std::runtime_error(fmt::format("FLARM refused the simulation: {}",
+                                         answer + 6));
 }
 
 bool
