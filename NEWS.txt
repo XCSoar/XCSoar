@@ -35,6 +35,10 @@ Version 7.48 - not yet released
   - fix the contest score of the previous contest still showing
     after selecting another contest during a flight
 
+* devices
+  - drop the external wind as soon as the device marks it as invalid,
+    and one minute after it was last received instead of ten
+
 * WeGlide
   - fix Upload Flight failing with "Unreadable WeGlide server
     reply" when the upload succeeded but the server reply left
