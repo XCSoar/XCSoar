@@ -14,8 +14,6 @@
 #include "Interface.hpp"
 #include "Language/Language.hpp"
 
-#include <optional>
-
 /*
  * Subpart callback function pointers
  */
@@ -37,35 +35,20 @@ InfoBoxContentAltitude::GetDialogContent() noexcept
   return altitude_infobox_panels;
 }
 
-namespace {
-
-/**
- * Logger / IGC pressure or ISA pressure altitude only (no QNH baro, no GPS).
- */
-[[gnu::pure]] std::optional<double>
-IgcOrIsaPressureAltitudeOrInvalid(const NMEAInfo &basic) noexcept
-{
-  if (basic.igc_pressure_altitude_available)
-    return basic.igc_pressure_altitude;
-  if (basic.pressure_altitude_available)
-    return basic.pressure_altitude;
-  return std::nullopt;
-}
-
-} // namespace
-
 void
 UpdateInfoBoxAltitudeIGC(InfoBoxData &data) noexcept
 {
   const NMEAInfo &basic = CommonInterface::Basic();
-  const auto a = IgcOrIsaPressureAltitudeOrInvalid(basic);
-  if (!a) {
+  if (!basic.igc_pressure_altitude_available) {
+    /* no device provides a logger altitude: show nothing instead of
+       falling back to a pressure altitude the user did not ask for
+       (#3627) */
     data.SetInvalid();
     return;
   }
 
-  data.SetValueFromAltitude(*a);
-  data.SetCommentFromAlternateAltitude(*a);
+  data.SetValueFromAltitude(basic.igc_pressure_altitude);
+  data.SetCommentFromAlternateAltitude(basic.igc_pressure_altitude);
 }
 
 void
