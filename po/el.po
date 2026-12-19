@@ -3719,13 +3719,13 @@ msgid "Circling zoom"
 msgstr "Ζoom κυκλώματος"
 
 msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
-msgstr ""
+msgstr "Κατά την άνοδο ο χάρτης ακολουθεί τη στροφή που πετάτε. Η χειροκίνητη μεγέθυνση διατηρείται μέχρι να τελειώσει η άνοδος. Η πτήση πορείας και η τελική πορεία επαναφέρουν την αποθηκευμένη μεγέθυνση πορείας."
 
 msgid "Circling zoom change"
-msgstr ""
+msgstr "Μεταβολή μεγέθυνσης κύκλου"
 
 msgid "How much the flown circle must grow or shrink before the map zoom follows it in a climb."
-msgstr ""
+msgstr "Πόσο πρέπει να μεγαλώσει ή να μικρύνει ο κύκλος που πετάτε πριν η μεγέθυνση του χάρτη τον ακολουθήσει κατά την άνοδο."
 
 msgid "Map shift reference"
 msgstr "Προβολή πηγής χάρτη"
@@ -13116,50 +13116,50 @@ msgstr "Όταν ξεκινά το XCSoar, δηλώνει την ενεργή δ
 msgid "Could not activate the downloaded task."
 msgstr "Δεν ήταν δυνατή η ενεργοποίηση της διαδρομής που κατέβηκε."
 msgid "Free"
-msgstr ""
+msgstr "Ελεύθερο"
 msgid "Free (4 TP)"
-msgstr ""
+msgstr "Ελεύθερο (4 TP)"
 msgid "Straight line"
-msgstr ""
+msgstr "Ευθεία"
 msgid "Triangle"
-msgstr ""
+msgstr "Τρίγωνο"
 msgid "Quadrilateral"
-msgstr ""
+msgstr "Τετράπλευρο"
 msgid "Multi-triangle"
-msgstr ""
+msgstr "Πολλαπλό τρίγωνο"
 msgid "Multi-quadrilateral"
-msgstr ""
+msgstr "Πολλαπλό τετράπλευρο"
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Η απενεργοποίηση διατηρεί την τρέχουσα μεγέθυνση. Η χειροκίνητη λειτουργία θυμάται χωριστές μεγεθύνσεις για κύκλους και πτήση πορείας. Η αυτόματη ακολουθεί τη στροφή κατά την άνοδο."
 
 msgid "Primary volume"
-msgstr ""
+msgstr "Ένταση κύριου καναλιού"
 
 msgid "Secondary volume"
-msgstr ""
+msgstr "Ένταση δευτερεύοντος καναλιού"
 
 msgid "Dual watch"
-msgstr ""
+msgstr "Διπλή ακρόαση"
 
 msgid "Squelch"
-msgstr ""
+msgstr "Φίμωση θορύβου"
 
 msgid "Squelch off"
-msgstr ""
+msgstr "Φίμωση θορύβου ανενεργή"
 
 msgid "Intercom 1 volume"
-msgstr ""
+msgstr "Ένταση ενδοεπικοινωνίας 1"
 
 msgid "Intercom 1 VOX"
-msgstr ""
+msgstr "VOX ενδοεπικοινωνίας 1"
 
 msgid "Intercom 2 volume"
-msgstr ""
+msgstr "Ένταση ενδοεπικοινωνίας 2"
 
 msgid "Intercom 2 VOX"
-msgstr ""
+msgstr "VOX ενδοεπικοινωνίας 2"
 
 msgid "Auxiliary volume"
-msgstr ""
+msgstr "Ένταση βοηθητικής εισόδου"
 

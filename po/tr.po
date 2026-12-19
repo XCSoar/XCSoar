@@ -3675,13 +3675,13 @@ msgid "Circling zoom"
 msgstr "Çevrim zoomu"
 
 msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
-msgstr ""
+msgstr "Tırmanışta harita uçulan dönüşü izler. Elle yapılan yakınlaştırma tırmanış bitene kadar kalır. Seyir ve son süzülüş kayıtlı seyir yakınlaştırmasını geri yükler."
 
 msgid "Circling zoom change"
-msgstr ""
+msgstr "Dönüş yakınlaştırma değişimi"
 
 msgid "How much the flown circle must grow or shrink before the map zoom follows it in a climb."
-msgstr ""
+msgstr "Tırmanışta harita yakınlaştırmasının izlemesi için uçulan dairenin ne kadar büyüyüp küçülmesi gerektiği."
 
 msgid "Map shift reference"
 msgstr "Harita kaydırma referansı"
@@ -12967,50 +12967,50 @@ msgstr "XCSoar başlarken, bağlı ve GPS sabitlemesi olan her kayıtçıya etki
 msgid "Could not activate the downloaded task."
 msgstr "İndirilen görev etkinleştirilemedi."
 msgid "Free"
-msgstr ""
+msgstr "Serbest"
 msgid "Free (4 TP)"
-msgstr ""
+msgstr "Serbest (4 TP)"
 msgid "Straight line"
-msgstr ""
+msgstr "Düz hat"
 msgid "Triangle"
-msgstr ""
+msgstr "Üçgen"
 msgid "Quadrilateral"
-msgstr ""
+msgstr "Dörtgen"
 msgid "Multi-triangle"
-msgstr ""
+msgstr "Çoklu üçgen"
 msgid "Multi-quadrilateral"
-msgstr ""
+msgstr "Çoklu dörtgen"
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Kapalı, geçerli yakınlaştırmayı korur. Elle ayarlama, dönüş ve seyir için ayrı yakınlaştırma düzeylerini hatırlar. Otomatik, tırmanışta dönüşü izler."
 
 msgid "Primary volume"
-msgstr ""
+msgstr "Birincil ses düzeyi"
 
 msgid "Secondary volume"
-msgstr ""
+msgstr "İkincil ses düzeyi"
 
 msgid "Dual watch"
-msgstr ""
+msgstr "Çift dinleme"
 
 msgid "Squelch"
-msgstr ""
+msgstr "Susturucu"
 
 msgid "Squelch off"
-msgstr ""
+msgstr "Susturucu kapalı"
 
 msgid "Intercom 1 volume"
-msgstr ""
+msgstr "İnterkom 1 ses düzeyi"
 
 msgid "Intercom 1 VOX"
-msgstr ""
+msgstr "İnterkom 1 VOX"
 
 msgid "Intercom 2 volume"
-msgstr ""
+msgstr "İnterkom 2 ses düzeyi"
 
 msgid "Intercom 2 VOX"
-msgstr ""
+msgstr "İnterkom 2 VOX"
 
 msgid "Auxiliary volume"
-msgstr ""
+msgstr "Yardımcı ses düzeyi"
 

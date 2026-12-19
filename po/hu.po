@@ -3681,13 +3681,13 @@ msgid "Circling zoom"
 msgstr "Nagyítás körözéskor"
 
 msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
-msgstr ""
+msgstr "Emelkedéskor a térkép a repült fordulót követi. A kézi nagyítás megmarad, amíg az emelkedés véget nem ér. Sikláskor és végsikláskor a mentett siklási nagyítás áll vissza."
 
 msgid "Circling zoom change"
-msgstr ""
+msgstr "Körözési nagyítás változása"
 
 msgid "How much the flown circle must grow or shrink before the map zoom follows it in a climb."
-msgstr ""
+msgstr "Mennyit kell nőnie vagy csökkennie a repült körnek, mielőtt a térkép nagyítása emelkedéskor követné."
 
 msgid "Map shift reference"
 msgstr "Térkép eltolás iránya"
@@ -13025,50 +13025,50 @@ msgstr "Az XCSoar indulásakor deklarálja az aktív feladatot minden loggernek,
 msgid "Could not activate the downloaded task."
 msgstr "A letöltött feladatot nem sikerült aktiválni."
 msgid "Free"
-msgstr ""
+msgstr "Szabad"
 msgid "Free (4 TP)"
-msgstr ""
+msgstr "Szabad (4 TP)"
 msgid "Straight line"
-msgstr ""
+msgstr "Egyenes"
 msgid "Triangle"
-msgstr ""
+msgstr "Háromszög"
 msgid "Quadrilateral"
-msgstr ""
+msgstr "Négyszög"
 msgid "Multi-triangle"
-msgstr ""
+msgstr "Többszörös háromszög"
 msgid "Multi-quadrilateral"
-msgstr ""
+msgstr "Többszörös négyszög"
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Ki állásban megmarad az aktuális nagyítás. Kézi módban a körözés és a siklás nagyítása külön tárolódik. Automata módban a nagyítás emelkedéskor a fordulóhoz igazodik."
 
 msgid "Primary volume"
-msgstr ""
+msgstr "Elsődleges hangerő"
 
 msgid "Secondary volume"
-msgstr ""
+msgstr "Másodlagos hangerő"
 
 msgid "Dual watch"
-msgstr ""
+msgstr "Kettős figyelés"
 
 msgid "Squelch"
-msgstr ""
+msgstr "Zajzár"
 
 msgid "Squelch off"
-msgstr ""
+msgstr "Zajzár ki"
 
 msgid "Intercom 1 volume"
-msgstr ""
+msgstr "1. belső beszélő hangereje"
 
 msgid "Intercom 1 VOX"
-msgstr ""
+msgstr "1. belső beszélő VOX"
 
 msgid "Intercom 2 volume"
-msgstr ""
+msgstr "2. belső beszélő hangereje"
 
 msgid "Intercom 2 VOX"
-msgstr ""
+msgstr "2. belső beszélő VOX"
 
 msgid "Auxiliary volume"
-msgstr ""
+msgstr "Segédbemenet hangereje"
 

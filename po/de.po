@@ -3702,13 +3702,13 @@ msgid "Circling zoom"
 msgstr "Steigflug Zoom"
 
 msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
-msgstr ""
+msgstr "Im Steigflug folgt die Karte dem geflogenen Kreis. Manuelles Zoomen bleibt erhalten, bis der Steigflug endet. Reiseflug und Endanflug stellen den gespeicherten Reiseflug-Zoom wieder her."
 
 msgid "Circling zoom change"
-msgstr ""
+msgstr "Steigflug-Zoomänderung"
 
 msgid "How much the flown circle must grow or shrink before the map zoom follows it in a climb."
-msgstr ""
+msgstr "Wie stark der geflogene Kreis wachsen oder schrumpfen muss, bevor der Kartenzoom ihm im Steigflug folgt."
 
 msgid "Map shift reference"
 msgstr "Kartenreferenzpunkt"
@@ -13097,50 +13097,50 @@ msgstr "Deklariert beim Start von XCSoar die aktive Aufgabe an jeden Logger, sob
 msgid "Could not activate the downloaded task."
 msgstr "Die geladene Aufgabe konnte nicht aktiviert werden."
 msgid "Free"
-msgstr ""
+msgstr "Frei"
 msgid "Free (4 TP)"
-msgstr ""
+msgstr "Frei (4 TP)"
 msgid "Straight line"
-msgstr ""
+msgstr "Gerade"
 msgid "Triangle"
-msgstr ""
+msgstr "Dreieck"
 msgid "Quadrilateral"
-msgstr ""
+msgstr "Viereck"
 msgid "Multi-triangle"
-msgstr ""
+msgstr "Mehrfachdreieck"
 msgid "Multi-quadrilateral"
-msgstr ""
+msgstr "Mehrfachviereck"
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Aus behält den aktuellen Zoom bei. Manuell merkt sich den Zoom für Steigflug und Reiseflug getrennt. Automatisch passt den Zoom im Steigflug an den geflogenen Kreis an."
 
 msgid "Primary volume"
-msgstr ""
+msgstr "Primäre Lautstärke"
 
 msgid "Secondary volume"
-msgstr ""
+msgstr "Sekundäre Lautstärke"
 
 msgid "Dual watch"
-msgstr ""
+msgstr "Dual Watch"
 
 msgid "Squelch"
-msgstr ""
+msgstr "Rauschsperre"
 
 msgid "Squelch off"
-msgstr ""
+msgstr "Rauschsperre aus"
 
 msgid "Intercom 1 volume"
-msgstr ""
+msgstr "Intercom-1-Lautstärke"
 
 msgid "Intercom 1 VOX"
-msgstr ""
+msgstr "Intercom 1 VOX"
 
 msgid "Intercom 2 volume"
-msgstr ""
+msgstr "Intercom-2-Lautstärke"
 
 msgid "Intercom 2 VOX"
-msgstr ""
+msgstr "Intercom 2 VOX"
 
 msgid "Auxiliary volume"
-msgstr ""
+msgstr "Zusatzlautstärke"
 

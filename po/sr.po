@@ -3675,13 +3675,13 @@ msgid "Circling zoom"
 msgstr "Kružno uvećanje"
 
 msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
-msgstr ""
+msgstr "У пењању карта прати заокрет који се лети. Ручна промена размере остаје док се пењање не заврши. Крстарење и финално клизање враћају сачувану размеру крстарења."
 
 msgid "Circling zoom change"
-msgstr ""
+msgstr "Промена кружног увећања"
 
 msgid "How much the flown circle must grow or shrink before the map zoom follows it in a climb."
-msgstr ""
+msgstr "Колико круг који се лети мора да порасте или се смањи пре него што размера карте у пењању крене за њим."
 
 msgid "Map shift reference"
 msgstr "Referenca za pomak mape"
@@ -12952,50 +12952,50 @@ msgstr "Kad se XCSoar pokrene, deklariše aktivni zadatak svakom logeru čim je 
 msgid "Could not activate the downloaded task."
 msgstr "Preuzeti zadatak nije bilo moguće aktivirati."
 msgid "Free"
-msgstr ""
+msgstr "Слободно"
 msgid "Free (4 TP)"
-msgstr ""
+msgstr "Слободно (4 ТП)"
 msgid "Straight line"
-msgstr ""
+msgstr "Права линија"
 msgid "Triangle"
-msgstr ""
+msgstr "Троугао"
 msgid "Quadrilateral"
-msgstr ""
+msgstr "Четвороугао"
 msgid "Multi-triangle"
-msgstr ""
+msgstr "Вишеструки троугао"
 msgid "Multi-quadrilateral"
-msgstr ""
+msgstr "Вишеструки четвороугао"
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Искључено задржава тренутну размеру. Ручни режим памти одвојене размере за кружење и крстарење. Аутоматски режим прилагођава размеру заокрету у пењању."
 
 msgid "Primary volume"
-msgstr ""
+msgstr "Јачина главног канала"
 
 msgid "Secondary volume"
-msgstr ""
+msgstr "Јачина секундарног канала"
 
 msgid "Dual watch"
-msgstr ""
+msgstr "Двоструко слушање"
 
 msgid "Squelch"
-msgstr ""
+msgstr "Пригушивач шума"
 
 msgid "Squelch off"
-msgstr ""
+msgstr "Пригушивач шума искључен"
 
 msgid "Intercom 1 volume"
-msgstr ""
+msgstr "Јачина интерфона 1"
 
 msgid "Intercom 1 VOX"
-msgstr ""
+msgstr "VOX интерфона 1"
 
 msgid "Intercom 2 volume"
-msgstr ""
+msgstr "Јачина интерфона 2"
 
 msgid "Intercom 2 VOX"
-msgstr ""
+msgstr "VOX интерфона 2"
 
 msgid "Auxiliary volume"
-msgstr ""
+msgstr "Јачина помоћног улаза"
 

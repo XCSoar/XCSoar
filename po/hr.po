@@ -3677,13 +3677,13 @@ msgid "Circling zoom"
 msgstr "Zum kruženja"
 
 msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
-msgstr ""
+msgstr "U penjanju karta prati zaokret koji se leti. Ručno povećanje ostaje dok penjanje ne završi. Krstarenje i finalno jedrenje vraćaju spremljeno povećanje za krstarenje."
 
 msgid "Circling zoom change"
-msgstr ""
+msgstr "Promjena zuma kruženja"
 
 msgid "How much the flown circle must grow or shrink before the map zoom follows it in a climb."
-msgstr ""
+msgstr "Koliko krug koji se leti mora narasti ili se smanjiti prije nego što zum karte u penjanju krene za njim."
 
 msgid "Map shift reference"
 msgstr "Referenca za premjestanje kartice"
@@ -12962,50 +12962,50 @@ msgstr "Kad se XCSoar pokrene, deklarira aktivni zadatak svakom loggeru čim je 
 msgid "Could not activate the downloaded task."
 msgstr "Preuzeti zadatak nije bilo moguće aktivirati."
 msgid "Free"
-msgstr ""
+msgstr "Slobodno"
 msgid "Free (4 TP)"
-msgstr ""
+msgstr "Slobodno (4 TP)"
 msgid "Straight line"
-msgstr ""
+msgstr "Pravac"
 msgid "Triangle"
-msgstr ""
+msgstr "Trokut"
 msgid "Quadrilateral"
-msgstr ""
+msgstr "Četverokut"
 msgid "Multi-triangle"
-msgstr ""
+msgstr "Višestruki trokut"
 msgid "Multi-quadrilateral"
-msgstr ""
+msgstr "Višestruki četverokut"
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Isključeno zadržava trenutačno povećanje. Ručno pamti zasebna povećanja za kruženje i krstarenje. Automatski prati zaokret u penjanju."
 
 msgid "Primary volume"
-msgstr ""
+msgstr "Glasnoća primarnog kanala"
 
 msgid "Secondary volume"
-msgstr ""
+msgstr "Glasnoća sekundarnog kanala"
 
 msgid "Dual watch"
-msgstr ""
+msgstr "Dvostruko slušanje"
 
 msgid "Squelch"
-msgstr ""
+msgstr "Prigušivač šuma"
 
 msgid "Squelch off"
-msgstr ""
+msgstr "Prigušivač šuma isključen"
 
 msgid "Intercom 1 volume"
-msgstr ""
+msgstr "Glasnoća interfona 1"
 
 msgid "Intercom 1 VOX"
-msgstr ""
+msgstr "VOX interfona 1"
 
 msgid "Intercom 2 volume"
-msgstr ""
+msgstr "Glasnoća interfona 2"
 
 msgid "Intercom 2 VOX"
-msgstr ""
+msgstr "VOX interfona 2"
 
 msgid "Auxiliary volume"
-msgstr ""
+msgstr "Glasnoća pomoćnog ulaza"
 

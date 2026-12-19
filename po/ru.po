@@ -3700,13 +3700,13 @@ msgid "Circling zoom"
 msgstr "Масштаб в спирали"
 
 msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
-msgstr ""
+msgstr "При наборе высоты карта следует за выполняемым виражом. Ручное изменение масштаба сохраняется до конца набора. Переход и долёт восстанавливают сохранённый масштаб перехода."
 
 msgid "Circling zoom change"
-msgstr ""
+msgstr "Изменение масштаба в спирали"
 
 msgid "How much the flown circle must grow or shrink before the map zoom follows it in a climb."
-msgstr ""
+msgstr "Насколько должен вырасти или уменьшиться выполняемый круг, прежде чем масштаб карты последует за ним при наборе высоты."
 
 msgid "Map shift reference"
 msgstr "Основания для сдвига карты"
@@ -13053,50 +13053,50 @@ msgstr "При запуске XCSoar заявляет активное зада�
 msgid "Could not activate the downloaded task."
 msgstr "Не удалось активировать загруженное задание."
 msgid "Free"
-msgstr ""
+msgstr "Свободный"
 msgid "Free (4 TP)"
-msgstr ""
+msgstr "Свободный (4 ППМ)"
 msgid "Straight line"
-msgstr ""
+msgstr "Прямая"
 msgid "Triangle"
-msgstr ""
+msgstr "Треугольник"
 msgid "Quadrilateral"
-msgstr ""
+msgstr "Четырёхугольник"
 msgid "Multi-triangle"
-msgstr ""
+msgstr "Мультитреугольник"
 msgid "Multi-quadrilateral"
-msgstr ""
+msgstr "Мультичетырёхугольник"
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "В выключенном режиме сохраняется текущий масштаб. В ручном режиме масштаб запоминается отдельно для спирали и перехода. В автоматическом режиме масштаб при наборе высоты подстраивается под вираж."
 
 msgid "Primary volume"
-msgstr ""
+msgstr "Громкость основного канала"
 
 msgid "Secondary volume"
-msgstr ""
+msgstr "Громкость дополнительного канала"
 
 msgid "Dual watch"
-msgstr ""
+msgstr "Двойное прослушивание"
 
 msgid "Squelch"
-msgstr ""
+msgstr "Шумоподавитель"
 
 msgid "Squelch off"
-msgstr ""
+msgstr "Шумоподавитель откл."
 
 msgid "Intercom 1 volume"
-msgstr ""
+msgstr "Громкость СПУ 1"
 
 msgid "Intercom 1 VOX"
-msgstr ""
+msgstr "VOX СПУ 1"
 
 msgid "Intercom 2 volume"
-msgstr ""
+msgstr "Громкость СПУ 2"
 
 msgid "Intercom 2 VOX"
-msgstr ""
+msgstr "VOX СПУ 2"
 
 msgid "Auxiliary volume"
-msgstr ""
+msgstr "Громкость вспомогательного входа"
 

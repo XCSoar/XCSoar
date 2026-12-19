@@ -3671,13 +3671,13 @@ msgid "Circling zoom"
 msgstr "Zoomaus termiikissä"
 
 msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
-msgstr ""
+msgstr "Nousussa kartta seuraa lennettävää kaarretta. Käsin tehty zoomaus säilyy, kunnes nousu päättyy. Matkalento ja loppuliuku palauttavat tallennetun matkalennon mittakaavan."
 
 msgid "Circling zoom change"
-msgstr ""
+msgstr "Kaartelun zoomauksen muutos"
 
 msgid "How much the flown circle must grow or shrink before the map zoom follows it in a climb."
-msgstr ""
+msgstr "Kuinka paljon lennetyn ympyrän on kasvettava tai pienennyttävä, ennen kuin kartan mittakaava seuraa sitä nousussa."
 
 msgid "Map shift reference"
 msgstr "Kartan siirtymäviite"
@@ -12952,50 +12952,50 @@ msgstr "Kun XCSoar käynnistyy, se ilmoittaa aktiivisen tehtävän kullekin logg
 msgid "Could not activate the downloaded task."
 msgstr "Ladattua tehtävää ei voitu aktivoida."
 msgid "Free"
-msgstr ""
+msgstr "Vapaa"
 msgid "Free (4 TP)"
-msgstr ""
+msgstr "Vapaa (4 TP)"
 msgid "Straight line"
-msgstr ""
+msgstr "Suora"
 msgid "Triangle"
-msgstr ""
+msgstr "Kolmio"
 msgid "Quadrilateral"
-msgstr ""
+msgstr "Nelikulmio"
 msgid "Multi-triangle"
-msgstr ""
+msgstr "Monikolmio"
 msgid "Multi-quadrilateral"
-msgstr ""
+msgstr "Moninelikulmio"
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Pois säilyttää nykyisen mittakaavan. Manuaalinen muistaa erilliset mittakaavat kaartelulle ja matkalennolle. Automaattinen säätää mittakaavaa nousussa kaarroksen mukaan."
 
 msgid "Primary volume"
-msgstr ""
+msgstr "Ensisijainen äänenvoimakkuus"
 
 msgid "Secondary volume"
-msgstr ""
+msgstr "Toissijainen äänenvoimakkuus"
 
 msgid "Dual watch"
-msgstr ""
+msgstr "Kaksoiskuuntelu"
 
 msgid "Squelch"
-msgstr ""
+msgstr "Kohinasalpa"
 
 msgid "Squelch off"
-msgstr ""
+msgstr "Kohinasalpa pois"
 
 msgid "Intercom 1 volume"
-msgstr ""
+msgstr "Sisäpuhelimen 1 äänenvoimakkuus"
 
 msgid "Intercom 1 VOX"
-msgstr ""
+msgstr "Sisäpuhelimen 1 VOX"
 
 msgid "Intercom 2 volume"
-msgstr ""
+msgstr "Sisäpuhelimen 2 äänenvoimakkuus"
 
 msgid "Intercom 2 VOX"
-msgstr ""
+msgstr "Sisäpuhelimen 2 VOX"
 
 msgid "Auxiliary volume"
-msgstr ""
+msgstr "Lisätulon äänenvoimakkuus"
 

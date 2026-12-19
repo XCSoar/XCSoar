@@ -3695,13 +3695,13 @@ msgid "Circling zoom"
 msgstr "旋回　ズーム"
 
 msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
-msgstr ""
+msgstr "上昇中は飛行中の旋回に合わせて地図が動きます。手動で変えた縮尺は上昇が終わるまで維持されます。巡航とファイナルグライドでは保存した巡航時の縮尺に戻ります。"
 
 msgid "Circling zoom change"
-msgstr ""
+msgstr "旋回ズームの変化量"
 
 msgid "How much the flown circle must grow or shrink before the map zoom follows it in a climb."
-msgstr ""
+msgstr "上昇中に地図の縮尺が追従するまでに、飛行中の円がどれだけ大きくまたは小さくなる必要があるか。"
 
 msgid "Map shift reference"
 msgstr "マップ　シフト"
@@ -12858,50 +12858,50 @@ msgstr "XCSoarの起動時、ロガーが接続されGPSフィックスがある
 msgid "Could not activate the downloaded task."
 msgstr "ダウンロードしたタスクを有効にできませんでした。"
 msgid "Free"
-msgstr ""
+msgstr "フリー"
 msgid "Free (4 TP)"
-msgstr ""
+msgstr "フリー（4 TP）"
 msgid "Straight line"
-msgstr ""
+msgstr "直線"
 msgid "Triangle"
-msgstr ""
+msgstr "三角"
 msgid "Quadrilateral"
-msgstr ""
+msgstr "四辺形"
 msgid "Multi-triangle"
-msgstr ""
+msgstr "マルチ三角"
 msgid "Multi-quadrilateral"
-msgstr ""
+msgstr "マルチ四辺形"
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "オフでは現在の縮尺を維持します。手動では旋回時と巡航時の縮尺を別々に記憶します。自動では上昇中の旋回に合わせて縮尺を調整します。"
 
 msgid "Primary volume"
-msgstr ""
+msgstr "主受信音量"
 
 msgid "Secondary volume"
-msgstr ""
+msgstr "副受信音量"
 
 msgid "Dual watch"
-msgstr ""
+msgstr "デュアルウォッチ"
 
 msgid "Squelch"
-msgstr ""
+msgstr "スケルチ"
 
 msgid "Squelch off"
-msgstr ""
+msgstr "スケルチ オフ"
 
 msgid "Intercom 1 volume"
-msgstr ""
+msgstr "インターコム1の音量"
 
 msgid "Intercom 1 VOX"
-msgstr ""
+msgstr "インターコム1のVOX"
 
 msgid "Intercom 2 volume"
-msgstr ""
+msgstr "インターコム2の音量"
 
 msgid "Intercom 2 VOX"
-msgstr ""
+msgstr "インターコム2のVOX"
 
 msgid "Auxiliary volume"
-msgstr ""
+msgstr "補助入力の音量"
 
