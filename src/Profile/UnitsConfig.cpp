@@ -7,44 +7,6 @@
 #include "Units/Settings.hpp"
 #include "Units/UnitsGlue.hpp"
 
-static bool
-ApplyUnit(Unit &value, Unit new_value)
-{
-  if (new_value == Unit::UNDEFINED)
-    return false;
-
-  value = new_value;
-  return true;
-}
-
-/**
- * Convert XCSoar <= 6.2 profile value.
- */
-static constexpr Unit
-ImportSpeedUnit(unsigned tmp) noexcept
-{
-  switch (tmp) {
-  case 0:
-    return Unit::STATUTE_MILES_PER_HOUR;
-
-  case 1:
-    return Unit::KNOTS;
-
-  case 2:
-    return Unit::KILOMETER_PER_HOUR;
-
-  default:
-    return Unit::UNDEFINED;
-  }
-}
-
-static bool
-GetLegacySpeedUnit(const ProfileMap &map, std::string_view key, Unit &value)
-{
-  unsigned tmp;
-  return map.Get(key, tmp) && ApplyUnit(value, ImportSpeedUnit(tmp));
-}
-
 static constexpr bool
 ValidSpeedUnit(Unit unit) noexcept
 {
@@ -54,93 +16,14 @@ ValidSpeedUnit(Unit unit) noexcept
 }
 
 static bool
-GetSpeedUnit(const ProfileMap &map, std::string_view key,
-             std::string_view legacy_key,
-             Unit &value_r)
+GetSpeedUnit(const ProfileMap &map, std::string_view key, Unit &value_r)
 {
   Unit tmp;
-  if (!map.GetEnum(key, tmp))
-    /* migrate from XCSoar <= 6.2 profile */
-    return GetLegacySpeedUnit(map, legacy_key, value_r);
-
-  if (!ValidSpeedUnit(tmp))
+  if (!map.GetEnum(key, tmp) || !ValidSpeedUnit(tmp))
     return false;
 
   value_r = tmp;
   return true;
-}
-
-/**
- * Convert XCSoar <= 6.2 profile value.
- */
-static constexpr Unit
-ImportVerticalSpeedUnit(unsigned tmp) noexcept
-{
-  switch (tmp) {
-  case 0:
-    return Unit::KNOTS;
-
-  case 1:
-    return Unit::METER_PER_SECOND;
-
-  case 2:
-    return Unit::FEET_PER_MINUTE;
-
-  default:
-    return Unit::UNDEFINED;
-  }
-}
-
-static bool
-GetLegacyVerticalSpeedUnit(const ProfileMap &map, std::string_view key,
-                           Unit &value)
-{
-  unsigned tmp;
-  return map.Get(key, tmp) && ApplyUnit(value, ImportVerticalSpeedUnit(tmp));
-}
-
-static bool
-GetVerticalSpeedUnit(const ProfileMap &map, std::string_view key,
-                     const char *legacy_key, Unit &value_r)
-{
-  Unit tmp;
-  if (!map.GetEnum(key, tmp))
-    /* migrate from XCSoar <= 6.2 profile */
-    return GetLegacyVerticalSpeedUnit(map, legacy_key, value_r);
-
-  if (!ValidSpeedUnit(tmp))
-    return false;
-
-  value_r = tmp;
-  return true;
-}
-
-/**
- * Convert XCSoar <= 6.2 profile value.
- */
-static constexpr Unit
-ImportDistanceUnit(unsigned tmp) noexcept
-{
-  switch (tmp) {
-  case 0:
-    return Unit::STATUTE_MILES;
-
-  case 1:
-    return Unit::NAUTICAL_MILES;
-
-  case 2:
-    return Unit::KILOMETER;
-
-  default:
-    return Unit::UNDEFINED;
-  }
-}
-
-static bool
-GetLegacyDistanceUnit(const ProfileMap &map, std::string_view key, Unit &value)
-{
-  unsigned tmp;
-  return map.Get(key, tmp) && ApplyUnit(value, ImportDistanceUnit(tmp));
 }
 
 static constexpr bool
@@ -152,88 +35,25 @@ ValidDistanceUnit(Unit unit) noexcept
 }
 
 static bool
-GetDistanceUnit(const ProfileMap &map, std::string_view key,
-                std::string_view legacy_key,
-                Unit &value_r)
+GetDistanceUnit(const ProfileMap &map, std::string_view key, Unit &value_r)
 {
   Unit tmp;
-  if (!map.GetEnum(key, tmp))
-    /* migrate from XCSoar <= 6.2 profile */
-    return GetLegacyDistanceUnit(map, legacy_key, value_r);
-
-  if (!ValidDistanceUnit(tmp))
+  if (!map.GetEnum(key, tmp) || !ValidDistanceUnit(tmp))
     return false;
 
   value_r = tmp;
   return true;
 }
 
-/**
- * Convert XCSoar <= 6.2 profile value.
- */
-static constexpr Unit
-ImportAltitudeUnit(unsigned tmp) noexcept
-{
-  switch (tmp) {
-  case 0:
-    return Unit::FEET;
-
-  case 1:
-    return Unit::METER;
-
-  default:
-    return Unit::UNDEFINED;
-  }
-}
-
 static bool
-GetLegacyAltitudeUnit(const ProfileMap &map, std::string_view key, Unit &value)
-{
-  unsigned tmp;
-  return map.Get(key, tmp) && ApplyUnit(value, ImportAltitudeUnit(tmp));
-}
-
-static bool
-GetAltitudeUnit(const ProfileMap &map, std::string_view key, const char *legacy_key,
-                Unit &value_r)
+GetAltitudeUnit(const ProfileMap &map, std::string_view key, Unit &value_r)
 {
   Unit tmp;
-  if (!map.GetEnum(key, tmp))
-    /* migrate from XCSoar <= 6.2 profile */
-    return GetLegacyAltitudeUnit(map, legacy_key, value_r);
-
-  if (!ValidDistanceUnit(tmp))
+  if (!map.GetEnum(key, tmp) || !ValidDistanceUnit(tmp))
     return false;
 
   value_r = tmp;
   return true;
-}
-
-/**
- * Convert XCSoar <= 6.2 profile value.
- */
-static constexpr Unit
-ImportTemperatureUnit(unsigned tmp) noexcept
-{
-  switch (tmp) {
-  case 0:
-    return Unit::DEGREES_CELCIUS;
-
-  case 1:
-    return Unit::DEGREES_FAHRENHEIT;
-
-  default:
-    return Unit::UNDEFINED;
-  }
-}
-
-static bool
-GetLegacyTemperatureUnit(const ProfileMap &map, std::string_view key,
-                         Unit &value)
-{
-  unsigned tmp;
-  return map.Get(key, tmp) &&
-    ApplyUnit(value, ImportTemperatureUnit(tmp));
 }
 
 static constexpr bool
@@ -244,15 +64,21 @@ ValidTemperatureUnit(Unit unit) noexcept
 }
 
 static bool
-GetTemperatureUnit(const ProfileMap &map, std::string_view key,
-                   const char *legacy_key, Unit &value_r)
+GetTemperatureUnit(const ProfileMap &map, std::string_view key, Unit &value_r)
 {
   Unit tmp;
-  if (!map.GetEnum(key, tmp))
-    /* migrate from XCSoar <= 6.2 profile */
-    return GetLegacyTemperatureUnit(map, legacy_key, value_r);
+  if (!map.GetEnum(key, tmp) || !ValidTemperatureUnit(tmp))
+    return false;
 
-  if (!ValidTemperatureUnit(tmp))
+  value_r = tmp;
+  return true;
+}
+
+static bool
+GetVerticalSpeedUnit(const ProfileMap &map, std::string_view key, Unit &value_r)
+{
+  Unit tmp;
+  if (!map.GetEnum(key, tmp) || !ValidSpeedUnit(tmp))
     return false;
 
   value_r = tmp;
@@ -333,17 +159,14 @@ Profile::LoadUnits(const ProfileMap &map, UnitSetting &config)
 {
   config = Units::LoadFromOSLanguage();
 
-  GetSpeedUnit(map, ProfileKeys::SpeedUnitsValue, "Speed", config.speed_unit);
+  GetSpeedUnit(map, ProfileKeys::SpeedUnitsValue, config.speed_unit);
   config.wind_speed_unit = config.speed_unit;
-  GetSpeedUnit(map, ProfileKeys::TaskSpeedUnitsValue, "TaskSpeed",
-               config.task_speed_unit);
-  GetDistanceUnit(map, ProfileKeys::DistanceUnitsValue, "Distance",
-                  config.distance_unit);
-  GetAltitudeUnit(map, ProfileKeys::AltitudeUnitsValue, "Altitude",
-                  config.altitude_unit);
-  GetTemperatureUnit(map, ProfileKeys::TemperatureUnitsValue, "Temperature",
+  GetSpeedUnit(map, ProfileKeys::TaskSpeedUnitsValue, config.task_speed_unit);
+  GetDistanceUnit(map, ProfileKeys::DistanceUnitsValue, config.distance_unit);
+  GetAltitudeUnit(map, ProfileKeys::AltitudeUnitsValue, config.altitude_unit);
+  GetTemperatureUnit(map, ProfileKeys::TemperatureUnitsValue,
                      config.temperature_unit);
-  GetVerticalSpeedUnit(map, ProfileKeys::LiftUnitsValue, "Lift",
+  GetVerticalSpeedUnit(map, ProfileKeys::LiftUnitsValue,
                        config.vertical_speed_unit);
   GetPressureUnit(map, ProfileKeys::PressureUnitsValue, config.pressure_unit);
   GetWingLoadingUnit(map, ProfileKeys::WingLoadingUnitValue,

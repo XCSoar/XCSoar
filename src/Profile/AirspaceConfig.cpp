@@ -4,10 +4,8 @@
 #include "AirspaceConfig.hpp"
 #include "Map.hpp"
 #include "Keys.hpp"
-#include "Look/AirspaceLook.hpp"
 #include "Renderer/AirspaceRendererSettings.hpp"
 #include "Airspace/AirspaceComputerSettings.hpp"
-#include "util/Macros.hpp"
 #include "util/StringFormat.hpp"
 
 #include <cassert>
@@ -29,34 +27,6 @@ MakeAirspaceSettingName(char (&buffer)[N], const char *prefix, unsigned n)
     buffer[0] = '\0';
 
   return buffer;
-}
-
-/**
- * This function and the "ColourXX" profile keys are deprecated and
- * are only used as a fallback for old profiles.
- */
-static bool
-GetAirspaceColor(const ProfileMap &map, unsigned i, RGB8Color &color)
-{
-  char name[64];
-  MakeAirspaceSettingName(name, "Colour", i);
-
-  // Try to load the hex color directly
-  if (map.GetColor(name, color))
-    return true;
-
-  // Try to load an indexed preset color (legacy, < 6.3)
-  unsigned index;
-  if (!map.Get(name, index))
-    return false;
-
-  // Adjust index if the user has configured a preset color out of range
-  if (index >= ARRAY_SIZE(AirspaceLook::preset_colors))
-    index = 0;
-
-  // Assign configured preset color
-  color = AirspaceLook::preset_colors[index];
-  return true;
 }
 
 void
@@ -81,22 +51,13 @@ Profile::Load(const ProfileMap &map,
   char name[64];
 
   MakeAirspaceSettingName(name, "AirspaceDisplay", i);
-  if (!map.Get(name, settings.display)) {
-    // Load setting from legacy key-value pair
-    MakeAirspaceSettingName(name, "AirspaceMode", i);
-
-    unsigned value;
-    if (map.Get(name, value))
-      settings.display = (value & 0x1) != 0;
-  }
+  map.Get(name, settings.display);
 
   MakeAirspaceSettingName(name, "AirspaceBorderColor", i);
-  if (!map.GetColor(name, settings.border_color))
-    GetAirspaceColor(map, i, settings.border_color);
+  map.GetColor(name, settings.border_color);
 
   MakeAirspaceSettingName(name, "AirspaceFillColor", i);
-  if (!map.GetColor(name, settings.fill_color))
-    GetAirspaceColor(map, i, settings.fill_color);
+  map.GetColor(name, settings.fill_color);
 
   MakeAirspaceSettingName(name, "AirspaceBorderWidth", i);
   map.Get(name, settings.border_width);
@@ -116,15 +77,9 @@ Profile::Load(const ProfileMap &map, AirspaceComputerSettings &settings)
   map.Get(ProfileKeys::RepetitiveSound, settings.warnings.repetitive_sound);
 
   char name[64];
-  unsigned value;
   for (unsigned i = 0; i < AIRSPACECLASSCOUNT; i++) {
     MakeAirspaceSettingName(name, "AirspaceWarning", i);
-    if (!map.Get(name, settings.warnings.class_warnings[i])) {
-      // Load setting from legacy key-value pair
-      MakeAirspaceSettingName(name, "AirspaceMode", i);
-      if (map.Get(name, value))
-        settings.warnings.class_warnings[i] = (value & 0x2) != 0;
-    }
+    map.Get(name, settings.warnings.class_warnings[i]);
 
     MakeAirspaceSettingName(name, "AirspaceClearance", i);
     map.Get(name, settings.warnings.class_clearance_allowed[i]);
