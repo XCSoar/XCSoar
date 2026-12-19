@@ -6,7 +6,6 @@
 #include "Plane/PlaneGlue.hpp"
 #include "Computer/Settings.hpp"
 #include "Engine/GlideSolvers/GlidePolar.hpp"
-#include "Polar/PolarGlue.hpp"
 #include "io/FileLineReader.hpp"
 #include "io/FileOutputStream.hxx"
 #include "io/KeyValueFileReader.hpp"
@@ -21,12 +20,6 @@
 
 #include <stdlib.h>
 
-/* PlaneGlue::FromProfile() reads a pre-6.7 polar; there is none here */
-bool
-PolarGlue::LoadFromProfile([[maybe_unused]] PolarInfo &polar) noexcept
-{
-  return false;
-}
 static void
 TestReader()
 {
@@ -48,7 +41,6 @@ TestReader()
   ok1(equals(plane.polar_shape[1].w, -0.99));
   ok1(equals(plane.polar_shape[2].w, -1.918));
   ok1(equals(plane.polar_shape.reference_mass, 318));
-  ok1(equals(plane.dry_mass_obsolete, 302));
   ok1(equals(plane.empty_mass, 212));
   ok1(equals(plane.max_ballast, 100));
   ok1(equals(plane.max_takeoff_mass, 0));
@@ -57,6 +49,7 @@ TestReader()
   ok1(equals(plane.wing_area, 9.8));
   ok1(equals(plane.weglide_glider_type, 261));
 
+  /* saved by <= v7.22: only PolarDryMass, no PlaneEmptyMass */
   plane = Plane();
   PlaneGlue::ReadFile(plane, Path("test/data/D-4449dry.xcp"));
   ok1(equals(plane.empty_mass, 212));
@@ -78,7 +71,6 @@ TestWriter()
   plane.polar_shape[1].w = -0.99;
   plane.polar_shape[2].w = -1.918;
   plane.polar_shape.reference_mass = 318;
-  plane.dry_mass_obsolete = 302;
   plane.empty_mass = 212;
   plane.max_ballast = 100;
   plane.max_takeoff_mass = 550;
@@ -95,7 +87,7 @@ TestWriter()
   bool found1 = false, found2 = false, found3 = false, found4 = false;
   bool found5 = false, found6 = false, found7 = false, found8 = false;
   bool found9 = false, found10 = false, found11 = false, found12 = false;
-  bool found13 = false, found14 = false, found15 = false;
+  bool found13 = false, found15 = false;
 
   char *line;
   while ((line = reader.ReadLine()) != NULL) {
@@ -127,13 +119,11 @@ TestWriter()
       found12 = true;
     if (StringIsEqual(line, "WeGlideAircraftType=\"160\""))
       found13 = true;
-    if (StringIsEqual(line, "PolarDryMass=\"302.000000\""))
-      found14 = true;
 
     count++;
   }
 
-  ok1(count == 15);
+  ok1(count == 14);
   ok1(found1);
   ok1(found2);
   ok1(found3);
@@ -147,7 +137,6 @@ TestWriter()
   ok1(found11);
   ok1(found12);
   ok1(found13);
-  ok1(found14);
   ok1(found15);
 }
 
@@ -313,7 +302,7 @@ TestSynchronize()
 
 int main()
 try {
-  plan_tests(72);
+  plan_tests(70);
 
   TestReader();
   TestReadFailure();

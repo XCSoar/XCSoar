@@ -21,7 +21,6 @@ struct Plane
   PolarShape polar_shape;
 
   double empty_mass;
-  double dry_mass_obsolete; // unused entry for plane file compatibility. to be removed 2023..
   double max_ballast;
 
   /** Maximum takeoff weight (kg).  Zero when the plane file has none. */

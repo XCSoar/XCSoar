@@ -1,4 +1,8 @@
 Version 7.48 - not yet released
+* removed
+  - drop support for loading plane settings (tail number, competition
+    id, polar, handicap, ballast) from profiles saved before v6.7
+    (2013); a plane file (.xcp) is now required
 * map
   - add a Manual circling zoom mode that remembers separate zoom
     levels for circling and cruise #3619

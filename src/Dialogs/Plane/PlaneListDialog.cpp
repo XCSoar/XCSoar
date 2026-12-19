@@ -375,9 +375,6 @@ PlaneListWidget::DeactivateClicked() noexcept
     return;
 
   Profile::SetPath("PlanePath", nullptr);
-  /* a pre-6.7 PolarInformation value would otherwise become the
-     polar again at the next start, with no plane file */
-  Profile::Remove(ProfileKeys::Polar);
 
   ComputerSettings &settings = CommonInterface::SetComputerSettings();
   settings.plane = {};

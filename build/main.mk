@@ -590,7 +590,6 @@ XCSOAR_SOURCES := \
 	$(SRC)/Look/GlobalFonts.cpp \
 	$(SRC)/Look/DefaultFonts.cpp \
 	\
-	$(SRC)/Polar/PolarGlue.cpp \
 	$(SRC)/Polar/PolarFileGlue.cpp \
 	$(SRC)/Polar/Shape.cpp \
 	$(SRC)/Polar/Polar.cpp \
