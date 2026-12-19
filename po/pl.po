@@ -9766,7 +9766,7 @@ msgstr ""
 #, no-c-format
 msgctxt "Weather control"
 msgid "Layer"
-msgstr ""
+msgstr "Warstwa"
 
 msgid ""
 "RASP weather layer for the current map page. Use Apply to page to commit "
@@ -13022,80 +13022,80 @@ msgid "Auxiliary volume"
 msgstr "Głośność wejścia pomocniczego"
 
 msgid "No polar is set up, so final glide and speed to fly are off. Set up a plane."
-msgstr ""
+msgstr "Nie ustawiono biegunowej, więc dolot i prędkość lotu są wyłączone. Ustaw szybowiec."
 
 #. a status message would be gone before the map is up; asked
 #. after the session question, which has a timeout
 msgid "The polar of this plane is invalid. Check it in the plane setup."
-msgstr ""
+msgstr "Biegunowa tego szybowca jest nieprawidłowa. Sprawdź ją w ustawieniach szybowca."
 
 msgid "Transponder"
-msgstr ""
+msgstr "Transponder"
 
 msgid "Device did not accept the setting"
-msgstr ""
+msgstr "Urządzenie nie przyjęło ustawienia"
 
 #, no-c-format
 msgid "Ask"
-msgstr ""
+msgstr "Pytaj"
 
 #, no-c-format
 msgid "Show the Fly / Simulator prompt on every start."
-msgstr ""
+msgstr "Przy każdym uruchomieniu pokazuj pytanie Lot / Symulator."
 
 #, no-c-format
 msgid "Fly"
-msgstr ""
+msgstr "Lot"
 
 #, no-c-format
 msgid "Start in fly mode without asking."
-msgstr ""
+msgstr "Uruchom w trybie lotu bez pytania."
 
 #, no-c-format
 msgid "Start in simulator mode without asking."
-msgstr ""
+msgstr "Uruchom w trybie symulatora bez pytania."
 
 msgid "Startup mode"
-msgstr ""
+msgstr "Tryb uruchamiania"
 
 msgid "Determines whether XCSoar asks for fly or simulator mode on startup, or always starts in one of them.  This setting is stored on the device, not in the profile, so it applies to all profiles."
-msgstr ""
+msgstr "Określa, czy XCSoar przy uruchomieniu pyta o tryb lotu lub symulatora, czy zawsze startuje w jednym z nich. To ustawienie jest zapisane w urządzeniu, nie w profilu, więc dotyczy wszystkich profili."
 
 msgid "Delete all cached XC Therm forecast data? This includes every altitude layer and region."
-msgstr ""
+msgstr "Usunąć wszystkie dane prognozy XC Therm z pamięci podręcznej? Obejmuje każdą warstwę wysokości i region."
 
 msgid "XC Therm"
-msgstr ""
+msgstr "XC Therm"
 
 #, c-format
 msgid "%u cached forecast files could not be deleted."
-msgstr ""
+msgstr "Nie udało się usunąć %u plików prognozy z pamięci podręcznej."
 
 msgid "How many forecast hours to download for each selected layer."
-msgstr ""
+msgstr "Ile godzin prognozy pobrać dla każdej wybranej warstwy."
 
 msgid "No layers selected."
-msgstr ""
+msgstr "Nie wybrano warstw."
 
 #, c-format
 msgid "Download %u selected XC Therm layers for offline use?"
-msgstr ""
+msgstr "Pobrać %u wybranych warstw XC Therm do użytku offline?"
 
 msgid "Could not start the XC Therm download."
-msgstr ""
+msgstr "Nie udało się rozpocząć pobierania XC Therm."
 
 msgid "Layer"
 msgstr "Warstwa"
 
 msgid "WeGlide"
-msgstr ""
+msgstr "WeGlide"
 
 msgid "Send to OGN"
-msgstr ""
+msgstr "Wysyłaj do OGN"
 
 msgid "Let the XCSoar Cloud pass your position on to the Open Glider Network, where it joins the track that OGN receivers pick up from your FLARM. This needs a FLARM connected to XCSoar: its radio id and aircraft type are used, and nothing is sent if it is set to privacy or no tracking."
-msgstr ""
+msgstr "Pozwala XCSoar Cloud przekazać pozycję do Open Glider Network, gdzie dołącza do śladu, który odbiorniki OGN odbierają z FLARM. Wymaga FLARM połączonego z XCSoar: używane są jego identyfikator radiowy i typ statku powietrznego, a nic nie jest wysyłane, jeśli ustawiono prywatność lub brak śledzenia."
 
 msgid "No polar"
-msgstr ""
+msgstr "Brak biegunowej"
 

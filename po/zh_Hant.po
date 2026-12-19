@@ -9351,7 +9351,7 @@ msgstr "當設定的預報缺失或過期時，自動下載較新的 RASP 檔案
 #, no-c-format
 msgctxt "Weather control"
 msgid "Layer"
-msgstr ""
+msgstr "圖層"
 
 msgid ""
 "RASP weather layer for the current map page. Use Apply to page to commit "
@@ -12450,80 +12450,80 @@ msgid "Auxiliary volume"
 msgstr "輔助音量"
 
 msgid "No polar is set up, so final glide and speed to fly are off. Set up a plane."
-msgstr ""
+msgstr "未設定極曲線，因此最終滑翔與應飛速度已關閉。請設定滑翔機。"
 
 #. a status message would be gone before the map is up; asked
 #. after the session question, which has a timeout
 msgid "The polar of this plane is invalid. Check it in the plane setup."
-msgstr ""
+msgstr "此滑翔機的極曲線無效。請在滑翔機設定中檢查。"
 
 msgid "Transponder"
-msgstr ""
+msgstr "應答機"
 
 msgid "Device did not accept the setting"
-msgstr ""
+msgstr "裝置未接受該設定"
 
 #, no-c-format
 msgid "Ask"
-msgstr ""
+msgstr "詢問"
 
 #, no-c-format
 msgid "Show the Fly / Simulator prompt on every start."
-msgstr ""
+msgstr "每次啟動時顯示飛行 / 模擬器提示。"
 
 #, no-c-format
 msgid "Fly"
-msgstr ""
+msgstr "飛行"
 
 #, no-c-format
 msgid "Start in fly mode without asking."
-msgstr ""
+msgstr "不詢問，直接以飛行模式啟動。"
 
 #, no-c-format
 msgid "Start in simulator mode without asking."
-msgstr ""
+msgstr "不詢問，直接以模擬器模式啟動。"
 
 msgid "Startup mode"
-msgstr ""
+msgstr "啟動模式"
 
 msgid "Determines whether XCSoar asks for fly or simulator mode on startup, or always starts in one of them.  This setting is stored on the device, not in the profile, so it applies to all profiles."
-msgstr ""
+msgstr "決定 XCSoar 啟動時是詢問飛行或模擬器模式，還是一律以其中一種模式啟動。此設定儲存在裝置上，而不是設定檔中，因此適用於所有設定檔。"
 
 msgid "Delete all cached XC Therm forecast data? This includes every altitude layer and region."
-msgstr ""
+msgstr "刪除所有已快取的 XC Therm 預報資料？包括每個高度圖層和區域。"
 
 msgid "XC Therm"
-msgstr ""
+msgstr "XC Therm"
 
 #, c-format
 msgid "%u cached forecast files could not be deleted."
-msgstr ""
+msgstr "無法刪除 %u 個已快取的預報檔案。"
 
 msgid "How many forecast hours to download for each selected layer."
-msgstr ""
+msgstr "為每個所選圖層下載的預報小時數。"
 
 msgid "No layers selected."
-msgstr ""
+msgstr "未選擇圖層。"
 
 #, c-format
 msgid "Download %u selected XC Therm layers for offline use?"
-msgstr ""
+msgstr "是否下載 %u 個所選 XC Therm 圖層以便離線使用？"
 
 msgid "Could not start the XC Therm download."
-msgstr ""
+msgstr "無法開始 XC Therm 下載。"
 
 msgid "Layer"
 msgstr "圖層"
 
 msgid "WeGlide"
-msgstr ""
+msgstr "WeGlide"
 
 msgid "Send to OGN"
-msgstr ""
+msgstr "傳送到 OGN"
 
 msgid "Let the XCSoar Cloud pass your position on to the Open Glider Network, where it joins the track that OGN receivers pick up from your FLARM. This needs a FLARM connected to XCSoar: its radio id and aircraft type are used, and nothing is sent if it is set to privacy or no tracking."
-msgstr ""
+msgstr "允許 XCSoar Cloud 將您的位置轉發給 Open Glider Network，併入 OGN 接收機從您的 FLARM 收到的航跡。需要將 FLARM 連接到 XCSoar：會使用其無線電編號與航空器類型；若設為隱私或不追蹤，則不會傳送任何內容。"
 
 msgid "No polar"
-msgstr ""
+msgstr "無極曲線"
 

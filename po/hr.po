@@ -9679,7 +9679,7 @@ msgstr ""
 #, no-c-format
 msgctxt "Weather control"
 msgid "Layer"
-msgstr ""
+msgstr "Sloj"
 
 msgid ""
 "RASP weather layer for the current map page. Use Apply to page to commit "
@@ -12929,80 +12929,80 @@ msgid "Auxiliary volume"
 msgstr "Glasnoća pomoćnog ulaza"
 
 msgid "No polar is set up, so final glide and speed to fly are off. Set up a plane."
-msgstr ""
+msgstr "Nije postavljena polara, pa su finalni dolet i brzina leta isključeni. Postavite zrakoplov."
 
 #. a status message would be gone before the map is up; asked
 #. after the session question, which has a timeout
 msgid "The polar of this plane is invalid. Check it in the plane setup."
-msgstr ""
+msgstr "Polara ovog zrakoplova nije valjana. Provjerite je u postavkama zrakoplova."
 
 msgid "Transponder"
-msgstr ""
+msgstr "Transponder"
 
 msgid "Device did not accept the setting"
-msgstr ""
+msgstr "Uređaj nije prihvatio postavku"
 
 #, no-c-format
 msgid "Ask"
-msgstr ""
+msgstr "Pitaj"
 
 #, no-c-format
 msgid "Show the Fly / Simulator prompt on every start."
-msgstr ""
+msgstr "Pri svakom pokretanju prikaži upit Let / Simulator."
 
 #, no-c-format
 msgid "Fly"
-msgstr ""
+msgstr "Let"
 
 #, no-c-format
 msgid "Start in fly mode without asking."
-msgstr ""
+msgstr "Pokreni u načinu leta bez pitanja."
 
 #, no-c-format
 msgid "Start in simulator mode without asking."
-msgstr ""
+msgstr "Pokreni u načinu simulatora bez pitanja."
 
 msgid "Startup mode"
-msgstr ""
+msgstr "Način pokretanja"
 
 msgid "Determines whether XCSoar asks for fly or simulator mode on startup, or always starts in one of them.  This setting is stored on the device, not in the profile, so it applies to all profiles."
-msgstr ""
+msgstr "Određuje pita li XCSoar pri pokretanju za način leta ili simulatora, ili uvijek pokreće jedan od njih. Ova postavka sprema se na uređaj, ne u profil, pa vrijedi za sve profile."
 
 msgid "Delete all cached XC Therm forecast data? This includes every altitude layer and region."
-msgstr ""
+msgstr "Izbrisati sve predmemorirane podatke prognoze XC Therm? Uključuje svaki visinski sloj i regiju."
 
 msgid "XC Therm"
-msgstr ""
+msgstr "XC Therm"
 
 #, c-format
 msgid "%u cached forecast files could not be deleted."
-msgstr ""
+msgstr "%u predmemoriranih datoteka prognoze nije se moglo izbrisati."
 
 msgid "How many forecast hours to download for each selected layer."
-msgstr ""
+msgstr "Koliko sati prognoze preuzeti za svaki odabrani sloj."
 
 msgid "No layers selected."
-msgstr ""
+msgstr "Nema odabranih slojeva."
 
 #, c-format
 msgid "Download %u selected XC Therm layers for offline use?"
-msgstr ""
+msgstr "Preuzeti %u odabranih slojeva XC Therm za izvanmrežnu uporabu?"
 
 msgid "Could not start the XC Therm download."
-msgstr ""
+msgstr "Preuzimanje XC Therm nije se moglo pokrenuti."
 
 msgid "Layer"
 msgstr "Sloj"
 
 msgid "WeGlide"
-msgstr ""
+msgstr "WeGlide"
 
 msgid "Send to OGN"
-msgstr ""
+msgstr "Šalji na OGN"
 
 msgid "Let the XCSoar Cloud pass your position on to the Open Glider Network, where it joins the track that OGN receivers pick up from your FLARM. This needs a FLARM connected to XCSoar: its radio id and aircraft type are used, and nothing is sent if it is set to privacy or no tracking."
-msgstr ""
+msgstr "Omogućuje da XCSoar Cloud proslijedi vaš položaj mreži Open Glider Network, gdje se pridružuje tragu koji OGN prijamnici hvataju s vašeg FLARM-a. Potreban je FLARM povezan s XCSoar: koriste se njegov radijski identifikator i tip zrakoplova, a ništa se ne šalje ako je postavljena privatnost ili bez praćenja."
 
 msgid "No polar"
-msgstr ""
+msgstr "Nema polare"
 
