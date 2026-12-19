@@ -4471,6 +4471,10 @@ msgstr "Kontrast terena"
 msgid "Very low lands"
 msgstr "Prema niskim terenima"
 
+#, no-c-format
+msgid "GA relative"
+msgstr ""
+
 msgid "Terrain colors"
 msgstr "Boje terena"
 

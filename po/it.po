@@ -4520,6 +4520,10 @@ msgstr "Contrasto terreno"
 msgid "Very low lands"
 msgstr "Pianura"
 
+#, no-c-format
+msgid "GA relative"
+msgstr ""
+
 msgid "Terrain colors"
 msgstr "Colori naturali"
 

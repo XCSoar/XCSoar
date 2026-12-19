@@ -4497,6 +4497,10 @@ msgstr "Контраст ландшафту"
 msgid "Very low lands"
 msgstr "Низина"
 
+#, no-c-format
+msgid "GA relative"
+msgstr ""
+
 msgid "Terrain colors"
 msgstr "Кольори ландшафту"
 

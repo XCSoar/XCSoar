@@ -4511,6 +4511,10 @@ msgstr "Terreincontrast"
 msgid "Very low lands"
 msgstr "Laagland"
 
+#, no-c-format
+msgid "GA relative"
+msgstr ""
+
 msgid "Terrain colors"
 msgstr "Terreinkleuren"
 

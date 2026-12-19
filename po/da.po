@@ -4471,6 +4471,10 @@ msgstr "Høj kontrast nedlande"
 msgid "Very low lands"
 msgstr "Rart nedlande"
 
+#, no-c-format
+msgid "GA relative"
+msgstr ""
+
 msgid "Terrain colors"
 msgstr "Terrainfarver"
 
