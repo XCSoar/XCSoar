@@ -1323,7 +1323,7 @@ static constexpr MetaData meta_data[] = {
     Group::ALTITUDE,
     NC_("InfoBox", "Altitude IGC"),
     NC_("Abbreviation", "Alt IGC"),
-    N_("Logger pressure altitude when the device provides it (igc_pressure_altitude), otherwise ISA pressure altitude only (1013.25 hPa; not QNH-corrected). Does not show barometric AMSL or GPS height — use other InfoBoxes for navigation."),
+    N_("Pressure altitude recorded by the device for IGC logging (igc_pressure_altitude, e.g. FLARM $PGRMZ or LX $PLXVS). Shows nothing when no connected device provides a logger altitude. Not QNH-corrected; does not show barometric AMSL or GPS height — use other InfoBoxes for navigation."),
     UpdateInfoBoxAltitudeIGC,
     altitude_infobox_panels,
   },

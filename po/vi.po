@@ -8018,11 +8018,8 @@ msgstr ""
 "và khoảng cách. Bấm để thay đổi điểm về nhà."
 
 #, no-c-format
-msgid "Logger pressure altitude when the device provides it (igc_pressure_altitude), otherwise ISA pressure altitude only (1013.25 hPa; not QNH-corrected). Does not show barometric AMSL or GPS height — use other InfoBoxes for navigation."
+msgid "Pressure altitude recorded by the device for IGC logging (igc_pressure_altitude, e.g. FLARM $PGRMZ or LX $PLXVS). Shows nothing when no connected device provides a logger altitude. Not QNH-corrected; does not show barometric AMSL or GPS height — use other InfoBoxes for navigation."
 msgstr ""
-"Độ cao áp suất của logger khi thiết bị cung cấp (igc_pressure_altitude), nếu"
-" không thì chỉ độ cao áp suất ISA (1013.25 hPa; không hiệu chỉnh QNH). Không"
-" hiển thị AMSL khí áp hay độ cao GPS — dùng InfoBox khác để dẫn đường."
 
 #, c++-format
 msgid "Altn {} {}"
