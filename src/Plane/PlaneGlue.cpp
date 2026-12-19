@@ -17,8 +17,13 @@ PlaneGlue::FromProfile(Plane &plane, const ProfileMap &profile) noexcept
   if (plane_path != nullptr && PlaneGlue::ReadFile(plane, plane_path))
     return;
 
-  /* No plane profile file loaded - default plane is active */
+  /* No plane profile file loaded - default plane is active.
+     Set safe defaults matching PlaneFileGlue::Read() for missing
+     fields, so that contest scoring and other consumers get sane
+     values even without a plane file. */
   plane = Plane{};
+  plane.handicap = 100;
+  plane.max_speed = 55.555;
 }
 
 bool
