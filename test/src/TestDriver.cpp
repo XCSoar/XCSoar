@@ -919,6 +919,47 @@ TestFLARMRangeRequest()
 }
 
 /**
+ * Run a simulation scenario on a FLARM that answers with #reply.
+ *
+ * @return the error message, or an empty string if the scenario
+ * started
+ */
+static std::string
+RunFLARMSimulation(std::string_view reply)
+{
+  NullOperationEnvironment env;
+  ReplyPort port{reply};
+  std::unique_ptr<Device> device{flarm_driver.CreateOnPort(dummy_config,
+                                                           port)};
+  auto &flarm = static_cast<FlarmDevice &>(*device);
+  try {
+    flarm.RunSimulation(2, env);
+  } catch (const std::runtime_error &e) {
+    return e.what();
+  }
+
+  ok1(port.FindContaining("PFLAF,S,2") != nullptr);
+  return {};
+}
+
+static void
+TestFLARMSimulation()
+{
+  /* started, with a traffic sentence in between */
+  ok1(RunFLARMSimulation(MakeSentence("PFLAU,0,1,1,1,0,,0,,") +
+                         MakeSentence("PFLAF,A,2")).empty());
+
+  /* refused: the error type reaches the message */
+  const std::string refused =
+    RunFLARMSimulation(MakeSentence("PFLAF,A,ERROR,COMMAND"));
+  ok1(refused.find("COMMAND") != std::string::npos);
+
+  /* no answer: the driver's own message, not the port's timeout */
+  ok1(RunFLARMSimulation("") ==
+      "FLARM did not answer the simulation request");
+}
+
+/**
  * What the FLARM tells about itself on connect, which the XCSoar
  * Cloud needs to forward fixes to OGN (#1282).
  */
@@ -5145,7 +5186,7 @@ int main()
   SetSingleDataPath(data_path);
   CreateDataPath();
 
-  plan_tests(1103 /* drivers */ + 15 /* ACD configuration */
+  plan_tests(1107 /* drivers */ + 15 /* ACD configuration */
              + 45 /* PFLAU extended */
              + 18 /* PFLAC for OGN */ + 7 /* PFLAC retry */
              + 40 /* PFLAA v7+ */ + 4 /* PFLAA high speed */
@@ -5182,6 +5223,7 @@ int main()
   TestFlarmMinimumRange();
   TestFLARMRangeParser();
   TestFLARMRangeRequest();
+  TestFLARMSimulation();
   TestDeviceCoordinates();
   TestFLARMOGNConfigRetry();
   TestFLARMOGNConfig();
