@@ -3670,13 +3670,13 @@ msgid "Circling zoom"
 msgstr "Ringfledezoom"
 
 msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
-msgstr ""
+msgstr "Under stigning følger kortet det sving, der flyves. Manuel zoom fastholdes, indtil stigningen slutter. Strækflyvning og slutglid gendanner den gemte zoom til strækflyvning."
 
 msgid "Circling zoom change"
-msgstr ""
+msgstr "Ændring af cirklingszoom"
 
 msgid "How much the flown circle must grow or shrink before the map zoom follows it in a climb."
-msgstr ""
+msgstr "Hvor meget den fløjne cirkel skal vokse eller skrumpe, før kortzoomet følger den under stigning."
 
 msgid "Map shift reference"
 msgstr "Kartoverskydningsoverkilde"
@@ -12979,50 +12979,50 @@ msgstr "Når XCSoar starter, deklareres den aktive opgave til hver logger, så s
 msgid "Could not activate the downloaded task."
 msgstr "Den hentede opgave kunne ikke aktiveres."
 msgid "Free"
-msgstr ""
+msgstr "Fri"
 msgid "Free (4 TP)"
-msgstr ""
+msgstr "Fri (4 TP)"
 msgid "Straight line"
-msgstr ""
+msgstr "Ret linje"
 msgid "Triangle"
-msgstr ""
+msgstr "Trekant"
 msgid "Quadrilateral"
-msgstr ""
+msgstr "Firkant"
 msgid "Multi-triangle"
-msgstr ""
+msgstr "Multitrekant"
 msgid "Multi-quadrilateral"
-msgstr ""
+msgstr "Multifirkant"
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Fra bevarer den aktuelle zoom. Manuel husker separate zoomniveauer for kredsning og strækflyvning. Automatisk følger svinget under stigning."
 
 msgid "Primary volume"
-msgstr ""
+msgstr "Primær lydstyrke"
 
 msgid "Secondary volume"
-msgstr ""
+msgstr "Sekundær lydstyrke"
 
 msgid "Dual watch"
-msgstr ""
+msgstr "Dual watch"
 
 msgid "Squelch"
-msgstr ""
+msgstr "Squelch"
 
 msgid "Squelch off"
-msgstr ""
+msgstr "Squelch fra"
 
 msgid "Intercom 1 volume"
-msgstr ""
+msgstr "Lydstyrke for samtaleanlæg 1"
 
 msgid "Intercom 1 VOX"
-msgstr ""
+msgstr "VOX for samtaleanlæg 1"
 
 msgid "Intercom 2 volume"
-msgstr ""
+msgstr "Lydstyrke for samtaleanlæg 2"
 
 msgid "Intercom 2 VOX"
-msgstr ""
+msgstr "VOX for samtaleanlæg 2"
 
 msgid "Auxiliary volume"
-msgstr ""
+msgstr "Hjælpelydstyrke"
 

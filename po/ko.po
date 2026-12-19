@@ -3635,13 +3635,13 @@ msgid "Circling zoom"
 msgstr "써클링 확대/축소"
 
 msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
-msgstr ""
+msgstr "상승 중에는 지도가 비행 중인 선회를 따라갑니다. 손으로 바꾼 배율은 상승이 끝날 때까지 유지됩니다. 순항과 파이널 글라이드에서는 저장된 순항 배율로 돌아갑니다."
 
 msgid "Circling zoom change"
-msgstr ""
+msgstr "써클링 확대/축소 변화량"
 
 msgid "How much the flown circle must grow or shrink before the map zoom follows it in a climb."
-msgstr ""
+msgstr "상승 중 지도 배율이 따라가기 전에 비행 중인 원이 얼마나 커지거나 작아져야 하는지입니다."
 
 msgid "Map shift reference"
 msgstr "지도 중심 보정"
@@ -12669,50 +12669,50 @@ msgstr "XCSoar가 시작되면 로거가 연결되고 GPS 위치가 잡히는 �
 msgid "Could not activate the downloaded task."
 msgstr "받은 타스크를 활성화하지 못했습니다."
 msgid "Free"
-msgstr ""
+msgstr "자유"
 msgid "Free (4 TP)"
-msgstr ""
+msgstr "자유 (4 TP)"
 msgid "Straight line"
-msgstr ""
+msgstr "직선"
 msgid "Triangle"
-msgstr ""
+msgstr "삼각형"
 msgid "Quadrilateral"
-msgstr ""
+msgstr "사각형"
 msgid "Multi-triangle"
-msgstr ""
+msgstr "다중 삼각형"
 msgid "Multi-quadrilateral"
-msgstr ""
+msgstr "다중 사각형"
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "끄면 현재 배율을 유지합니다. 수동은 선회와 순항의 배율을 따로 기억합니다. 자동은 상승 중 선회에 맞춰 배율을 조절합니다."
 
 msgid "Primary volume"
-msgstr ""
+msgstr "주 수신 음량"
 
 msgid "Secondary volume"
-msgstr ""
+msgstr "보조 수신 음량"
 
 msgid "Dual watch"
-msgstr ""
+msgstr "듀얼 워치"
 
 msgid "Squelch"
-msgstr ""
+msgstr "스퀠치"
 
 msgid "Squelch off"
-msgstr ""
+msgstr "스퀠치 끄기"
 
 msgid "Intercom 1 volume"
-msgstr ""
+msgstr "인터콤 1 음량"
 
 msgid "Intercom 1 VOX"
-msgstr ""
+msgstr "인터콤 1 VOX"
 
 msgid "Intercom 2 volume"
-msgstr ""
+msgstr "인터콤 2 음량"
 
 msgid "Intercom 2 VOX"
-msgstr ""
+msgstr "인터콤 2 VOX"
 
 msgid "Auxiliary volume"
-msgstr ""
+msgstr "보조 입력 음량"
 

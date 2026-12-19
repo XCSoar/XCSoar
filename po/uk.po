@@ -3695,13 +3695,13 @@ msgid "Circling zoom"
 msgstr "Зум при спіралі"
 
 msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
-msgstr ""
+msgstr "Під час набору висоти карта стежить за виконуваним віражем. Ручна зміна масштабу зберігається до кінця набору. Перехід і доліт відновлюють збережений масштаб переходу."
 
 msgid "Circling zoom change"
-msgstr ""
+msgstr "Зміна масштабу в спіралі"
 
 msgid "How much the flown circle must grow or shrink before the map zoom follows it in a climb."
-msgstr ""
+msgstr "Наскільки має зрости чи зменшитися виконуване коло, перш ніж масштаб карти піде за ним під час набору висоти."
 
 msgid "Map shift reference"
 msgstr "Підстави для зсуву мапи"
@@ -13049,50 +13049,50 @@ msgstr "Коли XCSoar запускається, заявляє активне 
 msgid "Could not activate the downloaded task."
 msgstr "Не вдалося активувати звантажене завдання."
 msgid "Free"
-msgstr ""
+msgstr "Вільний"
 msgid "Free (4 TP)"
-msgstr ""
+msgstr "Вільний (4 ППМ)"
 msgid "Straight line"
-msgstr ""
+msgstr "Пряма"
 msgid "Triangle"
-msgstr ""
+msgstr "Трикутник"
 msgid "Quadrilateral"
-msgstr ""
+msgstr "Чотирикутник"
 msgid "Multi-triangle"
-msgstr ""
+msgstr "Мультитрикутник"
 msgid "Multi-quadrilateral"
-msgstr ""
+msgstr "Мультичотирикутник"
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "У вимкненому режимі зберігається поточний масштаб. У ручному режимі масштаб запам’ятовується окремо для спіралі й переходу. В автоматичному режимі масштаб під час набору висоти підлаштовується під віраж."
 
 msgid "Primary volume"
-msgstr ""
+msgstr "Гучність основного каналу"
 
 msgid "Secondary volume"
-msgstr ""
+msgstr "Гучність додаткового каналу"
 
 msgid "Dual watch"
-msgstr ""
+msgstr "Подвійне прослуховування"
 
 msgid "Squelch"
-msgstr ""
+msgstr "Шумозаглушувач"
 
 msgid "Squelch off"
-msgstr ""
+msgstr "Шумозаглушувач вимк."
 
 msgid "Intercom 1 volume"
-msgstr ""
+msgstr "Гучність СПУ 1"
 
 msgid "Intercom 1 VOX"
-msgstr ""
+msgstr "VOX СПУ 1"
 
 msgid "Intercom 2 volume"
-msgstr ""
+msgstr "Гучність СПУ 2"
 
 msgid "Intercom 2 VOX"
-msgstr ""
+msgstr "VOX СПУ 2"
 
 msgid "Auxiliary volume"
-msgstr ""
+msgstr "Гучність допоміжного входу"
 

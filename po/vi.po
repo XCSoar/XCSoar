@@ -3658,13 +3658,13 @@ msgid "Circling zoom"
 msgstr "Phóng to vòng lượn"
 
 msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
-msgstr ""
+msgstr "Khi lên cao, bản đồ theo vòng đang bay. Thu phóng thủ công được giữ đến khi kết thúc lên cao. Bay hành trình và lướt tới đích khôi phục mức thu phóng hành trình đã lưu."
 
 msgid "Circling zoom change"
-msgstr ""
+msgstr "Mức thay đổi phóng to vòng lượn"
 
 msgid "How much the flown circle must grow or shrink before the map zoom follows it in a climb."
-msgstr ""
+msgstr "Vòng đang bay phải lớn lên hoặc nhỏ đi bao nhiêu trước khi thu phóng bản đồ theo nó khi lên cao."
 
 msgid "Map shift reference"
 msgstr "Tham chiếu dịch chuyển bản đồ"
@@ -12907,50 +12907,50 @@ msgstr "Khi XCSoar khởi động, khai bài thi đang dùng cho mỗi máy ghi 
 msgid "Could not activate the downloaded task."
 msgstr "Không kích hoạt được bài thi đã tải."
 msgid "Free"
-msgstr ""
+msgstr "Tự do"
 msgid "Free (4 TP)"
-msgstr ""
+msgstr "Tự do (4 TP)"
 msgid "Straight line"
-msgstr ""
+msgstr "Đường thẳng"
 msgid "Triangle"
-msgstr ""
+msgstr "Tam giác"
 msgid "Quadrilateral"
-msgstr ""
+msgstr "Tứ giác"
 msgid "Multi-triangle"
-msgstr ""
+msgstr "Đa tam giác"
 msgid "Multi-quadrilateral"
-msgstr ""
+msgstr "Đa tứ giác"
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Tắt giữ nguyên mức thu phóng hiện tại. Chế độ thủ công ghi nhớ riêng mức thu phóng khi bay vòng và khi bay hành trình. Chế độ tự động điều chỉnh theo vòng lượn khi lên cao."
 
 msgid "Primary volume"
-msgstr ""
+msgstr "Âm lượng kênh chính"
 
 msgid "Secondary volume"
-msgstr ""
+msgstr "Âm lượng kênh phụ"
 
 msgid "Dual watch"
-msgstr ""
+msgstr "Nghe kép"
 
 msgid "Squelch"
-msgstr ""
+msgstr "Triệt nhiễu"
 
 msgid "Squelch off"
-msgstr ""
+msgstr "Tắt triệt nhiễu"
 
 msgid "Intercom 1 volume"
-msgstr ""
+msgstr "Âm lượng liên lạc nội bộ 1"
 
 msgid "Intercom 1 VOX"
-msgstr ""
+msgstr "VOX liên lạc nội bộ 1"
 
 msgid "Intercom 2 volume"
-msgstr ""
+msgstr "Âm lượng liên lạc nội bộ 2"
 
 msgid "Intercom 2 VOX"
-msgstr ""
+msgstr "VOX liên lạc nội bộ 2"
 
 msgid "Auxiliary volume"
-msgstr ""
+msgstr "Âm lượng phụ"
 

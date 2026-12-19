@@ -3572,13 +3572,13 @@ msgid "Circling zoom"
 msgstr "盤轉縮放"
 
 msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
-msgstr ""
+msgstr "爬升時地圖跟隨正在飛的轉彎。手動縮放會保持到爬升結束。巡航和最終滑翔會恢復已儲存的巡航縮放。"
 
 msgid "Circling zoom change"
-msgstr ""
+msgstr "盤旋縮放變化量"
 
 msgid "How much the flown circle must grow or shrink before the map zoom follows it in a climb."
-msgstr ""
+msgstr "爬升時地圖縮放跟隨之前，所飛圓周需要增大或縮小多少。"
 
 msgid "Map shift reference"
 msgstr "地圖位移參考"
@@ -12479,50 +12479,50 @@ msgstr "XCSoar啟動時，一旦記錄器已連接並有GPS定位，就把目前
 msgid "Could not activate the downloaded task."
 msgstr "無法啟用已下載的任務。"
 msgid "Free"
-msgstr ""
+msgstr "自由"
 msgid "Free (4 TP)"
-msgstr ""
+msgstr "自由（4個轉彎點）"
 msgid "Straight line"
-msgstr ""
+msgstr "直線"
 msgid "Triangle"
-msgstr ""
+msgstr "三角形"
 msgid "Quadrilateral"
-msgstr ""
+msgstr "四邊形"
 msgid "Multi-triangle"
-msgstr ""
+msgstr "多三角形"
 msgid "Multi-quadrilateral"
-msgstr ""
+msgstr "多四邊形"
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "關閉時維持目前的縮放比例。手動模式分別記住盤旋和巡航時的縮放比例。自動模式在爬升時依轉彎情況調整縮放比例。"
 
 msgid "Primary volume"
-msgstr ""
+msgstr "主頻道音量"
 
 msgid "Secondary volume"
-msgstr ""
+msgstr "副頻道音量"
 
 msgid "Dual watch"
-msgstr ""
+msgstr "雙守聽"
 
 msgid "Squelch"
-msgstr ""
+msgstr "靜噪"
 
 msgid "Squelch off"
-msgstr ""
+msgstr "靜噪關"
 
 msgid "Intercom 1 volume"
-msgstr ""
+msgstr "內話1音量"
 
 msgid "Intercom 1 VOX"
-msgstr ""
+msgstr "內話1 VOX"
 
 msgid "Intercom 2 volume"
-msgstr ""
+msgstr "內話2音量"
 
 msgid "Intercom 2 VOX"
-msgstr ""
+msgstr "內話2 VOX"
 
 msgid "Auxiliary volume"
-msgstr ""
+msgstr "輔助音量"
 

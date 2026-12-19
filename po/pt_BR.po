@@ -3688,13 +3688,13 @@ msgid "Circling zoom"
 msgstr "Zoom girando"
 
 msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
-msgstr ""
+msgstr "Em uma subida o mapa segue a curva que está sendo voada. O zoom manual permanece até a subida terminar. O cruzeiro e o planeio final restauram o zoom de cruzeiro salvo."
 
 msgid "Circling zoom change"
-msgstr ""
+msgstr "Alteração do zoom em espiral"
 
 msgid "How much the flown circle must grow or shrink before the map zoom follows it in a climb."
-msgstr ""
+msgstr "Quanto o círculo voado precisa crescer ou diminuir antes que o zoom do mapa o acompanhe em uma subida."
 
 msgid "Map shift reference"
 msgstr "Referência do deslocamento do mapa"
@@ -13044,50 +13044,50 @@ msgstr "Quando o XCSoar inicia, declara a prova ativa a cada logger assim que es
 msgid "Could not activate the downloaded task."
 msgstr "Não foi possível ativar a prova baixada."
 msgid "Free"
-msgstr ""
+msgstr "Livre"
 msgid "Free (4 TP)"
-msgstr ""
+msgstr "Livre (4 TP)"
 msgid "Straight line"
-msgstr ""
+msgstr "Linha reta"
 msgid "Triangle"
-msgstr ""
+msgstr "Triângulo"
 msgid "Quadrilateral"
-msgstr ""
+msgstr "Quadrilátero"
 msgid "Multi-triangle"
-msgstr ""
+msgstr "Multitriângulo"
 msgid "Multi-quadrilateral"
-msgstr ""
+msgstr "Multiquadrilátero"
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Desligado mantém o zoom atual. Manual memoriza níveis de zoom separados para o voo em círculo e o cruzeiro. Automático acompanha a curva durante a subida."
 
 msgid "Primary volume"
-msgstr ""
+msgstr "Volume principal"
 
 msgid "Secondary volume"
-msgstr ""
+msgstr "Volume secundário"
 
 msgid "Dual watch"
-msgstr ""
+msgstr "Escuta dupla"
 
 msgid "Squelch"
-msgstr ""
+msgstr "Silenciador"
 
 msgid "Squelch off"
-msgstr ""
+msgstr "Silenciador desligado"
 
 msgid "Intercom 1 volume"
-msgstr ""
+msgstr "Volume do intercomunicador 1"
 
 msgid "Intercom 1 VOX"
-msgstr ""
+msgstr "VOX do intercomunicador 1"
 
 msgid "Intercom 2 volume"
-msgstr ""
+msgstr "Volume do intercomunicador 2"
 
 msgid "Intercom 2 VOX"
-msgstr ""
+msgstr "VOX do intercomunicador 2"
 
 msgid "Auxiliary volume"
-msgstr ""
+msgstr "Volume auxiliar"
 

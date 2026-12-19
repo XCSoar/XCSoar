@@ -3677,13 +3677,13 @@ msgid "Circling zoom"
 msgstr "Priblíženie pri krúžení"
 
 msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
-msgstr ""
+msgstr "V stúpaní mapa sleduje práve letenú zákrutu. Ručná zmena mierky ostane, kým stúpanie neskončí. Preskok a doklz obnovia uloženú mierku pre preskok."
 
 msgid "Circling zoom change"
-msgstr ""
+msgstr "Zmena priblíženia pri krúžení"
 
 msgid "How much the flown circle must grow or shrink before the map zoom follows it in a climb."
-msgstr ""
+msgstr "O koľko musí narásť alebo sa zmenšiť letený kruh, kým ho mierka mapy v stúpaní nasleduje."
 
 msgid "Map shift reference"
 msgstr "Referencia na posuv mapy"
@@ -12971,50 +12971,50 @@ msgstr "Pri štarte XCSoar deklaruje aktívnu úlohu každému loggeru, keď je 
 msgid "Could not activate the downloaded task."
 msgstr "Stiahnutú úlohu sa nepodarilo aktivovať."
 msgid "Free"
-msgstr ""
+msgstr "Voľný"
 msgid "Free (4 TP)"
-msgstr ""
+msgstr "Voľný (4 TP)"
 msgid "Straight line"
-msgstr ""
+msgstr "Priamka"
 msgid "Triangle"
-msgstr ""
+msgstr "Trojuholník"
 msgid "Quadrilateral"
-msgstr ""
+msgstr "Štvoruholník"
 msgid "Multi-triangle"
-msgstr ""
+msgstr "Viacnásobný trojuholník"
 msgid "Multi-quadrilateral"
-msgstr ""
+msgstr "Viacnásobný štvoruholník"
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Vypnuté zachová aktuálnu mierku. Ručný režim si pamätá zvlášť mierku pre krúženie a preskok. Automatický režim prispôsobuje mierku zákrute v stúpaní."
 
 msgid "Primary volume"
-msgstr ""
+msgstr "Hlasitosť primárneho kanála"
 
 msgid "Secondary volume"
-msgstr ""
+msgstr "Hlasitosť sekundárneho kanála"
 
 msgid "Dual watch"
-msgstr ""
+msgstr "Duálny posluch"
 
 msgid "Squelch"
-msgstr ""
+msgstr "Umlčovač šumu"
 
 msgid "Squelch off"
-msgstr ""
+msgstr "Umlčovač šumu vypnutý"
 
 msgid "Intercom 1 volume"
-msgstr ""
+msgstr "Hlasitosť interkomu 1"
 
 msgid "Intercom 1 VOX"
-msgstr ""
+msgstr "VOX interkomu 1"
 
 msgid "Intercom 2 volume"
-msgstr ""
+msgstr "Hlasitosť interkomu 2"
 
 msgid "Intercom 2 VOX"
-msgstr ""
+msgstr "VOX interkomu 2"
 
 msgid "Auxiliary volume"
-msgstr ""
+msgstr "Hlasitosť pomocného vstupu"
 

@@ -3706,13 +3706,13 @@ msgid "Circling zoom"
 msgstr "Zoom thermieken"
 
 msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
-msgstr ""
+msgstr "Tijdens het stijgen volgt de kaart de gevlogen bocht. Handmatig zoomen blijft tot het stijgen eindigt. Steken en eindvlucht herstellen de opgeslagen zoom voor steken."
 
 msgid "Circling zoom change"
-msgstr ""
+msgstr "Wijziging zoom thermieken"
 
 msgid "How much the flown circle must grow or shrink before the map zoom follows it in a climb."
-msgstr ""
+msgstr "Hoeveel de gevlogen cirkel moet groeien of krimpen voordat de kaartzoom die tijdens het stijgen volgt."
 
 msgid "Map shift reference"
 msgstr "Kaartverschuivingsreferentie"
@@ -13083,50 +13083,50 @@ msgstr "Bij het starten van XCSoar wordt de actieve opdracht aan elke logger ged
 msgid "Could not activate the downloaded task."
 msgstr "De gedownloade opdracht kon niet worden geactiveerd."
 msgid "Free"
-msgstr ""
+msgstr "Vrij"
 msgid "Free (4 TP)"
-msgstr ""
+msgstr "Vrij (4 TP)"
 msgid "Straight line"
-msgstr ""
+msgstr "Rechte lijn"
 msgid "Triangle"
-msgstr ""
+msgstr "Driehoek"
 msgid "Quadrilateral"
-msgstr ""
+msgstr "Vierhoek"
 msgid "Multi-triangle"
-msgstr ""
+msgstr "Meervoudige driehoek"
 msgid "Multi-quadrilateral"
-msgstr ""
+msgstr "Meervoudige vierhoek"
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Uit behoudt het huidige zoomniveau. Handmatig onthoudt aparte zoomniveaus voor cirkelen en steken. Automatisch volgt de bocht tijdens het stijgen."
 
 msgid "Primary volume"
-msgstr ""
+msgstr "Primair volume"
 
 msgid "Secondary volume"
-msgstr ""
+msgstr "Secundair volume"
 
 msgid "Dual watch"
-msgstr ""
+msgstr "Dual watch"
 
 msgid "Squelch"
-msgstr ""
+msgstr "Squelch"
 
 msgid "Squelch off"
-msgstr ""
+msgstr "Squelch uit"
 
 msgid "Intercom 1 volume"
-msgstr ""
+msgstr "Volume intercom 1"
 
 msgid "Intercom 1 VOX"
-msgstr ""
+msgstr "VOX intercom 1"
 
 msgid "Intercom 2 volume"
-msgstr ""
+msgstr "Volume intercom 2"
 
 msgid "Intercom 2 VOX"
-msgstr ""
+msgstr "VOX intercom 2"
 
 msgid "Auxiliary volume"
-msgstr ""
+msgstr "Hulpvolume"
 

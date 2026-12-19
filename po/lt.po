@@ -3682,13 +3682,13 @@ msgid "Circling zoom"
 msgstr "Cirklingo zoomavimas"
 
 msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
-msgstr ""
+msgstr "Kylant žemėlapis seka skrendantį posūkį. Rankinis mastelio keitimas išlieka, kol kilimas baigiasi. Tiesus skrydis ir baigiamasis sklendimas atkuria išsaugotą tiesaus skrydžio mastelį."
 
 msgid "Circling zoom change"
-msgstr ""
+msgstr "Sukimosi mastelio pokytis"
 
 msgid "How much the flown circle must grow or shrink before the map zoom follows it in a climb."
-msgstr ""
+msgstr "Kiek turi padidėti arba sumažėti skrendamas apskritimas, kol žemėlapio mastelis kylant jį paseks."
 
 msgid "Map shift reference"
 msgstr "Žemės plano atnaujinimo nuoroda"
@@ -12991,50 +12991,50 @@ msgstr "Kai XCSoar paleidžiamas, aktyvią užduotį paskelbia kiekvienam regist
 msgid "Could not activate the downloaded task."
 msgstr "Atsisiųstos užduoties nepavyko suaktyvinti."
 msgid "Free"
-msgstr ""
+msgstr "Laisvas"
 msgid "Free (4 TP)"
-msgstr ""
+msgstr "Laisvas (4 TP)"
 msgid "Straight line"
-msgstr ""
+msgstr "Tiesė"
 msgid "Triangle"
-msgstr ""
+msgstr "Trikampis"
 msgid "Quadrilateral"
-msgstr ""
+msgstr "Keturkampis"
 msgid "Multi-triangle"
-msgstr ""
+msgstr "Daugybinis trikampis"
 msgid "Multi-quadrilateral"
-msgstr ""
+msgstr "Daugybinis keturkampis"
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Išjungus išlaikomas esamas mastelis. Rankiniu režimu įsimenami atskiri sukimosi ir tiesaus skrydžio masteliai. Automatiniu režimu kylant mastelis pritaikomas prie posūkio."
 
 msgid "Primary volume"
-msgstr ""
+msgstr "Pagrindinio kanalo garsumas"
 
 msgid "Secondary volume"
-msgstr ""
+msgstr "Antrinio kanalo garsumas"
 
 msgid "Dual watch"
-msgstr ""
+msgstr "Dvigubas klausymas"
 
 msgid "Squelch"
-msgstr ""
+msgstr "Triukšmo slopintuvas"
 
 msgid "Squelch off"
-msgstr ""
+msgstr "Triukšmo slopintuvas išjungtas"
 
 msgid "Intercom 1 volume"
-msgstr ""
+msgstr "1-ojo vidaus ryšio garsumas"
 
 msgid "Intercom 1 VOX"
-msgstr ""
+msgstr "1-ojo vidaus ryšio VOX"
 
 msgid "Intercom 2 volume"
-msgstr ""
+msgstr "2-ojo vidaus ryšio garsumas"
 
 msgid "Intercom 2 VOX"
-msgstr ""
+msgstr "2-ojo vidaus ryšio VOX"
 
 msgid "Auxiliary volume"
-msgstr ""
+msgstr "Pagalbinio įėjimo garsumas"
 

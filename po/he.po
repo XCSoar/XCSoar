@@ -3726,13 +3726,13 @@ msgid "Circling zoom"
 msgstr "זOOM במהלך סיבוב"
 
 msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
-msgstr ""
+msgstr "בטיפוס המפה עוקבת אחרי הפנייה המבוצעת. שינוי קנה מידה ידני נשמר עד סוף הטיפוס. שיוט וגלישה סופית משחזרים את קנה המידה השמור לשיוט."
 
 msgid "Circling zoom change"
-msgstr ""
+msgstr "שינוי קנה מידה בסיבוב"
 
 msgid "How much the flown circle must grow or shrink before the map zoom follows it in a climb."
-msgstr ""
+msgstr "כמה המעגל המבוצע צריך לגדול או להתכווץ לפני שקנה המידה של המפה עוקב אחריו בטיפוס."
 
 msgid "Map shift reference"
 msgstr "מקסימום הצבה מרכזית של המפה"
@@ -12860,50 +12860,50 @@ msgstr "כש-XCSoar מופעל, מצהיר את המשימה הפעילה לכל
 msgid "Could not activate the downloaded task."
 msgstr "לא ניתן היה להפעיל את המשימה שהורדה."
 msgid "Free"
-msgstr ""
+msgstr "חופשי"
 msgid "Free (4 TP)"
-msgstr ""
+msgstr "חופשי (4 נקודות פנייה)"
 msgid "Straight line"
-msgstr ""
+msgstr "קו ישר"
 msgid "Triangle"
-msgstr ""
+msgstr "משולש"
 msgid "Quadrilateral"
-msgstr ""
+msgstr "מרובע"
 msgid "Multi-triangle"
-msgstr ""
+msgstr "רב-משולש"
 msgid "Multi-quadrilateral"
-msgstr ""
+msgstr "רב-מרובע"
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "במצב כבוי נשמר קנה המידה הנוכחי. במצב ידני נשמרים קני מידה נפרדים לסיבוב ולשיוט. במצב אוטומטי קנה המידה מותאם לפנייה בטיפוס."
 
 msgid "Primary volume"
-msgstr ""
+msgstr "עוצמת ערוץ ראשי"
 
 msgid "Secondary volume"
-msgstr ""
+msgstr "עוצמת ערוץ משני"
 
 msgid "Dual watch"
-msgstr ""
+msgstr "האזנה כפולה"
 
 msgid "Squelch"
-msgstr ""
+msgstr "משתיק רעש"
 
 msgid "Squelch off"
-msgstr ""
+msgstr "משתיק רעש כבוי"
 
 msgid "Intercom 1 volume"
-msgstr ""
+msgstr "עוצמת אינטרקום 1"
 
 msgid "Intercom 1 VOX"
-msgstr ""
+msgstr "VOX אינטרקום 1"
 
 msgid "Intercom 2 volume"
-msgstr ""
+msgstr "עוצמת אינטרקום 2"
 
 msgid "Intercom 2 VOX"
-msgstr ""
+msgstr "VOX אינטרקום 2"
 
 msgid "Auxiliary volume"
-msgstr ""
+msgstr "עוצמת כניסה עזר"
 

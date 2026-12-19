@@ -3704,13 +3704,13 @@ msgid "Circling zoom"
 msgstr "Мащаб в кръжене"
 
 msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
-msgstr ""
+msgstr "При набиране на височина картата следва изпълнявания завой. Ръчното мащабиране се задържа, докато набирането свърши. Прелитането и финалното долитане възстановяват запазения мащаб за прелитане."
 
 msgid "Circling zoom change"
-msgstr ""
+msgstr "Промяна на мащаба в кръжене"
 
 msgid "How much the flown circle must grow or shrink before the map zoom follows it in a climb."
-msgstr ""
+msgstr "Колко трябва да нарасне или намалее изпълняваният кръг, преди мащабът на картата да го последва при набиране на височина."
 
 msgid "Map shift reference"
 msgstr "Ориентир за изместване на картата"
@@ -13078,50 +13078,50 @@ msgstr "Когато XCSoar стартира, декларира активна�
 msgid "Could not activate the downloaded task."
 msgstr "Изтеглената задача не можа да бъде активирана."
 msgid "Free"
-msgstr ""
+msgstr "Свободен"
 msgid "Free (4 TP)"
-msgstr ""
+msgstr "Свободен (4 ТП)"
 msgid "Straight line"
-msgstr ""
+msgstr "Права линия"
 msgid "Triangle"
-msgstr ""
+msgstr "Триъгълник"
 msgid "Quadrilateral"
-msgstr ""
+msgstr "Четириъгълник"
 msgid "Multi-triangle"
-msgstr ""
+msgstr "Мултитриъгълник"
 msgid "Multi-quadrilateral"
-msgstr ""
+msgstr "Мултичетириъгълник"
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Изкл. запазва текущия мащаб. Ръчно запомня отделни мащаби за кръжене и праволинеен полет. Автоматично следва завоя при набиране на височина."
 
 msgid "Primary volume"
-msgstr ""
+msgstr "Сила на звука на основния канал"
 
 msgid "Secondary volume"
-msgstr ""
+msgstr "Сила на звука на вторичния канал"
 
 msgid "Dual watch"
-msgstr ""
+msgstr "Двойно слушане"
 
 msgid "Squelch"
-msgstr ""
+msgstr "Шумоподтискане"
 
 msgid "Squelch off"
-msgstr ""
+msgstr "Шумоподтискане изкл."
 
 msgid "Intercom 1 volume"
-msgstr ""
+msgstr "Сила на звука на интерком 1"
 
 msgid "Intercom 1 VOX"
-msgstr ""
+msgstr "VOX на интерком 1"
 
 msgid "Intercom 2 volume"
-msgstr ""
+msgstr "Сила на звука на интерком 2"
 
 msgid "Intercom 2 VOX"
-msgstr ""
+msgstr "VOX на интерком 2"
 
 msgid "Auxiliary volume"
-msgstr ""
+msgstr "Сила на звука на спомагателния вход"
 
