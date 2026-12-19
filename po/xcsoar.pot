@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xcsoar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 19:46+0000\n"
+"POT-Creation-Date: 2026-12-19 20:18+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2487,12 +2487,15 @@ msgstr ""
 msgid "Zimbabwe"
 msgstr ""
 
+#, c++-format
 msgid "Storage inserted: {}"
 msgstr ""
 
+#, c++-format
 msgid "Storage removed: {}"
 msgstr ""
 
+#, c++-format
 msgid "Storage access granted: {}"
 msgstr ""
 
@@ -2522,9 +2525,11 @@ msgstr ""
 msgid "The polar of this plane is invalid. Check it in the plane setup."
 msgstr ""
 
+#, c++-format
 msgid "Plane profile matched: {}"
 msgstr ""
 
+#, c++-format
 msgid "Plane profile created: {}"
 msgstr ""
 
@@ -2682,9 +2687,11 @@ msgstr ""
 msgid "Act Freq"
 msgstr ""
 
+#, c++-format
 msgid "{0}: {1} MHz — {2}"
 msgstr ""
 
+#, c++-format
 msgid "{0}: {1} MHz"
 msgstr ""
 
@@ -9264,6 +9271,7 @@ msgstr ""
 msgid "UDP port of the XCSoar Cloud server."
 msgstr ""
 
+#, c++-format
 msgid "Comma-separated hex FLARM / ICAO addresses (up to {}) used to hide your own aircraft from OGN traffic. Use this when the FLARM radio id is not available (for example behind an LX passthrough), or to hide additional own aircraft. Leave empty to use the device id when known."
 msgstr ""
 
@@ -10924,9 +10932,11 @@ msgctxt "Abbreviation"
 msgid "AUTO"
 msgstr ""
 
+#, c++-format
 msgid "Altn {} {}"
 msgstr ""
 
+#, c++-format
 msgid "Altn {} {} {}"
 msgstr ""
 
