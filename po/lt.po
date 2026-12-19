@@ -13007,3 +13007,34 @@ msgstr ""
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Išjungus išlaikomas esamas mastelis. Rankiniu režimu įsimenami atskiri sukimosi ir tiesaus skrydžio masteliai. Automatiniu režimu kylant mastelis pritaikomas prie posūkio."
+
+msgid "Primary volume"
+msgstr ""
+
+msgid "Secondary volume"
+msgstr ""
+
+msgid "Dual watch"
+msgstr ""
+
+msgid "Squelch"
+msgstr ""
+
+msgid "Squelch off"
+msgstr ""
+
+msgid "Intercom 1 volume"
+msgstr ""
+
+msgid "Intercom 1 VOX"
+msgstr ""
+
+msgid "Intercom 2 volume"
+msgstr ""
+
+msgid "Intercom 2 VOX"
+msgstr ""
+
+msgid "Auxiliary volume"
+msgstr ""
+

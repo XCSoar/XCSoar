@@ -13065,3 +13065,34 @@ msgstr ""
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Desligado mantém o zoom atual. Manual memoriza níveis de zoom distintos para a espiral e o cruzeiro. Automático acompanha a curva durante a subida."
+
+msgid "Primary volume"
+msgstr ""
+
+msgid "Secondary volume"
+msgstr ""
+
+msgid "Dual watch"
+msgstr ""
+
+msgid "Squelch"
+msgstr ""
+
+msgid "Squelch off"
+msgstr ""
+
+msgid "Intercom 1 volume"
+msgstr ""
+
+msgid "Intercom 1 VOX"
+msgstr ""
+
+msgid "Intercom 2 volume"
+msgstr ""
+
+msgid "Intercom 2 VOX"
+msgstr ""
+
+msgid "Auxiliary volume"
+msgstr ""
+
