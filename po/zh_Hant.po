@@ -12495,3 +12495,34 @@ msgstr ""
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "關閉時維持目前的縮放比例。手動模式分別記住盤旋和巡航時的縮放比例。自動模式在爬升時依轉彎情況調整縮放比例。"
+
+msgid "Primary volume"
+msgstr ""
+
+msgid "Secondary volume"
+msgstr ""
+
+msgid "Dual watch"
+msgstr ""
+
+msgid "Squelch"
+msgstr ""
+
+msgid "Squelch off"
+msgstr ""
+
+msgid "Intercom 1 volume"
+msgstr ""
+
+msgid "Intercom 1 VOX"
+msgstr ""
+
+msgid "Intercom 2 volume"
+msgstr ""
+
+msgid "Intercom 2 VOX"
+msgstr ""
+
+msgid "Auxiliary volume"
+msgstr ""
+

@@ -12987,3 +12987,34 @@ msgstr ""
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Vypnuté zachová aktuálnu mierku. Ručný režim si pamätá zvlášť mierku pre krúženie a preskok. Automatický režim prispôsobuje mierku zákrute v stúpaní."
+
+msgid "Primary volume"
+msgstr ""
+
+msgid "Secondary volume"
+msgstr ""
+
+msgid "Dual watch"
+msgstr ""
+
+msgid "Squelch"
+msgstr ""
+
+msgid "Squelch off"
+msgstr ""
+
+msgid "Intercom 1 volume"
+msgstr ""
+
+msgid "Intercom 1 VOX"
+msgstr ""
+
+msgid "Intercom 2 volume"
+msgstr ""
+
+msgid "Intercom 2 VOX"
+msgstr ""
+
+msgid "Auxiliary volume"
+msgstr ""
+

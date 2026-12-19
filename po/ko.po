@@ -12685,3 +12685,34 @@ msgstr ""
 
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "끄면 현재 배율을 유지합니다. 수동은 선회와 순항의 배율을 따로 기억합니다. 자동은 상승 중 선회에 맞춰 배율을 조절합니다."
+
+msgid "Primary volume"
+msgstr ""
+
+msgid "Secondary volume"
+msgstr ""
+
+msgid "Dual watch"
+msgstr ""
+
+msgid "Squelch"
+msgstr ""
+
+msgid "Squelch off"
+msgstr ""
+
+msgid "Intercom 1 volume"
+msgstr ""
+
+msgid "Intercom 1 VOX"
+msgstr ""
+
+msgid "Intercom 2 volume"
+msgstr ""
+
+msgid "Intercom 2 VOX"
+msgstr ""
+
+msgid "Auxiliary volume"
+msgstr ""
+
