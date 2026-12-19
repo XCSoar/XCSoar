@@ -47,7 +47,7 @@ extern GLint combine_texture_projection, combine_texture_texture,
  */
 extern GLProgram *dashed_shader;
 extern GLint dashed_projection, dashed_translate,
-  dashed_resolution, dashed_start, dashed_period, dashed_ratio;
+  dashed_start, dashed_direction, dashed_period, dashed_ratio;
 
 /**
  * A shader that draws a circle outline.

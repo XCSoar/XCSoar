@@ -33,7 +33,7 @@ GLint combine_texture_projection, combine_texture_texture,
 
 GLProgram *dashed_shader;
 GLint dashed_projection, dashed_translate,
-  dashed_resolution, dashed_start, dashed_period, dashed_ratio;
+  dashed_start, dashed_direction, dashed_period, dashed_ratio;
 
 GLProgram *circle_outline_shader;
 GLint circle_outline_projection, circle_outline_translate,
@@ -186,42 +186,39 @@ static constexpr char combine_texture_fragment_shader[] =
     }
 )glsl";
 
+/* "dash" is the distance along the line in periods, computed per
+   vertex (always highp): Mali-400 computes fragments in FP16, where
+   squaring the pixel distance overflows beyond 256 px */
 static constexpr char dashed_vertex_shader[] =
   GLSL_VERSION
   R"glsl(
     uniform mat4 projection;
     uniform vec2 translate;
-    attribute vec4 position;
+    uniform highp vec2 start;
+    uniform highp vec2 direction;
+    uniform highp float period;
+    attribute highp vec4 position;
     attribute vec4 color;
     varying vec4 colorvar;
-    varying vec2 vert_pos;
+    varying highp float dash;
     void main() {
+      dash = dot(position.xy - start, direction) / period;
       gl_Position = position;
       gl_Position.xy += translate;
       gl_Position = projection * gl_Position;
-      vert_pos = gl_Position.xy;
       colorvar = color;
     }
 )glsl";
 
-/* this fragment shader is a big kludge; with GLES 3.0, we could have
-   "flat" parameters and we wouldn't need the "start" parameter, but
-   since the Lima GPU driver (Cubieboard 2, OpenVario) doesn't
-   support GLES 3.0, we're stuck with GLES 2.0 */
 static constexpr char dashed_fragment_shader[] =
   GLSL_VERSION
   GLSL_PRECISION
   R"glsl(
-    uniform vec2 start;
-    uniform vec2 resolution;
-    uniform float period;
     uniform float ratio;
-    varying vec2 vert_pos;
+    varying highp float dash;
     varying vec4 colorvar;
     void main() {
-      highp vec2 delta = vert_pos - start;
-      highp float dist = length(delta * resolution / 2.0);
-      if (fract(dist / period) > ratio)
+      if (fract(dash) > ratio)
         discard;
 
       gl_FragColor = colorvar;
@@ -714,8 +711,8 @@ OpenGL::InitShaders()
 
   dashed_projection = dashed_shader->GetUniformLocation("projection");
   dashed_translate = dashed_shader->GetUniformLocation("translate");
-  dashed_resolution = dashed_shader->GetUniformLocation("resolution");
   dashed_start = dashed_shader->GetUniformLocation("start");
+  dashed_direction = dashed_shader->GetUniformLocation("direction");
   dashed_period = dashed_shader->GetUniformLocation("period");
   dashed_ratio = dashed_shader->GetUniformLocation("ratio");
 
@@ -860,7 +857,6 @@ OpenGL::UpdateShaderProjectionMatrix() noexcept
   dashed_shader->Use();
   glUniformMatrix4fv(dashed_projection, 1, GL_FALSE,
                      glm::value_ptr(projection_matrix));
-  glUniform2f(dashed_resolution, viewport_size.x, viewport_size.y);
 
   circle_outline_shader->Use();
   glUniformMatrix4fv(circle_outline_projection, 1, GL_FALSE,
