@@ -83,16 +83,21 @@ ComputePressure(NMEAInfo &basic, const AtmosphericPressure qnh) noexcept
        altitude should be discarded, because the external device which
        provided it may have a different QNH setting -- but never
        replace a "strong" baro altitude with the QNH applied to a
-       "weak" pressure altitude (e.g. FLARM $PGRMZ), because that
-       would mix data from two different sources (#3627) */
+       "weak" ambient pressure (e.g. FLARM $PGRMZ), because that
+       would mix data from two different sources (#3627).  Static
+       pressure and pressure altitude are two forms of the same
+       ambient pressure, so the weak flag marks both forms. */
+    const bool strong_baro = basic.baro_altitude_available &&
+      !basic.baro_altitude_weak;
+    const bool weak_ambient = basic.pressure_altitude_weak &&
+      (static_pressure_available || pressure_altitude_available);
 
-    if (static_pressure_available) {
+    if (static_pressure_available && !(weak_ambient && strong_baro)) {
       basic.baro_altitude =
         ambient_qnh.StaticPressureToQNHAltitude(basic.static_pressure);
       basic.baro_altitude_available = basic.static_pressure_available;
     } else if (pressure_altitude_available &&
-               !(basic.pressure_altitude_weak &&
-                 basic.baro_altitude_available && !basic.baro_altitude_weak)) {
+               !(weak_ambient && strong_baro)) {
       basic.baro_altitude =
         ambient_qnh.PressureAltitudeToQNHAltitude(basic.pressure_altitude);
       basic.baro_altitude_available = basic.pressure_altitude_available;

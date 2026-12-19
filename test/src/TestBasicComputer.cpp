@@ -57,7 +57,7 @@ Settle(BasicComputer &computer, const MoreData &sample,
 int
 main()
 {
-  plan_tests(29);
+  plan_tests(32);
 
   BasicComputer computer;
   /* One merge of the 15° roll must be the 50 ms ease step. */
@@ -164,6 +164,16 @@ main()
   ok1(equals(strong_pressure.baro_altitude,
              qnh.PressureAltitudeToQNHAltitude(400)));
 
+  /* a device-provided static pressure is "strong" and still replaces
+     the baro altitude */
+  MoreData strong_static;
+  strong_static.Reset();
+  strong_static.clock = TimeStamp{FloatDuration{49}};
+  strong_static.ProvideBaroAltitudeTrue(450);
+  strong_static.ProvideStaticPressure(qnh.QNHAltitudeToStaticPressure(430));
+  computer.Fill(strong_static, qnh, settings.features);
+  ok1(equals(strong_static.baro_altitude, 430));
+
   /* a "weak" pressure altitude alone is still used as a fallback */
   MoreData weak_only;
   weak_only.Reset();
@@ -173,6 +183,21 @@ main()
   ok1(weak_only.baro_altitude_available);
   ok1(equals(weak_only.baro_altitude,
              qnh.PressureAltitudeToQNHAltitude(400)));
+
+  /* #3627: the weak guard must also cover the static-pressure path.
+     The first Fill() derives a static pressure from the weak
+     pressure altitude; a second Fill() on the same object must not
+     apply the QNH to that derived pressure and replace the strong
+     baro altitude */
+  MoreData repeated;
+  repeated.Reset();
+  repeated.clock = TimeStamp{FloatDuration{50}};
+  repeated.ProvideBaroAltitudeTrue(450);
+  repeated.ProvideWeakPressureAltitude(400);
+  computer.Fill(repeated, qnh, settings.features);
+  ok1(repeated.static_pressure_available);
+  computer.Fill(repeated, qnh, settings.features);
+  ok1(equals(repeated.baro_altitude, 450));
 
   /* #3627: the "weak" flag must survive the device merge
      (NMEAInfo::Complement), otherwise ComputePressure() cannot tell
