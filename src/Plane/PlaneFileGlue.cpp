@@ -72,6 +72,10 @@ PlaneGlue::Read(Plane &plane, KeyValueFileReader &reader)
   bool has_max_speed = false;
   bool has_wing_area = false;
 
+  /* files saved by v7.22 and earlier only have PolarDryMass, no
+     PlaneEmptyMass; keep reading it for those */
+  double dry_mass = 0;
+
   KeyValuePair pair;
   while (reader.Read(pair)) {
     if (!has_registration && StringIsEqual(pair.key, "Registration")) {
@@ -96,7 +100,7 @@ PlaneGlue::Read(Plane &plane, KeyValueFileReader &reader)
     } else if (!has_reference_mass && StringIsEqual(pair.key, "PolarReferenceMass")) {
       has_reference_mass = ReadDouble(pair.value, plane.polar_shape.reference_mass);
     } else if (!has_dry_mass && StringIsEqual(pair.key, "PolarDryMass")) {
-      has_dry_mass = ReadDouble(pair.value, plane.dry_mass_obsolete);
+      has_dry_mass = ReadDouble(pair.value, dry_mass);
     } else if (!has_empty_mass && StringIsEqual(pair.key, "PlaneEmptyMass")) {
       has_empty_mass = ReadDouble(pair.value, plane.empty_mass);
     } else if (!has_max_ballast && StringIsEqual(pair.key, "MaxBallast")) {
@@ -129,7 +133,8 @@ PlaneGlue::Read(Plane &plane, KeyValueFileReader &reader)
   if (!has_polar_name)
     plane.polar_name.clear();
   if (!has_empty_mass && has_dry_mass) {
-    plane.empty_mass = plane.dry_mass_obsolete - 90.;
+    /* dry mass included a 90 kg crew; derive the empty mass */
+    plane.empty_mass = dry_mass - 90.;
     has_empty_mass = true;
   }
   if (!has_empty_mass)
@@ -194,9 +199,6 @@ PlaneGlue::Write(const Plane &plane, KeyValueFileWriter &writer)
 
   tmp.Format("%f", (double)plane.polar_shape.reference_mass);
   writer.Write("PolarReferenceMass", tmp);
-  tmp.Format("%f", (double)plane.dry_mass_obsolete);  // dry mass split into empty and crew masses
-                                                      // keep entry for temporary backward compatibility
-  writer.Write("PolarDryMass", tmp);
   tmp.Format("%f", (double)plane.empty_mass);
   writer.Write("PlaneEmptyMass", tmp);
   tmp.Format("%f", (double)plane.max_ballast);
