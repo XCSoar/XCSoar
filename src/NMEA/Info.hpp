@@ -556,6 +556,18 @@ struct NMEAInfo {
   }
 
   /**
+   * Returns the GPS altitude, or `std::nullopt` if it is not
+   * available.
+   */
+  [[nodiscard]]
+  constexpr std::optional<double> GetGPSAltitude() const noexcept {
+    if (gps_altitude_available)
+      return gps_altitude;
+
+    return std::nullopt;
+  }
+
+  /**
    * Set both true airspeed and indicated airspeed to this value
    * [m/s].  This is used by device drivers when it is not documented
    * whether the airspeed variable is TAS or IAS.

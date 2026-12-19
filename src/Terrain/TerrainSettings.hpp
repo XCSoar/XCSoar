@@ -55,7 +55,19 @@ RampIndex(int h, int height_offset, unsigned height_scale) noexcept
 
 struct TerrainRendererSettings {
   /** Number of available color ramps */
-  static constexpr unsigned NUM_RAMPS = 19;
+  static constexpr unsigned NUM_RAMPS = 20;
+
+  /** Colours terrain relative to the aircraft altitude */
+  static constexpr unsigned GA_RELATIVE_RAMP = 19;
+
+  /** Used by SetDefaults(), and by the GA relative ramp without an altitude */
+  static constexpr unsigned short DEFAULT_RAMP = 0;
+
+  /**
+   * Height on the GA relative ramp of the aircraft altitude: the
+   * first ramp sample (16 m steps) that is red.
+   */
+  static constexpr int GA_RELATIVE_RED = 160;
 
   /** Map will show terrain */
   bool enable;
@@ -96,3 +108,12 @@ struct TerrainRendererSettings {
     return !(*this == other);
   }
 };
+
+/**
+ * Height offset for the GA relative ramp.  Terrain at or above
+ * @p altitude gets a red ramp sample, terrain more than one colour
+ * step below does not.
+ */
+[[gnu::const]]
+int
+GARelativeHeightOffset(double altitude, unsigned height_scale) noexcept;
