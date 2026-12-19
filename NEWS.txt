@@ -12,6 +12,8 @@ Version 7.48 - not yet released
     can move the map
   - circling zoom adds only half a turn of wind drift instead of a
     full turn, so strong wind no longer zooms the climb out as far
+  - add the "GA relative" terrain colours: terrain at or above the
+    aircraft altitude is red, terrain up to 100 m below is yellow
   - fix the glider symbol briefly using its old offset when map shift
     resumes
 * dialogs

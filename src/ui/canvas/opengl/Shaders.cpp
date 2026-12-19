@@ -54,7 +54,8 @@ GLint hillshade_projection, hillshade_translate,
   hillshade_height_tex, hillshade_ramp_tex,
   hillshade_texel_step, hillshade_sun, hillshade_contrast,
   hillshade_height_slope_factor, hillshade_height_div,
-  hillshade_q, hillshade_do_shading, hillshade_contour_div,
+  hillshade_height_offset, hillshade_q, 
+  hillshade_do_shading, hillshade_contour_div,
   hillshade_contour_thickness, hillshade_height_texel,
   hillshade_height_origin, hillshade_height_span,
   hillshade_screen_origin, hillshade_screen_rot,
@@ -380,6 +381,7 @@ static constexpr char hillshade_fragment_shader[] =
     uniform float contrast;
     uniform float height_slope_factor;
     uniform float height_div;
+    uniform float height_offset;
     uniform float q;
     uniform float do_shading;
     uniform float contour_div;
@@ -511,7 +513,8 @@ static constexpr char hillshade_fragment_shader[] =
       }
 
       float h = height(b);
-      float h_idx = min(254.0, max(0.0, floor(h / height_div)));
+      float h_idx = min(254.0,
+                        max(0.0, floor((h - height_offset) / height_div)));
       float sindex = 0.0;
 
       if (do_shading > 0.5) {
@@ -761,6 +764,8 @@ OpenGL::InitShaders()
     hillshade_height_slope_factor =
       hillshade_shader->GetUniformLocation("height_slope_factor");
     hillshade_height_div = hillshade_shader->GetUniformLocation("height_div");
+    hillshade_height_offset =
+      hillshade_shader->GetUniformLocation("height_offset");
     hillshade_q = hillshade_shader->GetUniformLocation("q");
     hillshade_do_shading = hillshade_shader->GetUniformLocation("do_shading");
     hillshade_contour_div = hillshade_shader->GetUniformLocation("contour_div");

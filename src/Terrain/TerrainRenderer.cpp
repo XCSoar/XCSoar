@@ -302,6 +302,21 @@ static constexpr ColorRampEntry terrain_colors[][NUM_COLOR_RAMP_LEVELS] = {
     {8000, { 252, 246, 244 }},
     {9000, { 252, 246, 244 }}
   },
+  { // GA relative: red from 150 m; see GA_RELATIVE_RED
+    {0, { 227, 255, 224 }},
+    {50, { 227, 255, 224 }},
+    {51, { 255, 255, 0 }},
+    {120, { 255, 255, 0 }},
+    {149, { 255, 100, 50 }},
+    {150, { 255, 0, 0 }},
+    {300, { 255, 0, 0 }},
+    {500, { 220, 0, 0 }},
+    {700, { 200, 0, 0 }},
+    {900, { 180, 0, 0 }},
+    {1100, { 150, 0, 0 }},
+    {1300, { 120, 0, 0 }},
+    {3500, { 100, 0, 0 }}
+  },
 };
 static_assert(ARRAY_SIZE(terrain_colors) == TerrainRendererSettings::NUM_RAMPS,
               "mismatched size");
@@ -326,6 +341,7 @@ static constexpr ColorRamp terrain_ramps[] = {
   { false, NUM_COLOR_RAMP_LEVELS, terrain_colors[16], nullptr },
   { false, NUM_COLOR_RAMP_LEVELS, terrain_colors[17], nullptr },
   { false, NUM_COLOR_RAMP_LEVELS, terrain_colors[18], nullptr },
+  { false, NUM_COLOR_RAMP_LEVELS, terrain_colors[19], nullptr },
 };
 static_assert(ARRAY_SIZE(terrain_ramps) == TerrainRendererSettings::NUM_RAMPS,
               "mismatched size");
@@ -366,7 +382,8 @@ IsLargeSizeDifference(const GeoBounds &a, const GeoBounds &b)
 
 bool
 TerrainRenderer::Generate(const WindowProjection &map_projection,
-                          const Angle sunazimuth)
+                          const Angle sunazimuth,
+                          std::optional<double> altitude)
 {
 #ifdef ENABLE_OPENGL
   /* A pinch changes the scale every event.  Rescanning each one
@@ -393,6 +410,24 @@ TerrainRenderer::Generate(const WindowProjection &map_projection,
   const bool panning = !IsUserIdle(750);
 
   const unsigned height_scale = 4;
+
+  /* GA relative: whole colour steps, so the CPU image is not
+     rebuilt for every metre of climb. */
+  int height_offset = 0;
+  if (settings.ramp == TerrainRendererSettings::GA_RELATIVE_RAMP &&
+      altitude.has_value())
+    height_offset = GARelativeHeightOffset(*altitude, height_scale);
+  raster_renderer.SetHeightOffset(height_offset);
+
+  /* The shader reads the offset in Draw().  The CPU image has it
+     baked in and must be rebuilt when it changes. */
+#ifdef ENABLE_OPENGL
+  const bool offset_ok = raster_renderer.IsShaderHillshade() ||
+    height_offset == last_height_offset;
+#else
+  const bool offset_ok = height_offset == last_height_offset;
+#endif
+
   const double screen_pixel_size =
     1.0 / map_projection.GetScale();
   const double dpi_factor =
@@ -430,7 +465,8 @@ TerrainRenderer::Generate(const WindowProjection &map_projection,
   /* Each finished tile used to rescan and reshade the whole grid
      on the UI thread.  Keep the picture and catch up a few times
      a second. */
-  if (!panning && !quantisation_improved && sun_ok && image_current &&
+  if (!panning && !quantisation_improved && sun_ok && offset_ok &&
+      image_current &&
       compare_projection.CompareExact(map_projection) &&
       !tiles_current) {
     const auto now = std::chrono::steady_clock::now();
@@ -444,6 +480,7 @@ TerrainRenderer::Generate(const WindowProjection &map_projection,
       compare_projection.CompareExact(map_projection) &&
       tiles_current &&
       sun_ok &&
+      offset_ok &&
       image_current)
     return true;
 
@@ -469,6 +506,7 @@ TerrainRenderer::Generate(const WindowProjection &map_projection,
       !IsLargeSizeDifference(old_bounds, new_bounds) &&
       tiles_current &&
       sun_ok &&
+      offset_ok &&
       image_current) {
     /* CPU contours need a rebuild when zoom changes the interval.
        The shader updates contour_div as a uniform. */
@@ -481,6 +519,7 @@ TerrainRenderer::Generate(const WindowProjection &map_projection,
   compare_projection = CompareProjection(map_projection);
 
   last_sun_azimuth = sunazimuth;
+  last_height_offset = height_offset;
 
   const bool do_water = true;
   const int interp_levels = 2;
@@ -512,7 +551,7 @@ TerrainRenderer::Generate(const WindowProjection &map_projection,
      whole slope bitmap.  The colours are already right. */
   if (!raster_renderer.IsHeightMatrixChanged() &&
       (raster_renderer.IsShaderHillshade() ||
-       (sun_ok &&
+       (sun_ok && offset_ok &&
         map_projection.GetScale() == last_projection_scale)))
     return true;
 #endif

@@ -58,6 +58,18 @@ struct MoreData : public NMEAInfo {
     return baro_altitude_available || gps_altitude_available;
   }
 
+  /**
+   * Returns #nav_altitude, or `std::nullopt` if no altitude is
+   * available.
+   */
+  [[nodiscard]]
+  constexpr std::optional<double> GetNavAltitude() const noexcept {
+    if (!NavAltitudeAvailable())
+      return std::nullopt;
+
+    return nav_altitude;
+  }
+
   [[gnu::pure]]
   constexpr bool VarioOutputFilterActive() const noexcept {
     return settings.vario_filter_period_available &&

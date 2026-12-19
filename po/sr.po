@@ -4473,6 +4473,10 @@ msgstr "Kontrast terena"
 msgid "Very low lands"
 msgstr "Nisko zemlja"
 
+#, no-c-format
+msgid "GA relative"
+msgstr ""
+
 msgid "Terrain colors"
 msgstr "Boje terena"
 

@@ -4494,6 +4494,10 @@ msgstr "Rzeźba terenu"
 msgid "Very low lands"
 msgstr "Nizinne"
 
+#, no-c-format
+msgid "GA relative"
+msgstr "GA względny"
+
 msgid "Terrain colors"
 msgstr "Kolory terenu"
 

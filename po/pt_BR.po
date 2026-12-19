@@ -4488,6 +4488,10 @@ msgstr "Contraste terreno"
 msgid "Very low lands"
 msgstr "Planícies"
 
+#, no-c-format
+msgid "GA relative"
+msgstr ""
+
 msgid "Terrain colors"
 msgstr "Cores do terreno"
 

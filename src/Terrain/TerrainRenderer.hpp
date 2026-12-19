@@ -9,6 +9,7 @@
 #include "Projection/CompareProjection.hpp"
 
 #include <chrono>
+#include <optional>
 
 class Canvas;
 class WindowProjection;
@@ -26,6 +27,8 @@ protected:
   CompareProjection compare_projection;
 
   Angle last_sun_azimuth = Angle::Zero();
+
+  int last_height_offset = 0;
 
   const ColorRamp *last_color_ramp = nullptr;
   double last_projection_scale = 0;
@@ -99,9 +102,12 @@ public:
   /**
    * @return true if an image has been renderered and Draw() may be
    * called
+   * @param altitude aircraft altitude above sea level, used by the
+   * GA relative ramp
    */
   bool Generate(const WindowProjection &map_projection,
-                const Angle sunazimuth);
+                const Angle sunazimuth,
+                std::optional<double> altitude);
 
   void Draw(Canvas &canvas, const WindowProjection &projection) const {
     raster_renderer.Draw(canvas, projection);

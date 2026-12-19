@@ -4513,6 +4513,10 @@ msgstr "תוכן"
 msgid "Very low lands"
 msgstr "רמת סוללה נמוכה"
 
+#, no-c-format
+msgid "GA relative"
+msgstr ""
+
 msgid "Terrain colors"
 msgstr "צבעי השטיחות"
 

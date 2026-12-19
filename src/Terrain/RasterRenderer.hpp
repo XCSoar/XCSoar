@@ -113,6 +113,12 @@ class RasterRenderer {
 
   double pixel_size = 0;
 
+  /** 
+   * Subtracted from each terrain height before the colour ramp
+   * lookup. Contours still use the absolute height.
+   */
+  int height_offset = 0;
+
   RawColor *color_table = nullptr;
 
   /**
@@ -249,6 +255,9 @@ public:
                     int16_t min_h, int16_t max_h,
                     bool vertical = false) noexcept;
 
+  void SetHeightOffset(int offset) noexcept {
+    height_offset = offset;
+  }
   /**
    * Convert the height matrix into the image.
    *
