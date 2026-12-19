@@ -841,9 +841,10 @@ NMEAParser::MWV(NMEAInputLine &line, NMEAInfo &info)
   }
 
   char status = line.ReadOneChar();
-  if (status != 'A')
-    /* reject invalid data */
+  if (status != 'A') {
+    info.external_wind_available.Clear();
     return true;
+  }
 
   SpeedVector wind(winddir, windspeed);
   info.ProvideExternalWind(wind);

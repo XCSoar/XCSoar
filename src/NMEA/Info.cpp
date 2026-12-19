@@ -187,6 +187,7 @@ NMEAInfo::ExpireWallClock() noexcept
     time_available.Clear();
     gps.Reset();
     flarm.Clear();
+    external_wind_available.Clear();
 
 #ifdef ANDROID
     glink_data.Clear();
@@ -228,7 +229,7 @@ NMEAInfo::Expire() noexcept
   acceleration.available.Expire(clock, std::chrono::seconds(5));
   gyroscope.available.Expire(clock, std::chrono::seconds(5));
   settings.Expire(clock);
-  external_wind_available.Expire(clock, std::chrono::minutes(10));
+  external_wind_available.Expire(clock, std::chrono::minutes(1));
   external_instantaneous_wind_available.Expire(clock,
                                                std::chrono::seconds(10));
   heart_rate_available.Expire(clock, std::chrono::seconds(10));

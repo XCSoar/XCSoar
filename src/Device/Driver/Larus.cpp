@@ -299,12 +299,21 @@ LarusDevice::PLARW(NMEAInputLine &line, NMEAInfo &info)
       return false;
   wind.norm = Units::ToSysUnit(windspeed, Unit::KILOMETER_PER_HOUR);
 
-  switch (line.ReadOneChar()) {
+  const char type = line.ReadOneChar();
+  const bool valid = line.ReadOneChar() == 'A';
+
+  switch (type) {
   case 'A':
-    info.ProvideExternalWind(wind);
+    if (valid)
+      info.ProvideExternalWind(wind);
+    else
+      info.external_wind_available.Clear();
     break;
   case 'I':
-    info.ProvideExternalInstantaneousWind(wind);
+    if (valid)
+      info.ProvideExternalInstantaneousWind(wind);
+    else
+      info.external_instantaneous_wind_available.Clear();
     break;
   default:
     return false;
