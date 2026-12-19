@@ -1367,9 +1367,6 @@ msgstr "Įrenginiai"
 msgid "Clear"
 msgstr "Atviras"
 
-msgid "Pause"
-msgstr "Užtraukta"
-
 msgid "Port monitor"
 msgstr "Počio monitorius"
 
@@ -3681,9 +3678,6 @@ msgstr "Rūpija, kaip ekranas atkarpinantis su sklandytoju cirklingoje."
 msgid "Circling zoom"
 msgstr "Cirklingo zoomavimas"
 
-msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
-msgstr "Kylant žemėlapis seka skrendantį posūkį. Rankinis mastelio keitimas išlieka, kol kilimas baigiasi. Tiesus skrydis ir baigiamasis sklendimas atkuria išsaugotą tiesaus skrydžio mastelį."
-
 msgid "Circling zoom change"
 msgstr "Sukimosi mastelio pokytis"
 
@@ -4790,12 +4784,6 @@ msgstr "Leisti atsisiųsti Weglide užduotis užduotų tvarkyklėje."
 
 msgid "Automatic Upload"
 msgstr "Automatinis įkėlimas"
-
-msgid "Take this from your WeGlide Profile. Or set to 0 if not used."
-msgstr "Nusistatyti iš WeGlide profilio. Arba nustatyti 0 jei ne naudojamas."
-
-msgid "Pilot date of birth"
-msgstr "Piloto gimtadienis"
 
 msgid "Radius of the OZ cylinder."
 msgstr "Ozinių cilindro radiusas."
@@ -8510,13 +8498,6 @@ msgstr ""
 "\n"
 "Nepavyko %u."
 
-msgid ""
-"WeGlide is not configured. Please set your pilot ID and birthdate in the "
-"settings."
-msgstr ""
-"WeGlide nesukonfigūruotas. Nustatymuose nustatykite piloto ID ir gimimo "
-"datą."
-
 #, c-format
 msgid "Uploaded %u file(s)"
 msgstr "Preneseno %u failas"
@@ -9680,11 +9661,6 @@ msgid "Angle of the OZ sector"
 msgstr "Kut OZ sektora"
 
 #, no-c-format
-msgctxt "Button"
-msgid "Select as Alternate"
-msgstr "Pasirinkti kao rezervu"
-
-#, no-c-format
 msgctxt "Menu"
 msgid "Alternates 1"
 msgstr "Rezerve 1"
@@ -9720,7 +9696,7 @@ msgstr ""
 #, no-c-format
 msgctxt "Weather control"
 msgid "Layer"
-msgstr "Sluoksnis"
+msgstr ""
 
 msgid ""
 "RASP weather layer for the current map page. Use Apply to page to commit "
@@ -9898,9 +9874,6 @@ msgstr "Atšaukta"
 msgid "Not downloaded"
 msgstr "Nije preuzeto"
 
-msgid "No layer selected."
-msgstr "Nije odabran sluoksnis."
-
 msgid "Network is not available."
 msgstr "Tinklas nije dostupna."
 
@@ -9922,23 +9895,10 @@ msgstr ""
 "Gauta %u iš %u valandinių gabalų (%u naujai atsisiųsta).\n"
 "Kai kurie laiko tarpsniai buvo nepasiekiami."
 
-msgid ""
-"Altitude layer used for Update and Delete. Use Altitude below to change what"
-" the map shows."
-msgstr ""
-"Aukščio sluoksnis, naudojamas Atnaujinti ir Ištrinti. Naudokite žemiau "
-"esantį Aukštis, kad pakeistumėte, ką rodo žemėlapis."
-
-msgid "Download and cache status for the selected layer."
-msgstr "Pasirinkto sluoksnio atsisiuntimo ir talpyklos būsena."
-
 #, no-c-format
 msgctxt "Weather control"
 msgid "Span"
 msgstr "Raspon"
-
-msgid "How many forecast hours to download with Update."
-msgstr "Koliko sati prognozė preuzeti s Atnaujinimasm."
 
 #, c-format
 msgid ""
@@ -10826,14 +10786,6 @@ msgstr "Auto"
 #, no-c-format
 msgid "Disables map reach (terrain line and shade). Abort, alternates and landable arrival still use the Reach polar."
 msgstr "Išjungia žemėlapio pasiekiamumą (reljefo linija ir šešėliavimas). Nutraukimas, atsarginiai ir atvykimas į nutupiama vis dar naudoja pasiekiamumo polarę."
-
-#. Alternate Mode: Auto returns a MANUAL slot to the computed
-#. list. Pinning is Select as Alternate, which is always
-#. available and sets MANUAL.
-#, no-c-format
-msgctxt "Button"
-msgid "Alternate Mode: Auto"
-msgstr "Alternatyvų režimas: Auto"
 
 msgid "Paste"
 msgstr "Įklijuoti"
@@ -12836,24 +12788,6 @@ msgid "Press Enter to take the selected InfoBox, move it with the cursor keys an
 msgstr "Enter paima pasirinktą InfoBox, krypties klavišai jį perkelia, o Enter vėl jį padeda. Laikykite Enter arba paspauskite du kartus nejudindami, kad šiai vietai pasirinktumėte kitą InfoBox."
 
 
-msgid "Point the camera at a task QR code"
-msgstr "Nukreipkite kamerą į užduoties QR kodą"
-
-msgid "No camera permission"
-msgstr "Nėra leidimo naudoti kamerą"
-
-msgid "No camera found"
-msgstr "Kamera nerasta"
-
-msgid "Cannot open the camera"
-msgstr "Nepavyksta atidaryti kameros"
-
-msgid "Cannot start the camera preview"
-msgstr "Nepavyksta paleisti kameros peržiūros"
-
-msgid "Camera not usable"
-msgstr "Kamera netinkama naudoti"
-
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
 msgstr "Rodyti tikslinį greitį (speed-to-fly) kaip prietaisinį greitį."
@@ -12990,21 +12924,6 @@ msgid "When XCSoar starts, declare the active task to each logger once that logg
 msgstr "Kai XCSoar paleidžiamas, aktyvią užduotį paskelbia kiekvienam registratoriui, kai tik jis prijungtas ir turi GPS vietą. XCSoar laukia, kol baigsis „Atsisiųsti deklaraciją“."
 msgid "Could not activate the downloaded task."
 msgstr "Atsisiųstos užduoties nepavyko suaktyvinti."
-msgid "Free"
-msgstr "Laisvas"
-msgid "Free (4 TP)"
-msgstr "Laisvas (4 TP)"
-msgid "Straight line"
-msgstr "Tiesė"
-msgid "Triangle"
-msgstr "Trikampis"
-msgid "Quadrilateral"
-msgstr "Keturkampis"
-msgid "Multi-triangle"
-msgstr "Daugybinis trikampis"
-msgid "Multi-quadrilateral"
-msgstr "Daugybinis keturkampis"
-
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Išjungus išlaikomas esamas mastelis. Rankiniu režimu įsimenami atskiri sukimosi ir tiesaus skrydžio masteliai. Automatiniu režimu kylant mastelis pritaikomas prie posūkio."
 
@@ -13037,4 +12956,82 @@ msgstr "2-ojo vidaus ryšio VOX"
 
 msgid "Auxiliary volume"
 msgstr "Pagalbinio įėjimo garsumas"
+
+msgid "No polar is set up, so final glide and speed to fly are off. Set up a plane."
+msgstr ""
+
+#. a status message would be gone before the map is up; asked
+#. after the session question, which has a timeout
+msgid "The polar of this plane is invalid. Check it in the plane setup."
+msgstr ""
+
+msgid "Transponder"
+msgstr ""
+
+msgid "Device did not accept the setting"
+msgstr ""
+
+#, no-c-format
+msgid "Ask"
+msgstr ""
+
+#, no-c-format
+msgid "Show the Fly / Simulator prompt on every start."
+msgstr ""
+
+#, no-c-format
+msgid "Fly"
+msgstr ""
+
+#, no-c-format
+msgid "Start in fly mode without asking."
+msgstr ""
+
+#, no-c-format
+msgid "Start in simulator mode without asking."
+msgstr ""
+
+msgid "Startup mode"
+msgstr ""
+
+msgid "Determines whether XCSoar asks for fly or simulator mode on startup, or always starts in one of them.  This setting is stored on the device, not in the profile, so it applies to all profiles."
+msgstr ""
+
+msgid "Delete all cached XC Therm forecast data? This includes every altitude layer and region."
+msgstr ""
+
+msgid "XC Therm"
+msgstr ""
+
+#, c-format
+msgid "%u cached forecast files could not be deleted."
+msgstr ""
+
+msgid "How many forecast hours to download for each selected layer."
+msgstr ""
+
+msgid "No layers selected."
+msgstr ""
+
+#, c-format
+msgid "Download %u selected XC Therm layers for offline use?"
+msgstr ""
+
+msgid "Could not start the XC Therm download."
+msgstr ""
+
+msgid "Layer"
+msgstr "Sluoksnis"
+
+msgid "WeGlide"
+msgstr ""
+
+msgid "Send to OGN"
+msgstr ""
+
+msgid "Let the XCSoar Cloud pass your position on to the Open Glider Network, where it joins the track that OGN receivers pick up from your FLARM. This needs a FLARM connected to XCSoar: its radio id and aircraft type are used, and nothing is sent if it is set to privacy or no tracking."
+msgstr ""
+
+msgid "No polar"
+msgstr ""
 

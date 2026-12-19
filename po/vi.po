@@ -1359,9 +1359,6 @@ msgstr "Thiết bị"
 msgid "Clear"
 msgstr "Xóa"
 
-msgid "Pause"
-msgstr "Ngừng"
-
 msgid "Port monitor"
 msgstr "Monitor cổng"
 
@@ -3657,9 +3654,6 @@ msgstr "Xác định cách màn hình được xoay khi quay vòng."
 msgid "Circling zoom"
 msgstr "Phóng to vòng lượn"
 
-msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
-msgstr "Khi lên cao, bản đồ theo vòng đang bay. Thu phóng thủ công được giữ đến khi kết thúc lên cao. Bay hành trình và lướt tới đích khôi phục mức thu phóng hành trình đã lưu."
-
 msgid "Circling zoom change"
 msgstr "Mức thay đổi phóng to vòng lượn"
 
@@ -4757,12 +4751,6 @@ msgstr ""
 
 msgid "Automatic Upload"
 msgstr "Tải lên tự động"
-
-msgid "Take this from your WeGlide Profile. Or set to 0 if not used."
-msgstr "Lấy từ hồ sơ WeGlide của bạn. Hoặc đặt thành 0 nếu không sử dụng."
-
-msgid "Pilot date of birth"
-msgstr "Ngày sinh phi công"
 
 msgid "Radius of the OZ cylinder."
 msgstr "Khoảng cách của hình trụ OZ."
@@ -8460,11 +8448,6 @@ msgstr ""
 "\n"
 "Thất bại %u."
 
-msgid ""
-"WeGlide is not configured. Please set your pilot ID and birthdate in the "
-"settings."
-msgstr "WeGlide nije konfiguriran. Đặtte ID pilota i datum rođenja u cài đặt."
-
 #, c-format
 msgid "Uploaded %u file(s)"
 msgstr "Preneseno %u tệp"
@@ -9621,11 +9604,6 @@ msgid "Angle of the OZ sector"
 msgstr "Kut OZ sektora"
 
 #, no-c-format
-msgctxt "Button"
-msgid "Select as Alternate"
-msgstr "Chọn kao rezervu"
-
-#, no-c-format
 msgctxt "Menu"
 msgid "Alternates 1"
 msgstr "Rezerve 1"
@@ -9661,7 +9639,7 @@ msgstr ""
 #, no-c-format
 msgctxt "Weather control"
 msgid "Layer"
-msgstr "Lớp"
+msgstr ""
 
 msgid ""
 "RASP weather layer for the current map page. Use Apply to page to commit "
@@ -9838,9 +9816,6 @@ msgstr "Đã hủy"
 msgid "Not downloaded"
 msgstr "Nije preuzeto"
 
-msgid "No layer selected."
-msgstr "Nije odabran lớp."
-
 msgid "Network is not available."
 msgstr "Mạng nije dostupna."
 
@@ -9862,23 +9837,10 @@ msgstr ""
 "Đã nhận được %u trong số %u lát hàng giờ (%u mới được tải xuống).\n"
 "Một số vị trí không có sẵn."
 
-msgid ""
-"Altitude layer used for Update and Delete. Use Altitude below to change what"
-" the map shows."
-msgstr ""
-"Lớp độ cao dùng cho Cập nhật và Xóa. Dùng Độ cao bên dưới để đổi nội dung "
-"bản đồ hiển thị."
-
-msgid "Download and cache status for the selected layer."
-msgstr "Trạng thái tải xuống và lưu đệm của lớp đã chọn."
-
 #, no-c-format
 msgctxt "Weather control"
 msgid "Span"
 msgstr "Raspon"
-
-msgid "How many forecast hours to download with Update."
-msgstr "Koliko sati dự báo preuzeti s Cập nhậtm."
 
 #, c-format
 msgid ""
@@ -10753,14 +10715,6 @@ msgstr "Tự động"
 #, no-c-format
 msgid "Disables map reach (terrain line and shade). Abort, alternates and landable arrival still use the Reach polar."
 msgstr "Tắt tầm với trên bản đồ (đường địa hình và bóng). Hủy, sân dự phòng và đến bãi hạ cánh vẫn dùng polar tầm với."
-
-#. Alternate Mode: Auto returns a MANUAL slot to the computed
-#. list. Pinning is Select as Alternate, which is always
-#. available and sets MANUAL.
-#, no-c-format
-msgctxt "Button"
-msgid "Alternate Mode: Auto"
-msgstr "Mode dự phòng: Tự động"
 
 msgid "Paste"
 msgstr "Dán"
@@ -12752,24 +12706,6 @@ msgid "Press Enter to take the selected InfoBox, move it with the cursor keys an
 msgstr "Enter lấy InfoBox đã chọn, phím mũi tên di chuyển, Enter lần nữa đặt xuống. Giữ Enter, hoặc nhấn hai lần mà không di chuyển, để chọn InfoBox khác cho vị trí đó."
 
 
-msgid "Point the camera at a task QR code"
-msgstr "Hướng máy ảnh vào mã QR nhiệm vụ"
-
-msgid "No camera permission"
-msgstr "Không có quyền truy cập máy ảnh"
-
-msgid "No camera found"
-msgstr "Không tìm thấy máy ảnh"
-
-msgid "Cannot open the camera"
-msgstr "Không thể mở máy ảnh"
-
-msgid "Cannot start the camera preview"
-msgstr "Không thể bắt đầu xem trước máy ảnh"
-
-msgid "Camera not usable"
-msgstr "Không thể dùng máy ảnh"
-
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
 msgstr "Hiện tốc độ cần bay dưới dạng tốc độ khí chỉ thị."
@@ -12906,21 +12842,6 @@ msgid "When XCSoar starts, declare the active task to each logger once that logg
 msgstr "Khi XCSoar khởi động, khai bài thi đang dùng cho mỗi máy ghi ngay khi máy đó kết nối và có vị trí GPS. XCSoar chờ đến khi „Tải xuống tờ khai“ xong."
 msgid "Could not activate the downloaded task."
 msgstr "Không kích hoạt được bài thi đã tải."
-msgid "Free"
-msgstr "Tự do"
-msgid "Free (4 TP)"
-msgstr "Tự do (4 TP)"
-msgid "Straight line"
-msgstr "Đường thẳng"
-msgid "Triangle"
-msgstr "Tam giác"
-msgid "Quadrilateral"
-msgstr "Tứ giác"
-msgid "Multi-triangle"
-msgstr "Đa tam giác"
-msgid "Multi-quadrilateral"
-msgstr "Đa tứ giác"
-
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Tắt giữ nguyên mức thu phóng hiện tại. Chế độ thủ công ghi nhớ riêng mức thu phóng khi bay vòng và khi bay hành trình. Chế độ tự động điều chỉnh theo vòng lượn khi lên cao."
 
@@ -12953,4 +12874,82 @@ msgstr "VOX liên lạc nội bộ 2"
 
 msgid "Auxiliary volume"
 msgstr "Âm lượng phụ"
+
+msgid "No polar is set up, so final glide and speed to fly are off. Set up a plane."
+msgstr ""
+
+#. a status message would be gone before the map is up; asked
+#. after the session question, which has a timeout
+msgid "The polar of this plane is invalid. Check it in the plane setup."
+msgstr ""
+
+msgid "Transponder"
+msgstr ""
+
+msgid "Device did not accept the setting"
+msgstr ""
+
+#, no-c-format
+msgid "Ask"
+msgstr ""
+
+#, no-c-format
+msgid "Show the Fly / Simulator prompt on every start."
+msgstr ""
+
+#, no-c-format
+msgid "Fly"
+msgstr ""
+
+#, no-c-format
+msgid "Start in fly mode without asking."
+msgstr ""
+
+#, no-c-format
+msgid "Start in simulator mode without asking."
+msgstr ""
+
+msgid "Startup mode"
+msgstr ""
+
+msgid "Determines whether XCSoar asks for fly or simulator mode on startup, or always starts in one of them.  This setting is stored on the device, not in the profile, so it applies to all profiles."
+msgstr ""
+
+msgid "Delete all cached XC Therm forecast data? This includes every altitude layer and region."
+msgstr ""
+
+msgid "XC Therm"
+msgstr ""
+
+#, c-format
+msgid "%u cached forecast files could not be deleted."
+msgstr ""
+
+msgid "How many forecast hours to download for each selected layer."
+msgstr ""
+
+msgid "No layers selected."
+msgstr ""
+
+#, c-format
+msgid "Download %u selected XC Therm layers for offline use?"
+msgstr ""
+
+msgid "Could not start the XC Therm download."
+msgstr ""
+
+msgid "Layer"
+msgstr "Lớp"
+
+msgid "WeGlide"
+msgstr ""
+
+msgid "Send to OGN"
+msgstr ""
+
+msgid "Let the XCSoar Cloud pass your position on to the Open Glider Network, where it joins the track that OGN receivers pick up from your FLARM. This needs a FLARM connected to XCSoar: its radio id and aircraft type are used, and nothing is sent if it is set to privacy or no tracking."
+msgstr ""
+
+msgid "No polar"
+msgstr ""
 
