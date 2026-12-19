@@ -2075,6 +2075,12 @@ TestLarus()
   ok1(equals(nmea_info.external_instantaneous_wind.norm,
              Units::ToSysUnit(15, Unit::KILOMETER_PER_HOUR)));
 
+  // $PLARW wind, marked as invalid
+  ok1(device->ParseNMEA("$PLARW,73,23,A,V*4A", nmea_info));
+  ok1(!nmea_info.external_wind_available);
+  ok1(device->ParseNMEA("$PLARW,80,15,I,V*4B", nmea_info));
+  ok1(!nmea_info.external_instantaneous_wind_available);
+
   // $PLARS water ballast, bugs, mc, qnh, cir
   ok1(device->ParseNMEA("$PLARS,L,BAL,0.331*5C", nmea_info));
   ok1(nmea_info.settings.ballast_fraction_available);
@@ -4228,10 +4234,7 @@ TestMWVStatus()
   ok1(parser.ParseLine("$WIMWV,12.1,T,10.1,M,A*24", nmea_info));
   ok1(nmea_info.external_wind_available);
 
-  /* clear the wind so we can test the invalid case */
-  nmea_info.external_wind_available.Clear();
-
-  /* MWV with status V (invalid) — must be rejected */
+  /* MWV with status V (invalid) — must drop the previous wind */
   ok1(parser.ParseLine("$WIMWV,12.1,T,10.1,M,V*33", nmea_info));
   ok1(!nmea_info.external_wind_available);
 }
@@ -5215,7 +5218,8 @@ int main()
              + 17 /* LXNAVQNH */
              + 25 /* LXNAVQNHModel */
              + 6 /* LXNAVQNHEcho */
-             + 43 /* POV */);
+             + 43 /* POV */
+             + 4 /* InvalidWind */);
   TestGeneric();
   TestTasman();
   TestLK8EX1();

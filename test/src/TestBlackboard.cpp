@@ -9,6 +9,8 @@
 #include "Simulator.hpp"
 #include "TestUtil.hpp"
 
+#include <chrono>
+
 /**
  * Merge() reads simulator_data even when this is false. The flag only
  * gates ProcessSimulation().
@@ -202,11 +204,70 @@ TestCopy() noexcept
   ok1(equals(device.RealState().location, here));
 }
 
+static void
+MergeSensorLastHeard(DeviceBlackboard &device, NMEAInfo sensor,
+                     std::chrono::seconds ago) noexcept
+{
+  sensor.alive.Update(sensor.clock - ago);
+  {
+    const std::lock_guard lock{device.mutex};
+    device.SetRealState(0) = sensor;
+    device.Merge();
+  }
+
+  device.ExpireWallClock();
+
+  const std::lock_guard lock{device.mutex};
+  device.Merge();
+}
+
+static void
+TestExternalWindConnectionLost() noexcept
+{
+  DeviceBlackboard device;
+
+  auto sensor = At(Location(7, 48), 1500);
+  sensor.ProvideExternalWind({Angle::Degrees(90), 5});
+
+  MergeSensorLastHeard(device, sensor, std::chrono::seconds{5});
+  ok1(device.Basic().external_wind_available);
+
+  MergeSensorLastHeard(device, sensor, std::chrono::seconds{11});
+  ok1(!device.Basic().external_wind_available);
+
+  auto resumed_without_wind = device.RealState(0);
+  MergeSensorLastHeard(device, resumed_without_wind, std::chrono::seconds{0});
+  ok1(device.Basic().alive);
+  ok1(!device.Basic().external_wind_available);
+}
+
+static void
+TestExternalWindStops() noexcept
+{
+  DeviceBlackboard device;
+
+  auto sensor = At(Location(7, 48), 1500);
+  sensor.ProvideExternalWind({Angle::Degrees(90), 5});
+
+  sensor.external_wind_available.Update(sensor.clock -
+                                        std::chrono::seconds{50});
+  MergeSensorLastHeard(device, sensor, std::chrono::seconds{0});
+  ok1(device.Basic().external_wind_available);
+
+  sensor.external_wind_available.Update(sensor.clock -
+                                        std::chrono::seconds{70});
+  MergeSensorLastHeard(device, sensor, std::chrono::seconds{0});
+  ok1(device.Basic().alive);
+  ok1(!device.Basic().external_wind_available);
+}
+
 int
 main()
 {
-  plan_tests(9 + 7 + 3 + 14 + 8);
+  plan_tests(9 + 7 + 3 + 14 + 8 + 4 + 3);
 
   TestCopy();
+  TestExternalWindConnectionLost();
+  TestExternalWindStops();
   return exit_status();
 }
