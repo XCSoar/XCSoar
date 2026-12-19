@@ -34,6 +34,9 @@ Version 7.48 - not yet released
     scenario, and an error when it does not answer
 
 * glide computer
+  - prefer the wind of an external device over XCSoar's own estimate,
+    and fall back to the estimate when the connection is lost; switch
+    off "External wind" to keep using the estimate
   - fix the contest score of the previous contest still showing
     after selecting another contest during a flight
 

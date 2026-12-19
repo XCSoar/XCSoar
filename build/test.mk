@@ -97,7 +97,7 @@ TEST_NAMES = \
 	TestPCMetGeoreference \
 	TestOperaRadar \
 	TestEumetview \
-	TestLogger TestGPSDeviceName TestDeviceConfig TestGLoadSample TestBlackboard TestGRecord TestVolksloggerGRecord TestClimbAvCalc TestCirclingWind \
+	TestLogger TestGPSDeviceName TestDeviceConfig TestGLoadSample TestBlackboard TestGRecord TestVolksloggerGRecord TestClimbAvCalc TestCirclingWind TestWindComputer \
 	TestFilteredVarioComputer \
 	TestBasicComputer \
 	TestVarioSynthesiser TestAudioVario \
@@ -1003,6 +1003,29 @@ TEST_CIRCLING_WIND_SOURCES = \
 	$(TEST_SRC_DIR)/TestCirclingWind.cpp
 TEST_CIRCLING_WIND_DEPENDS = LIBNMEA GEO MATH UTIL TIME FMT UNITS
 $(eval $(call link-program,TestCirclingWind,TEST_CIRCLING_WIND))
+
+TEST_WIND_COMPUTER_SOURCES = \
+	$(SRC)/Computer/Wind/Settings.cpp \
+	$(SRC)/Computer/Wind/WindEKF.cpp \
+	$(SRC)/Computer/Wind/WindEKFGlue.cpp \
+	$(SRC)/Computer/Wind/CirclingWind.cpp \
+	$(SRC)/Computer/Wind/Computer.cpp \
+	$(SRC)/Computer/Wind/MeasurementList.cpp \
+	$(SRC)/Computer/Wind/Store.cpp \
+	$(SRC)/Atmosphere/AirDensity.cpp \
+	$(ENGINE_SRC_DIR)/GlideSolvers/GlidePolar.cpp \
+	$(ENGINE_SRC_DIR)/GlideSolvers/GlideResult.cpp \
+	$(ENGINE_SRC_DIR)/Navigation/TraceHistory.cpp \
+	$(ENGINE_SRC_DIR)/Task/Stats/CommonStats.cpp \
+	$(ENGINE_SRC_DIR)/Task/Stats/ElementStat.cpp \
+	$(ENGINE_SRC_DIR)/Task/Stats/TaskStats.cpp \
+	$(ENGINE_SRC_DIR)/ThermalBand/ThermalBand.cpp \
+	$(ENGINE_SRC_DIR)/ThermalBand/ThermalSlice.cpp \
+	$(TEST_SRC_DIR)/FakeLogFile.cpp \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestWindComputer.cpp
+TEST_WIND_COMPUTER_DEPENDS = LIBNMEA GEO MATH UTIL TIME FMT UNITS
+$(eval $(call link-program,TestWindComputer,TEST_WIND_COMPUTER))
 
 TEST_BASIC_COMPUTER_SOURCES = \
 	$(SRC)/Atmosphere/AirDensity.cpp \

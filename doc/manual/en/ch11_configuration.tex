@@ -671,8 +671,14 @@ This page sets the base for wind computations.
   {\bf Circling}: Circling mode requires only a GPS source. \\
   {\bf ZigZag}: ZigZag requires an intelligent vario with airspeed output. \\
   {\bf Both}:  Uses Circling and ZigZag.
-\item[Prefere external wind]  If enabled, the wind vector received from external
-  devices overrides XCSoar's internal wind calculation.
+\item[External wind]  If enabled, the wind vector received from external
+  devices overrides XCSoar's internal wind calculation.  When the
+  connection to the device is lost, the device marks its wind as invalid,
+  or it sends no wind for one minute, XCSoar falls back to its own
+  estimate, if it has one.  A wind entered manually is replaced by the next
+  wind received from the device, and does not come back afterwards.  Switch
+  this off if the wind of your device is less reliable than XCSoar's
+  estimate.
 \end{description}
 
 
