@@ -200,6 +200,9 @@ public:
    * Start a FLARM simulation scenario (PFLAF).
    * Not available on Classic FLARM or while in flight.
    *
+   * Throws if the FLARM refuses the scenario (with its error type
+   * in the message) or does not answer.
+   *
    * @param scenario 1-6, see FTD-012 for descriptions
    */
   void RunSimulation(unsigned scenario, OperationEnvironment &env);
