@@ -14,6 +14,8 @@ Version 7.48 - not yet released
     full turn, so strong wind no longer zooms the climb out as far
   - fix the glider symbol briefly using its old offset when map shift
     resumes
+  - fix the fill of a large observation zone disappearing when zoomed
+    in far
 * dialogs
   - use one button to start or stop replay
   - use icons for port monitor pause and resume and for refreshing the
