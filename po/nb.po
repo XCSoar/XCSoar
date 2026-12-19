@@ -8014,11 +8014,8 @@ msgstr ""
 "og distanse. Klikk for å bytte hjemvendepunkt."
 
 #, no-c-format
-msgid "Logger pressure altitude when the device provides it (igc_pressure_altitude), otherwise ISA pressure altitude only (1013.25 hPa; not QNH-corrected). Does not show barometric AMSL or GPS height — use other InfoBoxes for navigation."
+msgid "Pressure altitude recorded by the device for IGC logging (igc_pressure_altitude, e.g. FLARM $PGRMZ or LX $PLXVS). Shows nothing when no connected device provides a logger altitude. Not QNH-corrected; does not show barometric AMSL or GPS height — use other InfoBoxes for navigation."
 msgstr ""
-"Loggerens trykkhøyde når enheten gir den (igc_pressure_altitude), ellers kun"
-" ISA-trykkhøyde (1013,25 hPa; ikke QNH-korrigert). Viser ikke barometrisk "
-"AMSL eller GPS-høyde — bruk andre InfoBoxer for navigering."
 
 #, c++-format
 msgid "Altn {} {}"

@@ -3,6 +3,7 @@
 
 #include "Computer/BasicComputer.hpp"
 #include "Computer/Settings.hpp"
+#include "Atmosphere/Pressure.hpp"
 #include "NMEA/Derived.hpp"
 #include "NMEA/MoreData.hpp"
 #include "TestUtil.hpp"
@@ -56,7 +57,7 @@ Settle(BasicComputer &computer, const MoreData &sample,
 int
 main()
 {
-  plan_tests(18);
+  plan_tests(32);
 
   BasicComputer computer;
   /* One merge of the 15° roll must be the 50 ms ease step. */
@@ -138,6 +139,132 @@ main()
   Run(replay_computer, sensed_next, sensed, calculated, settings);
   ok1(equals(sensed_next.attitude.bank_angle, 7));
   ok1(equals(sensed_next.attitude.pitch_angle, -3));
+
+  /* #3627: the QNH must not be applied to a "weak" pressure altitude
+     (e.g. FLARM $PGRMZ) when a "strong" baro altitude (e.g. ClearNav
+     !w) is available */
+  const AtmosphericPressure qnh = AtmosphericPressure::HectoPascal(1003);
+
+  MoreData strong_baro;
+  strong_baro.Reset();
+  strong_baro.clock = TimeStamp{FloatDuration{40}};
+  strong_baro.ProvideBaroAltitudeTrue(450);
+  strong_baro.ProvideWeakPressureAltitude(400);
+  computer.Fill(strong_baro, qnh, settings.features);
+  ok1(strong_baro.baro_altitude_available);
+  ok1(equals(strong_baro.baro_altitude, 450));
+
+  /* a "strong" pressure altitude still replaces the baro altitude */
+  MoreData strong_pressure;
+  strong_pressure.Reset();
+  strong_pressure.clock = TimeStamp{FloatDuration{41}};
+  strong_pressure.ProvideBaroAltitudeTrue(450);
+  strong_pressure.ProvidePressureAltitude(400);
+  computer.Fill(strong_pressure, qnh, settings.features);
+  ok1(equals(strong_pressure.baro_altitude,
+             qnh.PressureAltitudeToQNHAltitude(400)));
+
+  /* a device-provided static pressure is "strong" and still replaces
+     the baro altitude */
+  MoreData strong_static;
+  strong_static.Reset();
+  strong_static.clock = TimeStamp{FloatDuration{49}};
+  strong_static.ProvideBaroAltitudeTrue(450);
+  strong_static.ProvideStaticPressure(qnh.QNHAltitudeToStaticPressure(430));
+  computer.Fill(strong_static, qnh, settings.features);
+  ok1(equals(strong_static.baro_altitude, 430));
+
+  /* a "weak" pressure altitude alone is still used as a fallback */
+  MoreData weak_only;
+  weak_only.Reset();
+  weak_only.clock = TimeStamp{FloatDuration{42}};
+  weak_only.ProvideWeakPressureAltitude(400);
+  computer.Fill(weak_only, qnh, settings.features);
+  ok1(weak_only.baro_altitude_available);
+  ok1(equals(weak_only.baro_altitude,
+             qnh.PressureAltitudeToQNHAltitude(400)));
+
+  /* #3627: the weak guard must also cover the static-pressure path.
+     The first Fill() derives a static pressure from the weak
+     pressure altitude; a second Fill() on the same object must not
+     apply the QNH to that derived pressure and replace the strong
+     baro altitude */
+  MoreData repeated;
+  repeated.Reset();
+  repeated.clock = TimeStamp{FloatDuration{50}};
+  repeated.ProvideBaroAltitudeTrue(450);
+  repeated.ProvideWeakPressureAltitude(400);
+  computer.Fill(repeated, qnh, settings.features);
+  ok1(repeated.static_pressure_available);
+  computer.Fill(repeated, qnh, settings.features);
+  ok1(equals(repeated.baro_altitude, 450));
+
+  /* #3627: the "weak" flag must survive the device merge
+     (NMEAInfo::Complement), otherwise ComputePressure() cannot tell
+     the FLARM pressure altitude apart from a "strong" one */
+  NMEAInfo flarm;
+  flarm.Reset();
+  flarm.clock = TimeStamp{FloatDuration{43}};
+  flarm.alive.Update(flarm.clock);
+  flarm.ProvideWeakPressureAltitude(400);
+
+  NMEAInfo clearnav;
+  clearnav.Reset();
+  clearnav.clock = TimeStamp{FloatDuration{43}};
+  clearnav.alive.Update(clearnav.clock);
+  clearnav.ProvideBaroAltitudeTrue(450);
+
+  MoreData merged;
+  merged.Reset();
+  merged.Complement(flarm);
+  merged.Complement(clearnav);
+  ok1(merged.pressure_altitude_weak);
+  merged.clock = TimeStamp{FloatDuration{44}};
+  computer.Fill(merged, qnh, settings.features);
+  ok1(equals(merged.baro_altitude, 450));
+
+  /* #3627: altitude conversions use the QNH of the device that
+     supplied the altitude, not the global QNH */
+  const AtmosphericPressure source_qnh = AtmosphericPressure::HectoPascal(1020);
+
+  MoreData pa_with_qnh;
+  pa_with_qnh.Reset();
+  pa_with_qnh.clock = TimeStamp{FloatDuration{45}};
+  pa_with_qnh.ProvidePressureAltitude(400);
+  pa_with_qnh.ambient_pressure_qnh = source_qnh;
+  pa_with_qnh.ambient_pressure_qnh_available.Update(pa_with_qnh.clock);
+  computer.Fill(pa_with_qnh, qnh, settings.features);
+  ok1(equals(pa_with_qnh.baro_altitude,
+             source_qnh.PressureAltitudeToQNHAltitude(400)));
+
+  MoreData baro_with_qnh;
+  baro_with_qnh.Reset();
+  baro_with_qnh.clock = TimeStamp{FloatDuration{46}};
+  baro_with_qnh.ProvideBaroAltitudeTrue(450);
+  baro_with_qnh.baro_altitude_qnh = source_qnh;
+  baro_with_qnh.baro_altitude_qnh_available.Update(baro_with_qnh.clock);
+  computer.Fill(baro_with_qnh, qnh, settings.features);
+  ok1(equals(baro_with_qnh.pressure_altitude,
+             source_qnh.QNHAltitudeToPressureAltitude(450)));
+
+  /* the per-source QNH survives the device merge */
+  NMEAInfo acd;
+  acd.Reset();
+  acd.clock = TimeStamp{FloatDuration{47}};
+  acd.alive.Update(acd.clock);
+  acd.ProvidePressureAltitude(400);
+  acd.settings.ProvideQNH(source_qnh, acd.clock);
+
+  MoreData merged2;
+  merged2.Reset();
+  merged2.Complement(acd);
+  ok1(merged2.ambient_pressure_qnh_available &&
+      equals(merged2.ambient_pressure_qnh.GetHectoPascal(), 1020.));
+
+  merged2.clock = TimeStamp{FloatDuration{48}};
+  computer.Fill(merged2, qnh, settings.features);
+  ok1(equals(merged2.baro_altitude,
+             source_qnh.PressureAltitudeToQNHAltitude(400)));
 
   return exit_status();
 }

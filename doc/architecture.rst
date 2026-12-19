@@ -487,6 +487,51 @@ on who you are:
 - everybody else may use the ``DeviceBlackboard``, but be sure to lock
   it while using its data.
 
+Altitude sources: strong and weak
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Two altitude values matter here: ``baro_altitude`` is the height above
+the QNH datum (the "true" barometric altitude a device reports, already
+corrected with that device's QNH), while ``pressure_altitude`` is the
+same ambient pressure expressed above 1013.25 hPa (QNE).
+``ComputePressure()`` in :file:`src/Computer/BasicComputer.cpp` converts
+between the two and derives any missing one from static pressure, the
+other altitude, or the QNH.
+
+Which source wins is decided on two levels:
+
+- **Across devices**, the first device that supplies a value wins
+  (device A before B, and so on); :file:`NMEAInfo::Complement()` only
+  fills values that are still missing. Static pressure and pressure
+  altitude count as one ambient-pressure source, so only the earlier
+  of the two is used. The Devices list shows the winning flags in bold.
+
+- **Within one device**, a value can be "strong" or "weak"
+  (``pressure_altitude_weak`` / ``baro_altitude_weak`` in
+  :file:`src/NMEA/Info.hpp`). A weak value — e.g. the generic
+  ``$PGRMZ`` sentence, which FLARM emits as pressure altitude but other
+  devices emit as QNH height — never overwrites a strong one
+  (``ProvideWeakPressureAltitude()`` / ``ProvideWeakBaroAltitude()``).
+  The flags are propagated by :file:`NMEAInfo::Complement()` when the
+  per-device data is merged.
+
+When the QNH is known, ``ComputePressure()`` recomputes
+``baro_altitude`` from static pressure or pressure altitude, because a
+device's baro altitude may use a different QNH — but it never replaces
+a *strong* baro altitude with the QNH applied to a *weak* pressure
+altitude, since that would mix data from two sources (#3627).
+
+To avoid mixing QNH values from different devices in the first place,
+``NMEAInfo`` also carries the QNH reported by the device that supplied
+each altitude (``ambient_pressure_qnh`` for the static-pressure /
+pressure-altitude group, ``baro_altitude_qnh`` for the baro altitude).
+``Complement()`` copies it from the winning device's ``settings.qnh``
+during the merge, and ``ComputePressure()`` converts with that
+per-source QNH, falling back to the global QNH only when the source
+device did not report one. The global QNH (``settings_computer.pressure``)
+is unchanged: it still drives the QNH InfoBox and is pushed to all
+devices with ``PutQNH()``.
+
 Developing
 ----------
 

@@ -174,6 +174,22 @@ struct NMEAInfo {
   Validity pressure_altitude_available;
 
   /**
+   * The QNH reported by the device that supplied the ambient pressure
+   * (static_pressure / pressure_altitude), if any.  Used to convert
+   * between pressure altitude and baro altitude without mixing QNH
+   * values from different devices (#3627).
+   */
+  AtmosphericPressure ambient_pressure_qnh;
+  Validity ambient_pressure_qnh_available;
+
+  /**
+   * The QNH reported by the device that supplied the baro altitude,
+   * i.e. the QNH the baro altitude was computed with (if any).
+   */
+  AtmosphericPressure baro_altitude_qnh;
+  Validity baro_altitude_qnh_available;
+
+  /**
    * IGC pressure altitude - the pressure altitude value that the device
    * uses for IGC recording (if available). This may differ from the live
    * pressure altitude. Used for IGC file generation to match device records.
