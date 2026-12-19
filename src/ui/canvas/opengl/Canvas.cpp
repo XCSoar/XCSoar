@@ -470,6 +470,15 @@ Canvas::DrawTwoLinesExact(PixelPoint a, PixelPoint b, PixelPoint c) noexcept
 void
 Canvas::DrawCircle(PixelPoint center, unsigned radius) noexcept
 {
+  /* draw only the visible part of the bounding square: its corners
+     are GLshort, which a large circle at high zoom would overflow */
+  const PixelRect visible{-OpenGL::translate,
+                          PixelSize{OpenGL::viewport_size.x,
+                                    OpenGL::viewport_size.y}};
+  PixelRect rc = PixelRect{center}.WithMargin(radius).Intersection(visible);
+  if (rc.IsEmpty())
+    return;
+
   if (brush.IsHollow()) {
     OpenGL::circle_outline_shader->Use();
     pen.GetColor().Uniform(OpenGL::circle_outline_color);
@@ -477,8 +486,6 @@ Canvas::DrawCircle(PixelPoint center, unsigned radius) noexcept
     glUniform2f(OpenGL::circle_outline_center, center.x, center.y);
     glUniform1f(OpenGL::circle_outline_radius2, radius);
     glUniform1f(OpenGL::circle_outline_radius1, radius - pen.GetWidth());
-
-    GLDrawRectangle(PixelRect{center}.WithMargin(radius));
   } else {
     OpenGL::filled_circle_shader->Use();
     pen.GetColor().Uniform(OpenGL::filled_circle_color2);
@@ -487,9 +494,9 @@ Canvas::DrawCircle(PixelPoint center, unsigned radius) noexcept
     glUniform2f(OpenGL::filled_circle_center, center.x, center.y);
     glUniform1f(OpenGL::filled_circle_radius2, radius);
     glUniform1f(OpenGL::filled_circle_radius1, radius - pen.GetWidth());
-
-    GLDrawRectangle(PixelRect{center}.WithMargin(radius));
   }
+
+  GLDrawRectangle(rc);
 }
 
 void
