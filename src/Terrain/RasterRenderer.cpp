@@ -1334,13 +1334,6 @@ RasterRenderer::DrawHillshade(const WindowProjection &projection,
   assert(height_texture != nullptr);
   assert(ramp_texture != nullptr);
 
-  const BulkPixelPoint vertices[] = {
-    projection.GeoToScreen(bounds.GetNorthWest()),
-    projection.GeoToScreen(bounds.GetNorthEast()),
-    projection.GeoToScreen(bounds.GetSouthWest()),
-    projection.GeoToScreen(bounds.GetSouthEast()),
-  };
-
   glActiveTexture(GL_TEXTURE0);
   height_texture->Bind();
   glActiveTexture(GL_TEXTURE1);
@@ -1378,29 +1371,16 @@ RasterRenderer::DrawHillshade(const WindowProjection &projection,
   glUniform1f(OpenGL::hillshade_contour_thickness,
               GLfloat(std::min(contour_thickness, 7u)));
 
-  /* The fragment shader maps each pixel with the same projection
-     as airspace.  This quad only has to cover the bounds.  The
-     texcoord split is the fallback for a GPU without fragment
-     highp, so a scrolled height ring still meets. */
+  /* With fragment highp, the fragment shader maps each pixel with the
+     same projection as airspace, and the mesh only has to cover the
+     bounds.  Without it, the texture coordinates are interpolated
+     linearly between the vertices, while the projection scales
+     longitude with latitude: a grid of projected points keeps the
+     terrain on the airspace.  The pieces split a scrolled height
+     ring at its seam. */
   SetHillshadeProjection(projection, bounds);
 
   const auto draw_pieces = [&]() {
-    if (height_origin_x == 0 && height_origin_y == 0) {
-      const GLfloat coord[] = {
-        0, 0,
-        x1, 0,
-        0, y1,
-        x1, y1,
-      };
-      const ScopeVertexPointer vp(vertices);
-      glEnableVertexAttribArray(OpenGL::Attribute::TEXCOORD);
-      glVertexAttribPointer(OpenGL::Attribute::TEXCOORD, 2, GL_FLOAT,
-                            GL_FALSE, 0, coord);
-      glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
-      glDisableVertexAttribArray(OpenGL::Attribute::TEXCOORD);
-      return;
-    }
-
     struct Span {
       float logical0, logical1, tex0, tex1;
     };
@@ -1434,28 +1414,58 @@ RasterRenderer::DrawHillshade(const WindowProjection &projection,
       return FloatPoint2D{float(p.x), float(p.y)};
     };
 
+    /* cells per piece and axis: only the shader without fragment
+       highp, which has no "geo_center", samples at the texture
+       coordinates */
+    constexpr unsigned MAX_N = 8;
+    const unsigned n = OpenGL::hillshade_geo_center >= 0 ? 1 : MAX_N;
+
     ScopeVertexPointer vp;
     glEnableVertexAttribArray(OpenGL::Attribute::TEXCOORD);
     for (unsigned j = 0; j < ny; ++j) {
       for (unsigned i = 0; i < nx; ++i) {
         const Span &sx = xs[i];
         const Span &sy = ys[j];
-        const FloatPoint2D pos[4] = {
-          at(sx.logical0, sy.logical0),
-          at(sx.logical1, sy.logical0),
-          at(sx.logical0, sy.logical1),
-          at(sx.logical1, sy.logical1),
+
+        const auto project_row = [&](unsigned row, FloatPoint2D *dest) {
+          const float ly = std::lerp(sy.logical0, sy.logical1,
+                                     float(row) / float(n));
+          for (unsigned col = 0; col <= n; ++col)
+            dest[col] = at(std::lerp(sx.logical0, sx.logical1,
+                                     float(col) / float(n)),
+                           ly);
         };
-        const GLfloat uv[8] = {
-          sx.tex0, sy.tex0,
-          sx.tex1, sy.tex0,
-          sx.tex0, sy.tex1,
-          sx.tex1, sy.tex1,
-        };
-        vp.Update(pos);
-        glVertexAttribPointer(OpenGL::Attribute::TEXCOORD, 2, GL_FLOAT,
-                              GL_FALSE, 0, uv);
-        glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+
+        /* one triangle strip per row of cells */
+        FloatPoint2D upper[MAX_N + 1];
+        project_row(0, upper);
+        for (unsigned row = 0; row < n; ++row) {
+          FloatPoint2D lower[MAX_N + 1];
+          project_row(row + 1, lower);
+
+          const float v0 = std::lerp(sy.tex0, sy.tex1, float(row) / float(n));
+          const float v1 = std::lerp(sy.tex0, sy.tex1,
+                                     float(row + 1) / float(n));
+
+          FloatPoint2D pos[2 * (MAX_N + 1)];
+          GLfloat uv[4 * (MAX_N + 1)];
+          for (unsigned col = 0; col <= n; ++col) {
+            const float u = std::lerp(sx.tex0, sx.tex1, float(col) / float(n));
+            pos[2 * col] = upper[col];
+            pos[2 * col + 1] = lower[col];
+            uv[4 * col] = u;
+            uv[4 * col + 1] = v0;
+            uv[4 * col + 2] = u;
+            uv[4 * col + 3] = v1;
+          }
+
+          vp.Update(pos);
+          glVertexAttribPointer(OpenGL::Attribute::TEXCOORD, 2, GL_FLOAT,
+                                GL_FALSE, 0, uv);
+          glDrawArrays(GL_TRIANGLE_STRIP, 0, 2 * (n + 1));
+
+          std::copy_n(lower, n + 1, upper);
+        }
       }
     }
     glDisableVertexAttribArray(OpenGL::Attribute::TEXCOORD);
