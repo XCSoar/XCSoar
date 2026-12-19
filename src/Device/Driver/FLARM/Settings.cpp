@@ -2,6 +2,7 @@
 // Copyright The XCSoar Project
 
 #include "Device.hpp"
+#include "Device/Port/Port.hpp"
 #include "system/Sleep.h"
 #include "util/StringFormat.hpp"
 
@@ -29,6 +30,10 @@ FlarmDevice::RequestAllSettings(const char* const* settings,
                                 OperationEnvironment &env)
 {
   try {
+    /* the Rx thread parses the answers; TextMode() may have stopped it */
+    EnableNMEA(env);
+    port.StartRxThread();
+
     for (auto i = settings; *i != NULL; ++i)
       FlarmDevice::RequestSetting(*i, env);
 
