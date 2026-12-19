@@ -1363,9 +1363,6 @@ msgstr "Uređaji"
 msgid "Clear"
 msgstr "Briši.sve"
 
-msgid "Pause"
-msgstr "Pauza"
-
 msgid "Port monitor"
 msgstr "Monitor portova"
 
@@ -3676,9 +3673,6 @@ msgstr ""
 msgid "Circling zoom"
 msgstr "Zum kruženja"
 
-msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
-msgstr "U penjanju karta prati zaokret koji se leti. Ručno povećanje ostaje dok penjanje ne završi. Krstarenje i finalno jedrenje vraćaju spremljeno povećanje za krstarenje."
-
 msgid "Circling zoom change"
 msgstr "Promjena zuma kruženja"
 
@@ -4777,13 +4771,6 @@ msgstr ""
 
 msgid "Automatic Upload"
 msgstr "Automatski prijenos"
-
-msgid "Take this from your WeGlide Profile. Or set to 0 if not used."
-msgstr ""
-"Pitanje o slanju leta na WeGlide nakon preuzimanja leta s vanjskog logger-a."
-
-msgid "Pilot date of birth"
-msgstr "Datum rođenja pilot-a"
 
 msgid "Radius of the OZ cylinder."
 msgstr "Poluprecnik cilindra OZ."
@@ -8498,12 +8485,6 @@ msgstr ""
 "\n"
 "Neuspješno %u."
 
-msgid ""
-"WeGlide is not configured. Please set your pilot ID and birthdate in the "
-"settings."
-msgstr ""
-"WeGlide nije konfiguriran. Postavite ID pilota i datum rođenja u postavkama."
-
 #, c-format
 msgid "Uploaded %u file(s)"
 msgstr "Preneseno %u datoteka"
@@ -9663,11 +9644,6 @@ msgid "Angle of the OZ sector"
 msgstr "Kut OZ sektora"
 
 #, no-c-format
-msgctxt "Button"
-msgid "Select as Alternate"
-msgstr "Odaberi kao rezervu"
-
-#, no-c-format
 msgctxt "Menu"
 msgid "Alternates 1"
 msgstr "Rezerve 1"
@@ -9703,7 +9679,7 @@ msgstr ""
 #, no-c-format
 msgctxt "Weather control"
 msgid "Layer"
-msgstr "Sloj"
+msgstr ""
 
 msgid ""
 "RASP weather layer for the current map page. Use Apply to page to commit "
@@ -9880,9 +9856,6 @@ msgstr "Otkazano"
 msgid "Not downloaded"
 msgstr "Nije preuzeto"
 
-msgid "No layer selected."
-msgstr "Nije odabran sloj."
-
 msgid "Network is not available."
 msgstr "Mreža nije dostupna."
 
@@ -9904,23 +9877,10 @@ msgstr ""
 "Dobiveno %u od %u satnih isečaka (%u novo preuzeto).\n"
 "Neki slotovi nisu bili dostupni."
 
-msgid ""
-"Altitude layer used for Update and Delete. Use Altitude below to change what"
-" the map shows."
-msgstr ""
-"Visinski sloj za Ažuriranje i Brisanje. Koristite Visinu dolje za promjenu "
-"onoga što karta prikazuje."
-
-msgid "Download and cache status for the selected layer."
-msgstr "Status preuzimanja i predmemorije za odabrani sloj."
-
 #, no-c-format
 msgctxt "Weather control"
 msgid "Span"
 msgstr "Raspon"
-
-msgid "How many forecast hours to download with Update."
-msgstr "Koliko sati prognoze preuzeti s Ažuriranjem."
 
 #, c-format
 msgid ""
@@ -10802,14 +10762,6 @@ msgstr "Auto"
 #, no-c-format
 msgid "Disables map reach (terrain line and shade). Abort, alternates and landable arrival still use the Reach polar."
 msgstr "Isključuje doseg na karti (linija terena i sjenčanje). Prekid, alternative i dolazak na sletna polja i dalje koriste polaru dosega."
-
-#. Alternate Mode: Auto returns a MANUAL slot to the computed
-#. list. Pinning is Select as Alternate, which is always
-#. available and sets MANUAL.
-#, no-c-format
-msgctxt "Button"
-msgid "Alternate Mode: Auto"
-msgstr "Način alternativa: Auto"
 
 msgid "Paste"
 msgstr "Zalijepi"
@@ -12807,24 +12759,6 @@ msgid "Press Enter to take the selected InfoBox, move it with the cursor keys an
 msgstr "Enter uzima odabrani InfoBox, tipke kursora ga pomiču, a ponovni Enter ga odlaže. Držite Enter ili ga pritisnite dvaput bez pomaka da za to mjesto odaberete drugi InfoBox."
 
 
-msgid "Point the camera at a task QR code"
-msgstr "Usmjerite kameru prema QR kodu zadatka"
-
-msgid "No camera permission"
-msgstr "Nema dopuštenja za kameru"
-
-msgid "No camera found"
-msgstr "Kamera nije pronađena"
-
-msgid "Cannot open the camera"
-msgstr "Nije moguće otvoriti kameru"
-
-msgid "Cannot start the camera preview"
-msgstr "Nije moguće pokrenuti pregled kamere"
-
-msgid "Camera not usable"
-msgstr "Kamera se ne može koristiti"
-
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
 msgstr "Prikaži ciljnu brzinu (speed-to-fly) kao indiciranu brzinu."
@@ -12961,21 +12895,6 @@ msgid "When XCSoar starts, declare the active task to each logger once that logg
 msgstr "Kad se XCSoar pokrene, deklarira aktivni zadatak svakom loggeru čim je spojen i ima GPS-fiks. XCSoar čeka da završi preuzimanje deklaracije."
 msgid "Could not activate the downloaded task."
 msgstr "Preuzeti zadatak nije bilo moguće aktivirati."
-msgid "Free"
-msgstr "Slobodno"
-msgid "Free (4 TP)"
-msgstr "Slobodno (4 TP)"
-msgid "Straight line"
-msgstr "Pravac"
-msgid "Triangle"
-msgstr "Trokut"
-msgid "Quadrilateral"
-msgstr "Četverokut"
-msgid "Multi-triangle"
-msgstr "Višestruki trokut"
-msgid "Multi-quadrilateral"
-msgstr "Višestruki četverokut"
-
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Isključeno zadržava trenutačno povećanje. Ručno pamti zasebna povećanja za kruženje i krstarenje. Automatski prati zaokret u penjanju."
 
@@ -13008,4 +12927,82 @@ msgstr "VOX interfona 2"
 
 msgid "Auxiliary volume"
 msgstr "Glasnoća pomoćnog ulaza"
+
+msgid "No polar is set up, so final glide and speed to fly are off. Set up a plane."
+msgstr ""
+
+#. a status message would be gone before the map is up; asked
+#. after the session question, which has a timeout
+msgid "The polar of this plane is invalid. Check it in the plane setup."
+msgstr ""
+
+msgid "Transponder"
+msgstr ""
+
+msgid "Device did not accept the setting"
+msgstr ""
+
+#, no-c-format
+msgid "Ask"
+msgstr ""
+
+#, no-c-format
+msgid "Show the Fly / Simulator prompt on every start."
+msgstr ""
+
+#, no-c-format
+msgid "Fly"
+msgstr ""
+
+#, no-c-format
+msgid "Start in fly mode without asking."
+msgstr ""
+
+#, no-c-format
+msgid "Start in simulator mode without asking."
+msgstr ""
+
+msgid "Startup mode"
+msgstr ""
+
+msgid "Determines whether XCSoar asks for fly or simulator mode on startup, or always starts in one of them.  This setting is stored on the device, not in the profile, so it applies to all profiles."
+msgstr ""
+
+msgid "Delete all cached XC Therm forecast data? This includes every altitude layer and region."
+msgstr ""
+
+msgid "XC Therm"
+msgstr ""
+
+#, c-format
+msgid "%u cached forecast files could not be deleted."
+msgstr ""
+
+msgid "How many forecast hours to download for each selected layer."
+msgstr ""
+
+msgid "No layers selected."
+msgstr ""
+
+#, c-format
+msgid "Download %u selected XC Therm layers for offline use?"
+msgstr ""
+
+msgid "Could not start the XC Therm download."
+msgstr ""
+
+msgid "Layer"
+msgstr "Sloj"
+
+msgid "WeGlide"
+msgstr ""
+
+msgid "Send to OGN"
+msgstr ""
+
+msgid "Let the XCSoar Cloud pass your position on to the Open Glider Network, where it joins the track that OGN receivers pick up from your FLARM. This needs a FLARM connected to XCSoar: its radio id and aircraft type are used, and nothing is sent if it is set to privacy or no tracking."
+msgstr ""
+
+msgid "No polar"
+msgstr ""
 

@@ -1383,9 +1383,6 @@ msgstr "Urządz."
 msgid "Clear"
 msgstr "Wyczyść"
 
-msgid "Pause"
-msgstr "Pauza"
-
 msgid "Port monitor"
 msgstr "Podgląd portu"
 
@@ -3693,9 +3690,6 @@ msgstr "Określa jak ekran jest obrócony względem szybowca podczas krążenia"
 msgid "Circling zoom"
 msgstr "Zoom w krążeniu"
 
-msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
-msgstr "Podczas wznoszenia mapa podąża za wykonywanym zakrętem. Ręczna zmiana skali zostaje do końca wznoszenia. Przelot i dolot przywracają zapisaną skalę przelotu."
-
 msgid "Circling zoom change"
 msgstr "Zmiana zoomu w krążeniu"
 
@@ -4798,13 +4792,6 @@ msgstr "Dozwolone pobieranie deklarowanych zadań z WeGlide w menedżerze zadań
 
 msgid "Automatic Upload"
 msgstr "Automatyczne wysyłanie"
-
-msgid "Take this from your WeGlide Profile. Or set to 0 if not used."
-msgstr ""
-"Pobierz to z Twojego profilu WeGlide. Ustaw na 0, jeśli nie jest używane."
-
-msgid "Pilot date of birth"
-msgstr "Data urodzenia pilotowego"
 
 msgid "Radius of the OZ cylinder."
 msgstr "Promień cylindra  Strefy Obserwacyjnej"
@@ -8577,13 +8564,6 @@ msgstr ""
 "\n"
 "Niepowodzenie %u."
 
-msgid ""
-"WeGlide is not configured. Please set your pilot ID and birthdate in the "
-"settings."
-msgstr ""
-"WeGlide nie jest skonfigurowane. Ustaw ID pilota i datę urodzenia w "
-"ustawieniach."
-
 #, c-format
 msgid "Uploaded %u file(s)"
 msgstr "Przesłano %u plik(ów)"
@@ -9751,11 +9731,6 @@ msgid "Angle of the OZ sector"
 msgstr "Kąt sektora OZ"
 
 #, no-c-format
-msgctxt "Button"
-msgid "Select as Alternate"
-msgstr "Wybierz jako zapasowy"
-
-#, no-c-format
 msgctxt "Menu"
 msgid "Alternates 1"
 msgstr "Zapasowe 1"
@@ -9791,7 +9766,7 @@ msgstr ""
 #, no-c-format
 msgctxt "Weather control"
 msgid "Layer"
-msgstr "Warstwa"
+msgstr ""
 
 msgid ""
 "RASP weather layer for the current map page. Use Apply to page to commit "
@@ -9968,9 +9943,6 @@ msgstr "Anulowano"
 msgid "Not downloaded"
 msgstr "Nie pobrano"
 
-msgid "No layer selected."
-msgstr "Nie wybrano warstwy."
-
 msgid "Network is not available."
 msgstr "Sieć jest niedostępna."
 
@@ -9992,23 +9964,10 @@ msgstr ""
 "Otrzymano %u z %u godzinnych wycinków (%u nowo pobranych).\n"
 "Niektóre sloty były niedostępne."
 
-msgid ""
-"Altitude layer used for Update and Delete. Use Altitude below to change what"
-" the map shows."
-msgstr ""
-"Warstwa wysokości używana do Aktualizacji i Usuwania. Użyj Wysokość poniżej,"
-" aby zmienić to, co pokazuje mapa."
-
-msgid "Download and cache status for the selected layer."
-msgstr "Status pobierania i pamięci podręcznej dla wybranej warstwy."
-
 #, no-c-format
 msgctxt "Weather control"
 msgid "Span"
 msgstr "Zakres"
-
-msgid "How many forecast hours to download with Update."
-msgstr "Ile godzin prognozy pobrać przy Aktualizacji."
 
 #, c-format
 msgid ""
@@ -10892,14 +10851,6 @@ msgstr "Auto"
 #, no-c-format
 msgid "Disables map reach (terrain line and shade). Abort, alternates and landable arrival still use the Reach polar."
 msgstr "Wyłącza zasięg na mapie (linia terenu i cieniowanie). Przerwanie, lotniska zapasowe i dolot do lądowisk nadal używają biegunowej zasięgu."
-
-#. Alternate Mode: Auto returns a MANUAL slot to the computed
-#. list. Pinning is Select as Alternate, which is always
-#. available and sets MANUAL.
-#, no-c-format
-msgctxt "Button"
-msgid "Alternate Mode: Auto"
-msgstr "Wybór lądowiska: Auto"
 
 msgid "Paste"
 msgstr "Wklej"
@@ -12901,24 +12852,6 @@ msgid "Press Enter to take the selected InfoBox, move it with the cursor keys an
 msgstr "Enter bierze wybrany InfoBox, klawisze kursora go przesuwają, a ponowny Enter odkłada. Przytrzymaj Enter albo naciśnij dwa razy bez ruchu, aby wybrać inny InfoBox na tę pozycję."
 
 
-msgid "Point the camera at a task QR code"
-msgstr "Skieruj aparat na kod QR zadania"
-
-msgid "No camera permission"
-msgstr "Brak uprawnień do aparatu"
-
-msgid "No camera found"
-msgstr "Nie znaleziono aparatu"
-
-msgid "Cannot open the camera"
-msgstr "Nie można otworzyć aparatu"
-
-msgid "Cannot start the camera preview"
-msgstr "Nie można uruchomić podglądu aparatu"
-
-msgid "Camera not usable"
-msgstr "Aparat nie nadaje się do użycia"
-
 #, no-c-format
 msgid "Show the speed-to-fly as indicated airspeed."
 msgstr "Pokaż prędkość do lotu jako prędkość przyrządową."
@@ -13055,21 +12988,6 @@ msgid "When XCSoar starts, declare the active task to each logger once that logg
 msgstr "Przy starcie XCSoar deklaruje aktywne zadanie każdemu loggerowi, gdy tylko jest połączony i ma fix GPS. XCSoar czeka, aż skończy się „Pobierz deklarację“."
 msgid "Could not activate the downloaded task."
 msgstr "Nie udało się aktywować pobranego zadania."
-msgid "Free"
-msgstr "Dowolny"
-msgid "Free (4 TP)"
-msgstr "Dowolny (4 TP)"
-msgid "Straight line"
-msgstr "Linia prosta"
-msgid "Triangle"
-msgstr "Trójkąt"
-msgid "Quadrilateral"
-msgstr "Czworokąt"
-msgid "Multi-triangle"
-msgstr "Wielokrotny trójkąt"
-msgid "Multi-quadrilateral"
-msgstr "Wielokrotny czworokąt"
-
 msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr "Wyłączone zachowuje bieżącą skalę. Tryb ręczny zapamiętuje osobne skale dla krążenia i przeskoku. Tryb automatyczny dostosowuje skalę do zakrętu podczas wznoszenia."
 
@@ -13102,4 +13020,82 @@ msgstr "VOX interkomu 2"
 
 msgid "Auxiliary volume"
 msgstr "Głośność wejścia pomocniczego"
+
+msgid "No polar is set up, so final glide and speed to fly are off. Set up a plane."
+msgstr ""
+
+#. a status message would be gone before the map is up; asked
+#. after the session question, which has a timeout
+msgid "The polar of this plane is invalid. Check it in the plane setup."
+msgstr ""
+
+msgid "Transponder"
+msgstr ""
+
+msgid "Device did not accept the setting"
+msgstr ""
+
+#, no-c-format
+msgid "Ask"
+msgstr ""
+
+#, no-c-format
+msgid "Show the Fly / Simulator prompt on every start."
+msgstr ""
+
+#, no-c-format
+msgid "Fly"
+msgstr ""
+
+#, no-c-format
+msgid "Start in fly mode without asking."
+msgstr ""
+
+#, no-c-format
+msgid "Start in simulator mode without asking."
+msgstr ""
+
+msgid "Startup mode"
+msgstr ""
+
+msgid "Determines whether XCSoar asks for fly or simulator mode on startup, or always starts in one of them.  This setting is stored on the device, not in the profile, so it applies to all profiles."
+msgstr ""
+
+msgid "Delete all cached XC Therm forecast data? This includes every altitude layer and region."
+msgstr ""
+
+msgid "XC Therm"
+msgstr ""
+
+#, c-format
+msgid "%u cached forecast files could not be deleted."
+msgstr ""
+
+msgid "How many forecast hours to download for each selected layer."
+msgstr ""
+
+msgid "No layers selected."
+msgstr ""
+
+#, c-format
+msgid "Download %u selected XC Therm layers for offline use?"
+msgstr ""
+
+msgid "Could not start the XC Therm download."
+msgstr ""
+
+msgid "Layer"
+msgstr "Warstwa"
+
+msgid "WeGlide"
+msgstr ""
+
+msgid "Send to OGN"
+msgstr ""
+
+msgid "Let the XCSoar Cloud pass your position on to the Open Glider Network, where it joins the track that OGN receivers pick up from your FLARM. This needs a FLARM connected to XCSoar: its radio id and aircraft type are used, and nothing is sent if it is set to privacy or no tracking."
+msgstr ""
+
+msgid "No polar"
+msgstr ""
 
