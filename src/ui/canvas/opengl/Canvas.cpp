@@ -29,6 +29,7 @@
 #endif
 
 #include <cassert>
+#include <cmath>
 
 AllocatedArray<BulkPixelPoint> Canvas::vertex_buffer;
 
@@ -306,16 +307,6 @@ Canvas::DrawHLine(int x1, int x2, int y, Color color) noexcept
   glDrawArrays(GL_LINE_STRIP, 0, ARRAY_SIZE(v));
 }
 
-[[gnu::pure]]
-static glm::vec4
-ToNormalisedDeviceCoordinates(PixelPoint p) noexcept
-{
-  p += OpenGL::translate;
-  p -= PixelPoint{OpenGL::viewport_size / 2};
-
-  return glm::vec4{p.x, p.y, 0, 1} * OpenGL::projection_matrix;
-}
-
 void
 Canvas::DrawLine(PixelPoint a, PixelPoint b) noexcept
 {
@@ -324,9 +315,8 @@ Canvas::DrawLine(PixelPoint a, PixelPoint b) noexcept
   pen.Bind();
 
   if (pen.GetStyle() != Pen::SOLID) {
-    /* this kludge implements dashed lines using a special shader that
-       calculates the distance from the start of the line to the
-       current pixel and then determines whether to draw the pixel */
+    /* a special shader calculates the distance along the line from
+       its start and discards the pixels in the gaps */
 
     OpenGL::dashed_shader->Use();
 
@@ -346,8 +336,13 @@ Canvas::DrawLine(PixelPoint a, PixelPoint b) noexcept
     glUniform1f(OpenGL::dashed_period, period);
     glUniform1f(OpenGL::dashed_ratio, ratio);
 
-    const glm::vec4 start = ToNormalisedDeviceCoordinates(a);
-    glUniform2f(OpenGL::dashed_start, start.x, start.y);
+    const float dx = b.x - a.x, dy = b.y - a.y;
+    const float length = std::hypot(dx, dy);
+    glUniform2f(OpenGL::dashed_start, a.x, a.y);
+    if (length > 0)
+      glUniform2f(OpenGL::dashed_direction, dx / length, dy / length);
+    else
+      glUniform2f(OpenGL::dashed_direction, 0, 0);
   }
 
   const BulkPixelPoint v[] = { a, b };
