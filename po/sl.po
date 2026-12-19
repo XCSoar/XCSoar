@@ -4474,6 +4474,10 @@ msgstr "Visoki kontrast nizke poljane"
 msgid "Very low lands"
 msgstr "Precej nizke poljane"
 
+#, no-c-format
+msgid "Relative to aircraft"
+msgstr ""
+
 msgid "Terrain colors"
 msgstr "Barve topografije"
 

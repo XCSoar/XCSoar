@@ -4471,6 +4471,10 @@ msgstr "Yüksek Kontrast Düşük Yerler"
 msgid "Very low lands"
 msgstr "Çok Düşük Yerler"
 
+#, no-c-format
+msgid "Relative to aircraft"
+msgstr ""
+
 msgid "Terrain colors"
 msgstr "Topografi Renkleri"
 

@@ -4505,6 +4505,10 @@ msgstr "Висок контраст (низини)"
 msgid "Very low lands"
 msgstr "Много ниски низини"
 
+#, no-c-format
+msgid "Relative to aircraft"
+msgstr ""
+
 msgid "Terrain colors"
 msgstr "Цветова палитра за релефа"
 

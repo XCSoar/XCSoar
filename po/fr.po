@@ -4526,6 +4526,10 @@ msgstr "Contraste du relief"
 msgid "Very low lands"
 msgstr "Plaine"
 
+#, no-c-format
+msgid "Relative to aircraft"
+msgstr ""
+
 msgid "Terrain colors"
 msgstr "Couleurs relief"
 

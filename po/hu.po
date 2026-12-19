@@ -4477,6 +4477,10 @@ msgstr "Kontraszt"
 msgid "Very low lands"
 msgstr "Alföld"
 
+#, no-c-format
+msgid "Relative to aircraft"
+msgstr ""
+
 msgid "Terrain colors"
 msgstr "Domborzat színek"
 

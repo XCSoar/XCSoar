@@ -4489,6 +4489,10 @@ msgstr "地形　コントラスト"
 msgid "Very low lands"
 msgstr "低地"
 
+#, no-c-format
+msgid "Relative to aircraft"
+msgstr ""
+
 msgid "Terrain colors"
 msgstr "地形色"
 

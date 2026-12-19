@@ -4468,6 +4468,10 @@ msgstr "Kontrast terénu"
 msgid "Very low lands"
 msgstr "Nížiny"
 
+#, no-c-format
+msgid "Relative to aircraft"
+msgstr ""
+
 msgid "Terrain colors"
 msgstr "Barvy terénu"
 

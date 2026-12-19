@@ -4368,6 +4368,10 @@ msgstr "ఉద్ధరణలో కంటెస్ట్ లో వెలుప
 msgid "Very low lands"
 msgstr "నమోదు లో వెలుపలి ల్యాండింగ్"
 
+#, no-c-format
+msgid "Relative to aircraft"
+msgstr ""
+
 msgid "Terrain colors"
 msgstr "తరణం రంగులు"
 

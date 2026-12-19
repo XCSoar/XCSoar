@@ -4489,6 +4489,10 @@ msgstr "Įvairus kontrastavimo dydžius plieniniuose srityse"
 msgid "Very low lands"
 msgstr "Pleniniai regionai"
 
+#, no-c-format
+msgid "Relative to aircraft"
+msgstr ""
+
 msgid "Terrain colors"
 msgstr "Teritorinės spalvos"
 

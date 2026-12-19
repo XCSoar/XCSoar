@@ -4535,6 +4535,10 @@ msgstr "Αντίθεση Εδάφους"
 msgid "Very low lands"
 msgstr "Χαμηλά Εδάφη"
 
+#, no-c-format
+msgid "Relative to aircraft"
+msgstr ""
+
 msgid "Terrain colors"
 msgstr "Χρώματα Εδάφους"
 
