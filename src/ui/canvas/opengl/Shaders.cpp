@@ -9,6 +9,9 @@
 #include "LogFile.hpp"
 #include "lib/fmt/RuntimeError.hxx"
 #include "util/Exception.hxx"
+#include "util/StringCompare.hxx"
+
+#include <string>
 
 #include <glm/gtc/type_ptr.hpp>
 
@@ -345,7 +348,6 @@ static constexpr char round_line_fragment_shader[] =
 )glsl";
 
 static constexpr char hillshade_vertex_shader[] =
-  GLSL_VERSION
   R"glsl(
     uniform mat4 projection;
     uniform vec2 translate;
@@ -354,7 +356,7 @@ static constexpr char hillshade_vertex_shader[] =
     varying vec2 texcoordvar;
     /* Map pixels, before the canvas translate.  The fragment
        shader turns this back into longitude and latitude. */
-    #if defined(GL_FRAGMENT_PRECISION_HIGH)
+    #if defined(FRAGMENT_HIGHP)
     varying highp vec2 screenpos;
     #else
     varying vec2 screenpos;
@@ -369,7 +371,6 @@ static constexpr char hillshade_vertex_shader[] =
 )glsl";
 
 static constexpr char hillshade_fragment_shader[] =
-  GLSL_VERSION
   R"glsl(
     /* Always mediump: Mali-400 has no fragment highp, and forming
        int16 as 0..65535 is not representable (mediump is ±16384). */
@@ -377,7 +378,7 @@ static constexpr char hillshade_fragment_shader[] =
     /* Texture coordinates need highp. FP16 has 1/2048 resolution 
        at value 1.0, half a texel of a 1024 wide texture. This
        leads to rounding errors every few columns/rows */
-    #if defined(GL_FRAGMENT_PRECISION_HIGH)
+    #if defined(FRAGMENT_HIGHP)
     #define UV highp
     #else
     #define UV mediump
@@ -396,7 +397,7 @@ static constexpr char hillshade_fragment_shader[] =
     uniform UV vec2 height_texel;
     /* Logical (0, 0) in the height texture, and the stored size.
        Zero origin leaves every coordinate unchanged. */
-    #if defined(GL_FRAGMENT_PRECISION_HIGH)
+    #if defined(FRAGMENT_HIGHP)
     uniform highp vec2 height_origin;
     uniform highp vec2 height_span;
     #else
@@ -404,12 +405,12 @@ static constexpr char hillshade_fragment_shader[] =
     uniform vec2 height_span;
     #endif
     varying vec2 texcoordvar;
-    #if defined(GL_FRAGMENT_PRECISION_HIGH)
+    #if defined(FRAGMENT_HIGHP)
     varying highp vec2 screenpos;
     #else
     varying vec2 screenpos;
     #endif
-    #if defined(GL_FRAGMENT_PRECISION_HIGH)
+    #if defined(FRAGMENT_HIGHP)
     uniform highp vec2 screen_origin;
     uniform highp vec2 screen_rot;
     uniform highp float inv_draw_scale;
@@ -438,7 +439,7 @@ static constexpr char hillshade_fragment_shader[] =
        pixel at the edge of a continental view, upgrade if that
        residual shows.  Without fragment highp, keep the texcoord. */
     UV vec2 terrain_uv() {
-#if defined(GL_FRAGMENT_PRECISION_HIGH)
+#if defined(FRAGMENT_HIGHP)
       highp vec2 d = screenpos - screen_origin;
       highp float rx = d.x * screen_rot.x - d.y * screen_rot.y;
       highp float ry = d.y * screen_rot.x + d.x * screen_rot.y;
@@ -631,6 +632,21 @@ LinkProgram(GLProgram &program)
   }
 }
 
+/**
+ * Does the GPU really compute "highp" fragment floats?  Mesa's Lima
+ * driver (Mali-400/450) accepts "highp" and reports 23 bits, but
+ * computes fragments in FP16 (docs/drivers/lima.rst), so
+ * GL_FRAGMENT_PRECISION_HIGH cannot be trusted there.
+ */
+static bool
+HasFragmentHighp() noexcept
+{
+  const char *renderer = (const char *)glGetString(GL_RENDERER);
+  return renderer == nullptr ||
+    (!StringStartsWith(renderer, "Mali400") &&
+     !StringStartsWith(renderer, "Mali450"));
+}
+
 void
 OpenGL::InitShaders()
 {
@@ -756,8 +772,20 @@ OpenGL::InitShaders()
   round_line_color = round_line_shader->GetUniformLocation("color");
 
   try {
-    hillshade_shader = CompileProgram(hillshade_vertex_shader,
-                                      hillshade_fragment_shader);
+    /* the hillshade shaders use FRAGMENT_HIGHP instead of
+       GL_FRAGMENT_PRECISION_HIGH; its definition follows the
+       #version line */
+    const std::string define = HasFragmentHighp()
+      ? "#ifdef GL_FRAGMENT_PRECISION_HIGH\n#define FRAGMENT_HIGHP\n#endif\n"
+      : "";
+    if (define.empty())
+      LogFmt("OpenGL: no real fragment highp; "
+             "hillshade uses texture coordinates");
+
+    const std::string vertex = GLSL_VERSION + define + hillshade_vertex_shader;
+    const std::string fragment =
+      GLSL_VERSION + define + hillshade_fragment_shader;
+    hillshade_shader = CompileProgram(vertex.c_str(), fragment.c_str());
     hillshade_shader->BindAttribLocation(Attribute::POSITION, "position");
     hillshade_shader->BindAttribLocation(Attribute::TEXCOORD, "texcoord");
     LinkProgram(*hillshade_shader);
