@@ -3,6 +3,12 @@ Version 7.48 - not yet released
   - drop support for loading plane settings (tail number, competition
     id, polar, handicap, ballast) from profiles saved before v6.7
     (2013); a plane file (.xcp) is now required
+  - drop legacy unit key fallbacks for profiles saved before v6.3
+    (2012); unit settings from older profiles are no longer migrated
+  - drop legacy airspace color and mode fallbacks for profiles saved
+    before v6.3 (2012)
+  - drop thermal assistant gauge migration for profiles saved before
+    v7.40 (2020)
 * map
   - add a Manual circling zoom mode that remembers separate zoom
     levels for circling and cruise #3619
