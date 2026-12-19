@@ -6,6 +6,7 @@
 #include "Math/Angle.hpp"
 
 #include <memory>
+#include <optional>
 
 class Canvas;
 class WindowProjection;
@@ -23,6 +24,7 @@ class BackgroundRenderer {
   const RasterTerrain *terrain = nullptr;
   std::unique_ptr<TerrainRenderer> renderer;
   Angle shading_angle = DEFAULT_SHADING_ANGLE;
+  std::optional<double> altitude;
 
 #ifdef ENABLE_OPENGL
   /** force full terrain resolution regardless of user idle state */
@@ -63,7 +65,10 @@ public:
   void SetShadingAngle(const WindowProjection &projection,
                        const TerrainRendererSettings &settings,
                        const DerivedInfo &calculated) noexcept;
-  void SetTerrain(const RasterTerrain *terrain) noexcept;
+  void SetAltitude(std::optional<double> _altitude) noexcept {
+        altitude = _altitude;
+  }
+    void SetTerrain(const RasterTerrain *terrain) noexcept;
 
   /**
    * Returns true if contour lines are currently being rendered (not
