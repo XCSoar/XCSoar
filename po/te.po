@@ -9509,7 +9509,7 @@ msgstr ""
 #, no-c-format
 msgctxt "Weather control"
 msgid "Layer"
-msgstr ""
+msgstr "లేయర్"
 
 msgid ""
 "RASP weather layer for the current map page. Use Apply to page to commit "
@@ -12768,80 +12768,80 @@ msgid "Auxiliary volume"
 msgstr "సహాయక శబ్ద స్థాయి"
 
 msgid "No polar is set up, so final glide and speed to fly are off. Set up a plane."
-msgstr ""
+msgstr "పోలర్ సెట్ చేయలేదు, కాబట్టి ఫైనల్ గ్లైడ్ మరియు ఎగిరే వేగం ఆఫ్‌లో ఉన్నాయి. విమానాన్ని సెటప్ చేయండి."
 
 #. a status message would be gone before the map is up; asked
 #. after the session question, which has a timeout
 msgid "The polar of this plane is invalid. Check it in the plane setup."
-msgstr ""
+msgstr "ఈ విమానం పోలర్ చెల్లదు. విమాన సెటప్‌లో దాన్ని తనిఖీ చేయండి."
 
 msgid "Transponder"
-msgstr ""
+msgstr "ట్రాన్స్‌పాండర్"
 
 msgid "Device did not accept the setting"
-msgstr ""
+msgstr "పరికరం సెట్టింగ్‌ను అంగీకరించలేదు"
 
 #, no-c-format
 msgid "Ask"
-msgstr ""
+msgstr "అడుగు"
 
 #, no-c-format
 msgid "Show the Fly / Simulator prompt on every start."
-msgstr ""
+msgstr "ప్రతి ప్రారంభంలో ఫ్లై / సిమ్యులేటర్ ప్రాంప్ట్‌ను చూపించు."
 
 #, no-c-format
 msgid "Fly"
-msgstr ""
+msgstr "ఫ్లై"
 
 #, no-c-format
 msgid "Start in fly mode without asking."
-msgstr ""
+msgstr "అడగకుండా ఫ్లై మోడ్‌లో ప్రారంభించు."
 
 #, no-c-format
 msgid "Start in simulator mode without asking."
-msgstr ""
+msgstr "అడగకుండా సిమ్యులేటర్ మోడ్‌లో ప్రారంభించు."
 
 msgid "Startup mode"
-msgstr ""
+msgstr "ప్రారంభ మోడ్"
 
 msgid "Determines whether XCSoar asks for fly or simulator mode on startup, or always starts in one of them.  This setting is stored on the device, not in the profile, so it applies to all profiles."
-msgstr ""
+msgstr "ప్రారంభంలో XCSoar ఫ్లై లేదా సిమ్యులేటర్ మోడ్ గురించి అడుగుతుందా, లేదా ఎల్లప్పుడూ వాటిలో ఒకదానిలో ప్రారంభమవుతుందా అని నిర్ణయిస్తుంది. ఈ సెట్టింగ్ ప్రొఫైల్‌లో కాకుండా పరికరంలో నిల్వ ఉంటుంది, కాబట్టి అన్ని ప్రొఫైల్‌లకు వర్తిస్తుంది."
 
 msgid "Delete all cached XC Therm forecast data? This includes every altitude layer and region."
-msgstr ""
+msgstr "క్యాష్ చేసిన XC Therm అంచనా డేటా మొత్తం తొలగించాలా? ఇందులో ప్రతి ఎత్తు లేయర్ మరియు ప్రాంతం ఉంటాయి."
 
 msgid "XC Therm"
-msgstr ""
+msgstr "XC Therm"
 
 #, c-format
 msgid "%u cached forecast files could not be deleted."
-msgstr ""
+msgstr "%u క్యాష్ చేసిన అంచనా ఫైల్‌లను తొలగించలేకపోయాం."
 
 msgid "How many forecast hours to download for each selected layer."
-msgstr ""
+msgstr "ఎంచుకున్న ప్రతి లేయర్‌కు ఎన్ని అంచనా గంటలు డౌన్‌లోడ్ చేయాలి."
 
 msgid "No layers selected."
-msgstr ""
+msgstr "లేయర్‌లు ఎంచుకోలేదు."
 
 #, c-format
 msgid "Download %u selected XC Therm layers for offline use?"
-msgstr ""
+msgstr "ఆఫ్‌లైన్ ఉపయోగం కోసం ఎంచుకున్న %u XC Therm లేయర్‌లను డౌన్‌లోడ్ చేయాలా?"
 
 msgid "Could not start the XC Therm download."
-msgstr ""
+msgstr "XC Therm డౌన్‌లోడ్‌ను ప్రారంభించలేకపోయాం."
 
 msgid "Layer"
 msgstr "లేయర్"
 
 msgid "WeGlide"
-msgstr ""
+msgstr "WeGlide"
 
 msgid "Send to OGN"
-msgstr ""
+msgstr "OGNకు పంపు"
 
 msgid "Let the XCSoar Cloud pass your position on to the Open Glider Network, where it joins the track that OGN receivers pick up from your FLARM. This needs a FLARM connected to XCSoar: its radio id and aircraft type are used, and nothing is sent if it is set to privacy or no tracking."
-msgstr ""
+msgstr "XCSoar Cloud మీ స్థానాన్ని Open Glider Networkకు పంపనిస్తుంది, అక్కడ అది OGN రిసీవర్‌లు మీ FLARM నుంచి అందుకునే ట్రాక్‌లో చేరుతుంది. XCSoarకు కనెక్ట్ చేసిన FLARM కావాలి: దాని రేడియో ఐడి మరియు విమాన రకం ఉపయోగించబడతాయి, గోప్యత లేదా ట్రాకింగ్ లేదు అని సెట్ చేస్తే ఏమీ పంపబడదు."
 
 msgid "No polar"
-msgstr ""
+msgstr "పోలర్ లేదు"
 

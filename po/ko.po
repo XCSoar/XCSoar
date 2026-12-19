@@ -9507,7 +9507,7 @@ msgstr ""
 #, no-c-format
 msgctxt "Weather control"
 msgid "Layer"
-msgstr ""
+msgstr "레이어"
 
 msgid ""
 "RASP weather layer for the current map page. Use Apply to page to commit "
@@ -12640,80 +12640,80 @@ msgid "Auxiliary volume"
 msgstr "보조 입력 음량"
 
 msgid "No polar is set up, so final glide and speed to fly are off. Set up a plane."
-msgstr ""
+msgstr "폴라가 설정되지 않아 최종 활공과 비행 속도가 꺼져 있습니다. 기체를 설정하십시오."
 
 #. a status message would be gone before the map is up; asked
 #. after the session question, which has a timeout
 msgid "The polar of this plane is invalid. Check it in the plane setup."
-msgstr ""
+msgstr "이 기체의 폴라가 올바르지 않습니다. 기체 설정에서 확인하십시오."
 
 msgid "Transponder"
-msgstr ""
+msgstr "트랜스폰더"
 
 msgid "Device did not accept the setting"
-msgstr ""
+msgstr "장치가 설정을 받아들이지 않았습니다"
 
 #, no-c-format
 msgid "Ask"
-msgstr ""
+msgstr "묻기"
 
 #, no-c-format
 msgid "Show the Fly / Simulator prompt on every start."
-msgstr ""
+msgstr "시작할 때마다 비행 / 시뮬레이터 확인을 표시합니다."
 
 #, no-c-format
 msgid "Fly"
-msgstr ""
+msgstr "비행"
 
 #, no-c-format
 msgid "Start in fly mode without asking."
-msgstr ""
+msgstr "묻지 않고 비행 모드로 시작합니다."
 
 #, no-c-format
 msgid "Start in simulator mode without asking."
-msgstr ""
+msgstr "묻지 않고 시뮬레이터 모드로 시작합니다."
 
 msgid "Startup mode"
-msgstr ""
+msgstr "시작 모드"
 
 msgid "Determines whether XCSoar asks for fly or simulator mode on startup, or always starts in one of them.  This setting is stored on the device, not in the profile, so it applies to all profiles."
-msgstr ""
+msgstr "시작할 때 XCSoar가 비행 모드 또는 시뮬레이터 모드를 물을지, 항상 그중 하나로 시작할지를 정합니다. 이 설정은 프로필이 아니라 장치에 저장되므로 모든 프로필에 적용됩니다."
 
 msgid "Delete all cached XC Therm forecast data? This includes every altitude layer and region."
-msgstr ""
+msgstr "캐시된 XC Therm 예보 데이터를 모두 삭제할까요? 모든 고도 레이어와 지역이 포함됩니다."
 
 msgid "XC Therm"
-msgstr ""
+msgstr "XC Therm"
 
 #, c-format
 msgid "%u cached forecast files could not be deleted."
-msgstr ""
+msgstr "캐시된 예보 파일 %u개를 삭제하지 못했습니다."
 
 msgid "How many forecast hours to download for each selected layer."
-msgstr ""
+msgstr "선택한 각 레이어에 대해 다운로드할 예보 시간 수입니다."
 
 msgid "No layers selected."
-msgstr ""
+msgstr "선택된 레이어가 없습니다."
 
 #, c-format
 msgid "Download %u selected XC Therm layers for offline use?"
-msgstr ""
+msgstr "오프라인 사용을 위해 선택한 XC Therm 레이어 %u개를 다운로드할까요?"
 
 msgid "Could not start the XC Therm download."
-msgstr ""
+msgstr "XC Therm 다운로드를 시작하지 못했습니다."
 
 msgid "Layer"
 msgstr "레이어"
 
 msgid "WeGlide"
-msgstr ""
+msgstr "WeGlide"
 
 msgid "Send to OGN"
-msgstr ""
+msgstr "OGN으로 보내기"
 
 msgid "Let the XCSoar Cloud pass your position on to the Open Glider Network, where it joins the track that OGN receivers pick up from your FLARM. This needs a FLARM connected to XCSoar: its radio id and aircraft type are used, and nothing is sent if it is set to privacy or no tracking."
-msgstr ""
+msgstr "XCSoar Cloud가 위치를 Open Glider Network로 전달하여, OGN 수신기가 FLARM에서 수신한 항적에 합류하게 합니다. XCSoar에 연결된 FLARM이 필요합니다. 무선 ID와 항공기 종류가 사용되며, 개인정보 보호 또는 추적 안 함으로 설정된 경우 아무것도 보내지 않습니다."
 
 msgid "No polar"
-msgstr ""
+msgstr "폴라 없음"
 

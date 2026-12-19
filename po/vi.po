@@ -9639,7 +9639,7 @@ msgstr ""
 #, no-c-format
 msgctxt "Weather control"
 msgid "Layer"
-msgstr ""
+msgstr "Lớp"
 
 msgid ""
 "RASP weather layer for the current map page. Use Apply to page to commit "
@@ -12876,80 +12876,80 @@ msgid "Auxiliary volume"
 msgstr "Âm lượng phụ"
 
 msgid "No polar is set up, so final glide and speed to fly are off. Set up a plane."
-msgstr ""
+msgstr "Chưa thiết lập pola, nên lướt tới đích và tốc độ bay đang tắt. Hãy thiết lập máy bay."
 
 #. a status message would be gone before the map is up; asked
 #. after the session question, which has a timeout
 msgid "The polar of this plane is invalid. Check it in the plane setup."
-msgstr ""
+msgstr "Pola của máy bay này không hợp lệ. Kiểm tra trong thiết lập máy bay."
 
 msgid "Transponder"
-msgstr ""
+msgstr "Bộ phát đáp"
 
 msgid "Device did not accept the setting"
-msgstr ""
+msgstr "Thiết bị không chấp nhận cài đặt"
 
 #, no-c-format
 msgid "Ask"
-msgstr ""
+msgstr "Hỏi"
 
 #, no-c-format
 msgid "Show the Fly / Simulator prompt on every start."
-msgstr ""
+msgstr "Hiện lời nhắc Bay / Mô phỏng mỗi lần khởi động."
 
 #, no-c-format
 msgid "Fly"
-msgstr ""
+msgstr "Bay"
 
 #, no-c-format
 msgid "Start in fly mode without asking."
-msgstr ""
+msgstr "Khởi động ở chế độ bay mà không hỏi."
 
 #, no-c-format
 msgid "Start in simulator mode without asking."
-msgstr ""
+msgstr "Khởi động ở chế độ mô phỏng mà không hỏi."
 
 msgid "Startup mode"
-msgstr ""
+msgstr "Chế độ khởi động"
 
 msgid "Determines whether XCSoar asks for fly or simulator mode on startup, or always starts in one of them.  This setting is stored on the device, not in the profile, so it applies to all profiles."
-msgstr ""
+msgstr "Xác định XCSoar có hỏi chế độ bay hoặc mô phỏng khi khởi động hay luôn khởi động ở một trong hai chế độ. Cài đặt này được lưu trên thiết bị, không phải trong hồ sơ, nên áp dụng cho mọi hồ sơ."
 
 msgid "Delete all cached XC Therm forecast data? This includes every altitude layer and region."
-msgstr ""
+msgstr "Xóa toàn bộ dữ liệu dự báo XC Therm đã lưu đệm? Bao gồm mọi lớp độ cao và khu vực."
 
 msgid "XC Therm"
-msgstr ""
+msgstr "XC Therm"
 
 #, c-format
 msgid "%u cached forecast files could not be deleted."
-msgstr ""
+msgstr "Không xóa được %u tệp dự báo đã lưu đệm."
 
 msgid "How many forecast hours to download for each selected layer."
-msgstr ""
+msgstr "Số giờ dự báo cần tải cho mỗi lớp đã chọn."
 
 msgid "No layers selected."
-msgstr ""
+msgstr "Chưa chọn lớp nào."
 
 #, c-format
 msgid "Download %u selected XC Therm layers for offline use?"
-msgstr ""
+msgstr "Tải %u lớp XC Therm đã chọn để dùng ngoại tuyến?"
 
 msgid "Could not start the XC Therm download."
-msgstr ""
+msgstr "Không bắt đầu được việc tải XC Therm."
 
 msgid "Layer"
 msgstr "Lớp"
 
 msgid "WeGlide"
-msgstr ""
+msgstr "WeGlide"
 
 msgid "Send to OGN"
-msgstr ""
+msgstr "Gửi tới OGN"
 
 msgid "Let the XCSoar Cloud pass your position on to the Open Glider Network, where it joins the track that OGN receivers pick up from your FLARM. This needs a FLARM connected to XCSoar: its radio id and aircraft type are used, and nothing is sent if it is set to privacy or no tracking."
-msgstr ""
+msgstr "Cho phép XCSoar Cloud chuyển vị trí của bạn tới Open Glider Network, nơi nó nhập vào vệt mà bộ thu OGN nhận từ FLARM của bạn. Cần có FLARM kết nối với XCSoar: mã radio và loại tàu bay của nó được dùng, và không gửi gì nếu đặt riêng tư hoặc không theo dõi."
 
 msgid "No polar"
-msgstr ""
+msgstr "Không có pola"
 
