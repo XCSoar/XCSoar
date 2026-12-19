@@ -8167,12 +8167,8 @@ msgstr ""
 " de départ."
 
 #, no-c-format
-msgid "Logger pressure altitude when the device provides it (igc_pressure_altitude), otherwise ISA pressure altitude only (1013.25 hPa; not QNH-corrected). Does not show barometric AMSL or GPS height — use other InfoBoxes for navigation."
+msgid "Pressure altitude recorded by the device for IGC logging (igc_pressure_altitude, e.g. FLARM $PGRMZ or LX $PLXVS). Shows nothing when no connected device provides a logger altitude. Not QNH-corrected; does not show barometric AMSL or GPS height — use other InfoBoxes for navigation."
 msgstr ""
-"Altitude pression de l'enregistreur lorsque l'appareil la fournit "
-"(igc_pressure_altitude), sinon altitude pression ISA uniquement (1013,25 hPa"
-" ; non corrigée QNH). N'affiche pas l'altitude barométrique AMSL ni la "
-"hauteur GPS — utilisez d'autres InfoBoxes pour la navigation."
 
 #, c++-format
 msgid "Altn {} {}"

@@ -8079,12 +8079,8 @@ msgstr ""
 "înălțimea sigură și distanța. Atingeți pentru a schimba punctul de casă."
 
 #, no-c-format
-msgid "Logger pressure altitude when the device provides it (igc_pressure_altitude), otherwise ISA pressure altitude only (1013.25 hPa; not QNH-corrected). Does not show barometric AMSL or GPS height — use other InfoBoxes for navigation."
+msgid "Pressure altitude recorded by the device for IGC logging (igc_pressure_altitude, e.g. FLARM $PGRMZ or LX $PLXVS). Shows nothing when no connected device provides a logger altitude. Not QNH-corrected; does not show barometric AMSL or GPS height — use other InfoBoxes for navigation."
 msgstr ""
-"Altitudinea de presiune a loggerului când dispozitivul o furnizează "
-"(igc_pressure_altitude); altfel doar altitudine ISA (1013,25 hPa; fără "
-"corecție QNH). Nu arată AMSL barometric sau înălțime GPS — folosiți alte "
-"InfoBox pentru navigație."
 
 #, c++-format
 msgid "Altn {} {}"

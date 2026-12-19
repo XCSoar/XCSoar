@@ -8032,11 +8032,8 @@ msgstr ""
 "kotireittipistettä."
 
 #, no-c-format
-msgid "Logger pressure altitude when the device provides it (igc_pressure_altitude), otherwise ISA pressure altitude only (1013.25 hPa; not QNH-corrected). Does not show barometric AMSL or GPS height — use other InfoBoxes for navigation."
+msgid "Pressure altitude recorded by the device for IGC logging (igc_pressure_altitude, e.g. FLARM $PGRMZ or LX $PLXVS). Shows nothing when no connected device provides a logger altitude. Not QNH-corrected; does not show barometric AMSL or GPS height — use other InfoBoxes for navigation."
 msgstr ""
-"Loggerin painekorkeus, kun laite sen tarjoaa (igc_pressure_altitude), muuten"
-" vain ISA-painekorkeus (1013,25 hPa; ei QNH-korjattu). Ei näytä barometrista"
-" AMSL-korkeutta eikä GPS-korkeutta — käytä navigointiin muita Inforuutuja."
 
 #, c++-format
 msgid "Altn {} {}"

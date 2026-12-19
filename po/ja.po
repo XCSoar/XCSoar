@@ -8139,10 +8139,8 @@ msgid "Home waypoint name, arrival altitude difference relative to the safety ar
 msgstr "ホームウェイポイント名、安全到着高度に対する到着高度差、距離。クリックでホームウェイポイントを変更。"
 
 #, no-c-format
-msgid "Logger pressure altitude when the device provides it (igc_pressure_altitude), otherwise ISA pressure altitude only (1013.25 hPa; not QNH-corrected). Does not show barometric AMSL or GPS height — use other InfoBoxes for navigation."
+msgid "Pressure altitude recorded by the device for IGC logging (igc_pressure_altitude, e.g. FLARM $PGRMZ or LX $PLXVS). Shows nothing when no connected device provides a logger altitude. Not QNH-corrected; does not show barometric AMSL or GPS height — use other InfoBoxes for navigation."
 msgstr ""
-"デバイスが提供する場合はロガー気圧高度（igc_pressure_altitude）、それ以外は ISA 気圧高度のみ（1013.25 hPa、QNH "
-"補正なし）。気圧 AMSL や GPS 高度は表示しません — 航法には他の InfoBox を使用。"
 
 #, c++-format
 msgid "Altn {} {}"

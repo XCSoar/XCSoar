@@ -8125,12 +8125,8 @@ msgstr ""
 "прибуття та відстань. Натисніть, щоб змінити домашню ППМ."
 
 #, no-c-format
-msgid "Logger pressure altitude when the device provides it (igc_pressure_altitude), otherwise ISA pressure altitude only (1013.25 hPa; not QNH-corrected). Does not show barometric AMSL or GPS height — use other InfoBoxes for navigation."
+msgid "Pressure altitude recorded by the device for IGC logging (igc_pressure_altitude, e.g. FLARM $PGRMZ or LX $PLXVS). Shows nothing when no connected device provides a logger altitude. Not QNH-corrected; does not show barometric AMSL or GPS height — use other InfoBoxes for navigation."
 msgstr ""
-"Барометрична висота реєстратора, якщо пристрій її надає "
-"(igc_pressure_altitude), інакше лише тиск ISA (1013,25 гПа; без корекції "
-"QNH). Не показує барометричний AMSL і висоту GPS — для навігації "
-"використовуйте інші InfoBox."
 
 #, c++-format
 msgid "Altn {} {}"
