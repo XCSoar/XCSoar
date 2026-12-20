@@ -37,13 +37,13 @@ GLint dashed_projection, dashed_translate,
 
 GLProgram *circle_outline_shader;
 GLint circle_outline_projection, circle_outline_translate,
-  circle_outline_center, circle_outline_radius1, circle_outline_radius2,
-  circle_outline_color;
+  circle_outline_center, circle_outline_origin, circle_outline_radius,
+  circle_outline_inner, circle_outline_color;
 
 GLProgram *filled_circle_shader;
 GLint filled_circle_projection, filled_circle_translate,
-  filled_circle_center, filled_circle_radius1, filled_circle_radius2,
-  filled_circle_color1, filled_circle_color2;
+  filled_circle_center, filled_circle_origin, filled_circle_radius,
+  filled_circle_inner, filled_circle_color1, filled_circle_color2;
 
 GLProgram *round_line_shader;
 GLint round_line_projection, round_line_translate,
@@ -228,36 +228,49 @@ static constexpr char dashed_fragment_shader[] =
     }
 )glsl";
 
-/* using "highp" for "vert_pos" because some (Adreno) GPUs have severe
-   rendering (rounding?) errors with "mediump" */
+/* "f" is the squared distance from the centre in units of the
+   radius, minus 1: negative inside, 0 on the edge.  It is the sum of
+   "linear", which is linear in the position and therefore exact when
+   interpolated, and the square of "local", the position relative to
+   an origin in the visible area.  The vertex shader computes them in
+   FP32; near the edge both stay small, so FP16 fragments (Mali-400)
+   resolve "f" even for huge circles.
+   "highp" because some (Adreno) GPUs have severe rounding errors
+   with "mediump". */
 static constexpr char circle_vertex_shader[] =
   GLSL_VERSION
   GLSL_PRECISION
   R"glsl(
     uniform mat4 projection;
     uniform vec2 translate;
-    attribute vec4 position;
-    varying highp vec2 vert_pos;
+    uniform highp vec2 center;
+    uniform highp vec2 origin;
+    uniform highp float radius;
+    attribute highp vec4 position;
+    varying highp vec2 local;
+    varying highp float linear;
     void main() {
-      vert_pos = position.xy;
+      highp vec2 d = (origin - center) / radius;
+      local = (position.xy - origin) / radius;
+      linear = dot(d, d) - 1.0 + 2.0 * dot(d, local);
       gl_Position = position;
       gl_Position.xy += translate;
       gl_Position = projection * gl_Position;
     }
 )glsl";
 
+/* "inner" is "f" on the inner edge of the pen */
 static constexpr char circle_outline_fragment_shader[] =
   GLSL_VERSION
   GLSL_PRECISION
   R"glsl(
-    uniform vec2 center;
-    uniform float radius1;
-    uniform float radius2;
+    uniform highp float inner;
     uniform vec4 color;
-    varying highp vec2 vert_pos;
+    varying highp vec2 local;
+    varying highp float linear;
     void main() {
-      float distance = distance(center, vert_pos);
-      if (distance < radius1 || distance > radius2) discard;
+      highp float f = linear + dot(local, local);
+      if (f < inner || f > 0.0) discard;
       gl_FragColor = color;
     }
 )glsl";
@@ -266,17 +279,16 @@ static constexpr char filled_circle_fragment_shader[] =
   GLSL_VERSION
   GLSL_PRECISION
   R"glsl(
-    uniform vec2 center;
-    uniform float radius1;
-    uniform float radius2;
+    uniform highp float inner;
     uniform vec4 color1;
     uniform vec4 color2;
-    varying highp vec2 vert_pos;
+    varying highp vec2 local;
+    varying highp float linear;
     void main() {
-      float distance = distance(center, vert_pos);
-      if (distance > radius2) discard;
+      highp float f = linear + dot(local, local);
+      if (f > 0.0) discard;
 
-      if (distance < radius1)
+      if (f < inner)
         gl_FragColor = color1;
       else
         gl_FragColor = color2;
@@ -714,8 +726,9 @@ OpenGL::InitShaders()
   circle_outline_projection = circle_outline_shader->GetUniformLocation("projection");
   circle_outline_translate = circle_outline_shader->GetUniformLocation("translate");
   circle_outline_center = circle_outline_shader->GetUniformLocation("center");
-  circle_outline_radius1 = circle_outline_shader->GetUniformLocation("radius1");
-  circle_outline_radius2 = circle_outline_shader->GetUniformLocation("radius2");
+  circle_outline_origin = circle_outline_shader->GetUniformLocation("origin");
+  circle_outline_radius = circle_outline_shader->GetUniformLocation("radius");
+  circle_outline_inner = circle_outline_shader->GetUniformLocation("inner");
   circle_outline_color = circle_outline_shader->GetUniformLocation("color");
 
   filled_circle_shader = CompileProgram(circle_vertex_shader, filled_circle_fragment_shader);
@@ -725,8 +738,9 @@ OpenGL::InitShaders()
   filled_circle_projection = filled_circle_shader->GetUniformLocation("projection");
   filled_circle_translate = filled_circle_shader->GetUniformLocation("translate");
   filled_circle_center = filled_circle_shader->GetUniformLocation("center");
-  filled_circle_radius1 = filled_circle_shader->GetUniformLocation("radius1");
-  filled_circle_radius2 = filled_circle_shader->GetUniformLocation("radius2");
+  filled_circle_origin = filled_circle_shader->GetUniformLocation("origin");
+  filled_circle_radius = filled_circle_shader->GetUniformLocation("radius");
+  filled_circle_inner = filled_circle_shader->GetUniformLocation("inner");
   filled_circle_color1 = filled_circle_shader->GetUniformLocation("color1");
   filled_circle_color2 = filled_circle_shader->GetUniformLocation("color2");
 

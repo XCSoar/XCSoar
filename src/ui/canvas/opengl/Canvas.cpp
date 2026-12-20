@@ -479,21 +479,40 @@ Canvas::DrawCircle(PixelPoint center, unsigned radius) noexcept
   if (rc.IsEmpty())
     return;
 
+  if (brush.IsHollow() && !pen.IsDefined())
+    return;
+
+  /* see circle_vertex_shader */
+  const GLfloat origin_x = (rc.left + rc.right) / 2.f;
+  const GLfloat origin_y = (rc.top + rc.bottom) / 2.f;
+
+  /* the squared distance minus 1 on the inner edge of the pen; a pen
+     wider than the radius covers the whole circle */
+  const double w = pen.GetWidth() / double(radius);
+  const GLfloat inner = w < 1 ? w * (w - 2) : -1;
+
   if (brush.IsHollow()) {
     OpenGL::circle_outline_shader->Use();
     pen.GetColor().Uniform(OpenGL::circle_outline_color);
 
     glUniform2f(OpenGL::circle_outline_center, center.x, center.y);
-    glUniform1f(OpenGL::circle_outline_radius2, radius);
-    glUniform1f(OpenGL::circle_outline_radius1, radius - pen.GetWidth());
+    glUniform2f(OpenGL::circle_outline_origin, origin_x, origin_y);
+    glUniform1f(OpenGL::circle_outline_radius, radius);
+    glUniform1f(OpenGL::circle_outline_inner, inner);
   } else {
     OpenGL::filled_circle_shader->Use();
-    pen.GetColor().Uniform(OpenGL::filled_circle_color2);
     brush.BindUniform(OpenGL::filled_circle_color1);
+    /* a null pen draws no outline, not even where FP16 rounds the
+       distance onto "inner" */
+    if (pen.IsDefined())
+      pen.GetColor().Uniform(OpenGL::filled_circle_color2);
+    else
+      brush.BindUniform(OpenGL::filled_circle_color2);
 
     glUniform2f(OpenGL::filled_circle_center, center.x, center.y);
-    glUniform1f(OpenGL::filled_circle_radius2, radius);
-    glUniform1f(OpenGL::filled_circle_radius1, radius - pen.GetWidth());
+    glUniform2f(OpenGL::filled_circle_origin, origin_x, origin_y);
+    glUniform1f(OpenGL::filled_circle_radius, radius);
+    glUniform1f(OpenGL::filled_circle_inner, inner);
   }
 
   GLDrawRectangle(rc);
