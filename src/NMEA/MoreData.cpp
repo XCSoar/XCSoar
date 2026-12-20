@@ -7,6 +7,7 @@ void
 MoreData::Reset() noexcept
 {
   nav_altitude = 0;
+  nav_altitude_available.Clear();
   energy_height = 0;
   TE_altitude = 0;
 

@@ -39,6 +39,9 @@ Version 7.48 - not yet released
     off "External wind" to keep using the estimate
   - fix the contest score of the previous contest still showing
     after selecting another contest during a flight
+  - fix a stale GPS altitude being used as if it were current when
+    "Nav by baro altitude" is switched off and the GPS altitude is
+    lost #3655
 
 * devices
   - drop the external wind as soon as the device marks it as invalid,
