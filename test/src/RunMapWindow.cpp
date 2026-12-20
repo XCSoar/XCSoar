@@ -153,6 +153,9 @@ GenerateBlackboard(MapWindow &map, const ComputerSettings &settings_computer,
   nmea_info.ground_speed_available.Update(nmea_info.clock);
   nmea_info.gps_altitude = 1500;
   nmea_info.gps_altitude_available.Update(nmea_info.clock);
+  /* hand-built sample, no BasicComputer::Fill() runs here */
+  nmea_info.nav_altitude = 1500;
+  nmea_info.nav_altitude_available = nmea_info.gps_altitude_available;
 
   derived_info.Reset();
   derived_info.terrain_valid = true;
