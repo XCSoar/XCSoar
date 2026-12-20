@@ -153,7 +153,9 @@ CommandLine::Parse(Args &args)
       AttachOutputConsole();
       PrintStandardVersion(PRODUCT_NAME_LC, XCSoar_VersionString);
       exit(EXIT_SUCCESS);
-    } else if (StringIsEqual(s, "-profile=", 9)) {
+    }
+
+    if (StringIsEqual(s, "-profile=", 9)) {
       s += 9;
 
       if (StringIsEmpty(s))
@@ -164,14 +166,23 @@ CommandLine::Parse(Args &args)
          first on the command line (#848). */
       PathName convert(s);
       pending_profile = AllocatedPath(Path(convert));
-    } else if (StringIsEqual(s, "-datapath=", 10)) {
+      continue;
+    }
+
+    if (StringIsEqual(s, "-datapath=", 10)) {
       s += 10;
       PathName convert(s);
       SetSingleDataPath(convert);
+      continue;
+    }
+
 #ifdef HAVE_CMDLINE_REPLAY
-    } else if (StringIsEqual(s, "-replay=", 8)) {
+    if (StringIsEqual(s, "-replay=", 8)) {
       replay_path = s + 8;
-    } else if (StringIsEqual(s, "-replay-speed=", 14)) {
+      continue;
+    }
+
+    if (StringIsEqual(s, "-replay-speed=", 14)) {
       s += 14;
       char *end = nullptr;
       const double scale = ParseDouble(s, &end);
@@ -179,16 +190,25 @@ CommandLine::Parse(Args &args)
           !std::isfinite(scale) || scale < 0)
         args.UsageError();
       replay_time_scale = scale;
+      continue;
+    }
 #endif
+
 #ifdef SIMULATOR_AVAILABLE
-    } else if (StringIsEqual(s, "-simulator")) {
+    if (StringIsEqual(s, "-simulator")) {
       global_simulator_flag = true;
       sim_set_in_cmd_line_flag = true;
-    } else if (StringIsEqual(s, "-fly")) {
-      global_simulator_flag=false;
-      sim_set_in_cmd_line_flag=true;
+      continue;
+    }
+
+    if (StringIsEqual(s, "-fly")) {
+      global_simulator_flag = false;
+      sim_set_in_cmd_line_flag = true;
+      continue;
+    }
 #endif
-    } else if (isdigit(s[1])) {
+
+    if (isdigit(s[1])) {
       char *p;
       width = ParseUnsigned(s + 1, &p);
       if (*p != 'x' && *p != 'X')
@@ -197,30 +217,54 @@ CommandLine::Parse(Args &args)
       height = ParseUnsigned(s + 1, &p);
       if (*p != '\0')
         args.UsageError();
-    } else if (StringIsEqual(s, "-portrait")) {
+      continue;
+    }
+
+    if (StringIsEqual(s, "-portrait")) {
       width = 480;
       height = 640;
-    } else if (StringIsEqual(s, "-square")) {
+      continue;
+    }
+
+    if (StringIsEqual(s, "-square")) {
       width = 480;
       height = 480;
-    } else if (StringIsEqual(s, "-small")) {
+      continue;
+    }
+
+    if (StringIsEqual(s, "-small")) {
       width = 320;
       height = 240;
-    } else if (StringIsEqual(s, "-touchscreen")) {
+      continue;
+    }
+
+    if (StringIsEqual(s, "-touchscreen")) {
       touch_input = TouchInput::Force;
-    } else if (StringIsEqual(s, "-notouchscreen")) {
+      continue;
+    }
+
+    if (StringIsEqual(s, "-notouchscreen")) {
       touch_input = TouchInput::Disable;
+      continue;
+    }
+
 #ifdef HAVE_CMDLINE_FULLSCREEN
-    } else if (StringIsEqual(s, "-fullscreen")) {
+    if (StringIsEqual(s, "-fullscreen")) {
       full_screen = true;
+      continue;
+    }
 #endif
+
 #ifdef _WIN32
-    } else if (StringIsEqual(s, "-console")) {
+    if (StringIsEqual(s, "-console")) {
       AllocConsole();
       freopen("CONOUT$", "wb", stdout);
+      continue;
+    }
 #endif
+
 #if !defined(ANDROID)
-    } else if (StringIsEqual(s, "-dpi=", 5)) {
+    if (StringIsEqual(s, "-dpi=", 5)) {
       unsigned x_dpi, y_dpi;
       char *p;
       x_dpi = ParseUnsigned(s + 5, &p);
@@ -236,18 +280,21 @@ CommandLine::Parse(Args &args)
         args.UsageError();
 
       Display::SetForcedDPI(x_dpi, y_dpi);
-#endif
-#ifdef __APPLE__
-    } else if (StringStartsWith(s, "-psn")) {
-      /* The OS X launcher always supplies some process number argument.
-         Just ignore it.
-      */
-#endif
-    } else {
-#ifndef _WIN32
-      args.UsageError();
-#endif
+      continue;
     }
+#endif
+
+#ifdef __APPLE__
+    if (StringStartsWith(s, "-psn"))
+      /* The OS X launcher always supplies some process number argument.
+         Just ignore it. */
+      continue;
+#endif
+
+#ifndef _WIN32
+    /* unknown option */
+    args.UsageError();
+#endif
   }
 
   if (width < 240 || width > 4096 ||
