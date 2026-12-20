@@ -74,7 +74,7 @@ AltitudeSample(bool baro_available, bool gps_available) noexcept
 int
 main()
 {
-  plan_tests(32);
+  plan_tests(38);
 
   BasicComputer computer;
   /* One merge of the 15° roll must be the 50 ms ease step. */
@@ -208,6 +208,44 @@ main()
     auto none_again = AltitudeSample(false, false);
     fill_computer.Fill(none_again, no_qnh, features);
     ok1(!none_again.NavAltitudeAvailable());
+  }
+
+  /* #3655 on a reused object: a source expires between cycles while
+     the other one keeps arriving, like a real device does. */
+  {
+    BasicComputer fill_computer;
+    FeaturesSettings features{};
+    const auto no_qnh = AtmosphericPressure::Zero();
+
+    /* nav by GPS: the GPS altitude expires, the baro sentence still
+       arrives, so its validity is refreshed */
+    features.nav_baro_altitude_enabled = false;
+
+    auto reused = AltitudeSample(true, true);
+    fill_computer.Fill(reused, no_qnh, features);
+    ok1(equals(reused.nav_altitude, 2000));
+    ok1(reused.NavAltitudeAvailable());
+
+    reused.clock += FloatDuration{31};
+    reused.Expire();
+    reused.baro_altitude_available.Update(reused.clock);
+    fill_computer.Fill(reused, no_qnh, features);
+    ok1(!reused.NavAltitudeAvailable());
+
+    /* nav by baro: the baro altitude expires and the fallback to the
+       still-arriving GPS altitude keeps the altitude available */
+    features.nav_baro_altitude_enabled = true;
+
+    auto fallback = AltitudeSample(true, true);
+    fill_computer.Fill(fallback, no_qnh, features);
+    ok1(equals(fallback.nav_altitude, 1000));
+
+    fallback.clock += FloatDuration{31};
+    fallback.Expire();
+    fallback.gps_altitude_available.Update(fallback.clock);
+    fill_computer.Fill(fallback, no_qnh, features);
+    ok1(equals(fallback.nav_altitude, 2000));
+    ok1(fallback.NavAltitudeAvailable());
   }
 
   return exit_status();
