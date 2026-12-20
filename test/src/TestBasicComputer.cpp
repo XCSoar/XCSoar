@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright The XCSoar Project
 
+#include "Atmosphere/Pressure.hpp"
 #include "Computer/BasicComputer.hpp"
 #include "Computer/Settings.hpp"
 #include "NMEA/Derived.hpp"
@@ -53,10 +54,27 @@ Settle(BasicComputer &computer, const MoreData &sample,
   return data;
 }
 
+static MoreData
+AltitudeSample(bool baro_available, bool gps_available) noexcept
+{
+  MoreData data;
+  data.Reset();
+
+  data.clock = TimeStamp{FloatDuration{10}};
+  data.baro_altitude = 1000;
+  data.gps_altitude = 2000;
+  if (baro_available)
+    data.baro_altitude_available.Update(data.clock);
+  if (gps_available)
+    data.gps_altitude_available.Update(data.clock);
+
+  return data;
+}
+
 int
 main()
 {
-  plan_tests(18);
+  plan_tests(32);
 
   BasicComputer computer;
   /* One merge of the 15° roll must be the 50 ms ease step. */
@@ -138,6 +156,59 @@ main()
   Run(replay_computer, sensed_next, sensed, calculated, settings);
   ok1(equals(sensed_next.attitude.bank_angle, 7));
   ok1(equals(sensed_next.attitude.pitch_angle, -3));
+
+  /* NavAltitude: NavAltitudeAvailable() must mirror the source that
+     was actually selected, not just "any source is available". */
+  {
+    BasicComputer fill_computer;
+    FeaturesSettings features{};
+    const auto no_qnh = AtmosphericPressure::Zero();
+
+    /* baro navigation enabled: baro wins whenever it is available */
+    features.nav_baro_altitude_enabled = true;
+
+    auto both = AltitudeSample(true, true);
+    fill_computer.Fill(both, no_qnh, features);
+    ok1(equals(both.nav_altitude, 1000));
+    ok1(both.NavAltitudeAvailable());
+
+    auto baro_only = AltitudeSample(true, false);
+    fill_computer.Fill(baro_only, no_qnh, features);
+    ok1(equals(baro_only.nav_altitude, 1000));
+    ok1(baro_only.NavAltitudeAvailable());
+
+    auto gps_only = AltitudeSample(false, true);
+    fill_computer.Fill(gps_only, no_qnh, features);
+    ok1(equals(gps_only.nav_altitude, 2000));
+    ok1(gps_only.NavAltitudeAvailable());
+
+    auto none = AltitudeSample(false, false);
+    fill_computer.Fill(none, no_qnh, features);
+    ok1(!none.NavAltitudeAvailable());
+
+    /* baro navigation disabled: GPS wins; a baro-only fix must not
+       make a stale GPS altitude look available (#3655) */
+    features.nav_baro_altitude_enabled = false;
+
+    auto gps_wins = AltitudeSample(true, true);
+    fill_computer.Fill(gps_wins, no_qnh, features);
+    ok1(equals(gps_wins.nav_altitude, 2000));
+    ok1(gps_wins.NavAltitudeAvailable());
+
+    auto stale_gps = AltitudeSample(true, false);
+    fill_computer.Fill(stale_gps, no_qnh, features);
+    ok1(equals(stale_gps.nav_altitude, 2000));
+    ok1(!stale_gps.NavAltitudeAvailable());
+
+    auto gps_again = AltitudeSample(false, true);
+    fill_computer.Fill(gps_again, no_qnh, features);
+    ok1(equals(gps_again.nav_altitude, 2000));
+    ok1(gps_again.NavAltitudeAvailable());
+
+    auto none_again = AltitudeSample(false, false);
+    fill_computer.Fill(none_again, no_qnh, features);
+    ok1(!none_again.NavAltitudeAvailable());
+  }
 
   return exit_status();
 }
