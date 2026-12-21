@@ -64,10 +64,11 @@ public:
    */
   explicit AirspaceAircraftPerformance(const GlidePolar &polar)
     :vertical_tolerance(0),
-     cruise_speed(polar.GetVBestLD()), cruise_descent(polar.GetSBestLD()),
-     descent_rate(polar.GetSMax()),
+     cruise_speed(polar.GetMacCreadySpeed()),
+     cruise_descent(polar.GetMacCreadySinkRate()),
+     descent_rate(polar.GetSinkRateAtMaxCruise()),
      climb_rate(polar.GetMC()),
-     max_speed(polar.GetVMax()) {
+     max_speed(polar.GetMaxCruiseSpeed()) {
     assert(polar.IsValid());
   }
 
@@ -103,7 +104,7 @@ public:
                        ? -solution.height_climb
                        : solution.height_glide) / solution.time_elapsed.count()
                     : 0.),
-     descent_rate(polar.GetSBestLD()),
+     descent_rate(polar.GetMacCreadySinkRate()),
      climb_rate(solution.time_elapsed.count() > 0 && solution.height_climb > 0
                 ? polar.GetMC()
                 : 0.),

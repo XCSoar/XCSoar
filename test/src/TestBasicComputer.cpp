@@ -56,7 +56,7 @@ Settle(BasicComputer &computer, const MoreData &sample,
 int
 main()
 {
-  plan_tests(18);
+  plan_tests(18 + 3);
 
   BasicComputer computer;
   /* One merge of the 15° roll must be the 50 ms ease step. */
@@ -138,6 +138,17 @@ main()
   Run(replay_computer, sensed_next, sensed, calculated, settings);
   ok1(equals(sensed_next.attitude.bank_angle, 7));
   ok1(equals(sensed_next.attitude.pitch_angle, -3));
+
+  {
+    /* sensor noise: slightly negative dynamic pressure at standstill */
+    BasicComputer computer;
+    auto data = Sample(1, 0, 500, false);
+    data.ProvideDynamicPressure(AtmosphericPressure::Pascal(-3));
+    Run(computer, data, data, DerivedInfo{}, settings);
+    ok1(data.airspeed_available);
+    ok1(equals(data.true_airspeed, 0));
+    ok1(equals(data.energy_height, 0));
+  }
 
   return exit_status();
 }

@@ -13133,3 +13133,6 @@ msgid ""
 "Defines the maximum zoom level up to which Auto Zoom is allowed "
 "to zoom out. (Auto Zoom is a feature in the Quick Menu.)"
 msgstr "Ορίζει πόσο μπορεί να απομακρυνθεί η προβολή με το αυτόματο ζουμ. (Το αυτόματο ζουμ βρίσκεται στο Γρήγορο μενού.)"
+
+msgid "No terrain loaded. AGL airspace limits are approximate."
+msgstr "Δεν έχει φορτωθεί έδαφος. Τα όρια AGL του εναέριου χώρου είναι κατά προσέγγιση."

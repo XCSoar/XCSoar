@@ -12498,3 +12498,6 @@ msgid ""
 "Defines the maximum zoom level up to which Auto Zoom is allowed "
 "to zoom out. (Auto Zoom is a feature in the Quick Menu.)"
 msgstr "設定自動縮放可將地圖縮小到什麼程度。（自動縮放位於快捷選單中。）"
+
+msgid "No terrain loaded. AGL airspace limits are approximate."
+msgstr "未載入地形。AGL 空域界限為近似值。"

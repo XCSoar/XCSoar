@@ -106,14 +106,14 @@ main()
         equals(notams[0].geometry.center.longitude.Degrees(), 8.0));
     ok1(notams.size() == 1 &&
         equals(notams[0].geometry.center.latitude.Degrees(), 50.0));
-    ok1(notams.size() == 1 && notams[0].lower_altitude.reference ==
+    ok1(notams.size() == 1 && notams[0].lower_altitude.value().reference ==
         AltitudeReference::STD);
     ok1(notams.size() == 1 &&
-        equals(notams[0].lower_altitude.flight_level, 55));
-    ok1(notams.size() == 1 && notams[0].upper_altitude.reference ==
+        equals(notams[0].lower_altitude.value().flight_level, 55));
+    ok1(notams.size() == 1 && notams[0].upper_altitude.value().reference ==
         AltitudeReference::STD);
     ok1(notams.size() == 1 &&
-        equals(notams[0].upper_altitude.flight_level, 125));
+        equals(notams[0].upper_altitude.value().flight_level, 125));
   }
 
   {
@@ -122,15 +122,15 @@ main()
       R"({"type":"Point","coordinates":[8.0,50.0]})")));
 
     ok1(notams.size() == 1);
-    ok1(notams.size() == 1 && notams[0].lower_altitude.reference ==
+    ok1(notams.size() == 1 && notams[0].lower_altitude.value().reference ==
         AltitudeReference::MSL);
     ok1(notams.size() == 1 &&
-        equals(notams[0].lower_altitude.altitude,
+        equals(notams[0].lower_altitude.value().altitude,
                Units::ToSysUnit(1000, Unit::FEET)));
-    ok1(notams.size() == 1 && notams[0].upper_altitude.reference ==
+    ok1(notams.size() == 1 && notams[0].upper_altitude.value().reference ==
         AltitudeReference::STD);
     ok1(notams.size() == 1 &&
-        equals(notams[0].upper_altitude.flight_level, 35));
+        equals(notams[0].upper_altitude.value().flight_level, 35));
   }
 
   {
@@ -139,7 +139,7 @@ main()
       R"({"type":"Point","coordinates":[8.0,50.0]})")));
 
     ok1(notams.size() == 1 &&
-        notams[0].upper_altitude.altitude == NOTAMAltitude::INVALID_ALTITUDE);
+        !notams[0].upper_altitude);
   }
 
   {
@@ -155,10 +155,10 @@ main()
         equals(notams[0].geometry.center.latitude.Degrees(), 51.2));
     ok1(notams.size() == 1 &&
         equals(notams[0].geometry.radius_meters, 1852.0));
-    ok1(notams.size() == 1 && notams[0].lower_altitude.reference ==
+    ok1(notams.size() == 1 && notams[0].lower_altitude.value().reference ==
         AltitudeReference::AGL);
     ok1(notams.size() == 1 &&
-        equals(notams[0].upper_altitude.flight_level, 16));
+        equals(notams[0].upper_altitude.value().flight_level, 16));
     ok1(notams.size() == 1 &&
         notams[0].text.find('\n') != std::string::npos);
   }
@@ -187,14 +187,14 @@ main()
       R"({"type":"Point","coordinates":[7.0,49.0]})")));
 
     ok1(notams.size() == 1 &&
-        notams[0].lower_altitude.reference == AltitudeReference::MSL);
+        notams[0].lower_altitude.value().reference == AltitudeReference::MSL);
     ok1(notams.size() == 1 &&
-        equals(notams[0].lower_altitude.altitude,
+        equals(notams[0].lower_altitude.value().altitude,
                Units::ToSysUnit(4500, Unit::FEET)));
     ok1(notams.size() == 1 &&
-        notams[0].upper_altitude.reference == AltitudeReference::STD);
+        notams[0].upper_altitude.value().reference == AltitudeReference::STD);
     ok1(notams.size() == 1 &&
-        equals(notams[0].upper_altitude.flight_level, 95));
+        equals(notams[0].upper_altitude.value().flight_level, 95));
   }
 
   {

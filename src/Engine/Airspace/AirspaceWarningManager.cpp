@@ -225,6 +225,7 @@ AirspaceWarningManager::Update(const AircraftState& state,
   last_location = state.location;
   last_altitude = state.altitude;
   last_altitude_agl = state.altitude_agl;
+  last_altitude_agl_available = state.altitude_agl_available;
   last_vario = state.vario;
 
   bool changed = false;
@@ -595,7 +596,8 @@ AirspaceWarningManager::UpdateTask(const AircraftState &state,
   const auto time_remaining = solution.time_elapsed;
 
   const GeoVector vector(state.location, location_tp);
-  auto max_distance = config.warning_time.count() * glide_polar.GetVMax();
+  auto max_distance =
+    config.warning_time.count() * glide_polar.GetMaxCruiseSpeed();
   if (vector.distance > max_distance)
     /* limit the distance to what our glider can actually fly within
        the configured warning time */
@@ -697,6 +699,17 @@ AirspaceWarningManager::Resort() noexcept
   warnings.sort();
 }
 
+AltitudeState
+AirspaceWarningManager::GetLastAltitudeState() const noexcept
+{
+  AltitudeState state;
+  state.Reset();
+  state.altitude = last_altitude;
+  state.altitude_agl = last_altitude_agl;
+  state.altitude_agl_available = last_altitude_agl_available;
+  return state;
+}
+
 bool
 AirspaceWarningManager::CoverOutsideAirspaces() noexcept
 {
@@ -712,9 +725,7 @@ AirspaceWarningManager::CoverOutsideAirspaces() noexcept
 
     /* The top is a boundary even though the horizontal distance is
        zero. Warn once the climb reaches it within the warning time. */
-    AltitudeState alt_state{};
-    alt_state.altitude = last_altitude;
-    alt_state.altitude_agl = last_altitude_agl;
+    const AltitudeState alt_state = GetLastAltitudeState();
     const double top = cleared.GetAirspace().GetTopAltitude(alt_state);
     if (last_altitude >= top)
       continue;
@@ -753,9 +764,7 @@ AirspaceWarningManager::AckOutsideAirspaces(const AbstractAirspace &acked) noexc
   if (!acked.Inside(last_location))
     return false;
 
-  AltitudeState alt_state{};
-  alt_state.altitude = last_altitude;
-  alt_state.altitude_agl = last_altitude_agl;
+  const AltitudeState alt_state = GetLastAltitudeState();
   const double band_base = acked.GetBaseAltitude(alt_state);
   const double band_top = acked.GetTopAltitude(alt_state);
 

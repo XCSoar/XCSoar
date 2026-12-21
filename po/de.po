@@ -13116,3 +13116,6 @@ msgid ""
 msgstr ""
 "Legt die maximale Zoomstufe fest, bis zu der der Auto-Zoom herauszoomen "
 "darf. (Auto-Zoom ist eine Funktion im Schnellmenü.)"
+
+msgid "No terrain loaded. AGL airspace limits are approximate."
+msgstr "Kein Gelände geladen. AGL-Luftraumgrenzen sind nur ungefähr."

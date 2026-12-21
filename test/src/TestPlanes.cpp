@@ -49,7 +49,7 @@ TestReader()
   ok1(equals(plane.max_ballast, 100));
   ok1(equals(plane.max_takeoff_mass, 0));
   ok1(plane.dump_time == 90);
-  ok1(equals(plane.max_speed, 41.666));
+  ok1(equals(plane.max_cruise_speed, 41.666));
   ok1(equals(plane.wing_area, 9.8));
   ok1(equals(plane.weglide_glider_type, 261));
 
@@ -79,7 +79,7 @@ TestWriter()
   plane.max_ballast = 100;
   plane.max_takeoff_mass = 550;
   plane.dump_time = 90;
-  plane.max_speed = 41.666;
+  plane.max_cruise_speed = 41.666;
   plane.wing_area = 9.8;
   plane.weglide_glider_type = 160;
 
@@ -147,6 +147,52 @@ TestWriter()
   ok1(found15);
 }
 
+/** a polar from a device must keep the plane's speed limit */
+static void
+TestUpdateWithMaxSpeed()
+{
+  Plane plane{};
+  GlidePolar gp(0);
+  gp.SetReferenceMass(300, false);
+  gp.SetEmptyMass(300, false);
+
+  plane.max_cruise_speed = 50;
+  gp.SetCoefficients(PolarCoefficients(0.00157, -0.0734, 1.48), false);
+  PlaneGlue::UpdateWithMaxSpeed(plane, gp);
+  ok1(gp.IsValid());
+  ok1(equals(gp.GetMaxCruiseSpeed(), 50));
+
+  /* another polar arrives */
+  gp.SetCoefficients(PolarCoefficients(0.0016, -0.075, 1.5), false);
+  PlaneGlue::UpdateWithMaxSpeed(plane, gp);
+  ok1(equals(gp.GetMaxCruiseSpeed(), 50));
+
+  /* the plane has no limit */
+  plane.max_cruise_speed = 0;
+  PlaneGlue::UpdateWithMaxSpeed(plane, gp);
+  ok1(equals(gp.GetMaxCruiseSpeed(), DEFAULT_MAX_CRUISE_SPEED));
+
+  /* a paraglider with its minimum sink at 7.4 m/s keeps 55 km/h; the
+     old margin of 10 m/s raised it to 17.4 m/s */
+  plane.max_cruise_speed = 15.3;
+  gp.SetCoefficients(PolarCoefficients(0.05, -0.74, 3.74), false);
+  PlaneGlue::UpdateWithMaxSpeed(plane, gp);
+  ok1(equals(gp.GetMaxCruiseSpeed(), 15.3));
+
+  /* below 1.5 times the minimum sink speed, the limit is raised */
+  plane.max_cruise_speed = 10;
+  PlaneGlue::UpdateWithMaxSpeed(plane, gp);
+  ok1(equals(gp.GetMaxCruiseSpeed(), 11.1));
+
+  /* a polar with its minimum sink at 70 m/s, where 1.5 times that is
+     above the default: the limit must not go above the default */
+  plane.max_cruise_speed = 50;
+  gp.SetCoefficients(PolarCoefficients(0.0001, -0.014, 1), false);
+  PlaneGlue::UpdateWithMaxSpeed(plane, gp);
+  ok1(gp.IsValid());
+  ok1(equals(gp.GetMaxCruiseSpeed(), DEFAULT_MAX_CRUISE_SPEED));
+}
+
 static void
 TestOverMaxTakeoffMass()
 {
@@ -200,10 +246,11 @@ TestSynchronize()
 
 int main()
 try {
-  plan_tests(51);
+  plan_tests(51 + 8);
 
   TestReader();
   TestSynchronize();
+  TestUpdateWithMaxSpeed();
   TestOverMaxTakeoffMass();
   TestWriter();
 

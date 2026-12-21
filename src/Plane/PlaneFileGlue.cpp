@@ -67,7 +67,7 @@ PlaneGlue::Read(Plane &plane, KeyValueFileReader &reader)
   bool has_max_ballast = false;
   bool has_max_takeoff_mass = false;
   bool has_dump_time = false;
-  bool has_max_speed = false;
+  bool has_max_cruise_speed = false;
   bool has_wing_area = false;
 
   KeyValuePair pair;
@@ -109,8 +109,8 @@ PlaneGlue::Read(Plane &plane, KeyValueFileReader &reader)
         plane.max_takeoff_mass = 0;
     } else if (!has_dump_time && StringIsEqual(pair.key, "DumpTime")) {
       has_dump_time = ReadUnsigned(pair.value, plane.dump_time);
-    } else if (!has_max_speed && StringIsEqual(pair.key, "MaxSpeed")) {
-      has_max_speed = ReadDouble(pair.value, plane.max_speed);
+    } else if (!has_max_cruise_speed && StringIsEqual(pair.key, "MaxSpeed")) {
+      has_max_cruise_speed = ReadDouble(pair.value, plane.max_cruise_speed);
     } else if (!has_wing_area && StringIsEqual(pair.key, "WingArea")) {
       has_wing_area = ReadDouble(pair.value, plane.wing_area);
     }
@@ -143,8 +143,8 @@ PlaneGlue::Read(Plane &plane, KeyValueFileReader &reader)
     plane.max_takeoff_mass = 0;
   if (!has_dump_time)
     plane.dump_time = 0;
-  if (!has_max_speed)
-    plane.max_speed = 55.555;
+  if (!has_max_cruise_speed)
+    plane.max_cruise_speed = 55.555;
   if (!has_wing_area)
     plane.wing_area = 0;
 
@@ -198,7 +198,7 @@ PlaneGlue::Write(const Plane &plane, KeyValueFileWriter &writer)
   writer.Write("MaxTakeoffMass", tmp);
   tmp.Format("%f", (double)plane.dump_time);
   writer.Write("DumpTime", tmp);
-  tmp.Format("%f", (double)plane.max_speed);
+  tmp.Format("%f", (double)plane.max_cruise_speed);
   writer.Write("MaxSpeed", tmp);
   tmp.Format("%f", (double)plane.wing_area);
   writer.Write("WingArea", tmp);
@@ -289,7 +289,7 @@ PlaneGlue::CreateFromPolar(const char *registration,
   plane.polar_shape.reference_mass = gp.GetReferenceMass();
   plane.empty_mass = gp.GetEmptyMass();
   plane.wing_area = gp.GetWingArea();
-  plane.max_speed = DEFAULT_MAX_SPEED;
+  plane.max_cruise_speed = DEFAULT_MAX_CRUISE_SPEED;
   plane.max_ballast = gp.GetMaxBallast();
   plane.handicap = 100;
 

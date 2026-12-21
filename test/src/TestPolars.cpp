@@ -107,16 +107,41 @@ TestFileImport()
   ok1(equals(polar.shape[2].v, 44.4444444));
   ok1(equals(polar.shape[2].w, -1.918));
   ok1(equals(polar.wing_area, 9.8));
+
+  /* malformed or impossible polars are rejected and change nothing */
+  for (const char *s : {
+      "400,100,80,-0.6,120,-1.2,160,broken",
+      "400,100,80,-0.6,120,-1.2,160,",
+      "400,100,80,-0.6,80,-0.6,160,-2",
+      "0,100,80,-0.606,120,-0.99,160,-1.918",
+      "400,-100,80,-0.606,120,-0.99,160,-1.918",
+      "400,,80,-0.606,120,-0.99,160,-1.918",
+      "400,100,80,-0.606,120,,160,-1.918",
+      "400,100,80,-0.606,120,-0.99,160,-1.918,-9.8",
+      "400,100,80,-0.606,120,-0.99,160,-1.918,9.8,-50",
+    }) {
+    ok1(!ParsePolar(polar, s));
+    ok1(equals(polar.shape.reference_mass, 318));
+  }
+
+  /* a file without a polar is an error and leaves the polar alone */
+  try {
+    PolarGlue::LoadFromFile(polar, Path("test/data/olc-scores.txt"));
+    ok1(false);
+  } catch (...) {
+    ok1(equals(polar.shape.reference_mass, 318));
+  }
 }
 
 /**
- * PolarStore::Item::v_no is SI m/s (0 if unknown).  Values in the
+ * PolarStore::Item::max_cruise_speed is SI m/s (0 if unknown).  Values in the
  * typical km/h range (e.g. 190) indicate a unit mistake.
  */
 static bool
-MaxCruiseUnitPlausible(double v_no) noexcept
+MaxCruiseUnitPlausible(double max_cruise_speed) noexcept
 {
-  return v_no == 0 || (v_no > 0 && v_no <= DEFAULT_MAX_SPEED);
+  return max_cruise_speed == 0 ||
+    (max_cruise_speed > 0 && max_cruise_speed <= DEFAULT_MAX_CRUISE_SPEED);
 }
 
 static void
@@ -126,16 +151,17 @@ TestBuiltInPolars()
     PolarInfo polar = i.ToPolarInfo();
     ok(polar.IsValid(), i.name);
     /* keep ok(..., name): ok1() would hide which polar failed */
-    ok(MaxCruiseUnitPlausible(i.v_no), i.name);
+    ok(MaxCruiseUnitPlausible(i.max_cruise_speed), i.name);
 
     if (StringIsEqual(i.name, "LS-8 (15m)") ||
         StringIsEqual(i.name, "LS-8 (18m)"))
-      ok1(equals(i.v_no, 52.78));
+      ok1(equals(i.max_cruise_speed, 52.78));
   }
 
   const auto &default_polar = PolarStore::GetDefault();
-  ok(MaxCruiseUnitPlausible(default_polar.v_no), default_polar.name);
-  ok1(equals(default_polar.v_no, 52.78));
+  ok(MaxCruiseUnitPlausible(default_polar.max_cruise_speed),
+     default_polar.name);
+  ok1(equals(default_polar.max_cruise_speed, 52.78));
 }
 
 struct PerformanceItem {
@@ -212,28 +238,30 @@ TestBuiltInPolarsPlausibility()
 
     fprintf(stderr, " LD: ");
     ok(!performanceData[i].check_best_LD ||
-      ValuePlausible(performanceData[i].best_LD, gp.GetBestLD()),
+      ValuePlausible(performanceData[i].best_LD, gp.GetMacCreadyGlideRatio()),
       polarName);
     fprintf(stderr, "VLD: ");
     ok(!performanceData[i].check_best_LD_speed ||
-       ValuePlausible(performanceData[i].best_LD_speed, gp.GetVBestLD() * 3.6),
+       ValuePlausible(performanceData[i].best_LD_speed,
+                      gp.GetMacCreadySpeed() * 3.6),
        polarName);
     fprintf(stderr, " MS: ");
     ok(!performanceData[i].check_min_sink ||
-       ValuePlausible(performanceData[i].min_sink, gp.GetSMin()),
+       ValuePlausible(performanceData[i].min_sink, gp.GetMinSinkRate()),
        polarName);
     fprintf(stderr, "VMS: ");
     ok(!performanceData[i].check_min_sink_speed ||
-       ValuePlausible(performanceData[i].min_sink_speed, gp.GetVMin() * 3.6),
+       ValuePlausible(performanceData[i].min_sink_speed,
+                      gp.GetMinSinkSpeed() * 3.6),
        polarName);
   }
 }
 
 int main()
 try {
-  unsigned num_tests = 19 + 9 + 8 +
+  unsigned num_tests = 19 + 9 + 1 + 6 + 8 + 6 * 2 +
     PolarStore::GetAll().size() * 2 + 1 +
-    /* LS-8 (15m), LS-8 (18m), default exact v_no */ 3;
+    /* LS-8 (15m), LS-8 (18m), default exact max_cruise_speed */ 3;
 
   // NOTE: Plausibility tests disabled for now since many fail
   if (0)

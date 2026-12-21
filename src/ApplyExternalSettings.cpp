@@ -317,8 +317,7 @@ PolarProcessTimer() noexcept
       polar.SetWingArea(area);
   }
 
-  polar.SetVMax(DEFAULT_MAX_SPEED, false);
-  polar.Update();
+  PlaneGlue::UpdateWithMaxSpeed(GetComputerSettings().plane, polar);
 
   if (backend_components)
     backend_components->SetTaskPolar(GetComputerSettings().polar);
@@ -344,7 +343,6 @@ PolarProcessTimer() noexcept
         settings.polar_reference_mass_available &&
         settings.polar_reference_mass > 0)
       plane.wing_area = settings.polar_reference_mass / settings.polar_load;
-    plane.max_speed = DEFAULT_MAX_SPEED;
 
     try {
       auto plane_path = Profile::GetPath("PlanePath");

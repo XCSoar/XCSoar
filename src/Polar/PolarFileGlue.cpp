@@ -7,6 +7,8 @@
 #include "io/FileOutputStream.hxx"
 #include "io/BufferedOutputStream.hxx"
 
+#include <stdexcept>
+
 bool
 PolarGlue::LoadFromFile(PolarInfo &polar, NLineReader &reader)
 {
@@ -22,7 +24,8 @@ void
 PolarGlue::LoadFromFile(PolarInfo &polar, Path path)
 {
   FileLineReaderA reader(path);
-  LoadFromFile(polar, reader);
+  if (!LoadFromFile(polar, reader))
+    throw std::runtime_error{"No polar found in file"};
 }
 
 void

@@ -2063,6 +2063,16 @@ TestLarus()
   ok1(nmea_info.acceleration.available);
   ok1(equals(nmea_info.acceleration.g_load, 2.23));
 
+  // $PLARV without baro height: there is no altitude to derive the IAS from
+  nmea_info.Reset();
+  nmea_info.clock = TimeStamp{FloatDuration{1}};
+  ok1(device->ParseNMEA("$PLARV,1.00,0.50,,100,1.00*5F", nmea_info));
+  ok1(!nmea_info.pressure_altitude_available);
+  ok1(nmea_info.airspeed_available);
+  ok1(equals(nmea_info.true_airspeed,
+             Units::ToSysUnit(100, Unit::KILOMETER_PER_HOUR)));
+  ok1(equals(nmea_info.indicated_airspeed, nmea_info.true_airspeed));
+
   // $PLARW wind
   ok1(device->ParseNMEA("$PLARW,73,23,A,A*5D", nmea_info));
   ok1(nmea_info.external_wind_available);
@@ -2886,7 +2896,7 @@ TestLXV7PolarWrite()
   polar.SetWingArea(9.8);
   polar.SetBugs(1);
   polar.SetBallastLitres(0);
-  polar.SetVMax(75, false);
+  polar.SetMaxCruiseSpeed(75, false);
   polar.Update();
   ok1(polar.IsValid());
 
@@ -5189,7 +5199,7 @@ int main()
   SetSingleDataPath(data_path);
   CreateDataPath();
 
-  plan_tests(1107 /* drivers */ + 15 /* ACD configuration */
+  plan_tests(1112 /* drivers */ + 15 /* ACD configuration */
              + 45 /* PFLAU extended */
              + 18 /* PFLAC for OGN */ + 7 /* PFLAC retry */
              + 40 /* PFLAA v7+ */ + 4 /* PFLAA high speed */

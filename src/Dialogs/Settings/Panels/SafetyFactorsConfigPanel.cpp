@@ -56,7 +56,7 @@ FormatGlideRatioAtMC(char *buffer, size_t size,
   mc_polar.SetMC(Units::ToSysVSpeed(user_mc));
 
   char ratio[16];
-  FormatGlideRatio(ratio, sizeof(ratio), mc_polar.GetBestLD());
+  FormatGlideRatio(ratio, sizeof(ratio), mc_polar.GetMacCreadyGlideRatio());
   StringFormat(buffer, size, "%s:1", ratio);
 }
 

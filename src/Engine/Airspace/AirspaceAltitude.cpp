@@ -164,8 +164,13 @@ AirspaceAltitude::IsBelow(const AltitudeState &state,
 double
 AirspaceAltitude::GetAltitude(const AltitudeState &state) const noexcept
 {
-  // TODO: check if state.altitude_agl is valid
-  return reference == AltitudeReference::AGL
-    ? altitude_above_terrain + (state.altitude - state.altitude_agl)
-    : altitude;
+  if (reference != AltitudeReference::AGL)
+    return altitude;
+
+  if (!state.altitude_agl_available)
+    /* the terrain below the aircraft is unknown; use the terrain at
+       the airspace, or sea level, see SetGroundLevel() */
+    return altitude;
+
+  return altitude_above_terrain + (state.altitude - state.altitude_agl);
 }

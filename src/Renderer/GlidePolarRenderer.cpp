@@ -38,15 +38,18 @@ GlidePolarCaption(char *sTmp, size_t buffer_size,
 
   auto result = fmt::format_to_n(sTmp, buffer_size - 1, fmt::runtime(format),
                                  _("L/D"),
-                                 (int)glide_polar.GetBestLD(),
-                                 (int)Units::ToUserSpeed(glide_polar.GetVBestLD()),
+                                 (int)glide_polar.GetMacCreadyGlideRatio(),
+                                 (int)Units::ToUserSpeed(
+                                   glide_polar.GetMacCreadySpeed()),
                                  Units::GetSpeedName(),
                                  _("MC"),
                                  mc.c_str(),
                                  _("Min. sink"),
-                                 (double)Units::ToUserVSpeed(glide_polar.GetSMin()),
+                                 (double)Units::ToUserVSpeed(
+                                   glide_polar.GetMinSinkRate()),
                                  Units::GetVerticalSpeedName(),
-                                 (int)Units::ToUserSpeed(glide_polar.GetVMin()),
+                                 (int)Units::ToUserSpeed(
+                                   glide_polar.GetMinSinkSpeed()),
                                  Units::GetSpeedName());
   *result.out = '\0';
   CropIncompleteUTF8(sTmp);
@@ -71,9 +74,9 @@ RenderGlidePolar(Canvas &canvas, const PixelRect rc,
   }
 
   const auto MACCREADY = glide_polar.GetMC();
-  const auto s_min = -glide_polar.GetSMax();
-  const auto vmin = glide_polar.GetVMin();
-  const auto vmax = glide_polar.GetVMax();
+  const auto s_min = -glide_polar.GetSinkRateAtMaxCruise();
+  const auto vmin = glide_polar.GetMinSinkSpeed();
+  const auto vmax = glide_polar.GetMaxCruiseSpeed();
 
   chart.ScaleYFromValue(MACCREADY);
   chart.ScaleYFromValue(s_min);
@@ -84,7 +87,7 @@ RenderGlidePolar(Canvas &canvas, const PixelRect rc,
   chart.DrawYGrid(Units::ToSysVSpeed(1), 1, ChartRenderer::UnitFormat::NUMERIC);
 
   // draw dolphin speed command
-  auto w = glide_polar.GetSMin()+MACCREADY;
+  auto w = glide_polar.GetMinSinkRate()+MACCREADY;
   bool inrange = true;
   auto v_dolphin_last = vmin;
   auto w_dolphin_last = MACCREADY;
@@ -133,8 +136,8 @@ RenderGlidePolar(Canvas &canvas, const PixelRect rc,
   }
 
   // draw best L/D line
-  auto sb = -glide_polar.GetSBestLD();
-  auto slope = (sb - MACCREADY) / glide_polar.GetVBestLD();
+  auto sb = -glide_polar.GetMacCreadySinkRate();
+  auto slope = (sb - MACCREADY) / glide_polar.GetMacCreadySpeed();
 
   chart.DrawLine({vmin, MACCREADY + slope * vmin},
                  {vmax, MACCREADY + slope * vmax},

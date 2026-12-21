@@ -166,7 +166,8 @@ ComputeAirspeed(NMEAInfo &basic, const DerivedInfo &calculated) noexcept
   if (!basic.airspeed_available && any_altitude) {
     double dyn; bool available = false;
     if (basic.dyn_pressure_available) {
-      dyn = basic.dyn_pressure.GetHectoPascal();
+      /* noise makes this negative at standstill */
+      dyn = std::max(basic.dyn_pressure.GetHectoPascal(), 0.);
       available = true;
     } else if (basic.pitot_pressure_available && basic.static_pressure_available) {
       dyn = basic.pitot_pressure.GetHectoPascal() - basic.static_pressure.GetHectoPascal();

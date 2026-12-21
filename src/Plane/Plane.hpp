@@ -6,9 +6,9 @@
 #include "util/StaticString.hxx"
 #include "Polar/Shape.hpp"
 
-/** Default maximum speed (m/s, ≈270 km/h) for device-provided polars
+/** Default maximum cruise speed (m/s, ≈270 km/h) for device-provided polars
     when no plane-specific value is known */
-static constexpr double DEFAULT_MAX_SPEED = 75.0;
+static constexpr double DEFAULT_MAX_CRUISE_SPEED = 75.0;
 
 struct Plane
 {
@@ -26,7 +26,8 @@ struct Plane
 
   /** Maximum takeoff weight (kg).  Zero when the plane file has none. */
   double max_takeoff_mass = 0;
-  double max_speed;
+  /** Max. Cruise Speed (m/s), see GlidePolar::max_cruise_speed */
+  double max_cruise_speed;
   double wing_area;
 
   /** Time to drain full ballast (s) */

@@ -41,7 +41,7 @@ RenderVarioHistogram(Canvas &canvas, const PixelRect rc,
 
   /* without a polar there is no cruise sink rate to mark */
   const bool have_polar = glide_polar.IsValid();
-  const auto s = have_polar ? -glide_polar.GetSBestLD() : 0.;
+  const auto s = have_polar ? -glide_polar.GetMacCreadySinkRate() : 0.;
   const auto mc = glide_polar.GetMC();
 
   constexpr double y_padding = 0.5;
