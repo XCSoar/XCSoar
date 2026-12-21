@@ -159,16 +159,20 @@ struct NMEAInfo {
   Validity baro_altitude_available;
 
   /**
-   * Barometric altitude (if available)
-   * @see BaroAltitudeAvailable
-   * @see Altitude
+   * Barometric altitude on the QNH datum (m), if available.  The value
+   * may be reported by a device (already corrected with that device's
+   * QNH) or computed by ComputePressure() from static pressure or
+   * pressure altitude; baro_altitude_qnh records the QNH that applies
+   * to this value, if the supplying device reported one.
    */
   double baro_altitude;
 
   /**
-   * Pressure altitude, which is the BaroAltitude with QNH=1013.25 as reference (if available)
-   * @see BaroAltitudeAvailable
-   * @see Altitude
+   * Pressure altitude above the 1013.25 hPa datum (QNE, m), if available.
+   * Usually reported directly by a device; ComputePressure() can also
+   * derive it from static_pressure or from baro_altitude (using
+   * baro_altitude_qnh).  See pressure_altitude_weak for the source
+   * strength of the value.
    */
   double pressure_altitude;
   Validity pressure_altitude_available;
@@ -190,27 +194,33 @@ struct NMEAInfo {
   Validity baro_altitude_qnh_available;
 
   /**
-   * IGC pressure altitude - the pressure altitude value that the device
-   * uses for IGC recording (if available). This may differ from the live
-   * pressure altitude. Used for IGC file generation to match device records.
-   * @see IGCPressureAltitudeAvailable
+   * IGC pressure altitude above 1013.25 hPa - the pressure altitude
+   * value that the device uses for IGC recording (if available).  This
+   * may differ from the live pressure altitude.  Used for IGC file
+   * generation to match device records.
    */
   double igc_pressure_altitude;
   Validity igc_pressure_altitude_available;
 
   /**
-   * Is the barometric altitude given by a "weak" source?  This is
-   * used to clear the PGRMZ barometric altitude when a FLARM is
-   * detected, to switch from barometric altitude to pressure
-   * altitude.
+   * True when the barometric altitude came from a "weak" source: the
+   * generic $PGRMZ sentence parsed without a detected FLARM
+   * (NMEAParser::RMZ).  Within one device a weak value never overwrites
+   * a strong one (ProvideWeakBaroAltitude); the flag is propagated by
+   * Complement() across the device merge, and ComputePressure() does
+   * not treat a weak barometric altitude as "strong" for its guard, so
+   * computed values may replace it (#3627).
    */
   bool baro_altitude_weak;
 
   /**
-   * Is the pressure altitude given by a "weak" source?  This is used
-   * to choose vendor-specific NMEA sentences over a semi-generic one
-   * like PGRMZ.  Needed when Vega is improperly muxed with FLARM, to
-   * use Vega's pressure altitude instead of alternating between both.
+   * True when the pressure altitude came from a "weak" source: the
+   * generic $PGRMZ sentence parsed with a detected FLARM
+   * (NMEAParser::RMZ).  Within one device a weak value never overwrites
+   * a strong one (ProvideWeakPressureAltitude); the flag is propagated
+   * by Complement() across the device merge, and ComputePressure()
+   * refuses to replace a strong baro_altitude with the QNH applied to a
+   * weak pressure altitude (#3627).
    */
   bool pressure_altitude_weak;
 

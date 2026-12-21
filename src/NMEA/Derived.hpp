@@ -39,13 +39,15 @@ struct TerrainInfo
   /** Does the attribute #AltitudeAGL have a valid value? */
   bool altitude_agl_valid;
 
-  /** Terrain altitude */
+  /** Terrain altitude AMSL (m) at the current position, from the terrain
+   * file (GetTerrainHeight); used for altitude_agl. */
   double terrain_altitude;
 
   /** Lowest height within glide range */
   double terrain_base;
 
-  /** Altitude over terrain */
+  /** Height above terrain (m): nav_altitude - terrain_altitude; valid
+   * only when altitude_agl_valid is set (GlideComputerAirData). */
   double altitude_agl;
 
   /**

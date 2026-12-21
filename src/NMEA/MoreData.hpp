@@ -13,7 +13,13 @@
  * #MergeThread.
  */
 struct MoreData : public NMEAInfo {
-  /** Altitude used for navigation (GPS or Baro) */
+  /**
+   * Altitude used for navigation: baro_altitude when it is available and
+   * nav_baro_altitude_enabled is set, otherwise gps_altitude; set by
+   * ComputeNavAltitude().  See #3655: with nav-by-baro disabled and the
+   * GPS altitude unavailable, this can hold a stale GPS value while
+   * NavAltitudeAvailable() still returns true.
+   */
   double nav_altitude;
 
   /** Energy height excess to slow to best glide speed */
