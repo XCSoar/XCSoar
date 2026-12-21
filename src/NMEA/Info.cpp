@@ -310,8 +310,25 @@ NMEAInfo::Complement(const NMEAInfo &add) noexcept
   /* Static pressure and pressure altitude are the same ambient
      pressure.  Filling the missing form from a later device makes
      ComputePressure() prefer that device (#3268). */
-  const bool have_ambient_pressure =
+  bool have_ambient_pressure =
     static_pressure_available || pressure_altitude_available;
+
+  /* Prefer a device that brings its own QNH together with its
+     pressure: converting its pressure altitude then stays within one
+     device, instead of falling back to the global QNH, which may
+     belong to another device (#3627).  The first such device in list
+     order wins; devices without a QNH only fill an empty slot. */
+  if (have_ambient_pressure && !ambient_pressure_qnh_available &&
+      (add.static_pressure_available || add.pressure_altitude_available) &&
+      add.settings.qnh_available) {
+    static_pressure_available.Clear();
+    pressure_altitude_available.Clear();
+    pressure_altitude_weak = false;
+    pitot_pressure_available.Clear();
+    ambient_pressure_qnh_available.Clear();
+    have_ambient_pressure = false;
+  }
+
   const bool add_static_rejected =
     have_ambient_pressure && add.static_pressure_available;
 

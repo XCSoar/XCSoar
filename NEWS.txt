@@ -78,6 +78,9 @@ Version 7.48 - not yet released
   - convert between barometric and pressure altitude using the QNH
     reported by the device that supplied the altitude, so altitudes
     from different devices are not mixed #3627
+  - prefer the device that reports both pressure altitude and its own
+    QNH as the ambient pressure source, so the conversion stays
+    within one device instead of using another device's QNH #3627
   - fix the contest score of the previous contest still showing
     after selecting another contest during a flight
 
