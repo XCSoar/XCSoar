@@ -536,9 +536,14 @@ Derivation and selection
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
 Across devices, ``NMEAInfo::Complement()`` fills only values that are
-still missing, so the first device in list order wins.  Static pressure
-and pressure altitude count as one ambient-pressure source, so only the
-earlier form is used.  The Devices list shows the winning flags in bold.
+still missing, so the first device in list order normally wins.  Static
+pressure and pressure altitude count as one ambient-pressure source.
+For that group, a device that reports its own QNH together with its
+pressure is preferred over one that does not, so the QNH conversion
+stays within one device; the first such device in list order wins, and
+devices without a QNH only fill an empty slot.  Slot priority otherwise
+ignores the weak/strong flags.  The Devices list shows the winning flags
+in bold.
 
 ``BasicComputer::ComputePressure()``
 (:file:`src/Computer/BasicComputer.cpp`) fills missing values from

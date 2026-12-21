@@ -57,7 +57,7 @@ Settle(BasicComputer &computer, const MoreData &sample,
 int
 main()
 {
-  plan_tests(29);
+  plan_tests(37);
 
   BasicComputer computer;
   /* One merge of the 15° roll must be the 50 ms ease step. */
@@ -240,6 +240,74 @@ main()
   computer.Fill(merged2, qnh, settings.features);
   ok1(equals(merged2.baro_altitude,
              source_qnh.PressureAltitudeToQNHAltitude(400)));
+
+  /* #3627: the ambient slot prefers a device that brings its own QNH
+     with its pressure, so the conversion stays within one device
+     instead of falling back to the global QNH */
+  NMEAInfo nano_like;
+  nano_like.Reset();
+  nano_like.clock = TimeStamp{FloatDuration{51}};
+  nano_like.alive.Update(nano_like.clock);
+  nano_like.ProvidePressureAltitude(400); /* no QNH reported */
+
+  NMEAInfo cai_like;
+  cai_like.Reset();
+  cai_like.clock = TimeStamp{FloatDuration{51}};
+  cai_like.alive.Update(cai_like.clock);
+  cai_like.ProvidePressureAltitude(500);
+  cai_like.settings.ProvideQNH(source_qnh, cai_like.clock);
+
+  /* the device with both pressure and QNH wins the slot, even when
+     it comes later in the list */
+  MoreData merged3;
+  merged3.Reset();
+  merged3.Complement(nano_like);
+  merged3.Complement(cai_like);
+  ok1(equals(merged3.pressure_altitude, 500));
+  ok1(merged3.ambient_pressure_qnh_available &&
+      equals(merged3.ambient_pressure_qnh.GetHectoPascal(), 1020.));
+
+  /* …and the conversion then uses that device's QNH, not the global */
+  merged3.clock = TimeStamp{FloatDuration{52}};
+  computer.Fill(merged3, qnh, settings.features);
+  ok1(equals(merged3.baro_altitude,
+             source_qnh.PressureAltitudeToQNHAltitude(500)));
+
+  /* the first self-consistent device wins over a later one */
+  MoreData merged4;
+  merged4.Reset();
+  merged4.Complement(cai_like);
+  merged4.Complement(nano_like);
+  ok1(equals(merged4.pressure_altitude, 500));
+
+  /* devices without a QNH keep the old first-in-list behavior */
+  NMEAInfo nano2;
+  nano2.Reset();
+  nano2.clock = TimeStamp{FloatDuration{51}};
+  nano2.alive.Update(nano2.clock);
+  nano2.ProvidePressureAltitude(450);
+
+  MoreData merged5;
+  merged5.Reset();
+  merged5.Complement(nano_like);
+  merged5.Complement(nano2);
+  ok1(equals(merged5.pressure_altitude, 400));
+  ok1(!merged5.ambient_pressure_qnh_available);
+
+  /* replacing the slot holder drops its other pressure form, so no
+     stale static pressure survives next to the new device's QNH */
+  NMEAInfo static_noqnh;
+  static_noqnh.Reset();
+  static_noqnh.clock = TimeStamp{FloatDuration{51}};
+  static_noqnh.alive.Update(static_noqnh.clock);
+  static_noqnh.ProvideStaticPressure(AtmosphericPressure::HectoPascal(900));
+
+  MoreData merged6;
+  merged6.Reset();
+  merged6.Complement(static_noqnh);
+  merged6.Complement(cai_like);
+  ok1(!merged6.static_pressure_available);
+  ok1(equals(merged6.pressure_altitude, 500));
 
   return exit_status();
 }
