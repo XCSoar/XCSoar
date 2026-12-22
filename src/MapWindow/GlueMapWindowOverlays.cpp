@@ -505,6 +505,18 @@ GlueMapWindow::DrawWarnings(Canvas &canvas,
     AddLabel(list, _("Battery low"), &look.battery_icon,
             COLOR_AIRSPACE_WARNING_NEAR);
 
+  /* a pressure sensor without a QNH: no barometric altitude can be
+     computed, so navigation falls back to GPS altitude */
+  const auto &computer_settings = GetComputerSettings();
+  if (faults &&
+      (((basic.static_pressure_available ||
+         basic.pressure_altitude_available) &&
+        !computer_settings.pressure_available &&
+        computer_settings.features.nav_baro_altitude_enabled) ||
+       DEBUG_ALL_MAP_OVERLAYS))
+    AddLabel(list, _("No QNH"), &look.pressure_gauge_icon,
+            COLOR_AIRSPACE_WARNING_NEAR);
+
   if (FormatSimulatorLabel(mode_text, mode_label, basic, look)) {
     const MapLabel auto_zoom{
       C_("Status", "Auto"),

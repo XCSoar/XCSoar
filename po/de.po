@@ -13116,3 +13116,6 @@ msgid ""
 msgstr ""
 "Legt die maximale Zoomstufe fest, bis zu der der Auto-Zoom herauszoomen "
 "darf. (Auto-Zoom ist eine Funktion im Schnellmenü.)"
+
+msgid "No QNH"
+msgstr ""

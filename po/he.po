@@ -12878,3 +12878,6 @@ msgid ""
 "Defines the maximum zoom level up to which Auto Zoom is allowed "
 "to zoom out. (Auto Zoom is a feature in the Quick Menu.)"
 msgstr "קובע עד כמה הזום האוטומטי יכול להתרחק. (זום אוטומטי זמין בתפריט המהיר.)"
+
+msgid "No QNH"
+msgstr ""

@@ -13008,3 +13008,6 @@ msgid ""
 "Defines the maximum zoom level up to which Auto Zoom is allowed "
 "to zoom out. (Auto Zoom is a feature in the Quick Menu.)"
 msgstr "Nustato, kiek automatinis mastelis gali sumažinti žemėlapio vaizdą. (Automatinio mastelio funkcija pasiekiama sparčiajame meniu.)"
+
+msgid "No QNH"
+msgstr ""

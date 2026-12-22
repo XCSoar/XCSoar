@@ -12935,3 +12935,6 @@ msgid ""
 "Defines the maximum zoom level up to which Auto Zoom is allowed "
 "to zoom out. (Auto Zoom is a feature in the Quick Menu.)"
 msgstr "Anger hur långt Autozoom får zooma ut. (Autozoom finns i snabbmenyn.)"
+
+msgid "No QNH"
+msgstr ""

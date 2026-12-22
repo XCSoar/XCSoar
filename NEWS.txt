@@ -12,6 +12,9 @@ Version 7.48 - not yet released
     can move the map
   - circling zoom adds only half a turn of wind drift instead of a
     full turn, so strong wind no longer zooms the climb out as far
+  - add a "No QNH" warning label to the lower left of the map when a
+    pressure sensor is connected but no QNH is set and navigation by
+    barometric altitude is enabled
   - fix the glider symbol briefly using its old offset when map shift
     resumes
   - fix the fill of a large observation zone disappearing when zoomed
