@@ -12970,3 +12970,6 @@ msgid ""
 "Defines the maximum zoom level up to which Auto Zoom is allowed "
 "to zoom out. (Auto Zoom is a feature in the Quick Menu.)"
 msgstr "Määrittää, kuinka kauas automaattinen zoom voi loitontaa karttanäkymää. (Automaattinen zoom löytyy pikavalikosta.)"
+
+msgid "No QNH"
+msgstr ""

@@ -76,6 +76,7 @@ MapLook::Initialise(const MapSettings &settings,
   no_gps_icon.LoadResource(IDB_GPSSTATUS2_ALL, false);
   plane_icon.LoadResource(IDB_PLANE_ALL, false);
   battery_icon.LoadResource(IDB_BATTERY_ALL, false);
+  pressure_gauge_icon.LoadResource(IDB_PRESSURE_GAUGE_ALL, false);
   simulator_icon.LoadResource(IDB_SIMULATOR_ALL, false);
   replay_icon.LoadResource(IDB_REPLAY_ALL, false);
 

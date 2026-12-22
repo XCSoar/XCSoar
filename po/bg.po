@@ -13095,3 +13095,6 @@ msgid ""
 "Defines the maximum zoom level up to which Auto Zoom is allowed "
 "to zoom out. (Auto Zoom is a feature in the Quick Menu.)"
 msgstr "Определя докъде може да се намали мащабът при автоматично мащабиране. (Функцията „Автом. мащаб“ е в „Бързо меню“.)"
+
+msgid "No QNH"
+msgstr ""

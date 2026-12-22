@@ -12688,3 +12688,6 @@ msgid ""
 "Defines the maximum zoom level up to which Auto Zoom is allowed "
 "to zoom out. (Auto Zoom is a feature in the Quick Menu.)"
 msgstr "자동 줌으로 지도를 얼마나 축소할 수 있는지 설정합니다. (자동 줌은 빠른 메뉴에 있습니다.)"
+
+msgid "No QNH"
+msgstr ""
