@@ -11,6 +11,8 @@
 #include "io/KeyValueFileReader.hpp"
 #include "io/KeyValueFileWriter.hpp"
 #include "Units/System.hpp"
+#include "system/FileUtil.hpp"
+#include "system/Path.hpp"
 #include "TestUtil.hpp"
 #include "util/StringAPI.hxx"
 #include "util/PrintException.hxx"
@@ -147,6 +149,57 @@ TestWriter()
   ok1(found15);
 }
 
+static bool
+HasRegistration(Path path, const char *registration)
+{
+  Plane plane;
+  return PlaneGlue::ReadFile(plane, path) &&
+    StringIsEqual(plane.registration, registration);
+}
+
+static void
+TestRenameFile()
+{
+  const Path dir("output/test-rename-plane");
+  Directory::Remove(dir);
+
+  const auto old_path = AllocatedPath::Build(dir, "old.xcp");
+  const auto new_path = AllocatedPath::Build(dir, "new.xcp");
+  const auto sub_path = AllocatedPath::Build(dir, "D/1234.xcp");
+  const auto blocked_path = AllocatedPath::Build(dir, "new.xcp/1234.xcp");
+
+  Plane plane;
+  ok1(PlaneGlue::ReadFile(plane, Path("test/data/D-4449.xcp")));
+  plane.registration = "existing";
+  PlaneGlue::WriteFile(plane, new_path);
+  plane.registration = "renamed";
+  PlaneGlue::WriteFile(plane, old_path);
+
+  /* replaces an existing file */
+  PlaneGlue::RenameFile(old_path, new_path);
+  ok1(!File::Exists(old_path));
+  ok1(HasRegistration(new_path, "renamed"));
+
+  /* creates the missing directory */
+  PlaneGlue::WriteFile(plane, old_path);
+  PlaneGlue::RenameFile(old_path, sub_path);
+  ok1(!File::Exists(old_path));
+  ok1(HasRegistration(sub_path, "renamed"));
+
+  /* fails because "new.xcp" is not a directory */
+  PlaneGlue::WriteFile(plane, old_path);
+  bool threw = false;
+  try {
+    PlaneGlue::RenameFile(old_path, blocked_path);
+  } catch (...) {
+    threw = true;
+  }
+  ok1(threw);
+  ok1(HasRegistration(old_path, "renamed"));
+
+  Directory::Remove(dir);
+}
+
 static void
 TestOverMaxTakeoffMass()
 {
@@ -200,12 +253,13 @@ TestSynchronize()
 
 int main()
 try {
-  plan_tests(51);
+  plan_tests(58);
 
   TestReader();
   TestSynchronize();
   TestOverMaxTakeoffMass();
   TestWriter();
+  TestRenameFile();
 
   return exit_status();
 } catch (...) {

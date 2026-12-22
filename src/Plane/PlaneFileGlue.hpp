@@ -34,6 +34,15 @@ void
 WriteFile(const Plane &plane, Path path);
 
 /**
+ * Rename a plane file, replacing an existing one.  Creates the
+ * directory of the new path if necessary.
+ *
+ * Throws on I/O error; the old file is then left unchanged.
+ */
+void
+RenameFile(Path old_path, Path new_path);
+
+/**
  * Search .xcp files in the data directory for a plane matching
  * the given registration.
  *

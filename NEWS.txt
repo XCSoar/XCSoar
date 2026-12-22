@@ -43,6 +43,8 @@ Version 7.48 - not yet released
     kilometres without a GPS fix, e.g. after a replay ended
   - show the reason when the FLARM refuses to start a simulation
     scenario, and an error when it does not answer
+  - fix losing a plane when changing its registration while the file
+    cannot be saved, e.g. because the storage is full
 
 * ui
   - show only the logger pressure altitude in the "Alt IGC" InfoBox and
