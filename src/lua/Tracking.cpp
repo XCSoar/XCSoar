@@ -48,6 +48,12 @@ l_tracking_index(lua_State *L)
     Lua::Push(L, (lua_Integer)settings.livetrack24.interval);
   } else if (StringIsEqual(name, "livetrack24_vehicle_name")) {
     Lua::Push(L, settings.livetrack24.vehicle_name.c_str());
+  } else if (StringIsEqual(name, "loctome_enabled")) {
+    Lua::Push(L, settings.loctome.enabled);
+  } else if (StringIsEqual(name, "loctome_interval")) {
+    Lua::Push(L, (lua_Integer)settings.loctome.interval);
+  } else if (StringIsEqual(name, "loctome_vehicle_name")) {
+    Lua::Push(L, settings.loctome.vehicle_name.c_str());
   } else
     return 0;
 
@@ -197,6 +203,59 @@ l_tracking_set_livetrack24_vehiclename(lua_State *L)
   return 0;
 }
 
+static int
+l_tracking_enable_loctome(lua_State *L)
+{
+  if (lua_gettop(L) != 0)
+    return luaL_error(L, "Invalid parameters");
+
+  TrackingSettings &settings =
+    CommonInterface::SetComputerSettings().tracking;
+  settings.loctome.enabled = true;
+
+  return 0;
+}
+
+static int
+l_tracking_disable_loctome(lua_State *L)
+{
+  if (lua_gettop(L) != 0)
+    return luaL_error(L, "Invalid parameters");
+
+  TrackingSettings &settings =
+    CommonInterface::SetComputerSettings().tracking;
+  settings.loctome.enabled = false;
+
+  return 0;
+}
+
+static int
+l_tracking_set_loctome_interval(lua_State *L)
+{
+  if (lua_gettop(L) != 1)
+    return luaL_error(L, "Invalid parameters");
+
+  TrackingSettings &settings =
+    CommonInterface::SetComputerSettings().tracking;
+  settings.loctome.interval = luaL_checknumber(L, 1);
+
+  return 0;
+}
+
+static int
+l_tracking_set_loctome_vehiclename(lua_State *L)
+{
+  if (lua_gettop(L) != 1)
+    return luaL_error(L, "Invalid parameters");
+
+  TrackingSettings &settings =
+    CommonInterface::SetComputerSettings().tracking;
+    if (!settings.loctome.vehicle_name.SetUTF8(luaL_checkstring(L, 1)))
+      return luaL_argerror(L, 1, "invalid UTF-8");
+
+  return 0;
+}
+
 static constexpr struct luaL_Reg settings_funcs[] = {
   {"enable_skylines", l_tracking_enable_skylines},
   {"disable_skylines", l_tracking_disable_skylines},
@@ -209,6 +268,10 @@ static constexpr struct luaL_Reg settings_funcs[] = {
   {"disable_livetrack24", l_tracking_disable_livetrack24},
   {"set_livetrack24_interval", l_tracking_set_livetrack24_interval},
   {"set_livetrack24_vehiclename", l_tracking_set_livetrack24_vehiclename},
+  {"enable_loctome", l_tracking_enable_loctome},
+  {"disable_loctome", l_tracking_disable_loctome},
+  {"set_loctome_interval", l_tracking_set_loctome_interval},
+  {"set_loctome_vehiclename", l_tracking_set_loctome_vehiclename},
   {nullptr, nullptr}
 };
 

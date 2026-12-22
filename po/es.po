@@ -13156,3 +13156,162 @@ msgid ""
 "Defines the maximum zoom level up to which Auto Zoom is allowed "
 "to zoom out. (Auto Zoom is a feature in the Quick Menu.)"
 msgstr "Define hasta qué punto el zoom automático puede alejar la vista. (El zoom automático está en el Menú rápido.)"
+
+msgid ""
+"No polar is set up, so final glide and speed to fly are off. Set up a plane."
+msgstr ""
+
+#. a status message would be gone before the map is up; asked
+#. after the session question, which has a timeout
+msgid "The polar of this plane is invalid. Check it in the plane setup."
+msgstr ""
+
+msgid "Transponder"
+msgstr ""
+
+msgid "Device did not accept the setting"
+msgstr ""
+
+#, no-c-format
+msgid "Ask"
+msgstr ""
+
+#, no-c-format
+msgid "Show the Fly / Simulator prompt on every start."
+msgstr ""
+
+#, no-c-format
+msgid "Fly"
+msgstr ""
+
+#, no-c-format
+msgid "Start in fly mode without asking."
+msgstr ""
+
+#, no-c-format
+msgid "Start in simulator mode without asking."
+msgstr ""
+
+msgid "Startup mode"
+msgstr ""
+
+msgid ""
+"Determines whether XCSoar asks for fly or simulator mode on startup, or "
+"always starts in one of them.  This setting is stored on the device, not in "
+"the profile, so it applies to all profiles."
+msgstr ""
+
+msgid ""
+"- [ ] [Loctome](xcsoar://config/loctome) *(optional)* - Share your position "
+"via Loctome\n"
+"\n"
+msgstr ""
+
+msgid ""
+"![](resource:IDB_LOCATION_PIN)\n"
+"\n"
+"# Location Access\n"
+"\n"
+"XCSoar collects location data to enable flight navigation, thermal mapping, "
+"and flight logging even when the app is closed or not in use.\n"
+"\n"
+"- **GPS Position** - Real-time navigation and glide computer\n"
+"- **Background Location** - Continuous flight recording when the screen is "
+"off or another app is in the foreground\n"
+"- **Foreground Service** - Keeps GPS active during your flight\n"
+"\n"
+"Your location data is stored locally on your device. It is not shared unless "
+"you explicitly enable [SkyLines](xcsoar://config/skylines), [LiveTrack24]"
+"(xcsoar://config/livetrack24), [Loctome](xcsoar://config/loctome) or [XCSoar "
+"Cloud](xcsoar://config/cloud).\n"
+"\n"
+"[Privacy Policy](https://github.com/XCSoar/XCSoar/blob/master/PRIVACY.md)"
+msgstr "![](resource:IDB_LOCATION_PIN)\n\n# Acceso a la ubicación\n\nXCSoar recopila datos de ubicación para habilitar navegación en vuelo, mapa térmico y registro de vuelos incluso cuando la aplicación está cerrada o no se está usando.\n\n- **Posición GPS** - Navegación en tiempo real y calculador de vuelo\n- **Ubicación en segundo plano** - Registro continuo del vuelo cuando la pantalla está apagada o hay otra aplicación en primer plano\n- **Servicio en primer plano** - Mantiene el GPS activo durante el vuelo\n\nSus datos de ubicación se almacenan localmente en su dispositivo. No se comparte salvo que active explícitamente [SkyLines](xcsoar://config/skylines), [LiveTrack24](xcsoar://config/livetrack24), [Loctome](xcsoar://config/loctome) o [XCSoar Cloud](xcsoar://config/cloud).\n\n[Política de privacidad](https://github.com/XCSoar/XCSoar/blob/master/PRIVACY.md)"
+
+msgid ""
+"Delete all cached XC Therm forecast data? This includes every altitude layer "
+"and region."
+msgstr ""
+
+msgid "XC Therm"
+msgstr ""
+
+#, c-format
+msgid "%u cached forecast files could not be deleted."
+msgstr ""
+
+msgid "How many forecast hours to download for each selected layer."
+msgstr ""
+
+msgid "No layers selected."
+msgstr ""
+
+#, c-format
+msgid "Download %u selected XC Therm layers for offline use?"
+msgstr ""
+
+msgid "Could not start the XC Therm download."
+msgstr ""
+
+msgid "Layer"
+msgstr ""
+
+msgid "WeGlide"
+msgstr ""
+
+msgid "Location access denied"
+msgstr ""
+
+msgid " · git %@"
+msgstr ""
+
+msgid ""
+"© The XCSoar Project\n"
+"GPL-2.0-or-later"
+msgstr ""
+
+msgid "About %@"
+msgstr ""
+
+msgid "Services"
+msgstr ""
+
+msgid "Hide %@"
+msgstr ""
+
+msgid "Hide Others"
+msgstr ""
+
+msgid "Show All"
+msgstr ""
+
+msgid "Quit %@"
+msgstr ""
+
+#, no-c-format
+msgid "Only your Loctome friends can see the track."
+msgstr ""
+
+msgid "Your Loctome account.  Without an account, no position is sent."
+msgstr ""
+
+msgid "Who can see your track on Loctome."
+msgstr ""
+
+msgid ""
+"After landing, ask how the flight ended and report the answer to Loctome.  "
+"When disabled, \"Everything OK\" is reported without asking."
+msgstr ""
+
+msgid "Send to OGN"
+msgstr ""
+
+msgid ""
+"Let the XCSoar Cloud pass your position on to the Open Glider Network, where "
+"it joins the track that OGN receivers pick up from your FLARM. This needs a "
+"FLARM connected to XCSoar: its radio id and aircraft type are used, and "
+"nothing is sent if it is set to privacy or no tracking."
+msgstr ""
+
+msgid "No polar"
+msgstr ""

@@ -522,6 +522,53 @@ InputEvents::eventLiveTrack24Landing([[maybe_unused]] const char *misc)
 #endif /* HAVE_TRACKING */
 }
 
+/*
+ * Loctome: called by the LANDING event, after eventLiveTrack24Landing().
+ * Like that one, it stores the answer for the tracking glue to send
+ * with the trackEnd request.  When LiveTrack24 has just asked the
+ * pilot the same question, its answer is reused, so a pilot who
+ * tracks to both services is asked only once.
+ */
+void
+InputEvents::eventLoctomeLanding([[maybe_unused]] const char *misc)
+{
+#ifdef HAVE_TRACKING
+  if (is_simulator())
+    return;
+
+  const auto &tracking = CommonInterface::GetComputerSettings().tracking;
+  const auto &loctome = tracking.loctome;
+  if (!loctome.enabled || !loctome.ask_status ||
+      loctome.username.empty() || loctome.password.empty())
+    return;
+
+  /* both services use the same status codes */
+  static_assert(unsigned(Loctome::TrackEndStatus::EVERYTHING_OK) ==
+                unsigned(LiveTrack24::TrackEndStatus::EVERYTHING_OK));
+  static_assert(unsigned(Loctome::TrackEndStatus::NEED_RETRIEVE) ==
+                unsigned(LiveTrack24::TrackEndStatus::NEED_RETRIEVE));
+  static_assert(unsigned(Loctome::TrackEndStatus::HELP_NEEDED) ==
+                unsigned(LiveTrack24::TrackEndStatus::HELP_NEEDED));
+  static_assert(unsigned(Loctome::TrackEndStatus::HELP_MAYBE_BROKEN) ==
+                unsigned(LiveTrack24::TrackEndStatus::HELP_MAYBE_BROKEN));
+  static_assert(unsigned(Loctome::TrackEndStatus::HELP_SERIOUS_INJURY) ==
+                unsigned(LiveTrack24::TrackEndStatus::HELP_SERIOUS_INJURY));
+
+  const auto &livetrack24 = tracking.livetrack24;
+  const bool livetrack24_asked =
+    livetrack24.enabled && livetrack24.ask_status &&
+    !livetrack24.username.empty() && !livetrack24.password.empty();
+
+  const unsigned status = livetrack24_asked
+    ? unsigned(livetrack24.status)
+    : ShowLiveTrack24StatusDialog();
+
+  auto &settings = CommonInterface::SetComputerSettings().tracking.loctome;
+  settings.status = Loctome::TrackEndStatus(status);
+  ++settings.status_serial;
+#endif /* HAVE_TRACKING */
+}
+
 // Logger
 // Activates the internal IGC logger
 //  start: starts the logger

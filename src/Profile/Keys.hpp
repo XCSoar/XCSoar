@@ -315,6 +315,16 @@ constexpr std::string_view LiveTrack24Privacy = "LiveTrack24Privacy";
 constexpr std::string_view LiveTrack24AskStatus = "LiveTrack24AskStatus";
 constexpr std::string_view LiveTrack24DeviceID = "LiveTrack24DeviceID";
 
+constexpr std::string_view LoctomeEnabled = "LoctomeEnabled";
+constexpr std::string_view LoctomeUsername = "LoctomeUsername";
+constexpr std::string_view LoctomePassword = "LoctomePassword";
+constexpr std::string_view LoctomeTrackingInterval = "LoctomeTrackingInterval";
+constexpr std::string_view LoctomeTrackingVehicleType = "LoctomeTrackingVehicleType";
+constexpr std::string_view LoctomeTrackingVehicleName = "LoctomeTrackingVehicleName";
+constexpr std::string_view LoctomePrivacy = "LoctomePrivacy";
+constexpr std::string_view LoctomeAskStatus = "LoctomeAskStatus";
+constexpr std::string_view LoctomeDeviceID = "LoctomeDeviceID";
+
 constexpr std::string_view PCMetUsername = "PCMetUsername";
 constexpr std::string_view PCMetPassword = "PCMetPassword";
 constexpr std::string_view PCMetFtpUsername = "PCMetFtpUsername";

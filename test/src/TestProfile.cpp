@@ -10,6 +10,11 @@
 #include "Profile/WeatherProfile.hpp"
 #include "Profile/InfoBoxConfig.hpp"
 #include "Profile/TaskProfile.hpp"
+#include "Tracking/Features.hpp"
+#ifdef HAVE_TRACKING
+#include "Profile/TrackingProfile.hpp"
+#include "Tracking/TrackingSettings.hpp"
+#endif
 #include "Engine/Task/TaskBehaviour.hpp"
 #include "InfoBoxes/InfoBoxSettings.hpp"
 #include "Weather/Settings.hpp"
@@ -442,6 +447,114 @@ TestMacCreadyLimits()
   ok1(equals(settings.safety_mc, 3.2));
 }
 
+
+#ifdef HAVE_TRACKING
+static void
+TestTrackingProfile()
+{
+  ProfileMap map;
+  TrackingSettings settings;
+  settings.SetDefaults();
+
+  /* LiveTrack24 and Loctome use independent profile keys. */
+  map.Set(ProfileKeys::LiveTrack24Enabled, true);
+  map.Set(ProfileKeys::LiveTrack24Username, "lt24-user");
+  map.Set(ProfileKeys::LiveTrack24Password, "lt24-password");
+  map.Set(ProfileKeys::LiveTrack24TrackingInterval, 45u);
+  map.Set(ProfileKeys::LiveTrack24TrackingVehicleType,
+          unsigned(LiveTracking::Settings::VehicleType::PARAGLIDER));
+  map.Set(ProfileKeys::LiveTrack24TrackingVehicleName, "LT24 glider");
+  map.Set(ProfileKeys::LiveTrack24Privacy,
+          unsigned(LiveTracking::Settings::Privacy::PRIVATE));
+  map.Set(ProfileKeys::LiveTrack24AskStatus, false);
+  map.Set(ProfileKeys::LiveTrack24DeviceID, "lt24-device-id");
+
+  map.Set(ProfileKeys::LoctomeEnabled, false);
+  map.Set(ProfileKeys::LoctomeUsername, "loctome-user");
+  map.Set(ProfileKeys::LoctomePassword, "loctome-password");
+  map.Set(ProfileKeys::LoctomeTrackingInterval, 90u);
+  map.Set(ProfileKeys::LoctomeTrackingVehicleType,
+          unsigned(LiveTracking::Settings::VehicleType::HOT_AIR_BALLOON));
+  map.Set(ProfileKeys::LoctomeTrackingVehicleName, "Loctome balloon");
+  map.Set(ProfileKeys::LoctomePrivacy,
+          unsigned(LiveTracking::Settings::Privacy::FRIENDS));
+  map.Set(ProfileKeys::LoctomeAskStatus, true);
+  map.Set(ProfileKeys::LoctomeDeviceID, "loctome-device-id");
+
+  Profile::Load(map, settings);
+
+  ok1(settings.livetrack24.enabled);
+  ok1(settings.livetrack24.username == "lt24-user");
+  ok1(settings.livetrack24.password == "lt24-password");
+  ok1(settings.livetrack24.interval == 45);
+  ok1(settings.livetrack24.vehicleType ==
+      LiveTracking::Settings::VehicleType::PARAGLIDER);
+  ok1(settings.livetrack24.vehicle_name == "LT24 glider");
+  ok1(settings.livetrack24.privacy == LiveTracking::Settings::Privacy::PRIVATE);
+  ok1(!settings.livetrack24.ask_status);
+  ok1(settings.livetrack24.device_id == "lt24-device-id");
+
+  ok1(!settings.loctome.enabled);
+  ok1(settings.loctome.username == "loctome-user");
+  ok1(settings.loctome.password == "loctome-password");
+  ok1(settings.loctome.interval == 90);
+  ok1(settings.loctome.vehicleType ==
+      LiveTracking::Settings::VehicleType::HOT_AIR_BALLOON);
+  ok1(settings.loctome.vehicle_name == "Loctome balloon");
+  ok1(settings.loctome.privacy == LiveTracking::Settings::Privacy::FRIENDS);
+  ok1(settings.loctome.ask_status);
+  ok1(settings.loctome.device_id == "loctome-device-id");
+
+  /* Missing keys must leave the service defaults intact. */
+  ProfileMap empty_map;
+  TrackingSettings defaults;
+  defaults.SetDefaults();
+  Profile::Load(empty_map, defaults);
+
+  ok1(!defaults.livetrack24.enabled);
+  ok1(defaults.livetrack24.interval == 60);
+  ok1(defaults.livetrack24.vehicleType ==
+      LiveTracking::Settings::VehicleType::GLIDER);
+  ok1(defaults.livetrack24.privacy == LiveTracking::Settings::Privacy::PUBLIC);
+  ok1(defaults.livetrack24.ask_status);
+  ok1(defaults.livetrack24.username.empty());
+  ok1(defaults.livetrack24.password.empty());
+  ok1(defaults.livetrack24.vehicle_name.empty());
+  ok1(defaults.livetrack24.device_id.empty());
+
+  ok1(!defaults.loctome.enabled);
+  ok1(defaults.loctome.interval == 60);
+  ok1(defaults.loctome.vehicleType ==
+      LiveTracking::Settings::VehicleType::GLIDER);
+  ok1(defaults.loctome.privacy == LiveTracking::Settings::Privacy::PUBLIC);
+  ok1(defaults.loctome.ask_status);
+  ok1(defaults.loctome.username.empty());
+  ok1(defaults.loctome.password.empty());
+  ok1(defaults.loctome.vehicle_name.empty());
+  ok1(defaults.loctome.device_id.empty());
+
+  /* Each initializer creates an ID once and preserves it thereafter. */
+  ProfileMap ids;
+  Profile::InitLiveTrack24DeviceID(ids);
+  Profile::InitLoctomeDeviceID(ids);
+
+  StaticString<20> live_track24_id, loctome_id;
+  ok1(ids.Get(ProfileKeys::LiveTrack24DeviceID, live_track24_id) &&
+      !live_track24_id.empty());
+  ok1(ids.Get(ProfileKeys::LoctomeDeviceID, loctome_id) &&
+      !loctome_id.empty());
+
+  Profile::InitLiveTrack24DeviceID(ids);
+  Profile::InitLoctomeDeviceID(ids);
+
+  StaticString<20> live_track24_id_again, loctome_id_again;
+  ok1(ids.Get(ProfileKeys::LiveTrack24DeviceID, live_track24_id_again) &&
+      live_track24_id_again == live_track24_id);
+  ok1(ids.Get(ProfileKeys::LoctomeDeviceID, loctome_id_again) &&
+      loctome_id_again == loctome_id);
+}
+#endif
+
 int main()
 try {
   plan_tests(50
@@ -450,6 +563,9 @@ try {
              + 4
 #ifdef HAVE_HTTP
              + 8
+#endif
+#ifdef HAVE_TRACKING
+             + 40
 #endif
              );
 
@@ -465,6 +581,9 @@ try {
   TestFailedLoadThenSave();
 #ifdef HAVE_HTTP
   TestSkySightProfileCompatibility();
+#endif
+#ifdef HAVE_TRACKING
+  TestTrackingProfile();
 #endif
 
   return exit_status();

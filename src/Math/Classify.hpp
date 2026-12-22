@@ -6,11 +6,13 @@
 #include <concepts>
 
 #if defined(__clang__) && __clang_major__ >= 18
+#if __has_warning("-Wnan-infinity-disabled")
 /* suppress clang 18 warning due to -ffast-math; we want to leave the
    __builtin_isfinite() check, because it might be helpful with some
    compilers or compiler versions, and it's only used as sanity
    check */
 #pragma GCC diagnostic ignored "-Wnan-infinity-disabled"
+#endif
 #endif
 
 /**

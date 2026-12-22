@@ -29,6 +29,12 @@ class CoRequest : protected CurlResponseHandler {
 public:
 	using HeaderListener = std::function<void(unsigned, const Headers &)>;
 
+	/**
+	 * Applies options which must override Curl::Setup(); it is
+	 * invoked right before the request is started.
+	 */
+	using FinalSetup = void (*)(CurlEasy &);
+
 private:
 	CurlRequest request;
 
@@ -44,7 +50,8 @@ private:
 
 public:
 	CoRequest(CurlGlobal &global, CurlEasy easy,
-		  HeaderListener _header_listener = {});
+		  HeaderListener _header_listener = {},
+		  FinalSetup final_setup = nullptr);
 
 	void DeferError(std::exception_ptr _error) noexcept;
 
