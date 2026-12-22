@@ -97,7 +97,7 @@ NOAADetailsWidget::RemoveClicked()
   StaticString<256> tmp;
   FormatRemoveStationPrompt(tmp, station_iterator->GetCodeT());
 
-  if (ShowMessageBox(tmp, _("Remove"), MB_YESNO) == IDNO)
+  if (ShowMessageBox(tmp, _("Remove"), MB_YESNO) != IDYES)
     return;
 
   noaa_store->erase(station_iterator);
