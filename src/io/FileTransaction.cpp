@@ -41,7 +41,7 @@ FileTransaction::Commit()
 
   if (!File::Replace(temporary_path, final_path)) {
 #ifdef HAVE_POSIX
-    throw FmtErrno("Failed to commit %s", temporary_path);
+    throw FmtErrno("Failed to commit {}", temporary_path);
 #else
     throw FmtLastError("Failed to commit {}", temporary_path);
 #endif
