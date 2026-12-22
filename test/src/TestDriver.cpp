@@ -1656,6 +1656,47 @@ TestCAI302()
 }
 
 static void
+TestCAI302DirectAltitudeMerge()
+{
+  NullPort null;
+  Device *device = cai302_driver.CreateOnPort(dummy_config, null);
+  ok1(device != NULL);
+
+  NMEAInfo cai;
+  cai.Reset();
+  cai.clock = TimeStamp{FloatDuration{1}};
+  cai.alive.Update(cai.clock);
+
+  ok1(device->ParseNMEA("$PCAID,N,+00427,004,128*04", cai));
+  ok1(device->ParseNMEA(
+        "!w,000,000,0000,500,01454,01016,00520,200,200,200,"
+        "030,000,100*5B", cai));
+  ok1(cai.pressure_altitude_available &&
+      equals(cai.pressure_altitude, 427));
+  ok1(cai.baro_altitude_available && equals(cai.baro_altitude, 454));
+  ok1(cai.settings.qnh_available &&
+      equals(cai.settings.qnh.GetHectoPascal(), 1016.));
+
+  NMEAInfo flarm;
+  flarm.Reset();
+  flarm.clock = TimeStamp{FloatDuration{1}};
+  flarm.alive.Update(flarm.clock);
+  flarm.ProvideWeakPressureAltitude(400);
+
+  MoreData merged;
+  merged.Reset();
+  merged.Complement(flarm);
+  merged.Complement(cai);
+  ok1(equals(merged.pressure_altitude, 427));
+  ok1(equals(merged.baro_altitude, 454));
+  ok1(merged.ambient_pressure_qnh_available &&
+      equals(merged.ambient_pressure_qnh.GetHectoPascal(), 1016.));
+  ok1(!merged.pressure_altitude_weak);
+
+  delete device;
+}
+
+static void
 TestCProbe()
 {
   NullPort null;
@@ -5219,7 +5260,8 @@ int main()
              + 25 /* LXNAVQNHModel */
              + 6 /* LXNAVQNHEcho */
              + 43 /* POV */
-             + 4 /* InvalidWind */);
+             + 4 /* InvalidWind */
+             + 10 /* CAI302DirectAltitudeMerge */);
   TestGeneric();
   TestTasman();
   TestLK8EX1();
@@ -5237,6 +5279,7 @@ int main()
   TestBlueFly();
   TestBorgeltB50();
   TestCAI302();
+  TestCAI302DirectAltitudeMerge();
   TestCProbe();
   TestEye();
   TestFlymasterF1();

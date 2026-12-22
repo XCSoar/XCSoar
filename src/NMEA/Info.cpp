@@ -6,6 +6,8 @@
 #include "Atmosphere/AirDensity.hpp"
 #include "time/Cast.hxx"
 
+#include <algorithm>
+
 void
 NMEAInfo::UpdateClock() noexcept
 {
@@ -308,19 +310,35 @@ NMEAInfo::Complement(const NMEAInfo &add) noexcept
     gps_ellipsoid_altitude = add.gps_ellipsoid_altitude;
 
   /* Static pressure and pressure altitude are the same ambient
-     pressure.  Filling the missing form from a later device makes
-     ComputePressure() prefer that device (#3268). */
+     pressure source (#3268). */
   bool have_ambient_pressure =
     static_pressure_available || pressure_altitude_available;
 
-  /* Prefer a device that brings its own QNH together with its
-     pressure: converting its pressure altitude then stays within one
-     device, instead of falling back to the global QNH, which may
+  /* Prefer a device that brings its own plausible QNH together with
+     its pressure: converting its pressure altitude then stays within
+     one device, instead of falling back to the global QNH, which may
      belong to another device (#3627).  The first such device in list
      order wins; devices without a QNH only fill an empty slot. */
-  if (have_ambient_pressure && !ambient_pressure_qnh_available &&
+  if (have_ambient_pressure &&
+      !(ambient_pressure_qnh_available &&
+        ambient_pressure_qnh.IsPlausible()) &&
       (add.static_pressure_available || add.pressure_altitude_available) &&
-      add.settings.qnh_available) {
+      add.settings.qnh_available && add.settings.qnh.IsPlausible()) {
+    /* Preserve the previous pair's differential pressure only when the
+       incoming device has no airspeed source of its own. */
+    const bool add_has_airspeed_source =
+      add.dyn_pressure_available ||
+      (add.static_pressure_available && add.pitot_pressure_available);
+    if (!dyn_pressure_available && !add_has_airspeed_source &&
+        static_pressure_available && pitot_pressure_available) {
+      const auto differential = pitot_pressure - static_pressure;
+      if (differential.GetHectoPascal() >= MIN_DYNAMIC_PRESSURE_HPA) {
+        dyn_pressure = differential;
+        dyn_pressure_available =
+          std::min(static_pressure_available, pitot_pressure_available);
+      }
+    }
+
     static_pressure_available.Clear();
     pressure_altitude_available.Clear();
     pressure_altitude_weak = false;
@@ -335,15 +353,17 @@ NMEAInfo::Complement(const NMEAInfo &add) noexcept
   if (!add_static_rejected &&
       static_pressure_available.Complement(add.static_pressure_available)) {
     static_pressure = add.static_pressure;
-    ambient_pressure_qnh = add.settings.qnh;
     ambient_pressure_qnh_available = add.settings.qnh_available;
+    if (ambient_pressure_qnh_available)
+      ambient_pressure_qnh = add.settings.qnh;
   }
 
   if (dyn_pressure_available.Complement(add.dyn_pressure_available))
     dyn_pressure = add.dyn_pressure;
 
-  /* Pitot pressure belongs with the static pressure of the same
-     device.  Leave it behind when that static pressure was rejected. */
+  /* Reject pitot pressure with a rejected static pressure.
+     shortcut: pair provenance is not tracked; upgrade if cross-device
+     pairs must be rejected */
   if (!add_static_rejected &&
       pitot_pressure_available.Complement(add.pitot_pressure_available))
     pitot_pressure = add.pitot_pressure;
@@ -356,16 +376,18 @@ NMEAInfo::Complement(const NMEAInfo &add) noexcept
   if (baro_altitude_available.Complement(add.baro_altitude_available)) {
     baro_altitude = add.baro_altitude;
     baro_altitude_weak = add.baro_altitude_weak;
-    baro_altitude_qnh = add.settings.qnh;
     baro_altitude_qnh_available = add.settings.qnh_available;
+    if (baro_altitude_qnh_available)
+      baro_altitude_qnh = add.settings.qnh;
   }
 
   if (!have_ambient_pressure &&
       pressure_altitude_available.Complement(add.pressure_altitude_available)) {
     pressure_altitude = add.pressure_altitude;
     pressure_altitude_weak = add.pressure_altitude_weak;
-    ambient_pressure_qnh = add.settings.qnh;
     ambient_pressure_qnh_available = add.settings.qnh_available;
+    if (ambient_pressure_qnh_available)
+      ambient_pressure_qnh = add.settings.qnh;
   }
 
   if (igc_pressure_altitude_available.Complement(add.igc_pressure_altitude_available))

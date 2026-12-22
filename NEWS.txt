@@ -91,15 +91,18 @@ Version 7.48 - not yet released
   - prefer the wind of an external device over XCSoar's own estimate,
     and fall back to the estimate when the connection is lost; switch
     off "External wind" to keep using the estimate
-  - keep a "strong" barometric altitude (e.g. from a device flagged
-    "Baro") instead of replacing it with the QNH applied to a "weak"
-    pressure altitude from another source such as FLARM #3627
+  - keep a "strong" barometric altitude reported by a device instead
+    of replacing it with the QNH applied to pressure altitude or
+    static pressure #3627
   - convert between barometric and pressure altitude using the QNH
     reported by the device that supplied the altitude, so altitudes
     from different devices are not mixed #3627
   - prefer the device that reports both pressure altitude and its own
-    QNH as the ambient pressure source, so the conversion stays
-    within one device instead of using another device's QNH #3627
+    plausible QNH as the ambient pressure source, so the conversion
+    stays within one device instead of using another device's QNH #3627
+  - keep computed airspeed when a device with a plausible QNH takes
+    over the ambient pressure source without its own airspeed data,
+    preserving a usable measured dynamic pressure #3627
   - fix the contest score of the previous contest still showing
     after selecting another contest during a flight
 

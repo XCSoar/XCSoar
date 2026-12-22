@@ -207,9 +207,9 @@ struct NMEAInfo {
    * generic $PGRMZ sentence parsed without a detected FLARM
    * (NMEAParser::RMZ).  Within one device a weak value never overwrites
    * a strong one (ProvideWeakBaroAltitude); the flag is propagated by
-   * Complement() across the device merge, and ComputePressure() does
-   * not treat a weak barometric altitude as "strong" for its guard, so
-   * computed values may replace it (#3627).
+   * Complement() across the device merge, and ComputePressure() may
+   * replace it with a value computed from static pressure or pressure
+   * altitude and QNH (#3627).
    */
   bool baro_altitude_weak;
 
@@ -218,9 +218,9 @@ struct NMEAInfo {
    * generic $PGRMZ sentence parsed with a detected FLARM
    * (NMEAParser::RMZ).  Within one device a weak value never overwrites
    * a strong one (ProvideWeakPressureAltitude); the flag is propagated
-   * by Complement() across the device merge, and ComputePressure()
-   * refuses to replace a strong baro_altitude with the QNH applied to a
-   * weak pressure altitude (#3627).
+   * by Complement() across the device merge. ComputePressure() keeps a
+   * strong baro_altitude instead of replacing it with the QNH applied
+   * to any pressure altitude, weak or strong (#3627).
    */
   bool pressure_altitude_weak;
 

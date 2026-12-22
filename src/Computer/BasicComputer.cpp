@@ -78,21 +78,31 @@ ComputePressure(NMEAInfo &basic, const AtmosphericPressure qnh) noexcept
     }
   }
 
-  if (ambient_qnh.IsPlausible()) {
-    /* if the current pressure and the QNH is known, then true baro
-       altitude should be discarded, because the external device which
-       provided it may have a different QNH setting -- but never
-       replace a "strong" baro altitude with the QNH applied to a
-       "weak" pressure altitude (e.g. FLARM $PGRMZ), because that
-       would mix data from two different sources (#3627) */
+  /* Ambient values derived from baro altitude inherit its source QNH
+     when plausible; otherwise the global fallback remains. */
+  if (!static_pressure_available && !pressure_altitude_available &&
+      basic.baro_altitude_available && baro_qnh.IsPlausible()) {
+    basic.ambient_pressure_qnh_available.Clear();
+    if (basic.baro_altitude_qnh_available &&
+        basic.baro_altitude_qnh.IsPlausible()) {
+      basic.ambient_pressure_qnh = basic.baro_altitude_qnh;
+      basic.ambient_pressure_qnh_available =
+        basic.baro_altitude_qnh_available;
+    }
+  }
+
+  if (ambient_qnh.IsPlausible() &&
+      (!basic.baro_altitude_available || basic.baro_altitude_weak)) {
+    /* A strong baro altitude reported by a device already includes
+       that device's QNH; keep it instead of recomputing from static
+       pressure or pressure altitude with a possibly different QNH.
+       Weak generic values remain replaceable by the fallback. */
 
     if (static_pressure_available) {
       basic.baro_altitude =
         ambient_qnh.StaticPressureToQNHAltitude(basic.static_pressure);
       basic.baro_altitude_available = basic.static_pressure_available;
-    } else if (pressure_altitude_available &&
-               !(basic.pressure_altitude_weak &&
-                 basic.baro_altitude_available && !basic.baro_altitude_weak)) {
+    } else if (pressure_altitude_available) {
       basic.baro_altitude =
         ambient_qnh.PressureAltitudeToQNHAltitude(basic.pressure_altitude);
       basic.baro_altitude_available = basic.pressure_altitude_available;
@@ -185,7 +195,7 @@ ComputeAirspeed(NMEAInfo &basic, const DerivedInfo &calculated) noexcept
     } else if (basic.pitot_pressure_available && basic.static_pressure_available) {
       dyn = basic.pitot_pressure.GetHectoPascal() - basic.static_pressure.GetHectoPascal();
       // suppress speeds below ~25 km/h
-      available = dyn >= 0.31;
+      available = dyn >= MIN_DYNAMIC_PRESSURE_HPA;
     }
     if (available) {
       basic.indicated_airspeed =
