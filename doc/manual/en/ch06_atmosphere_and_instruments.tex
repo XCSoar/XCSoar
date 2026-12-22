@@ -95,6 +95,102 @@ in a separate InfoBox.  Key sensor measurements that XCSoar uses include:
   airspeed.
 \end{description}
 
+\section{Altitude domains}
+
+XCSoar works with several altitude values, each referenced to a
+different datum, and uses a different one for each purpose:
+
+\begin{description}
+
+\item[Pressure altitude (QNE)] The altitude in the ICAO standard
+  atmosphere above the 1013.25~hPa pressure level.  A pressure
+  sensor measures this directly, without any altimeter setting.
+  It feeds the {\it FL} InfoBox and the pressure altitude column of
+  the IGC file.
+
+\item[Barometric altitude (QNH)] The indicated altitude above mean
+  sea level, derived from the pressure altitude and the QNH
+  altimeter setting.  A device with a pressure sensor either
+  reports it directly or reports pressure altitude together with
+  its own QNH.  It is shown by the {\it Alt Baro} InfoBox.
+
+\item[GPS altitude] The altitude above mean sea level reported by
+  the GNSS receiver, shown by the {\it Alt GPS} InfoBox.
+
+\item[GNSS ellipsoid altitude] Height above the WGS84 ellipsoid
+  rather than above mean sea level (the geoid).  It is written to
+  the GNSS altitude column of the IGC file; the difference to the
+  GPS altitude is the geoid undulation.
+
+\item[Navigation altitude] The altitude XCSoar navigates with: the
+  barometric altitude when available, otherwise the GPS altitude.
+  It feeds the final glide, task and airspace computations, and is
+  shown by the {\it Alt Auto} InfoBox, whose title names the source
+  in use.  With the expert setting {\it Nav. by baro altitude} on
+  the {\it Glide Computer} configuration page switched off, the GPS
+  altitude is always used.  Because the barometric altitude is an
+  indicated altitude, it deviates from the true altitude when the
+  atmosphere is colder or warmer than the standard atmosphere.
+
+\item[Logger altitude] The pressure altitude recorded by a
+  connected flight logger, which can differ from the values above.
+  The {\it Alt IGC} InfoBox shows only this logger value and stays
+  blank when no logger pressure altitude is available.
+
+\item[Height above take-off] The best available altitude (pressure
+  altitude first, then barometric, then GPS) minus the altitude at
+  take-off (like a QFE reference), shown by the {\it H T/O} InfoBox
+  once the glider has taken off.
+
+\item[Height above terrain] The navigation altitude minus the
+  terrain elevation, shown by the {\it H AGL} InfoBox.
+
+\end{description}
+
+\subsection{Fallbacks and signal dropouts}
+
+The altitude sources are not independent; when one is lost, XCSoar
+falls back to another:
+
+\begin{description}
+
+\item[No QNH] Without an altimeter setting, entered by hand or
+determined automatically on the ground, no barometric altitude can
+be computed from the pressure sensor — unless the device supplies
+its own barometric altitude.  Without either, {\it Alt Baro} stays
+blank with a ``no QNH'' comment and the navigation altitude falls
+back to the GPS altitude.
+
+\item[GPS altitude lost, barometric altitude available] When the
+GPS altitude becomes unavailable — the receiver reports a 2D fix
+without altitude, or the value times out (a 2D report alone does
+not clear it immediately) — navigation continues unchanged on the
+barometric altitude; only {\it Alt GPS} goes blank.  The IGC file
+keeps recording fixes: the validity flag
+changes from \texttt{A} to \texttt{V} and the GNSS altitude field
+is written as \texttt{00000}, so that the drop-out can be
+identified, while the pressure altitude column keeps its values.
+
+\item[GNSS lost completely] Fix records can continue to be written
+with the last known position and the live pressure altitude while
+timestamps keep advancing and a previous position exists, as the
+IGC specification requires; logging stops when the time is no
+longer available.
+
+\item[No pressure sensor] In a GPS-only setup the navigation
+altitude is the GPS altitude and {\it Alt Baro} stays blank.  The
+pressure altitude column of the IGC file currently contains a copy
+of the GPS altitude in this case, which mixes datums; this is a
+known limitation.
+
+\item[Navigation altitude frozen] With {\it Nav. by baro altitude}
+switched off, losing the GPS altitude while a barometric altitude
+is available can leave the navigation altitude frozen at the last
+GPS value while it is still marked as available; this is a known
+limitation.
+
+\end{description}
+
 \section{Wind display}
 
 A continuous display of wind strength and direction is provided on the

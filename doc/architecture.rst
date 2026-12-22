@@ -487,6 +487,122 @@ on who you are:
 - everybody else may use the ``DeviceBlackboard``, but be sure to lock
   it while using its data.
 
+Altitude domains
+----------------
+
+XCSoar handles several altitude values on different datums.  This
+section maps which field carries which datum, where values are
+derived from each other, and who consumes them.  The pilot-facing
+description lives in the user manual, chapter “Atmosphere and
+instruments”.
+
+Fields and datums
+~~~~~~~~~~~~~~~~~
+
+The altitude fields of ``NMEAInfo`` (:file:`src/NMEA/Info.hpp`):
+
+.. list-table::
+   :header-rows: 1
+
+   * - Field
+     - Datum
+     - Source
+   * - ``gps_altitude``
+     - mean sea level (AMSL)
+     - GNSS receiver
+   * - ``gps_ellipsoid_altitude``
+     - WGS84 ellipsoid
+     - GNSS receiver, where reported
+   * - ``pressure_altitude``
+     - 1013.25 hPa (QNE, ISA)
+     - pressure sensor, or derived by ``BasicComputer``
+   * - ``baro_altitude``
+     - QNH altimeter setting
+     - device, or derived by ``BasicComputer``
+   * - ``igc_pressure_altitude``
+     - 1013.25 hPa (QNE, ISA)
+     - logger device, kept separate so the IGC file matches the
+       device's own records
+
+``MoreData::nav_altitude`` (:file:`src/NMEA/MoreData.hpp`) is the
+altitude XCSoar navigates with (final glide, task, airspace
+warnings); ``DerivedInfo`` adds ``terrain_altitude`` and
+``altitude_agl`` on top of it.  Not modelled at all: density
+altitude (`#3661 <https://github.com/XCSoar/XCSoar/issues/3661>`__),
+and the barometric altitude is used as an indicated altitude,
+without temperature correction to true altitude.
+
+Derivation and selection
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+``BasicComputer::ComputePressure()``
+(:file:`src/Computer/BasicComputer.cpp`) fills missing values from
+each other: static pressure from pressure altitude or from
+barometric altitude with the QNH, pressure altitude from static
+pressure, and barometric altitude from static pressure or pressure
+altitude with the global QNH.  When a plausible QNH is known and
+static pressure or pressure altitude is available, a device-reported
+barometric altitude is discarded and recomputed with the global QNH
+on the assumption that the device may use a different altimeter
+setting — the behaviour that
+`#3627 <https://github.com/XCSoar/XCSoar/issues/3627>`__ questions.
+(A device supplying only barometric altitude keeps its value until
+static pressure or pressure altitude becomes available.)  Without a
+QNH, the pressure altitude is copied into ``baro_altitude`` without
+setting its availability flag, but only when no barometric altitude
+is already available; a device-provided value is kept.
+
+``ComputeNavAltitude()`` selects the navigation altitude: barometric
+altitude if ``nav_baro_altitude_enabled`` and available, otherwise
+GPS altitude.  ``MoreData::NavAltitudeAvailable()`` does not mirror
+this condition (it is true when either source is available), which
+can leave a stale GPS value marked as available:
+`#3655 <https://github.com/XCSoar/XCSoar/issues/3655>`__.
+
+``NMEAInfo::GetAnyAltitude()`` returns pressure altitude, then
+barometric altitude, then GPS altitude — note the QNE-before-QNH
+order.
+
+Weak sources
+~~~~~~~~~~~~
+
+Generic ``$PGRMZ`` sentences are parsed as “weak” altitude sources
+(:file:`src/Device/Parser.cpp`, ``NMEAParser::RMZ()``): with a
+detected FLARM the value is treated as pressure altitude above
+1013.25 hPa and also stored in ``igc_pressure_altitude``; without
+one it is treated as barometric altitude.
+``ProvideWeakBaroAltitude()`` and ``ProvideWeakPressureAltitude()``
+(:file:`src/NMEA/Info.hpp`) never overwrite a “strong” value from a
+dedicated driver, and ``ClearWeakBaroAltitude()`` /
+``ClearWeakPressureAltitude()`` drop weak values when a strong
+source appears.
+
+IGC file
+~~~~~~~~
+
+``IGCFix::Apply()`` (:file:`src/IGC/IGCFix.cpp`) chooses the B-record
+values: the validity character is ``A`` only for a 3D fix (location
+and GPS altitude available) and ``V`` otherwise; the GNSS altitude
+field is 00000 when no ellipsoid height is reported and the fix is
+not valid (location and GPS altitude not both available); the
+pressure altitude column falls back from
+``igc_pressure_altitude`` to ``pressure_altitude``, then
+``baro_altitude``, then GPS altitude.  The last two tiers mix datums
+into the QNE column — known issues
+`#3663 <https://github.com/XCSoar/XCSoar/issues/3663>`__ and
+`#3664 <https://github.com/XCSoar/XCSoar/issues/3664>`__ (the latter
+in the ``LoggerImpl`` NMEA mirror, :file:`src/Logger/LoggerImpl.cpp`,
+which copies barometric altitude into the pressure altitude field).
+
+``IGCWriter::LogPoint()`` (:file:`src/IGC/IGCWriter.cpp`) writes the
+GNSS altitude column as WGS84 ellipsoid height, deriving it with an
+EGM96 geoid lookup when the receiver did not report one and the fix
+is valid (location and GPS altitude available):
+`#3179 <https://github.com/XCSoar/XCSoar/issues/3179>`__.  While
+timestamps keep advancing and a previous position exists, records
+continue to be written when the GNSS drops out, reusing the last
+known position, as the IGC specification requires.
+
 Developing
 ----------
 
