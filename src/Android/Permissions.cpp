@@ -173,7 +173,8 @@ GetDisclosureText(const char *permission) noexcept
       " It is "
       "not shared unless you explicitly enable "
       "[SkyLines](xcsoar://config/skylines), "
-      "[LiveTrack24](xcsoar://config/livetrack24) or "
+      "[LiveTrack24](xcsoar://config/livetrack24), "
+      "[Loctome](xcsoar://config/loctome) or "
       "[XCSoar Cloud](xcsoar://config/cloud)."
 #endif
       "\n\n"

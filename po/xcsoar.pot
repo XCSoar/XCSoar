@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xcsoar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 13:57+0100\n"
+"POT-Creation-Date: 2026-12-22 00:14+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -801,6 +801,29 @@ msgstr ""
 msgid "No active waypoint!"
 msgstr ""
 
+#, no-c-format
+msgid "Everything OK"
+msgstr ""
+
+#, no-c-format
+msgid "Need retrieve"
+msgstr ""
+
+#, no-c-format
+msgid "HELP needed"
+msgstr ""
+
+#, no-c-format
+msgid "HELP needed, maybe something broken"
+msgstr ""
+
+#, no-c-format
+msgid "HELP, SERIOUS INJURY"
+msgstr ""
+
+msgid "How did the flight end?"
+msgstr ""
+
 msgid "NMEA log on"
 msgstr ""
 
@@ -820,6 +843,9 @@ msgid "Auto. zoom on"
 msgstr ""
 
 msgid "Auto. zoom off"
+msgstr ""
+
+msgid "Circling zoom"
 msgstr ""
 
 msgid "Circling zoom on"
@@ -1008,6 +1034,9 @@ msgstr ""
 msgid "Text size"
 msgstr ""
 
+#. Auto returns a MANUAL slot to the computed list.  Pinning is
+#. Select, which is always available and sets MANUAL.  Short
+#. labels leave the list more room.
 #, no-c-format
 msgid "Auto"
 msgstr ""
@@ -1044,18 +1073,6 @@ msgid "Select a file"
 msgstr ""
 
 #, no-c-format
-msgid "FLARM Radar"
-msgstr ""
-
-#, no-c-format
-msgid "Thermal Assistant"
-msgstr ""
-
-#, no-c-format
-msgid "Horizon"
-msgstr ""
-
-#, no-c-format
 msgid "Info"
 msgstr ""
 
@@ -1066,6 +1083,18 @@ msgid "Info Hide"
 msgstr ""
 
 msgid "Map (Full screen)"
+msgstr ""
+
+#, no-c-format
+msgid "FLARM Radar"
+msgstr ""
+
+#, no-c-format
+msgid "Thermal Assistant"
+msgstr ""
+
+#, no-c-format
+msgid "Horizon"
 msgstr ""
 
 #. OPERA is published under CC BY 4.0, so the attribution has to
@@ -2482,7 +2511,18 @@ msgstr ""
 msgid "Battery low"
 msgstr ""
 
+msgid "No polar is set up, so final glide and speed to fly are off. Set up a plane."
+msgstr ""
+
+msgid "Polar"
+msgstr ""
+
 msgid "Polar received from device"
+msgstr ""
+
+#. a status message would be gone before the map is up; asked
+#. after the session question, which has a timeout
+msgid "The polar of this plane is invalid. Check it in the plane setup."
 msgstr ""
 
 #, c++-format
@@ -2602,10 +2642,6 @@ msgstr ""
 
 #, no-c-format
 msgid "InfoBox Sets"
-msgstr ""
-
-#, no-c-format
-msgid "Pages"
 msgstr ""
 
 #. Important: all pages after Units in this list must not have data fields that are
@@ -2806,9 +2842,6 @@ msgid "Download"
 msgstr ""
 
 msgid "No current contest entry."
-msgstr ""
-
-msgid "WeGlide is not configured. Please set your pilot ID and birthdate in the settings."
 msgstr ""
 
 #, c-format
@@ -3434,9 +3467,6 @@ msgstr ""
 msgid "Clear"
 msgstr ""
 
-msgid "Pause"
-msgstr ""
-
 msgid "Port monitor"
 msgstr ""
 
@@ -3455,6 +3485,65 @@ msgid "Do you really want to delete all flights from the device?"
 msgstr ""
 
 msgid "Reboot"
+msgstr ""
+
+#, no-c-format
+msgid "Primary volume"
+msgstr ""
+
+#, no-c-format
+msgid "Secondary volume"
+msgstr ""
+
+#, no-c-format
+msgid "Dual watch"
+msgstr ""
+
+#, no-c-format
+msgid "Squelch"
+msgstr ""
+
+#, no-c-format
+msgid "Squelch off"
+msgstr ""
+
+#, no-c-format
+msgid "Intercom 1 volume"
+msgstr ""
+
+#, no-c-format
+msgid "Intercom 1 VOX"
+msgstr ""
+
+#, no-c-format
+msgid "Intercom 2 volume"
+msgstr ""
+
+#, no-c-format
+msgid "Intercom 2 VOX"
+msgstr ""
+
+#, no-c-format
+msgid "Auxiliary volume"
+msgstr ""
+
+msgid "Firmware version"
+msgstr ""
+
+msgid "Unavailable"
+msgstr ""
+
+msgid "Transponder"
+msgstr ""
+
+#. Currently active
+msgid "Active"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Device did not accept the setting"
 msgstr ""
 
 msgid "Sink tone"
@@ -3479,9 +3568,6 @@ msgid "Flarm ID"
 msgstr ""
 
 msgid "Hardware version"
-msgstr ""
-
-msgid "Firmware version"
 msgstr ""
 
 msgid "Obstacle database"
@@ -3583,9 +3669,6 @@ msgid "Output frequency"
 msgstr ""
 
 msgid "Divisor of the 20 ms hardware tick (1 = 50 Hz, 10 = 5 Hz)."
-msgstr ""
-
-msgid "Save"
 msgstr ""
 
 msgid "Horizontal Range"
@@ -3815,6 +3898,8 @@ msgstr ""
 msgid "Static object"
 msgstr ""
 
+#. One entry per Waypoint::Type, so a new type shows up here.
+#. AddChoice does not translate; AddChoices would.
 #. Same control shape as RowFormWidget::AddEnum in config panels.
 msgid "Type"
 msgstr ""
@@ -4081,10 +4166,6 @@ msgstr ""
 msgid "Expired %s ago"
 msgstr ""
 
-#. Currently active
-msgid "Active"
-msgstr ""
-
 #, no-c-format
 msgid "NOTAM Affected Area"
 msgstr ""
@@ -4286,24 +4367,6 @@ msgstr ""
 msgid "Determines whether the snail trail is drifted with the wind when displayed in circling mode at near map scales. Switched Off, the snail trail stays uncompensated for wind drift. In circling this also applies to the projected track curve: On keeps it relative to the air mass; Off includes wind."
 msgstr ""
 
-msgid "Trail fade"
-msgstr ""
-
-msgid "Fades the snail trail with its age, a step every minute, so its most recent part stands out."
-msgstr ""
-
-msgid "The whole trail is drawn at full strength."
-msgstr ""
-
-msgid "In circling mode, the trail fades with its age, so the last circles stand out."
-msgstr ""
-
-msgid "Always"
-msgstr ""
-
-msgid "The trail fades with its age, also in cruise."
-msgstr ""
-
 #, no-c-format
 msgctxt "Wind source"
 msgid "Source"
@@ -4413,6 +4476,10 @@ msgstr ""
 
 #, no-c-format
 msgid "Layout"
+msgstr ""
+
+#, no-c-format
+msgid "Pages"
 msgstr ""
 
 #. Before Units: audio vario deadband uses vertical-speed units.
@@ -4564,6 +4631,9 @@ msgstr ""
 msgid "Rel. bearing"
 msgstr ""
 
+msgid "Enter three to five ASCII letters or digits. Leave the code empty to clear it."
+msgstr ""
+
 msgid "Unknown Competition Number"
 msgstr ""
 
@@ -4687,8 +4757,14 @@ msgstr ""
 msgid "Activate"
 msgstr ""
 
+msgid "Deactivate"
+msgstr ""
+
 #, c-format
 msgid "Activating plane \"%s\" failed."
+msgstr ""
+
+msgid "Deactivate the current plane?"
 msgstr ""
 
 msgid "Please enter the registration of the plane!"
@@ -4713,9 +4789,6 @@ msgid "Planes"
 msgstr ""
 
 msgid "Plane Details"
-msgstr ""
-
-msgid "Polar"
 msgstr ""
 
 msgid "Handicap"
@@ -4840,6 +4913,16 @@ msgstr ""
 msgid "Switch InfoBox"
 msgstr ""
 
+msgid "+10'"
+msgstr ""
+
+msgid "Seek"
+msgstr ""
+
+#, no-c-format
+msgid "Cruise"
+msgstr ""
+
 msgid "Name of file to replay. May be an IGC file (.igc) or a raw NMEA log file (.nmea). Leave blank to run the demo."
 msgstr ""
 
@@ -4847,6 +4930,24 @@ msgid "Rate"
 msgstr ""
 
 msgid "Time acceleration of replay. Set to 0 for pause, 1 for normal real-time replay."
+msgstr ""
+
+msgid "Flight min"
+msgstr ""
+
+msgid "Position in the flight to jump to, in minutes since the recording started."
+msgstr ""
+
+msgid "Replay is not active."
+msgstr ""
+
+msgid "Could not seek replay."
+msgstr ""
+
+msgid "No further circling phase found."
+msgstr ""
+
+msgid "No further cruise phase found."
 msgstr ""
 
 msgid "Profile"
@@ -5033,23 +5134,11 @@ msgid "Landable"
 msgstr ""
 
 #, no-c-format
-msgid "Mountain Pass"
-msgstr ""
-
-#, no-c-format
 msgid "Mountain Top"
 msgstr ""
 
 #, no-c-format
-msgid "Transmitter Mast"
-msgstr ""
-
-#, no-c-format
-msgid "Tower"
-msgstr ""
-
-#, no-c-format
-msgid "Tunnel"
+msgid "Mountain Pass"
 msgstr ""
 
 #, no-c-format
@@ -5057,7 +5146,27 @@ msgid "Bridge"
 msgstr ""
 
 #, no-c-format
+msgid "Tunnel"
+msgstr ""
+
+#, no-c-format
+msgid "Tower"
+msgstr ""
+
+#, no-c-format
 msgid "Power Plant"
+msgstr ""
+
+#, no-c-format
+msgid "Transmitter Mast"
+msgstr ""
+
+#, no-c-format
+msgid "Thermal hotspot"
+msgstr ""
+
+#, no-c-format
+msgid "Marker"
 msgstr ""
 
 #, no-c-format
@@ -5081,10 +5190,6 @@ msgid "Intersection"
 msgstr ""
 
 #, no-c-format
-msgid "Marker"
-msgstr ""
-
-#, no-c-format
 msgid "Control Point"
 msgstr ""
 
@@ -5094,9 +5199,6 @@ msgstr ""
 
 #, no-c-format
 msgid "PG Landing Zone"
-msgstr ""
-
-msgid "Thermal hotspot"
 msgstr ""
 
 #, no-c-format
@@ -5177,6 +5279,16 @@ msgstr ""
 
 #, no-c-format
 msgid "Waypoint"
+msgstr ""
+
+#. "Visible" / "Hidden" so a hidden row is not a blank column.
+#. Reserve the wider word so the name does not shift.
+#, no-c-format
+msgid "Visible"
+msgstr ""
+
+#, no-c-format
+msgid "Hidden"
 msgstr ""
 
 msgid "Delete waypoint?"
@@ -5630,15 +5742,7 @@ msgid "Show the status bar unless the InfoBox area is stretched to the top scree
 msgstr ""
 
 #, no-c-format
-msgid "Visible"
-msgstr ""
-
-#, no-c-format
 msgid "Always show the status bar, even in full screen mode. The InfoBoxes cannot be drawn behind it, so they keep clear of the top screen edge."
-msgstr ""
-
-#, no-c-format
-msgid "Hidden"
 msgstr ""
 
 #, no-c-format
@@ -5953,6 +6057,36 @@ msgid "Determines if haptic feedback like vibration is used."
 msgstr ""
 
 #, no-c-format
+msgid "Ask"
+msgstr ""
+
+#, no-c-format
+msgid "Show the Fly / Simulator prompt on every start."
+msgstr ""
+
+#, no-c-format
+msgid "Fly"
+msgstr ""
+
+#, no-c-format
+msgid "Start in fly mode without asking."
+msgstr ""
+
+#, no-c-format
+msgid "Simulator"
+msgstr ""
+
+#, no-c-format
+msgid "Start in simulator mode without asking."
+msgstr ""
+
+msgid "Startup mode"
+msgstr ""
+
+msgid "Determines whether XCSoar asks for fly or simulator mode on startup, or always starts in one of them.  This setting is stored on the device, not in the profile, so it applies to all profiles."
+msgstr ""
+
+#, no-c-format
 msgctxt "Setting"
 msgid "Show Quick Guide"
 msgstr ""
@@ -6258,10 +6392,12 @@ msgstr ""
 msgid "Determines how the screen is rotated with the glider while circling"
 msgstr ""
 
-msgid "Circling zoom"
+msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
 msgstr ""
 
-msgid "In a climb the map follows the turn being flown. Zooming by hand holds until the climb ends. Cruise and final glide restore the saved cruise zoom."
+#, no-c-format
+msgctxt "Setting"
+msgid "Manual"
 msgstr ""
 
 msgid "Circling zoom change"
@@ -6285,7 +6421,7 @@ msgstr ""
 msgid "Max. auto zoom distance"
 msgstr ""
 
-msgid "The upper limit for auto zoom distance."
+msgid "Defines the maximum zoom level up to which Auto Zoom is allowed to zoom out. (Auto Zoom is a feature in the Quick Menu.)"
 msgstr ""
 
 msgid "Distinct page zoom"
@@ -6830,6 +6966,22 @@ msgid "Display ground track line if there is a significant difference to plane h
 msgstr ""
 
 #, no-c-format
+msgid "The whole trail is drawn at full strength."
+msgstr ""
+
+#, no-c-format
+msgid "In circling mode, the trail fades with its age, so the last circles stand out."
+msgstr ""
+
+#, no-c-format
+msgid "Always"
+msgstr ""
+
+#, no-c-format
+msgid "The trail fades with its age, also in cruise."
+msgstr ""
+
+#, no-c-format
 msgid "Vario #1"
 msgstr ""
 
@@ -6971,6 +7123,12 @@ msgid "Trail length"
 msgstr ""
 
 msgid "Determines whether and how long a snail trail is drawn behind the glider."
+msgstr ""
+
+msgid "Trail fade"
+msgstr ""
+
+msgid "Fades the snail trail with its age, a step every minute, so its most recent part stands out."
 msgstr ""
 
 msgid "Trail type"
@@ -7750,10 +7908,17 @@ msgstr ""
 msgid "Automatic Upload"
 msgstr ""
 
-msgid "Take this from your WeGlide Profile. Or set to 0 if not used."
+#, c-format
+msgid "When XCSoar starts, download the task declared on %s and set it as the active task. The task file stored on this device is kept."
 msgstr ""
 
-msgid "Pilot date of birth"
+msgid "Download Declaration"
+msgstr ""
+
+msgid "Auto declare"
+msgstr ""
+
+msgid "When XCSoar starts, declare the active task to each logger once that logger is connected and has a GPS fix. XCSoar waits until a Download Declaration has finished."
 msgstr ""
 
 msgid "Radius of the OZ cylinder."
@@ -7921,7 +8086,7 @@ msgstr ""
 msgid "%u TPs"
 msgstr ""
 
-msgid "Download Declaration"
+msgid "Failed"
 msgstr ""
 
 msgid "My Tasks"
@@ -8006,19 +8171,6 @@ msgstr ""
 msgid "Optimized"
 msgstr ""
 
-#. Alternate Mode: Auto returns a MANUAL slot to the computed
-#. list. Pinning is Select as Alternate, which is always
-#. available and sets MANUAL.
-#, no-c-format
-msgctxt "Button"
-msgid "Alternate Mode: Auto"
-msgstr ""
-
-#, no-c-format
-msgctxt "Button"
-msgid "Select as Alternate"
-msgstr ""
-
 #. no alternates: don't show the dialog
 msgid "No alternates available"
 msgstr ""
@@ -8031,6 +8183,9 @@ msgstr ""
 #, no-c-format
 msgctxt "Menu"
 msgid "Alternates 2"
+msgstr ""
+
+msgid "[DEL]"
 msgstr ""
 
 msgid "Paste"
@@ -8221,6 +8376,11 @@ msgid ""
 msgstr ""
 
 msgid ""
+"- [ ] [Loctome](xcsoar://config/loctome) *(optional)* - Share your position via Loctome\n"
+"\n"
+msgstr ""
+
+msgid ""
 "- [ ] [XCSoar Cloud](xcsoar://config/cloud) *(optional)* - Share position and thermals, and receive OGN traffic\n"
 "\n"
 msgstr ""
@@ -8265,7 +8425,7 @@ msgid ""
 "- **Background Location** - Continuous flight recording when the screen is off or another app is in the foreground\n"
 "- **Foreground Service** - Keeps GPS active during your flight\n"
 "\n"
-"Your location data is stored locally on your device. It is not shared unless you explicitly enable [SkyLines](xcsoar://config/skylines), [LiveTrack24](xcsoar://config/livetrack24) or [XCSoar Cloud](xcsoar://config/cloud).\n"
+"Your location data is stored locally on your device. It is not shared unless you explicitly enable [SkyLines](xcsoar://config/skylines), [LiveTrack24](xcsoar://config/livetrack24), [Loctome](xcsoar://config/loctome) or [XCSoar Cloud](xcsoar://config/cloud).\n"
 "\n"
 "[Privacy Policy](https://github.com/XCSoar/XCSoar/blob/master/PRIVACY.md)"
 msgstr ""
@@ -8373,11 +8533,6 @@ msgid ""
 msgstr ""
 
 msgid "Gesture Help"
-msgstr ""
-
-#, no-c-format
-msgctxt "Setting"
-msgid "Manual"
 msgstr ""
 
 msgid "Master Volume"
@@ -8509,10 +8664,52 @@ msgstr ""
 msgid "Not downloaded"
 msgstr ""
 
-msgid "No layer selected."
+msgid "Delete all cached XC Therm forecast data? This includes every altitude layer and region."
+msgstr ""
+
+msgid "XC Therm"
+msgstr ""
+
+#, c-format
+msgid "%u cached forecast files could not be deleted."
+msgstr ""
+
+#, no-c-format
+msgctxt "Weather control"
+msgid "Span"
+msgstr ""
+
+msgid "How many forecast hours to download for each selected layer."
+msgstr ""
+
+#, c-format
+msgid "Forecast time for the current map page %s overlay. Opens the same picker as the weather controls (Auto, Now, or a UTC hour)."
+msgstr ""
+
+#, no-c-format
+msgctxt "Weather control"
+msgid "Altitude"
+msgstr ""
+
+msgid "Altitude band for the current map page. Use Apply to page to commit changes."
+msgstr ""
+
+#, no-c-format
+msgctxt "Button"
+msgid "Preload Selected"
+msgstr ""
+
+msgid "No layers selected."
+msgstr ""
+
+#, c-format
+msgid "Download %u selected XC Therm layers for offline use?"
 msgstr ""
 
 msgid "Network is not available."
+msgstr ""
+
+msgid "Could not start the XC Therm download."
 msgstr ""
 
 msgid "Forecast index has no XC Therm parameters."
@@ -8527,32 +8724,6 @@ msgstr ""
 msgid ""
 "Got %u of %u hourly slices (%u newly downloaded).\n"
 "Some slots were unavailable."
-msgstr ""
-
-msgid "Altitude layer used for Update and Delete. Use Altitude below to change what the map shows."
-msgstr ""
-
-msgid "Download and cache status for the selected layer."
-msgstr ""
-
-#, no-c-format
-msgctxt "Weather control"
-msgid "Span"
-msgstr ""
-
-msgid "How many forecast hours to download with Update."
-msgstr ""
-
-#, c-format
-msgid "Forecast time for the current map page %s overlay. Opens the same picker as the weather controls (Auto, Now, or a UTC hour)."
-msgstr ""
-
-#, no-c-format
-msgctxt "Weather control"
-msgid "Altitude"
-msgstr ""
-
-msgid "Altitude band for the current map page. Use Apply to page to commit changes."
 msgstr ""
 
 msgid "Enter your account details."
@@ -8645,11 +8816,6 @@ msgid "Preload Layer"
 msgstr ""
 
 #, no-c-format
-msgctxt "Button"
-msgid "Preload Selected"
-msgstr ""
-
-#, no-c-format
 msgctxt "Status"
 msgid "Loading"
 msgstr ""
@@ -8717,13 +8883,13 @@ msgstr ""
 msgid "Maximum start speed exceeded"
 msgstr ""
 
+msgid "In start area, arm start when ready"
+msgstr ""
+
 msgid "In area, arm turn when ready"
 msgstr ""
 
 msgid "Area reached, arm turn when ready"
-msgstr ""
-
-msgid "In start area, arm start when ready"
 msgstr ""
 
 msgid "Arm"
@@ -8746,6 +8912,9 @@ msgid "no data"
 msgstr ""
 
 msgid "Use"
+msgstr ""
+
+msgid "Layer"
 msgstr ""
 
 #, no-c-format
@@ -8847,6 +9016,21 @@ msgstr ""
 msgid "No satellite imagery here right now"
 msgstr ""
 
+msgid "WeGlide"
+msgstr ""
+
+msgid "wrong email or password"
+msgstr ""
+
+msgid "the subscription is not active"
+msgstr ""
+
+msgid "too many devices use this account"
+msgstr ""
+
+msgid "login rejected:"
+msgstr ""
+
 #, c-format
 msgid "SkySight rate limit reached; continuing in %u seconds."
 msgstr ""
@@ -8895,6 +9079,71 @@ msgid "Rain"
 msgstr ""
 
 msgid "Live SkySight precipitation tiles"
+msgstr ""
+
+msgid "Location access denied"
+msgstr ""
+
+msgid "Point the camera at a task QR code"
+msgstr ""
+
+#. say so rather than staring at a black screen with no explanation
+#. for why nothing happens
+#, no-c-format
+msgid "No camera permission"
+msgstr ""
+
+#, no-c-format
+msgid "No camera found"
+msgstr ""
+
+#, no-c-format
+msgid "Cannot open the camera"
+msgstr ""
+
+#, no-c-format
+msgid "Cannot start the camera preview"
+msgstr ""
+
+#, no-c-format
+msgid "Camera not usable"
+msgstr ""
+
+msgid " · git %@"
+msgstr ""
+
+msgid ""
+"© The XCSoar Project\n"
+"GPL-2.0-or-later"
+msgstr ""
+
+msgid "About %@"
+msgstr ""
+
+msgid "Services"
+msgstr ""
+
+msgid "Hide %@"
+msgstr ""
+
+msgid "Hide Others"
+msgstr ""
+
+msgid "Show All"
+msgstr ""
+
+msgid "Quit %@"
+msgstr ""
+
+msgid "Could not activate the downloaded task."
+msgstr ""
+
+#, c-format
+msgid "Downloaded the task declared on %s."
+msgstr ""
+
+#, c-format
+msgid "Downloaded task \"%s\" declared on %s."
 msgstr ""
 
 msgid "Countries"
@@ -8987,6 +9236,30 @@ msgstr ""
 msgid "Hangglider (Rigid/FAI5)"
 msgstr ""
 
+#, no-c-format
+msgid "Public"
+msgstr ""
+
+#, no-c-format
+msgid "Everybody can see the track."
+msgstr ""
+
+#, no-c-format
+msgid "Friends only"
+msgstr ""
+
+#, no-c-format
+msgid "Only your LiveTrack24 friends can see the track."
+msgstr ""
+
+#, no-c-format
+msgid "Private"
+msgstr ""
+
+#, no-c-format
+msgid "Only you can see the track."
+msgstr ""
+
 msgid "Vehicle Type"
 msgstr ""
 
@@ -8999,7 +9272,29 @@ msgstr ""
 msgid "Name of vehicle used."
 msgstr ""
 
-msgid "Server"
+msgid "Your LiveTrack24 account.  Without an account, no position is sent."
+msgstr ""
+
+msgid "Who can see your track on LiveTrack24."
+msgstr ""
+
+msgid "Ask for the end-of-flight status"
+msgstr ""
+
+msgid "After landing, ask how the flight ended and report the answer to LiveTrack24 (as the LiveTracker24 trackers do with their buttons).  When disabled, \"Everything OK\" is reported without asking."
+msgstr ""
+
+#, no-c-format
+msgid "Only your Loctome friends can see the track."
+msgstr ""
+
+msgid "Your Loctome account.  Without an account, no position is sent."
+msgstr ""
+
+msgid "Who can see your track on Loctome."
+msgstr ""
+
+msgid "After landing, ask how the flight ended and report the answer to Loctome.  When disabled, \"Everything OK\" is reported without asking."
 msgstr ""
 
 #, c-format
@@ -9031,6 +9326,15 @@ msgid "Show thermals"
 msgstr ""
 
 msgid "Obtain and show thermal locations reported by others."
+msgstr ""
+
+msgid "Send to OGN"
+msgstr ""
+
+msgid "Let the XCSoar Cloud pass your position on to the Open Glider Network, where it joins the track that OGN receivers pick up from your FLARM. This needs a FLARM connected to XCSoar: its radio id and aircraft type are used, and nothing is sent if it is set to privacy or no tracking."
+msgstr ""
+
+msgid "Server"
 msgstr ""
 
 msgid "Hostname or IP address of the XCSoar Cloud server."
@@ -9084,60 +9388,6 @@ msgstr ""
 
 #, c-format
 msgid "Caching EDL forecast %s..."
-msgstr ""
-
-msgid "No supported services found"
-msgstr ""
-
-msgid "No selected systemd units are installed."
-msgstr ""
-
-msgid "Unavailable"
-msgstr ""
-
-msgid "Starting..."
-msgstr ""
-
-msgid "Stopping..."
-msgstr ""
-
-msgid "Reloading..."
-msgstr ""
-
-msgid "Failed"
-msgstr ""
-
-msgid "Turn on"
-msgstr ""
-
-msgid "System service"
-msgstr ""
-
-msgid "SSH server"
-msgstr ""
-
-msgid "Remote terminal access"
-msgstr ""
-
-msgid "Sensors"
-msgstr ""
-
-msgid "OpenVario sensor daemon"
-msgstr ""
-
-msgid "Audio vario"
-msgstr ""
-
-msgid "OpenVario audio vario daemon"
-msgstr ""
-
-msgid "Complete"
-msgstr ""
-
-msgid "Cancelled"
-msgstr ""
-
-msgid "User"
 msgstr ""
 
 msgid "Could not contact the WiFi service."
@@ -10724,10 +10974,6 @@ msgctxt "Abbreviation"
 msgid "AltD"
 msgstr ""
 
-#, no-c-format
-msgid "Simulator"
-msgstr ""
-
 msgid "no QNH"
 msgstr ""
 
@@ -10801,10 +11047,6 @@ msgid "no wind"
 msgstr ""
 
 #, no-c-format
-msgid "Cruise"
-msgstr ""
-
-#, no-c-format
 msgid "FinalGlide"
 msgstr ""
 
@@ -10824,6 +11066,9 @@ msgid "Area pressure for barometric altimeter calibration.  This is set automati
 msgstr ""
 
 msgid "Ground elevation for device calibration (meters)."
+msgstr ""
+
+msgid "Show the speed-to-fly as indicated airspeed."
 msgstr ""
 
 #, no-c-format
@@ -10856,10 +11101,19 @@ msgstr ""
 msgid "There is nothing interesting near this location."
 msgstr ""
 
+msgid "Sim"
+msgstr ""
+
 msgid "GPS not connected"
 msgstr ""
 
+msgid "No polar"
+msgstr ""
+
 msgid "GPS waiting for fix"
+msgstr ""
+
+msgid "No QNH"
 msgstr ""
 
 msgid "Expect early task arrival"
@@ -11523,200 +11777,4 @@ msgstr ""
 msgid ""
 "Arrange\n"
 "InfoBoxes"
-msgstr ""
-
-msgid "Point the camera at a task QR code"
-msgstr ""
-
-msgid "No camera permission"
-msgstr ""
-
-msgid "No camera found"
-msgstr ""
-
-msgid "Cannot open the camera"
-msgstr ""
-
-msgid "Cannot start the camera preview"
-msgstr ""
-
-msgid "Camera not usable"
-msgstr ""
-
-#, no-c-format
-msgid "Show the speed-to-fly as indicated airspeed."
-msgstr ""
-
-msgid "wrong email or password"
-msgstr ""
-
-msgid "the subscription is not active"
-msgstr ""
-
-msgid "too many devices use this account"
-msgstr ""
-
-msgid "login rejected:"
-msgstr ""
-
-#: src/Dialogs/Device/ManageACDDialog.cpp
-msgid "Primary volume"
-msgstr ""
-
-#: src/Dialogs/Device/ManageACDDialog.cpp
-msgid "Secondary volume"
-msgstr ""
-
-#: src/Dialogs/Device/ManageACDDialog.cpp
-msgid "Dual watch"
-msgstr ""
-
-#: src/Dialogs/Device/ManageACDDialog.cpp
-msgid "Squelch"
-msgstr ""
-
-#: src/Dialogs/Device/ManageACDDialog.cpp
-msgid "Squelch off"
-msgstr ""
-
-#: src/Dialogs/Device/ManageACDDialog.cpp
-msgid "Intercom 1 volume"
-msgstr ""
-
-#: src/Dialogs/Device/ManageACDDialog.cpp
-msgid "Intercom 1 VOX"
-msgstr ""
-
-#: src/Dialogs/Device/ManageACDDialog.cpp
-msgid "Intercom 2 volume"
-msgstr ""
-
-#: src/Dialogs/Device/ManageACDDialog.cpp
-msgid "Intercom 2 VOX"
-msgstr ""
-
-#: src/Dialogs/Device/ManageACDDialog.cpp
-msgid "Auxiliary volume"
-msgstr ""
-
-msgid "Deactivate"
-msgstr ""
-
-msgid "Deactivate the current plane?"
-msgstr ""
-
-msgid "Enter three to five ASCII letters or digits. Leave the code empty to clear it."
-msgstr ""
-
-msgid "[DEL]"
-msgstr ""
-
-msgid "Seek"
-msgstr ""
-
-msgid "Flight min"
-msgstr ""
-
-msgid "Position in the flight to jump to, in minutes since the recording started."
-msgstr ""
-
-msgid "Replay is not active."
-msgstr ""
-
-msgid "Could not seek replay."
-msgstr ""
-
-msgid "No further circling phase found."
-msgstr ""
-
-msgid "No further cruise phase found."
-msgstr ""
-
-msgid "+10'"
-msgstr ""
-
-msgid "Sim"
-msgstr ""
-
-#, no-c-format
-msgid "Public"
-msgstr ""
-#, no-c-format
-msgid "Everybody can see the track."
-msgstr ""
-#, no-c-format
-msgid "Friends only"
-msgstr ""
-#, no-c-format
-msgid "Only your LiveTrack24 friends can see the track."
-msgstr ""
-#, no-c-format
-msgid "Private"
-msgstr ""
-#, no-c-format
-msgid "Only you can see the track."
-msgstr ""
-msgid "Your LiveTrack24 account.  Without an account, no position is sent."
-msgstr ""
-msgid "Who can see your track on LiveTrack24."
-msgstr ""
-msgid "Everything OK"
-msgstr ""
-msgid "Need retrieve"
-msgstr ""
-msgid "HELP needed"
-msgstr ""
-msgid "HELP needed, maybe something broken"
-msgstr ""
-msgid "HELP, SERIOUS INJURY"
-msgstr ""
-msgid "How did the flight end?"
-msgstr ""
-msgid "Ask for the end-of-flight status"
-msgstr ""
-msgid "After landing, ask how the flight ended and report the answer to LiveTrack24 (as the LiveTracker24 trackers do with their buttons).  When disabled, \"Everything OK\" is reported without asking."
-msgstr ""
-#, c-format
-msgid "When XCSoar starts, download the task declared on %s and set it as the active task. The task file stored on this device is kept."
-msgstr ""
-
-#, c-format
-msgid "Downloaded the task declared on %s."
-msgstr ""
-
-#, c-format
-msgid "Downloaded task \"%s\" declared on %s."
-msgstr ""
-
-msgid "Auto declare"
-msgstr ""
-
-msgid "When XCSoar starts, declare the active task to each logger once that logger is connected and has a GPS fix. XCSoar waits until a Download Declaration has finished."
-msgstr ""
-msgid "Could not activate the downloaded task."
-msgstr ""
-msgid "Free"
-msgstr ""
-msgid "Free (4 TP)"
-msgstr ""
-msgid "Straight line"
-msgstr ""
-msgid "Triangle"
-msgstr ""
-msgid "Quadrilateral"
-msgstr ""
-msgid "Multi-triangle"
-msgstr ""
-msgid "Multi-quadrilateral"
-msgstr ""
-
-msgid "Off keeps the current zoom. Manual remembers separate zoom levels for circling and cruise. Automatic follows the turn in a climb."
-msgstr ""
-
-msgid ""
-"Defines the maximum zoom level up to which Auto Zoom is allowed "
-"to zoom out. (Auto Zoom is a feature in the Quick Menu.)"
-msgstr ""
-
-msgid "No QNH"
 msgstr ""

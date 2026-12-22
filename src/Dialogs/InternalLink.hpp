@@ -34,6 +34,7 @@ ShowConfigPanel(const char *title,
  * - xcsoar://config/tracking - Opens SkyLines configuration
  * - xcsoar://config/skylines - Opens SkyLines configuration
  * - xcsoar://config/livetrack24 - Opens LiveTrack24 configuration
+ * - xcsoar://config/loctome - Opens Loctome configuration
  * - xcsoar://config/cloud - Opens XCSoar Cloud configuration
  * - xcsoar://dialog/checklist - Opens checklist dialog
  * - xcsoar://dialog/flight - Opens flight settings (basic settings)

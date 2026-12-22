@@ -16,4 +16,10 @@ namespace Profile {
    * has one already.
    */
   void InitLiveTrack24DeviceID(ProfileMap &map);
+
+  /**
+   * Stores a random Loctome device id in the profile, unless it has
+   * one already.
+   */
+  void InitLoctomeDeviceID(ProfileMap &map);
 };

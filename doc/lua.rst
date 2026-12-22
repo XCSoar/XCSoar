@@ -636,6 +636,20 @@ The following attributes are provided by ``xcsoar.tracking``:
    - Get current vehicle name.
  * - ``set_livetrack24_vehiclename(name)``
    - Sets the livetrack24 vehicle name.
+ * - ``loctome_enabled``
+   - States if loctome is enabled.
+ * - ``enable_loctome()``
+   - Enables loctome.
+ * - ``disable_loctome()``
+   - Disables loctome.
+ * - ``loctome_interval``
+   - Loctome tracking interval [s].
+ * - ``set_loctome_interval(interval)``
+   - Sets the tracking interval [s].
+ * - ``loctome_vehicle_name``
+   - Get current vehicle name.
+ * - ``set_loctome_vehiclename(name)``
+   - Sets the loctome vehicle name.
 
 .. _lua.replay:
 

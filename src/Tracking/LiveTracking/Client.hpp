@@ -4,7 +4,6 @@
 #pragma once
 
 #include "Protocol.hpp"
-#include "SessionID.hpp"
 
 #include <stdexcept>
 #include <string>
@@ -12,7 +11,7 @@
 class CurlGlobal;
 namespace Co { template<typename T> class Task; }
 
-namespace LiveTrack24 {
+namespace LiveTracking {
 
 /** The server rejected a request because of its rate limit. */
 class RateLimitError : public std::runtime_error {
@@ -21,16 +20,18 @@ public:
 };
 
 /**
- * A client for the LiveTracking API v2 on t2.livetrack24.com.  Every
- * method throws with the server's message when a request fails.
+ * A client for the tracking API of one #Service.  Every method throws
+ * with the server's message when a request fails.
  */
 class Client final {
   CurlGlobal &curl;
+  const Service &service;
   AppInfo app;
 
 public:
-  Client(CurlGlobal &_curl, const AppInfo &_app) noexcept
-    :curl(_curl), app(_app) {}
+  Client(CurlGlobal &_curl, const Service &_service,
+         const AppInfo &_app) noexcept
+    :curl(_curl), service(_service), app(_app) {}
 
   /**
    * @param device_id must stay valid until the next call, and must
@@ -46,8 +47,7 @@ public:
    * @param username Case-insensitive username
    * @param password Case-insensitive password
    */
-  Co::Task<UserID> GetUserID(const char *username, const char *password,
-                             std::string_view app_secret);
+  Co::Task<UserID> GetUserID(const char *username, const char *password);
 
   /**
    * Sends one fix.  @p info goes with packet 1 only.
@@ -61,10 +61,11 @@ public:
 
 private:
   /**
-   * Requests the path and returns the data lines of a successful
-   * reply.
+   * Sends a request built by the #Service (a path for a GET service,
+   * a form body for a POST service) and returns the data lines of a
+   * successful reply.
    */
-  Co::Task<std::string> Request(std::string path);
+  Co::Task<std::string> Request(std::string request);
 };
 
-} // namespace LiveTrack24
+} // namespace LiveTracking

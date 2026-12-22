@@ -5,7 +5,7 @@
 
 #include <random>
 
-namespace LiveTrack24 {
+namespace LiveTracking {
 
 SessionID
 GenerateSessionID()
@@ -15,4 +15,4 @@ GenerateSessionID()
   return distribution(generator);
 }
 
-} // namespace Livetrack24
+} // namespace LiveTracking
