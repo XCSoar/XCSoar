@@ -6,6 +6,9 @@
 /** ICAO ISA sea-level density (kg/m³) */
 constexpr double ISA_SEA_LEVEL_DENSITY = 1.225;
 
+/** Minimum pitot-static difference used for airspeed, about 25 km/h. */
+constexpr double MIN_DYNAMIC_PRESSURE_HPA = 0.31;
+
 /**
  * Calculates the air density from a given QNH-based altitude
  * @param altitude QNH-based altitude (m)

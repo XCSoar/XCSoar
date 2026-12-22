@@ -538,12 +538,16 @@ Derivation and selection
 Across devices, ``NMEAInfo::Complement()`` fills only values that are
 still missing, so the first device in list order normally wins.  Static
 pressure and pressure altitude count as one ambient-pressure source.
-For that group, a device that reports its own QNH together with its
-pressure is preferred over one that does not, so the QNH conversion
-stays within one device; the first such device in list order wins, and
-devices without a QNH only fill an empty slot.  Slot priority otherwise
-ignores the weak/strong flags.  The Devices list shows the winning flags
-in bold.
+For that group, a device that reports a plausible QNH of its own
+together with its pressure is preferred over one that does not, so the
+QNH conversion stays within one device; the first such device in list
+order wins, and devices without a QNH only fill an empty slot.  Slot
+priority otherwise ignores the weak/strong flags.  The Devices list
+shows the winning flags in bold.  When such a device replaces the
+ambient source, a usable differential pressure from the previous
+static/pitot pair is retained as dynamic pressure only when the incoming
+device has no airspeed source of its own.  The old pitot value is not
+combined with the new static pressure.
 
 ``BasicComputer::ComputePressure()``
 (:file:`src/Computer/BasicComputer.cpp`) fills missing values from
@@ -557,21 +561,21 @@ barometric altitude), falling back to the global QNH only when that
 device did not report one.  ``Complement()`` copies the QNH from the
 winning device during the merge, keeping each conversion within one
 device where possible and avoiding mixed QNH values
-(`#3627 <https://github.com/XCSoar/XCSoar/issues/3627>`__).  The global
-QNH still drives the QNH InfoBox and is pushed to all devices with
+(`#3627 <https://github.com/XCSoar/XCSoar/issues/3627>`__).  Ambient
+values derived from barometric altitude inherit that metadata when the
+device QNH is plausible; otherwise they retain the global fallback.  The
+global QNH still drives the QNH InfoBox and is pushed to all devices with
 ``PutQNH()``.
 
-When a plausible QNH is known and static pressure or pressure altitude
-is available, a device-reported barometric altitude is discarded and
-recomputed with that QNH on the assumption that the device may use a
-different altimeter setting.  A strong barometric altitude is not
-replaced by QNH applied to a weak pressure altitude, since that would
-mix data from two sources.  (A device supplying only barometric
-altitude keeps its value until static pressure or pressure altitude
-becomes available.)  Without a QNH, the pressure altitude is copied
-into ``baro_altitude`` without setting its availability flag, but only
-when no barometric altitude is already available; a device-provided
-value is kept.
+A strong ``baro_altitude`` reported by a device already includes that
+device's QNH, so ``ComputePressure()`` keeps it instead of recomputing
+from static pressure or pressure altitude with another QNH.  The QNH
+conversion fills ``baro_altitude`` only when no strong device value is
+available; a weak generic value can still be replaced by that fallback
+(`#3627 <https://github.com/XCSoar/XCSoar/issues/3627>`__).  Without a
+QNH, the pressure altitude is copied into ``baro_altitude`` without
+setting its availability flag, but only when no barometric altitude is
+already available; a device-provided value is kept.
 
 ``ComputeNavAltitude()`` selects the navigation altitude: barometric
 altitude if ``nav_baro_altitude_enabled`` and available, otherwise
