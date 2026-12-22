@@ -11,6 +11,8 @@
 #include "io/FileOutputStream.hxx"
 #include "io/BufferedOutputStream.hxx"
 #include "io/FileLineReader.hpp"
+#include "lib/fmt/PathFormatter.hpp"
+#include "lib/fmt/SystemError.hxx"
 #include "system/FileUtil.hpp"
 #include "system/Path.hpp"
 #include "LocalPath.hpp"
@@ -218,6 +220,22 @@ PlaneGlue::WriteFile(const Plane &plane, Path path)
   Write(plane, kvwriter);
   buffered.Flush();
   file.Commit();
+}
+
+void
+PlaneGlue::RenameFile(Path old_path, Path new_path)
+{
+  /* a registration like "D/1234" names a file in a subdirectory */
+  if (const auto parent = new_path.GetParent(); parent != nullptr)
+    Directory::CreateRecursive(parent);
+
+  if (!File::Replace(old_path, new_path)) {
+#ifdef HAVE_POSIX
+    throw FmtErrno("Failed to rename {}", old_path);
+#else
+    throw FmtLastError("Failed to rename {}", old_path);
+#endif
+  }
 }
 
 AllocatedPath

@@ -420,20 +420,30 @@ PlaneListWidget::EditClicked(bool copy) noexcept
           continue;
       }
 
-      if (!copy)
-        File::Delete(old_path);
-
       try {
-        PlaneGlue::WriteFile(plane, path);
+        /* save under the old name and rename afterwards, instead of
+           deleting the old file: on a case-insensitive file system,
+           both paths may be the same file */
+        PlaneGlue::WriteFile(plane, copy ? Path(path) : old_path);
       } catch (...) {
         ShowError(std::current_exception(), _("Failed to save file."));
         return;
       }
 
-      if (!copy && Profile::GetPathIsEqual("PlanePath", old_path)) {
-        list[index].path = Path(path);
-        list[index].name = filename;
-        Load(index, true);
+      if (!copy) {
+        const bool active = Profile::GetPathIsEqual("PlanePath", old_path);
+
+        try {
+          PlaneGlue::RenameFile(old_path, path);
+          list[index].path = Path(path);
+          list[index].name = filename;
+        } catch (...) {
+          /* the changes are saved, only under the old name */
+          ShowError(std::current_exception(), _("Rename failed."));
+        }
+
+        if (active)
+          Load(index, true);
       }
     } else {
       try {
