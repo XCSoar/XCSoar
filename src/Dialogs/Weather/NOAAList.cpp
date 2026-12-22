@@ -219,7 +219,7 @@ NOAAListWidget::RemoveClicked()
   StaticString<256> tmp;
   FormatRemoveStationPrompt(tmp, stations[index].code.c_str());
 
-  if (ShowMessageBox(tmp, _("Remove"), MB_YESNO) == IDNO)
+  if (ShowMessageBox(tmp, _("Remove"), MB_YESNO) != IDYES)
     return;
 
   noaa_store->erase(stations[index].iterator);
