@@ -69,6 +69,9 @@ Version 7.48 - not yet released
   - fix the Map button in the traffic list not following the selected
     target when its position is received or lost
 
+* data
+  - show repository descriptions beside downloaded files when available
+
 * ui
   - show only the logger pressure altitude in the "Alt IGC" InfoBox and
     display nothing when no connected device provides one, instead of
@@ -120,6 +123,7 @@ Version 7.48 - not yet released
     navigation and logger altitude) and the fallbacks between them,
     including the behaviour when the GNSS drops from a 3D to a 2D
     fix #2458
+  - describe repository descriptions in the File Manager's downloaded-file list
 
 * development
   - documentation: add an altitude domain map to doc/architecture.rst:
