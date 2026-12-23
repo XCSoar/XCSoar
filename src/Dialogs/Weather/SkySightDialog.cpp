@@ -17,7 +17,6 @@
 #include "Form/ButtonPanel.hpp"
 #include "Form/DataField/Enum.hpp"
 #include "Form/Edit.hpp"
-#include "Screen/Layout.hpp"
 #include "Interface.hpp"
 #include "UIGlobals.hpp"
 #include "Language/Language.hpp"
@@ -211,21 +210,8 @@ public:
 
     const DialogLook &look = UIGlobals::GetDialogLook();
     const bool focused = GetList().HasFocus();
-    const unsigned padding = Layout::GetTextPadding();
-    const unsigned box_size = rc.GetHeight() > 2 * padding
-      ? rc.GetHeight() - 2 * padding
-      : 0;
-
-    PixelRect box_rc;
-    box_rc.left = rc.left + (int)padding;
-    box_rc.top = rc.top + (int)padding;
-    box_rc.right = box_rc.left + (int)box_size;
-    box_rc.bottom = box_rc.top + (int)box_size;
-
-    DrawCheckBox(canvas, look, box_rc, IsSelected(idx), focused, false, true);
-
-    PixelRect text_rc = rc;
-    text_rc.left = box_rc.right + 2 * (int)padding;
+    const PixelRect text_rc =
+      DrawListRowCheckBox(canvas, look, rc, IsSelected(idx), focused);
     row_renderer.DrawFirstRow(canvas, text_rc, layer->name.c_str());
     row_renderer.DrawSecondRow(canvas, text_rc, layer->description.c_str());
   }

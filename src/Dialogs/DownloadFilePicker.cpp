@@ -14,7 +14,6 @@
 #include "Form/Button.hpp"
 #include "Form/CheckBox.hpp"
 #include "Asset.hpp"
-#include "Screen/Layout.hpp"
 #include "Form/Edit.hpp"
 #include "Form/DataField/String.hpp"
 #include "Form/DataField/Listener.hpp"
@@ -379,21 +378,11 @@ DownloadFilePickerWidget::OnPaintItem(Canvas &canvas, const PixelRect rc,
   const auto &file = items[i];
   const bool is_selected = i < selected.size() && selected[i];
 
-  const unsigned padding = Layout::GetTextPadding();
-  PixelRect text_rc = rc;
-  const unsigned box_size = rc.GetHeight() > 2 * padding
-    ? rc.GetHeight() - 2 * padding : 0;
-  PixelRect box_rc;
-  box_rc.left = rc.left + (int)padding;
-  box_rc.top = rc.top + (int)padding;
-  box_rc.right = box_rc.left + (int)box_size;
-  box_rc.bottom = box_rc.top + (int)box_size;
-
   const bool focused = !HasCursorKeys() ||
                        (list != nullptr && list->HasFocus());
-  DrawCheckBox(canvas, UIGlobals::GetDialogLook(), box_rc,
-               is_selected, focused, false, true);
-  text_rc.left = box_rc.right + 2 * (int)padding;
+  const PixelRect text_rc =
+    DrawListRowCheckBox(canvas, UIGlobals::GetDialogLook(), rc,
+                        is_selected, focused);
 
   row_renderer.DrawFirstRow(canvas, text_rc, file.GetName());
   const char *description = file.GetDescription();

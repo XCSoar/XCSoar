@@ -24,6 +24,16 @@ void DrawCheckBox(Canvas &canvas, const DialogLook &look,
                   bool enabled) noexcept;
 
 /**
+ * Draw the check box at the left edge of a multi-select list row.
+ *
+ * @param rc the whole row
+ * @return the part of the row right of the check box, for the text
+ */
+PixelRect DrawListRowCheckBox(Canvas &canvas, const DialogLook &look,
+                              PixelRect rc,
+                              bool checked, bool focused) noexcept;
+
+/**
  * This class is used for creating buttons.
  */
 class CheckBoxControl : public PaintWindow {
