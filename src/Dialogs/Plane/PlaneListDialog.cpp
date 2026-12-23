@@ -97,7 +97,6 @@ private:
   void UpdateList() noexcept;
   bool IsActive(unsigned i) const noexcept;
   void UpdateActivateButton() noexcept;
-  bool Load(unsigned i, bool edited_active) noexcept;
   bool LoadWithDialog(unsigned i) noexcept;
 
   void LoadClicked() noexcept;
@@ -126,6 +125,13 @@ protected:
 
   void OnActivateItem(unsigned index) noexcept override;
 };
+
+[[gnu::pure]]
+static bool
+IsActivePath(Path path) noexcept
+{
+  return Profile::GetPathIsEqual("PlanePath", path);
+}
 
 void
 PlaneListWidget::UpdateList() noexcept
@@ -158,8 +164,7 @@ PlaneListWidget::UpdateList() noexcept
 bool
 PlaneListWidget::IsActive(unsigned i) const noexcept
 {
-  return i < list.size() &&
-    Profile::GetPathIsEqual("PlanePath", list[i].path);
+  return i < list.size() && IsActivePath(list[i].path);
 }
 
 void
@@ -200,7 +205,7 @@ PlaneListWidget::OnPaintItem(Canvas &canvas, const PixelRect rc,
 {
   assert(i < list.size());
 
-  if (Profile::GetPathIsEqual("PlanePath", list[i].path)) {
+  if (IsActive(i)) {
     StaticString<256> buffer;
     buffer.Format("%s - %s", list[i].name.c_str(), _("Active"));
     row_renderer.DrawFirstRow(canvas, rc, buffer);
@@ -233,12 +238,16 @@ SendLoadedPolar(const GlidePolar &polar) noexcept
   backend_components->devices->PutPolar(polar, env);
 }
 
+/**
+ * @param edited_active true if this is the active plane after an edit,
+ * false if it is another plane, even if that has replaced the file of
+ * the active one
+ */
 static bool
 LoadFile(Path path, bool edited_active) noexcept
 {
   ComputerSettings &settings = CommonInterface::SetComputerSettings();
 
-  const bool same_plane = Profile::GetPathIsEqual("PlanePath", path);
   const double previous_empty =
     settings.polar.glide_polar_task.GetEmptyMass();
   const double previous_mtow = settings.plane.max_takeoff_mass;
@@ -264,9 +273,7 @@ LoadFile(Path path, bool edited_active) noexcept
 
   /* After the empty mass, so this polar sentence keeps that change.
      Zero is not a weight the device should store. */
-  if (new_mtow > 0 &&
-      ((edited_active && mtow_changed) ||
-       (!edited_active && !same_plane)))
+  if (new_mtow > 0 && (!edited_active || mtow_changed))
     ActionInterface::SetMaxTakeoffMass(new_mtow);
 
   if (!PlaneGlue::Synchronize(settings.plane, settings,
@@ -276,7 +283,7 @@ LoadFile(Path path, bool edited_active) noexcept
                    _("Polar"), MB_OK | MB_ICONWARNING);
   backend_components->SetTaskPolar(settings.polar);
 
-  if (!edited_active && !same_plane)
+  if (!edited_active)
     SendLoadedPolar(settings.polar.glide_polar_task);
 
   Profile::Save();
@@ -284,18 +291,22 @@ LoadFile(Path path, bool edited_active) noexcept
   return true;
 }
 
-bool
-PlaneListWidget::Load(unsigned i, bool edited_active) noexcept
+/**
+ * Load the active plane again after its file was written.
+ */
+static void
+ReloadActive(Path path, bool edited_active) noexcept
 {
-  assert(i < list.size());
-
-  return LoadFile(list[i].path, edited_active);
+  if (!LoadFile(path, edited_active))
+    ShowMessageBox(_("Failed to load file."), _("Error"), MB_OK);
 }
 
 bool
 PlaneListWidget::LoadWithDialog(unsigned i) noexcept
 {
-  bool result = Load(i, false);
+  assert(i < list.size());
+
+  bool result = LoadFile(list[i].path, false);
   if (!result) {
     const char *title = _("Error");
     StaticString<256> text;
@@ -380,6 +391,10 @@ PlaneListWidget::NewClicked() noexcept
       return;
     }
 
+    /* this may have replaced the file of the active plane */
+    if (IsActivePath(path))
+      ReloadActive(path, false);
+
     UpdateList();
     break;
   }
@@ -438,21 +453,22 @@ PlaneListWidget::EditClicked(bool copy) noexcept
         return;
       }
 
-      if (!copy) {
-        const bool active = Profile::GetPathIsEqual("PlanePath", old_path);
+      const bool was_active = !copy && IsActivePath(old_path);
+      Path saved_path = path;
 
+      if (!copy) {
         try {
           PlaneGlue::RenameFile(old_path, path);
-          list[index].path = Path(path);
-          list[index].name = filename;
         } catch (...) {
           /* the changes are saved, only under the old name */
           ShowError(std::current_exception(), _("Rename failed."));
+          saved_path = old_path;
         }
-
-        if (active)
-          Load(index, true);
       }
+
+      /* this may also have replaced the file of the active plane */
+      if (was_active || IsActivePath(saved_path))
+        ReloadActive(saved_path, was_active);
     } else {
       try {
         PlaneGlue::WriteFile(plane, old_path);
@@ -461,8 +477,8 @@ PlaneListWidget::EditClicked(bool copy) noexcept
         return;
       }
 
-      if (Profile::GetPathIsEqual("PlanePath", old_path))
-        Load(index, true);
+      if (IsActivePath(old_path))
+        ReloadActive(old_path, true);
     }
 
     UpdateList();
