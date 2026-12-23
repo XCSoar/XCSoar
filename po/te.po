@@ -2222,6 +2222,10 @@ msgid "Please enter the registration of the plane!"
 msgstr "పైన్ రెజిస్టర్షన్‌ని నివేదించాలి!"
 
 #, c-format
+msgid "The registration must not contain these characters: %s"
+msgstr "రిజిస్ట్రేషన్‌లో ఈ అక్షరాలు ఉండకూడదు: %s"
+
+#, c-format
 msgid "Plane \"%s\" already exists. Overwrite it?"
 msgstr "%s\" పైన్ ఉంది. వాపసి తిరిగి లోడ్ చేయాలని తీసుకోవాలి?"
 

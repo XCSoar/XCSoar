@@ -55,8 +55,7 @@ void
 WriteFile(const Plane &plane, Path path);
 
 /**
- * Rename a plane file, replacing an existing one.  Creates the
- * directory of the new path if necessary.
+ * Rename a plane file, replacing an existing one.
  *
  * Throws on I/O error; the old file is then left unchanged.
  */

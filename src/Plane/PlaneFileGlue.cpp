@@ -230,10 +230,6 @@ PlaneGlue::WriteFile(const Plane &plane, Path path)
 void
 PlaneGlue::RenameFile(Path old_path, Path new_path)
 {
-  /* a registration like "D/1234" names a file in a subdirectory */
-  if (const auto parent = new_path.GetParent(); parent != nullptr)
-    Directory::CreateRecursive(parent);
-
   if (!File::Replace(old_path, new_path)) {
 #ifdef HAVE_POSIX
     throw FmtErrno("Failed to rename {}", old_path);

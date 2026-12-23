@@ -2267,6 +2267,10 @@ msgid "Please enter the registration of the plane!"
 msgstr "Por favor escriba la matrícula de la aeronave!"
 
 #, c-format
+msgid "The registration must not contain these characters: %s"
+msgstr "La matrícula no puede contener estos caracteres: %s"
+
+#, c-format
 msgid "Plane \"%s\" already exists. Overwrite it?"
 msgstr "El planeador \"%s\" ya existe. Sobreescribir?"
 

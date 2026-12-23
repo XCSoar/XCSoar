@@ -379,17 +379,41 @@ PlaneListWidget::DeactivateClicked() noexcept
   OnActivePlaneChanged();
 }
 
+/**
+ * Check whether the registration can be used as a file name, and show
+ * an error if not.
+ */
+static bool
+CheckRegistration(const char *registration) noexcept
+{
+  if (StringIsEmpty(registration)) {
+    ShowMessageBox(_("Please enter the registration of the plane!"),
+                   _("Error"), MB_OK);
+    return false;
+  }
+
+  /* the registration is also the file name; reject the same characters
+     on all platforms, because plane files are copied between devices */
+  if (StringFindAny(registration, "/\\:*?\"<>|") != nullptr) {
+    StaticString<256> text;
+    text.Format(_("The registration must not contain these "
+                  "characters: %s"),
+                "/ \\ : * ? \" < > |");
+    ShowMessageBox(text, _("Registration"), MB_OK);
+    return false;
+  }
+
+  return true;
+}
+
 inline void
 PlaneListWidget::NewClicked() noexcept
 {
   Plane plane{};
 
   while (dlgPlaneDetailsShowModal(plane)) {
-    if (plane.registration.empty()) {
-      ShowMessageBox(_("Please enter the registration of the plane!"),
-                  _("Error"), MB_OK);
+    if (!CheckRegistration(plane.registration))
       continue;
-    }
 
     StaticString<42> filename(plane.registration);
     filename += ".xcp";
@@ -442,11 +466,8 @@ PlaneListWidget::EditClicked(bool copy) noexcept
   }
 
   while (dlgPlaneDetailsShowModal(plane)) {
-    if (plane.registration.empty()) {
-      ShowMessageBox(_("Please enter the registration of the plane!"),
-                  _("Error"), MB_OK);
+    if (!CheckRegistration(plane.registration))
       continue;
-    }
 
     StaticString<42> filename(plane.registration);
     filename += ".xcp";

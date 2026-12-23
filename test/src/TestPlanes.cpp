@@ -232,7 +232,6 @@ TestRenameFile()
 
   const auto old_path = AllocatedPath::Build(dir, "old.xcp");
   const auto new_path = AllocatedPath::Build(dir, "new.xcp");
-  const auto sub_path = AllocatedPath::Build(dir, "D/1234.xcp");
   const auto blocked_path = AllocatedPath::Build(dir, "new.xcp/1234.xcp");
 
   Plane plane;
@@ -246,12 +245,6 @@ TestRenameFile()
   PlaneGlue::RenameFile(old_path, new_path);
   ok1(!File::Exists(old_path));
   ok1(HasRegistration(new_path, "renamed"));
-
-  /* creates the missing directory */
-  PlaneGlue::WriteFile(plane, old_path);
-  PlaneGlue::RenameFile(old_path, sub_path);
-  ok1(!File::Exists(old_path));
-  ok1(HasRegistration(sub_path, "renamed"));
 
   /* fails because "new.xcp" is not a directory */
   PlaneGlue::WriteFile(plane, old_path);
@@ -320,7 +313,7 @@ TestSynchronize()
 
 int main()
 try {
-  plan_tests(74);
+  plan_tests(72);
 
   TestReader();
   TestReadFailure();
