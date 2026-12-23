@@ -47,6 +47,8 @@ Version 7.48 - not yet released
     cannot be saved, e.g. because the storage is full
   - keep the active plane unchanged when activating another one fails
     because its file cannot be read
+  - load the new values when saving a plane replaces the file of the
+    active one
   - fix crash when editing or copying a plane whose file is damaged;
     the values which can be read are shown for repair
 
