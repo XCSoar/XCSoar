@@ -429,7 +429,6 @@ PlaneListWidget::EditClicked(bool copy) noexcept
 
   const unsigned index = GetList().GetCursorIndex();
   const Path old_path = list[index].path;
-  const char *old_filename = list[index].name;
 
   Plane plane;
   try {
@@ -452,10 +451,10 @@ PlaneListWidget::EditClicked(bool copy) noexcept
     StaticString<42> filename(plane.registration);
     filename += ".xcp";
 
-    if (copy || filename != old_filename) {
-      const auto path = AllocatedPath::Build(old_path.GetParent(),
-                                             filename);
+    const auto path = AllocatedPath::Build(old_path.GetParent(),
+                                           filename);
 
+    if (copy || path != old_path) {
       if (File::Exists(path)) {
         StaticString<256> tmp;
         tmp.Format(_("Plane \"%s\" already exists. "
