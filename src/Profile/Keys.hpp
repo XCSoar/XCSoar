@@ -315,6 +315,10 @@ constexpr std::string_view LiveTrack24Privacy = "LiveTrack24Privacy";
 constexpr std::string_view LiveTrack24AskStatus = "LiveTrack24AskStatus";
 constexpr std::string_view LiveTrack24DeviceID = "LiveTrack24DeviceID";
 
+constexpr std::string_view FFVLEnabled = "FFVLEnabled";
+constexpr std::string_view FFVLTrackerKey = "FFVLTrackerKey";
+constexpr std::string_view FFVLTrackingInterval = "FFVLTrackingInterval";
+
 constexpr std::string_view PCMetUsername = "PCMetUsername";
 constexpr std::string_view PCMetPassword = "PCMetPassword";
 constexpr std::string_view PCMetFtpUsername = "PCMetFtpUsername";

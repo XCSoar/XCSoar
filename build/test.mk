@@ -386,6 +386,15 @@ TEST_LIVETRACK24_SOURCES = \
 TEST_LIVETRACK24_DEPENDS = FMT GEO MATH UTIL
 $(eval $(call link-program,TestLiveTrack24,TEST_LIVETRACK24))
 
+TEST_NAMES += TestFFVL
+
+TEST_FFVL_SOURCES = \
+	$(SRC)/Tracking/FFVL/Payload.cpp \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestFFVL.cpp
+TEST_FFVL_DEPENDS = JSON GEO UTIL
+$(eval $(call link-program,TestFFVL,TEST_FFVL))
+
 TEST_NAMES += TestWeGlideTiles
 
 TEST_WEGLIDE_TILES_SOURCES = \
@@ -702,7 +711,9 @@ TEST_PROFILE_SOURCES = \
 	$(SRC)/Profile/Profile.cpp \
 	$(SRC)/Profile/RouteProfile.cpp \
 	$(SRC)/Profile/TaskProfile.cpp \
+	$(SRC)/Profile/TrackingProfile.cpp \
 	$(SRC)/Profile/WeatherProfile.cpp \
+	$(SRC)/FLARM/Id.cpp \
 	$(TEST_SRC_DIR)/tap.c \
 	$(TEST_SRC_DIR)/FakeLogFile.cpp \
 	$(TEST_SRC_DIR)/FakeLanguage.cpp \

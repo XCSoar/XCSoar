@@ -10,6 +10,8 @@
 #include "Profile/WeatherProfile.hpp"
 #include "Profile/InfoBoxConfig.hpp"
 #include "Profile/TaskProfile.hpp"
+#include "Profile/TrackingProfile.hpp"
+#include "Tracking/TrackingSettings.hpp"
 #include "Engine/Task/TaskBehaviour.hpp"
 #include "InfoBoxes/InfoBoxSettings.hpp"
 #include "Weather/Settings.hpp"
@@ -442,6 +444,38 @@ TestMacCreadyLimits()
   ok1(equals(settings.safety_mc, 3.2));
 }
 
+#ifdef HAVE_HTTP
+static void
+TestFFVLProfile()
+{
+  /* defaults: disabled, empty key, 60 s interval */
+  TrackingSettings settings;
+  settings.SetDefaults();
+  ok1(!settings.ffvl.enabled);
+  ok1(settings.ffvl.tracker_key.empty());
+  ok1(settings.ffvl.interval == 60);
+
+  /* loading all three keys */
+  ProfileMap map;
+  map.Set(ProfileKeys::FFVLEnabled, true);
+  map.Set(ProfileKeys::FFVLTrackingInterval, 30u);
+  map.Set(ProfileKeys::FFVLTrackerKey, "abc123");
+  Profile::Load(map, settings);
+  ok1(settings.ffvl.enabled);
+  ok1(settings.ffvl.interval == 30);
+  ok1(StringIsEqual(settings.ffvl.tracker_key, "abc123"));
+
+  /* a profile without FFVL keys leaves the defaults untouched */
+  ProfileMap empty_map;
+  TrackingSettings fresh;
+  fresh.SetDefaults();
+  Profile::Load(empty_map, fresh);
+  ok1(!fresh.ffvl.enabled);
+  ok1(fresh.ffvl.tracker_key.empty());
+  ok1(fresh.ffvl.interval == 60);
+}
+#endif
+
 int main()
 try {
   plan_tests(50
@@ -449,7 +483,7 @@ try {
              + 15
              + 4
 #ifdef HAVE_HTTP
-             + 8
+             + 8 + 9
 #endif
              );
 
@@ -465,6 +499,7 @@ try {
   TestFailedLoadThenSave();
 #ifdef HAVE_HTTP
   TestSkySightProfileCompatibility();
+  TestFFVLProfile();
 #endif
 
   return exit_status();

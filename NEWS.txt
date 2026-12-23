@@ -96,6 +96,11 @@ Version 7.48 - not yet released
     which field carries which datum, how values are derived from each
     other, and the known fallback inconsistencies
 
+* tracking
+  - send live positions to the FFVL VLSafe tracking service (inactive
+    in public builds until the FFVL issues an API key, which it does
+    not want published in the source code)
+
 Version 7.47 - 2026-12-06
 * highlights
   - sign in to WeGlide with a QR code and approve it on your
