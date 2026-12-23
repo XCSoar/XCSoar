@@ -358,23 +358,12 @@ FileMultiSelectWidget::PaintFileItem(Canvas &canvas, PixelRect rc,
                                      unsigned idx,
                                      const FileItem &item) noexcept
 {
-  const unsigned padding = Layout::GetTextPadding();
   PixelRect text_rc = rc;
 
   if (show_checkmarks_) {
-    const bool selected = IsSelected(idx);
-    unsigned box_size = rc.GetHeight() > 2 * padding
-      ? rc.GetHeight() - 2 * padding : 0;
-    PixelRect box_rc;
-    box_rc.left = rc.left + (int)padding;
-    box_rc.top = rc.top + (int)padding;
-    box_rc.right = box_rc.left + (int)box_size;
-    box_rc.bottom = box_rc.top + (int)box_size;
-
     const bool focused = !HasCursorKeys() || GetList().HasFocus();
-    DrawCheckBox(canvas, UIGlobals::GetDialogLook(), box_rc,
-                 selected, focused, false, true);
-    text_rc.left = box_rc.right + 2 * (int)padding;
+    text_rc = DrawListRowCheckBox(canvas, UIGlobals::GetDialogLook(), rc,
+                                  IsSelected(idx), focused);
   }
 
   // Helper to invoke provider and check for valid text

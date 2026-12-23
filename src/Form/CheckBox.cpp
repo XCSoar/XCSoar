@@ -11,6 +11,8 @@
 #include "Asset.hpp"
 #include "util/Macros.hpp"
 
+#include <algorithm>
+
 void
 DrawCheckBox(Canvas &canvas, const DialogLook &look,
              const PixelRect &box_rc,
@@ -55,6 +57,24 @@ DrawCheckBox(Canvas &canvas, const DialogLook &look,
 
     canvas.DrawPolygon(check_mark, ARRAY_SIZE(check_mark));
   }
+}
+
+PixelRect
+DrawListRowCheckBox(Canvas &canvas, const DialogLook &look, PixelRect rc,
+                    bool checked, bool focused) noexcept
+{
+  const int padding = Layout::GetTextPadding();
+  const int box_size = std::max((int)rc.GetHeight() - 2 * padding, 0);
+
+  const PixelRect box_rc{
+    PixelPoint{rc.left + padding, rc.top + padding},
+    PixelSize{box_size, box_size},
+  };
+
+  DrawCheckBox(canvas, look, box_rc, checked, focused, false, true);
+
+  rc.left = box_rc.right + 2 * padding;
+  return rc;
 }
 
 void
