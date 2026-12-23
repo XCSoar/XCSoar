@@ -97,7 +97,8 @@ private:
   void UpdateList() noexcept;
   bool IsActive(unsigned i) const noexcept;
   void UpdateActivateButton() noexcept;
-  bool LoadWithDialog(unsigned i) noexcept;
+  void OnActivePlaneChanged() noexcept;
+  void LoadWithDialog(unsigned i) noexcept;
 
   void LoadClicked() noexcept;
   void DeactivateClicked() noexcept;
@@ -301,38 +302,59 @@ ReloadActive(Path path, bool edited_active) noexcept
     ShowMessageBox(_("Failed to load file."), _("Error"), MB_OK);
 }
 
-bool
+/**
+ * Ask a question whose safe answer has the focus.
+ */
+static bool
+Confirm(const char *text, const char *action) noexcept
+{
+  const MessageBoxButton buttons[] = {
+    { action, IDOK },
+    { _("Cancel"), IDCANCEL },
+  };
+
+  return ShowMessageBox(text, action, buttons, IDCANCEL) == IDOK;
+}
+
+/**
+ * Show the new state in the list, which stays open so the pilot can
+ * check the choice.
+ */
+void
+PlaneListWidget::OnActivePlaneChanged() noexcept
+{
+  UpdateActivateButton();
+  GetList().Invalidate();
+  GetList().SetFocus();
+}
+
+void
 PlaneListWidget::LoadWithDialog(unsigned i) noexcept
 {
   assert(i < list.size());
 
-  bool result = LoadFile(list[i].path, false);
-  if (!result) {
+  if (!LoadFile(list[i].path, false)) {
     const char *title = _("Error");
     StaticString<256> text;
     text.Format(_("Activating plane \"%s\" failed."),
                 list[i].name.c_str());
     ShowMessageBox(text, title, MB_OK);
+    return;
   }
 
-  return result;
+  OnActivePlaneChanged();
 }
 
 inline void
 PlaneListWidget::LoadClicked() noexcept
 {
-  const unsigned i = GetList().GetCursorIndex();
-  if (IsActive(i))
-    DeactivateClicked();
-  else if (LoadWithDialog(i))
-    form->SetModalResult(mrOK);
+  OnActivateItem(GetList().GetCursorIndex());
 }
 
 inline void
 PlaneListWidget::DeactivateClicked() noexcept
 {
-  if (ShowMessageBox(_("Deactivate the current plane?"),
-                     _("Deactivate"), MB_YESNO) != IDYES)
+  if (!Confirm(_("Deactivate the current plane?"), _("Deactivate")))
     return;
 
   Profile::SetPath("PlanePath", nullptr);
@@ -354,7 +376,7 @@ PlaneListWidget::DeactivateClicked() noexcept
   backend_components->SetTaskPolar(settings.polar);
 
   Profile::Save();
-  form->SetModalResult(mrOK);
+  OnActivePlaneChanged();
 }
 
 inline void
@@ -515,12 +537,20 @@ PlaneListWidget::OnActivateItem(unsigned i) noexcept
     return;
   }
 
-  StaticString<256> tmp;
-  tmp.Format(_("Activate plane \"%s\"?"),
-             list[i].name.c_str());
+  /* another plane changes the final glide, so ask unless XCSoar knows
+     that the aircraft is on the ground; without a position fix,
+     on_ground keeps its last value */
+  if (!CommonInterface::Basic().location_available ||
+      !CommonInterface::Calculated().flight.on_ground) {
+    StaticString<256> tmp;
+    tmp.Format(_("Activate plane \"%s\"?"),
+               list[i].name.c_str());
 
-  if (ShowMessageBox(tmp, " ", MB_YESNO) == IDYES)
-    LoadWithDialog(i);
+    if (!Confirm(tmp, _("Activate")))
+      return;
+  }
+
+  LoadWithDialog(i);
 }
 
 void
