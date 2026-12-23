@@ -158,15 +158,17 @@ PlaneGlue::ReadFile(Plane &plane, Path path) noexcept
 try {
   FileLineReaderA reader(path);
   KeyValueFileReader kvreader(reader);
-  if (Read(plane, kvreader)) {
-    plane.plane_profile_active = true;
-    return true;
-  }
-  plane.plane_profile_active = false;
-  return false;
+
+  /* Read() modifies the plane even if it fails later */
+  Plane new_plane{};
+  if (!Read(new_plane, kvreader))
+    return false;
+
+  new_plane.plane_profile_active = true;
+  plane = new_plane;
+  return true;
 } catch (...) {
   LogError(std::current_exception());
-  plane.plane_profile_active = false;
   return false;
 }
 
