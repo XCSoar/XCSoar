@@ -66,6 +66,8 @@ Version 7.48 - not yet released
     task manager without any other change
   - fix crash when editing or copying a plane whose file is damaged;
     the values which can be read are shown for repair
+  - fix the Map button in the traffic list not following the selected
+    target when its position is received or lost
 
 * ui
   - show only the logger pressure altitude in the "Alt IGC" InfoBox and
