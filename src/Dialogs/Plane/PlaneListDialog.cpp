@@ -7,6 +7,7 @@
 #include "Dialogs/WidgetDialog.hpp"
 #include "Widget/ListWidget.hpp"
 #include "Form/Button.hpp"
+#include "Renderer/BadgeRenderer.hpp"
 #include "Renderer/TextButtonRenderer.hpp"
 #include "Renderer/TwoTextRowsRenderer.hpp"
 #include "Plane/Plane.hpp"
@@ -206,12 +207,13 @@ PlaneListWidget::OnPaintItem(Canvas &canvas, const PixelRect rc,
 {
   assert(i < list.size());
 
-  if (IsActive(i)) {
-    StaticString<256> buffer;
-    buffer.Format("%s - %s", list[i].name.c_str(), _("Active"));
-    row_renderer.DrawFirstRow(canvas, rc, buffer);
-  } else
-    row_renderer.DrawFirstRow(canvas, rc, list[i].name);
+  PixelRect name_rc = rc;
+  if (IsActive(i))
+    name_rc.right =
+      row_renderer.DrawRightBadge(canvas, UIGlobals::GetDialogLook(), rc,
+                                  _("Active"), BadgeStyle::ACCENT);
+
+  row_renderer.DrawFirstRow(canvas, name_rc, list[i].name);
 
   Path path = list[i].path;
   if (auto relative_path = RelativePath(path); relative_path != nullptr)
