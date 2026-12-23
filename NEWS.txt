@@ -48,6 +48,8 @@ Version 7.48 - not yet released
   - keep the Planes dialog open after activating or deactivating a
     plane, and ask before activating one unless the aircraft is known
     to be on the ground
+  - do not keep the previous plane's polar when activating a plane
+    without a polar
   - keep the active plane unchanged when activating another one fails
     because its file cannot be read
   - load the new values when saving a plane replaces the file of the
