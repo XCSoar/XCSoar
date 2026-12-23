@@ -49,6 +49,8 @@ Version 7.48 - not yet released
   - show the state of each service in System Services and of each network
     in the WiFi dialog in a badge, because green text was hard to read on
     white
+  - show downloads, errors and available updates in the File Manager in a
+    badge
   - fix Enter in list dialogs acting on a different button than the
     one Up or Down had moved the keyboard focus to, after Left or
     Right picked another button
