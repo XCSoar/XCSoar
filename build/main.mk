@@ -823,12 +823,17 @@ XCSOAR_SOURCES += \
 	$(SRC)/Dialogs/Settings/Panels/TrackingIntervalChoices.cpp \
 	$(SRC)/Dialogs/Settings/Panels/CloudConfigPanel.cpp
 
+# Common LiveTracking implementation
 XCSOAR_SOURCES += \
-	$(SRC)/Tracking/LiveTrack24/SessionID.cpp \
-	$(SRC)/Tracking/LiveTrack24/AppKey.cpp \
-	$(SRC)/Tracking/LiveTrack24/Protocol.cpp \
-	$(SRC)/Tracking/LiveTrack24/Glue.cpp \
-	$(SRC)/Tracking/LiveTrack24/Client.cpp
+	$(SRC)/Tracking/LiveTracking/SessionID.cpp \
+	$(SRC)/Tracking/LiveTracking/Client.cpp \
+	$(SRC)/Tracking/LiveTracking/Glue.cpp \
+	$(SRC)/Tracking/LiveTracking/Protocol.cpp
+
+# Service-specific protocols
+XCSOAR_SOURCES += \
+	$(SRC)/Tracking/LiveTrack24/Protocol.cpp
+
 
 XCSOAR_SOURCES += \
 	$(SRC)/net/client/tim/Glue.cpp \

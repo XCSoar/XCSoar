@@ -2,8 +2,8 @@
 // Copyright The XCSoar Project
 
 #include "CoInstance.hpp"
-#include "Tracking/LiveTrack24/AppKey.hpp"
-#include "Tracking/LiveTrack24/Client.hpp"
+#include "Tracking/LiveTrack24/Protocol.hpp"
+#include "Tracking/LiveTracking/Client.hpp"
 #include "net/http/Init.hpp"
 #include "time/BrokenDateTime.hpp"
 #include "Units/System.hpp"
@@ -43,10 +43,10 @@ TestTracking(int argc, char *argv[], LiveTrack24::Client &client)
 
   Session session;
   session.user = co_await client.GetUserID(username.c_str(),
-                                           password.c_str(),
-                                           GetAppSecret());
+                                           password.c_str());
   session.id = GenerateSessionID();
-  session.token = MakeToken(password, session.id, GetAppSecret());
+  session.token = MakeToken(password, session.id,
+                            GetService().app_secret);
   /* LiveTrack24 asks for private tracks during development */
   session.privacy = 1;
   printf("User id %u, session id %u\n", session.user, session.id);
@@ -102,7 +102,8 @@ main(int argc, char *argv[])
 try {
   Instance instance;
 
-  Client client{*Net::curl, AppInfo{GetAppKey(), XCSoar_Version, "xcsoar"}};
+  Client client{*Net::curl, GetService(),
+                AppInfo{GetService().app_key, XCSoar_Version, "xcsoar"}};
   instance.Run(TestTracking(argc, argv, client));
   return EXIT_SUCCESS;
 } catch (...) {

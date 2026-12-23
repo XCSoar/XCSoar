@@ -1,3 +1,4 @@
+
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright The XCSoar Project
 
@@ -15,8 +16,15 @@
 #ifdef HAVE_TRACKING
 
 namespace Profile {
-static void Load(const ProfileMap &map, CloudSettings &settings) {
+
+/**
+ * Loads Cloud settings.
+ */
+static void
+Load(const ProfileMap &map, CloudSettings &settings)
+{
   bool bvalue;
+
   settings.enabled = map.Get(ProfileKeys::CloudEnabled, bvalue)
     ? (bvalue ? TriState::TRUE : TriState::FALSE)
     : TriState::UNKNOWN;
@@ -31,6 +39,7 @@ static void Load(const ProfileMap &map, CloudSettings &settings) {
     settings.host = CloudSettings::DEFAULT_HOST;
 
   unsigned port = 0;
+
   if (!map.Get(ProfileKeys::CloudPort, port) ||
       port == 0 || port > 65535u)
     settings.port = CloudSettings::DEFAULT_PORT;
@@ -38,6 +47,7 @@ static void Load(const ProfileMap &map, CloudSettings &settings) {
     settings.port = port;
 
   const char *key = map.Get(ProfileKeys::CloudKey);
+
   if (key != nullptr)
     ParseIntegerTo(key, settings.key, 16);
 
@@ -45,35 +55,53 @@ static void Load(const ProfileMap &map, CloudSettings &settings) {
     CloudSettings::ParseOwnFlarmIds(map.Get(ProfileKeys::CloudOwnFlarmId));
 }
 
-static void Load(const ProfileMap &map,
-                 SkyLinesTracking::Settings &settings) {
+/**
+ * Loads SkyLines Tracking settings.
+ */
+static void
+Load(const ProfileMap &map,
+     SkyLinesTracking::Settings &settings)
+{
   map.Get(ProfileKeys::SkyLinesTrackingEnabled, settings.enabled);
   map.Get(ProfileKeys::SkyLinesRoaming, settings.roaming);
   map.Get(ProfileKeys::SkyLinesTrackingInterval, settings.interval);
   map.Get(ProfileKeys::SkyLinesTrafficEnabled, settings.traffic_enabled);
-  map.Get(ProfileKeys::SkyLinesNearTrafficEnabled, settings.near_traffic_enabled);
+  map.Get(ProfileKeys::SkyLinesNearTrafficEnabled,
+          settings.near_traffic_enabled);
 
   const char *key = map.Get(ProfileKeys::SkyLinesTrackingKey);
+
   if (key != nullptr)
     ParseIntegerTo(key, settings.key, 16);
 }
 
-static void Load(const ProfileMap &map,
-                 LiveTrack24::Settings &settings) {
+/**
+ * Loads LiveTrack24 settings.
+ */
+static void
+Load(const ProfileMap &map,
+     LiveTracking::Settings &settings)
+{
   map.Get(ProfileKeys::LiveTrack24Enabled, settings.enabled);
 
   map.Get(ProfileKeys::LiveTrack24Username, settings.username);
   map.Get(ProfileKeys::LiveTrack24Password, settings.password);
 
   map.Get(ProfileKeys::LiveTrack24TrackingInterval, settings.interval);
-  map.GetEnum(ProfileKeys::LiveTrack24TrackingVehicleType, settings.vehicleType);
-  map.Get(ProfileKeys::LiveTrack24TrackingVehicleName, settings.vehicle_name);
+  map.GetEnum(ProfileKeys::LiveTrack24TrackingVehicleType,
+              settings.vehicleType);
+  map.Get(ProfileKeys::LiveTrack24TrackingVehicleName,
+          settings.vehicle_name);
   map.GetEnum(ProfileKeys::LiveTrack24Privacy, settings.privacy);
   map.Get(ProfileKeys::LiveTrack24AskStatus, settings.ask_status);
   map.Get(ProfileKeys::LiveTrack24DeviceID, settings.device_id);
 }
-}
 
+} // namespace Profile
+
+/**
+ * Loads all Tracking settings.
+ */
 void
 Profile::Load(const ProfileMap &map, TrackingSettings &settings)
 {
@@ -82,6 +110,9 @@ Profile::Load(const ProfileMap &map, TrackingSettings &settings)
   Load(map, settings.livetrack24);
 }
 
+/**
+ * Initializes LiveTrack24 device ID.
+ */
 void
 Profile::InitLiveTrack24DeviceID(ProfileMap &map)
 {
@@ -91,6 +122,7 @@ Profile::InitLiveTrack24DeviceID(ProfileMap &map)
   /* 16 random hexadecimal digits, derived from no hardware number */
   std::random_device random;
   const uint64_t id = (uint64_t(random()) << 32) | random();
+
   map.Set(ProfileKeys::LiveTrack24DeviceID,
           fmt::format("{:016x}", id).c_str());
 }

@@ -379,12 +379,36 @@ $(eval $(call link-program,TestSoaringScoring,TEST_SOARING_SCORING))
 TEST_NAMES += TestLiveTrack24
 
 TEST_LIVETRACK24_SOURCES = \
+	$(SRC)/Tracking/LiveTracking/Protocol.cpp \
 	$(SRC)/Tracking/LiveTrack24/Protocol.cpp \
 	$(SRC)/util/MD5.cpp \
 	$(TEST_SRC_DIR)/tap.c \
-	$(TEST_SRC_DIR)/TestLiveTrack24.cpp
+	$(TEST_SRC_DIR)/TestLiveTracking.cpp
 TEST_LIVETRACK24_DEPENDS = FMT GEO MATH UTIL
 $(eval $(call link-program,TestLiveTrack24,TEST_LIVETRACK24))
+
+
+
+ifeq ($(HAVE_HTTP),y)
+TEST_NAMES += TestLiveTrackingGlue
+
+TEST_LIVE_TRACKING_GLUE_SOURCES = \
+	$(SRC)/Tracking/LiveTracking/Glue.cpp \
+	$(SRC)/Tracking/LiveTracking/SessionID.cpp \
+	$(SRC)/Tracking/LiveTracking/Protocol.cpp \
+	$(SRC)/Tracking/LiveTrack24/Protocol.cpp \
+	$(SRC)/util/MD5.cpp \
+	$(SRC)/Version.cpp \
+	$(SRC)/Units/Units.cpp \
+	$(SRC)/Units/Settings.cpp \
+	$(SRC)/Units/Descriptor.cpp \
+	$(SRC)/Units/System.cpp \
+	$(TEST_SRC_DIR)/FakeLogFile.cpp \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestLiveTrackingGlue.cpp
+TEST_LIVE_TRACKING_GLUE_DEPENDS = LIBHTTP CO ASYNC OS IO THREAD GEO MATH TIME FMT UTIL
+$(eval $(call link-program,TestLiveTrackingGlue,TEST_LIVE_TRACKING_GLUE))
+endif
 
 TEST_NAMES += TestWeGlideTiles
 
@@ -702,13 +726,14 @@ TEST_PROFILE_SOURCES = \
 	$(SRC)/Profile/Profile.cpp \
 	$(SRC)/Profile/RouteProfile.cpp \
 	$(SRC)/Profile/TaskProfile.cpp \
+	$(SRC)/Profile/TrackingProfile.cpp \
 	$(SRC)/Profile/WeatherProfile.cpp \
 	$(TEST_SRC_DIR)/tap.c \
 	$(TEST_SRC_DIR)/FakeLogFile.cpp \
 	$(TEST_SRC_DIR)/FakeLanguage.cpp \
 	$(TEST_SRC_DIR)/PageOverlayTitleStub.cpp \
 	$(TEST_SRC_DIR)/TestProfile.cpp
-TEST_PROFILE_DEPENDS = PROFILE MATH IO OS UTIL
+TEST_PROFILE_DEPENDS = PROFILE TRACKING MATH IO OS UTIL
 $(eval $(call link-program,TestProfile,TEST_PROFILE))
 
 TEST_SESSION_SOURCES = \
@@ -2006,10 +2031,10 @@ $(eval $(call link-program,RunSkyLinesTracking,RUN_SL_TRACKING))
 RUN_LIVETRACK24_SOURCES = \
 	$(DEBUG_REPLAY_SOURCES) \
 	$(SRC)/net/SocketError.cxx \
-	$(SRC)/Tracking/LiveTrack24/SessionID.cpp \
-	$(SRC)/Tracking/LiveTrack24/AppKey.cpp \
+	$(SRC)/Tracking/LiveTracking/Client.cpp \
+	$(SRC)/Tracking/LiveTracking/SessionID.cpp \
+	$(SRC)/Tracking/LiveTracking/Protocol.cpp \
 	$(SRC)/Tracking/LiveTrack24/Protocol.cpp \
-	$(SRC)/Tracking/LiveTrack24/Client.cpp \
 	$(SRC)/util/MD5.cpp \
 	$(SRC)/Version.cpp \
 	$(SRC)/Units/Units.cpp \

@@ -5,7 +5,7 @@
 
 #include <cstdint>
 
-namespace LiveTrack24 {
+namespace LiveTracking {
 
 typedef uint32_t UserID;
 typedef uint32_t SessionID;
@@ -18,4 +18,4 @@ typedef uint32_t SessionID;
 SessionID
 GenerateSessionID();
 
-} // namespace Livetrack24
+} // namespace LiveTracking
