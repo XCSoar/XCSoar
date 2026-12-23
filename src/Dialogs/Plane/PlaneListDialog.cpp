@@ -240,6 +240,17 @@ SendLoadedPolar(const GlidePolar &polar) noexcept
 }
 
 /**
+ * Back to the startup state: no glider, MacCready, bugs and crew kept.
+ */
+static void
+ClearPolar(GlidePolar &polar) noexcept
+{
+  const double crew = polar.GetCrewMass();
+  polar = GlidePolar(polar.GetMC(), polar.GetBugs());
+  polar.SetCrewMass(crew);
+}
+
+/**
  * @param edited_active true if this is the active plane after an edit,
  * false if it is another plane, even if that has replaced the file of
  * the active one
@@ -276,6 +287,12 @@ LoadFile(Path path, bool edited_active) noexcept
      Zero is not a weight the device should store. */
   if (new_mtow > 0 && (!edited_active || mtow_changed))
     ActionInterface::SetMaxTakeoffMass(new_mtow);
+
+  /* Synchronize() keeps the polar if the plane has none, because it
+     may have come from a device; it must not be the one of another
+     plane */
+  if (!edited_active && settings.plane.polar_shape.reference_mass <= 0)
+    ClearPolar(settings.polar.glide_polar_task);
 
   if (!PlaneGlue::Synchronize(settings.plane, settings,
                               settings.polar.glide_polar_task))
@@ -362,17 +379,9 @@ PlaneListWidget::DeactivateClicked() noexcept
      polar again at the next start, with no plane file */
   Profile::Remove(ProfileKeys::Polar);
 
-  /* back to the startup state: no glider, MacCready and crew kept */
   ComputerSettings &settings = CommonInterface::SetComputerSettings();
-  const double mc = settings.polar.glide_polar_task.GetMC();
-  const double bugs = settings.polar.glide_polar_task.GetBugs();
-  const double crew = settings.polar.glide_polar_task.GetCrewMass();
-
   settings.plane = {};
-
-  GlidePolar &gp = settings.polar.glide_polar_task;
-  gp = GlidePolar(mc, bugs);
-  gp.SetCrewMass(crew);
+  ClearPolar(settings.polar.glide_polar_task);
   backend_components->SetTaskPolar(settings.polar);
 
   Profile::Save();
