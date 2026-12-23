@@ -42,6 +42,8 @@ Version 7.48 - not yet released
   - add icons next to Filter, Export and Choose location
   - start on "No" when asking whether to delete, overwrite, reset or
     discard something, so that pressing Enter twice no longer confirms it
+  - mark the active plane in the Planes dialog with a badge, which stays
+    visible next to a long name
   - fix Enter in list dialogs acting on a different button than the
     one Up or Down had moved the keyboard focus to, after Left or
     Right picked another button
