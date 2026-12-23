@@ -13117,6 +13117,9 @@ msgstr ""
 "Legt die maximale Zoomstufe fest, bis zu der der Auto-Zoom herauszoomen "
 "darf. (Auto-Zoom ist eine Funktion im Schnellmenü.)"
 
+msgid "No QNH"
+msgstr ""
+
 msgid ""
 "No polar is set up, so final glide and speed to fly are off. Set up a plane."
 msgstr ""

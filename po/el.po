@@ -13134,6 +13134,9 @@ msgid ""
 "to zoom out. (Auto Zoom is a feature in the Quick Menu.)"
 msgstr "Ορίζει πόσο μπορεί να απομακρυνθεί η προβολή με το αυτόματο ζουμ. (Το αυτόματο ζουμ βρίσκεται στο Γρήγορο μενού.)"
 
+msgid "No QNH"
+msgstr ""
+
 msgid ""
 "No polar is set up, so final glide and speed to fly are off. Set up a plane."
 msgstr ""

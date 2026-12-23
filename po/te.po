@@ -12819,6 +12819,9 @@ msgid ""
 "to zoom out. (Auto Zoom is a feature in the Quick Menu.)"
 msgstr "ఆటో జూమ్ మ్యాప్ వీక్షణను ఎంతవరకు చిన్నదిగా చేయగలదో నిర్ణయిస్తుంది. (ఆటో జూమ్ త్వరిత మెనూలో అందుబాటులో ఉంటుంది.)"
 
+msgid "No QNH"
+msgstr ""
+
 msgid ""
 "No polar is set up, so final glide and speed to fly are off. Set up a plane."
 msgstr ""

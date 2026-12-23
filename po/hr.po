@@ -12981,6 +12981,9 @@ msgid ""
 "to zoom out. (Auto Zoom is a feature in the Quick Menu.)"
 msgstr "Određuje koliko automatski zum može udaljiti prikaz karte. (Automatski zum dostupan je u brzom izborniku.)"
 
+msgid "No QNH"
+msgstr ""
+
 msgid ""
 "No polar is set up, so final glide and speed to fly are off. Set up a plane."
 msgstr ""

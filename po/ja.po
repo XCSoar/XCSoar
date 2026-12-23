@@ -12878,6 +12878,9 @@ msgid ""
 "to zoom out. (Auto Zoom is a feature in the Quick Menu.)"
 msgstr "自動ズームで地図をどこまで縮小できるかを設定します。（自動ズームはクイックメニューにあります。）"
 
+msgid "No QNH"
+msgstr ""
+
 msgid ""
 "No polar is set up, so final glide and speed to fly are off. Set up a plane."
 msgstr ""

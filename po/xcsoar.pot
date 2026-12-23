@@ -11113,6 +11113,9 @@ msgstr ""
 msgid "GPS waiting for fix"
 msgstr ""
 
+msgid "No QNH"
+msgstr ""
+
 msgid "Expect early task arrival"
 msgstr ""
 
