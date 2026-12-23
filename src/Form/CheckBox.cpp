@@ -61,7 +61,7 @@ DrawCheckBox(Canvas &canvas, const DialogLook &look,
 
 PixelRect
 DrawListRowCheckBox(Canvas &canvas, const DialogLook &look, PixelRect rc,
-                    bool checked, bool focused) noexcept
+                    bool checked, bool list_focused) noexcept
 {
   const int padding = Layout::GetTextPadding();
   const int box_size = std::max((int)rc.GetHeight() - 2 * padding, 0);
@@ -71,6 +71,7 @@ DrawListRowCheckBox(Canvas &canvas, const DialogLook &look, PixelRect rc,
     PixelSize{box_size, box_size},
   };
 
+  const bool focused = !HasCursorKeys() || list_focused;
   DrawCheckBox(canvas, look, box_rc, checked, focused, false, true);
 
   rc.left = box_rc.right + 2 * padding;

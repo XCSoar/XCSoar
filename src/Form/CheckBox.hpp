@@ -27,11 +27,13 @@ void DrawCheckBox(Canvas &canvas, const DialogLook &look,
  * Draw the check box at the left edge of a multi-select list row.
  *
  * @param rc the whole row
+ * @param list_focused does the list have the keyboard focus?  Ignored
+ * on devices without cursor keys, where lists always look focused
  * @return the part of the row right of the check box, for the text
  */
 PixelRect DrawListRowCheckBox(Canvas &canvas, const DialogLook &look,
                               PixelRect rc,
-                              bool checked, bool focused) noexcept;
+                              bool checked, bool list_focused) noexcept;
 
 /**
  * This class is used for creating buttons.

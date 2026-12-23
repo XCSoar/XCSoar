@@ -13,7 +13,6 @@
 #include "Look/DialogLook.hpp"
 #include "Form/Button.hpp"
 #include "Form/CheckBox.hpp"
-#include "Asset.hpp"
 #include "Form/Edit.hpp"
 #include "Form/DataField/String.hpp"
 #include "Form/DataField/Listener.hpp"
@@ -378,8 +377,7 @@ DownloadFilePickerWidget::OnPaintItem(Canvas &canvas, const PixelRect rc,
   const auto &file = items[i];
   const bool is_selected = i < selected.size() && selected[i];
 
-  const bool focused = !HasCursorKeys() ||
-                       (list != nullptr && list->HasFocus());
+  const bool focused = list != nullptr && list->HasFocus();
   const PixelRect text_rc =
     DrawListRowCheckBox(canvas, UIGlobals::GetDialogLook(), rc,
                         is_selected, focused);

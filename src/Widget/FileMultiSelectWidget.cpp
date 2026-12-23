@@ -12,7 +12,6 @@
 #include "ui/dim/Point.hpp"
 #include "ui/event/KeyCode.hpp"
 #include "Screen/Layout.hpp"
-#include "Asset.hpp"
 #include "util/Macros.hpp"
 #include "util/StringAPI.hxx"
 #include "util/StaticString.hxx"
@@ -361,9 +360,8 @@ FileMultiSelectWidget::PaintFileItem(Canvas &canvas, PixelRect rc,
   PixelRect text_rc = rc;
 
   if (show_checkmarks_) {
-    const bool focused = !HasCursorKeys() || GetList().HasFocus();
     text_rc = DrawListRowCheckBox(canvas, UIGlobals::GetDialogLook(), rc,
-                                  IsSelected(idx), focused);
+                                  IsSelected(idx), GetList().HasFocus());
   }
 
   // Helper to invoke provider and check for valid text
