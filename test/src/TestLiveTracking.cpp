@@ -5,7 +5,9 @@
 #include "Geo/GeoPoint.hpp"
 #include "TestUtil.hpp"
 
-using namespace LiveTrack24;
+/* The logic shared by LiveTracking services and the LiveTrack24 requests. */
+
+using namespace LiveTracking;
 
 /* The test vector from the LiveTracking API v2 manual. */
 static void
@@ -50,23 +52,47 @@ TestParseReply()
   ok1(!ParseReply("x;OK"));
 }
 
+static void
+TestEscape()
+{
+  /* keep '%' out of ok1() expressions: tap prints them with printf */
+  const char *const expected = "a%20b%3Ac%2F%C3%A4-._~";
+  ok1(Escape("a b:c/\xc3\xa4-._~") == expected);
+  ok1(Escape("").empty());
+}
+
 static constexpr AppInfo app{"KEY", "7.47", "xcsoar"};
 
-static void
-TestPaths()
+static const GeoPoint munich{Angle::Degrees(11.5), Angle::Degrees(48.25)};
+static const GeoPoint santiago{Angle::Degrees(-70.25), Angle::Degrees(-33.5)};
+
+static Session
+MakeSession()
 {
+  Session session;
+  session.id = 123;
+  session.user = 45;
+  session.token = "T-_";
+  session.username = "a b";
+  return session;
+}
+
+static void
+TestLiveTrack24()
+{
+  using namespace LiveTrack24;
+
+  const Service &service = GetService();
+  ok1(service.name == "LiveTrack24" && !service.post);
+
   /* keep '%' out of ok1() expressions: tap prints them with printf */
   const std::string login = LoginPath(app, "tok", "a b:c");
   const char *const login_expected =
     "/api/t/lt/getUserID/KEY/7.47/xcsoar/0/0/tok/a%20b%3Ac";
   ok1(login == login_expected);
 
-  Session session;
-  session.id = 123;
-  session.user = 45;
-  session.token = "T-_";
+  Session session = MakeSession();
 
-  const GeoPoint munich{Angle::Degrees(11.5), Angle::Degrees(48.25)};
   const Fix fix{
     std::chrono::system_clock::from_time_t(1700000000),
     munich, 500, 90, 270,
@@ -83,7 +109,6 @@ TestPaths()
       "/api/t/lt/track/KEY/7.47/xcsoar/123/45/T-_/0/99/2/1700000000/"
       "48.250000/11.500000/500/90/270");
 
-  const GeoPoint santiago{Angle::Degrees(-70.25), Angle::Degrees(-33.5)};
   const Fix south{
     std::chrono::system_clock::from_time_t(1700000000),
     santiago, -3, 0, 0,
@@ -106,11 +131,13 @@ TestPaths()
 int
 main()
 {
-  plan_tests(3 + 10 + 7);
+  plan_tests(3 + 10 + 2 + 8);
 
   TestToken();
   TestParseReply();
-  TestPaths();
+  TestEscape();
+  TestLiveTrack24();
+
 
   return exit_status();
 }

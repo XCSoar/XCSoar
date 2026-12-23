@@ -2,7 +2,6 @@
 // Copyright The XCSoar Project
 
 #include "Glue.hpp"
-#include "AppKey.hpp"
 #include "NMEA/MoreData.hpp"
 #include "NMEA/Derived.hpp"
 #include "Units/System.hpp"
@@ -15,22 +14,24 @@
 #include "util/Exception.hxx"
 #include "util/Macros.hpp"
 
+#include <fmt/format.h>
+
 #include <algorithm>
 #include <cmath>
 
-namespace LiveTrack24 {
+namespace LiveTracking {
 
 /**
  * Sent until the profile has a device id of its own (see
- * Profile::InitLiveTrack24DeviceID()); the protocol only needs a
- * string that is not "0".
+ * Profile::Init*DeviceID()); the protocol only needs a string that is
+ * not "0".
  */
 static constexpr const char *FALLBACK_DEVICE_ID = "xcsoar";
 
 /**
- * LiveTrack24 asks for at least this much time between two requests
- * that carry one fix each; it blocks a pilot who sends more than 60
- * requests per minute.
+ * The servers ask for at least this much time between two requests
+ * that carry one fix each; LiveTrack24 blocks a pilot who sends more
+ * than 60 requests per minute.
  */
 static constexpr std::chrono::seconds MIN_INTERVAL{5};
 
@@ -44,7 +45,7 @@ static constexpr std::chrono::minutes RATE_LIMIT_PAUSE{20};
 static constexpr std::chrono::minutes STATUS_ANSWER_TIMEOUT{10};
 
 static VehicleType
-MapVehicleTypeToLivetrack24(Settings::VehicleType vt)
+MapVehicleType(Settings::VehicleType vt)
 {
   static constexpr VehicleType vehicleTypeMap[] = {
     VehicleType::GLIDER,
@@ -55,6 +56,9 @@ MapVehicleTypeToLivetrack24(Settings::VehicleType vt)
     VehicleType::RIGID_WING_FAI5,
   };
 
+  static_assert(ARRAY_SIZE(vehicleTypeMap) ==
+                unsigned(Settings::VehicleType::COUNT));
+
   unsigned vti = (unsigned) vt;
   if (vti >= ARRAY_SIZE(vehicleTypeMap))
     vti = 0;
@@ -62,8 +66,10 @@ MapVehicleTypeToLivetrack24(Settings::VehicleType vt)
   return vehicleTypeMap[vti];
 }
 
-Glue::Glue(CurlGlobal &curl) noexcept
-  :client(curl, AppInfo{GetAppKey(), XCSoar_Version, FALLBACK_DEVICE_ID}),
+Glue::Glue(CurlGlobal &curl, const Service &_service) noexcept
+  :service(_service),
+   client(curl, service,
+          AppInfo{service.app_key, XCSoar_Version, FALLBACK_DEVICE_ID}),
    task(curl.GetEventLoop())
 {
   settings.SetDefaults();
@@ -91,6 +97,8 @@ Glue::SetSettings(const Settings &_settings)
     settings = _settings;
     session = {};
     waiting_status = false;
+    landed.store(false);
+
     device_id = settings.device_id;
     client.SetDeviceID(device_id.empty()
                        ? std::string_view{FALLBACK_DEVICE_ID}
@@ -107,20 +115,20 @@ Glue::OnTimer(const MoreData &basic, const DerivedInfo &calculated)
   if (task.IsShuttingDown())
     return;
 
+  if (!calculated.flight.flying)
+	/* remember a landing even while tracking is disabled */
+	landed.store(true);
+
   if (!settings.enabled)
-    /* disabled by configuration */
-    /* note that we are allowed to read "settings" without locking the
-       mutex, because the background thread never writes to this
-       attribute */
-    return;
+	/* disabled by configuration */
+	/* note that we are allowed to read "settings" without locking the
+	   mutex, because the background thread never writes to this
+	   attribute */
+	return;
 
   if (settings.username.empty() || settings.password.empty())
-    /* the server only takes tracks of a logged-in pilot */
-    return;
-
-  if (!calculated.flight.flying)
-    /* remember a landing even while requests are paused */
-    landed.store(true);
+	/* the server only takes tracks of a logged-in pilot */
+	return;
 
   if (std::chrono::steady_clock::now() < next_request.load())
     /* the server measures the time between two requests as they
@@ -129,7 +137,7 @@ Glue::OnTimer(const MoreData &basic, const DerivedInfo &calculated)
     return;
 
   if (GetNetState() == NetState::DISCONNECTED)
-    /* no link; do not start HTTP to LiveTrack24 (see SkyLines Glue) */
+    /* no link; do not start HTTP to the server (see SkyLines Glue) */
     return;
 
   if (!basic.time_available || !basic.gps.real || !basic.location_available)
@@ -182,6 +190,13 @@ Glue::Tick(Settings settings)
     /* OnTimer() may have seen the previous task finish before
        OnCompletion() stored the new time */
     co_return;
+
+  /* A new flight may start before a session exists.  In that case
+     there is no previous track to end, so resume tracking now. */
+  if (!flying && airborne && !session.IsDefined()) {
+    landed.store(false);
+    flying = true;
+  }
 
   if (!flying) {
     if (session.IsDefined()) {
@@ -266,11 +281,11 @@ Glue::Tick(Settings settings)
   if (!session.IsDefined()) {
     Session new_session;
     new_session.user = co_await client.GetUserID(settings.username,
-                                                 settings.password,
-                                                 GetAppSecret());
+                                                 settings.password);
+    new_session.username = settings.username;
     new_session.id = GenerateSessionID();
     new_session.token = MakeToken(settings.password.c_str(),
-                                  new_session.id, GetAppSecret());
+                                  new_session.id, service.app_secret);
     session = std::move(new_session);
     packet_id = 1;
 
@@ -292,7 +307,7 @@ Glue::Tick(Settings settings)
   if (id == 1) {
     /* only the first packet describes the track */
     const TrackInfo info{
-      MapVehicleTypeToLivetrack24(settings.vehicleType),
+      MapVehicleType(settings.vehicleType),
       settings.vehicle_name.c_str(),
       "XCSoar",
     };
@@ -314,7 +329,12 @@ Glue::OnCompletion(std::exception_ptr error) noexcept
   auto next = std::chrono::steady_clock::now() + MIN_INTERVAL;
 
   if (error) {
-    LogError(error, "LiveTrack24 error");
+    try {
+      const auto message = fmt::format("{} error", service.name);
+      LogError(error, message.c_str());
+    } catch (...) {
+      LogError(error, "LiveTracking error");
+    }
 
     if (FindNested<RateLimitError>(error) != nullptr)
       next = std::chrono::steady_clock::now() + RATE_LIMIT_PAUSE;
@@ -335,4 +355,4 @@ Glue::PostponeNextRequest(std::chrono::steady_clock::time_point t) noexcept
   }
 }
 
-} // namespace LiveTrack24
+} // namespace LiveTracking
