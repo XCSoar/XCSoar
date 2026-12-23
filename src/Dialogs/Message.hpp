@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <chrono>
 #include <span>
 
 /* Portable copies of the Win32 message-box constants.  ShowMessageBox
@@ -67,10 +68,10 @@ ShowMessageBox(const char *text, const char *caption,
                int default_result = 0) noexcept;
 
 /**
- * Same dialog.  After @p timeout_ms with no answer, returns
+ * Same dialog.  After @p timeout with no answer, returns
  * @p timeout_id.  Zero waits forever.  A Yes button counts down.
  */
 int
 ShowMessageBox(const char *text, const char *caption,
-               unsigned flags, unsigned timeout_ms,
+               unsigned flags, std::chrono::seconds timeout,
                int timeout_id) noexcept;
