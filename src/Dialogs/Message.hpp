@@ -49,18 +49,21 @@ enum {
  * @param lpText Text displayed inside the MessageBox
  * @param lpCaption Text displayed in the Caption of the MessageBox
  * @param uType Type of MessageBox to display (OK+Cancel, Yes+No, etc.)
+ * @param default_result result of the button which receives initial focus;
+ * must be one of the buttons selected by the flags, or zero for the
+ * first one
  * @return
  */
 int
 ShowMessageBox(const char *text, const char *caption,
-               unsigned flags) noexcept;
+               unsigned flags, int default_result = 0) noexcept;
 
 /**
  * Displays a message box with caller-defined buttons.
  *
  * @param buttons one to four actions shown in the message box
  * @param default_result result of the button which receives initial focus;
- * zero keeps the normal first-control behavior
+ * must be the result of one of the buttons, or zero for the first one
  */
 int
 ShowMessageBox(const char *text, const char *caption,

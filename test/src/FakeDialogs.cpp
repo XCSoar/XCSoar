@@ -7,7 +7,8 @@
 int
 ShowMessageBox([[maybe_unused]] const char *lpText,
                [[maybe_unused]] const char *lpCaption,
-               [[maybe_unused]] unsigned uType) noexcept
+               [[maybe_unused]] unsigned uType,
+               [[maybe_unused]] int default_result) noexcept
 {
   return -1;
 }

@@ -139,6 +139,9 @@ public:
     for (const auto &definition : button_definitions)
       AddButton(definition, style, default_result);
 
+    // Otherwise the first button would get the focus unnoticed.
+    assert(default_result == 0 || default_button != nullptr);
+
     UpdateLayout(main_window.GetClientRect());
   }
 
@@ -265,10 +268,11 @@ MakeStandardButtons(unsigned flags) noexcept
 
 int
 ShowMessageBox(const char *text, const char *caption,
-               unsigned flags) noexcept
+               unsigned flags, int default_result) noexcept
 {
   const auto buttons = MakeStandardButtons(flags);
-  return ShowMessageBox(text, caption, {buttons.data(), buttons.size()});
+  return ShowMessageBox(text, caption, {buttons.data(), buttons.size()},
+                        default_result);
 }
 
 int
