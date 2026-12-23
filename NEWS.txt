@@ -46,6 +46,8 @@ Version 7.48 - not yet released
     visible next to a long name
   - show in a badge whether a NOTAM in the list is active, expired or
     starts later
+  - show the state of each service in System Services in a badge, because
+    green text was hard to read on white
   - fix Enter in list dialogs acting on a different button than the
     one Up or Down had moved the keyboard focus to, after Left or
     Right picked another button

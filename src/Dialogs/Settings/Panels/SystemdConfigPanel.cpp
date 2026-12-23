@@ -10,6 +10,7 @@
 #include "Language/Language.hpp"
 #include "Linux/SystemdServiceList.hpp"
 #include "Look/DialogLook.hpp"
+#include "Renderer/BadgeRenderer.hpp"
 #include "Renderer/TwoTextRowsRenderer.hpp"
 #include "UIGlobals.hpp"
 #include "ConfigPanel.hpp"
@@ -20,7 +21,6 @@
 #include "lib/dbus/ScopeMatch.hxx"
 #include "lib/dbus/Systemd.hxx"
 #include "ui/canvas/Canvas.hpp"
-#include "ui/canvas/Color.hpp"
 #include "ui/event/KeyCode.hpp"
 #include "ui/event/PeriodicTimer.hpp"
 #include "util/ScopeExit.hxx"
@@ -176,41 +176,40 @@ public:
     const auto &status = statuses[idx];
 
     const char *state_text = _("Unavailable");
-    Color state_color = COLOR_RED;
+    BadgeStyle state_style = BadgeStyle::DANGER;
     if (status.valid) {
       switch (status.state) {
       case Systemd::ActiveState::ACTIVE:
         state_text = _("On");
-        state_color = COLOR_GREEN;
+        state_style = BadgeStyle::SUCCESS;
         break;
       case Systemd::ActiveState::INACTIVE:
         state_text = _("Off");
-        state_color = canvas.GetTextColor();
+        state_style = BadgeStyle::OUTLINE;
         break;
       case Systemd::ActiveState::ACTIVATING:
         state_text = _("Starting...");
-        state_color = COLOR_ORANGE;
+        state_style = BadgeStyle::WARNING;
         break;
       case Systemd::ActiveState::DEACTIVATING:
         state_text = _("Stopping...");
-        state_color = COLOR_ORANGE;
+        state_style = BadgeStyle::WARNING;
         break;
       case Systemd::ActiveState::RELOADING:
         state_text = _("Reloading...");
-        state_color = COLOR_ORANGE;
+        state_style = BadgeStyle::WARNING;
         break;
       case Systemd::ActiveState::FAILED:
         state_text = _("Failed");
-        state_color = COLOR_RED;
+        state_style = BadgeStyle::DANGER;
         break;
       }
     }
 
     PixelRect name_rc = rc;
-    const auto old_color = canvas.GetTextColor();
-    canvas.SetTextColor(state_color);
-    name_rc.right = row_renderer.DrawRightFirstRow(canvas, rc, state_text);
-    canvas.SetTextColor(old_color);
+    name_rc.right =
+      row_renderer.DrawRightBadge(canvas, UIGlobals::GetDialogLook(), rc,
+                                  state_text, state_style);
     row_renderer.DrawFirstRow(canvas, name_rc, service.display_name);
     row_renderer.DrawSecondRow(canvas, rc, service.description);
     row_renderer.DrawRightSecondRow(canvas, rc, service.unit_name.c_str());
