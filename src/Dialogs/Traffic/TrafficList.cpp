@@ -250,6 +250,7 @@ private:
   /* virtual methods from BlackboardListener */
   virtual void OnGPSUpdate([[maybe_unused]] const MoreData &basic) override {
     UpdateVolatile();
+    UpdateButtons();
   }
 };
 
@@ -355,7 +356,11 @@ TrafficListWidget::UpdateVolatile()
       if (live->valid.Modified(max_time))
         max_time = live->valid;
 
-      i.location = live->location;
+      /* without a position fix, FlarmTraffic::location is stale or was
+         never set */
+      i.location = live->location_available
+        ? live->location
+        : GeoPoint::Invalid();
       i.vector = GeoVector(live->distance, live->track);
     } else {
       if (i.location.IsValid() || i.vector.IsValid())
