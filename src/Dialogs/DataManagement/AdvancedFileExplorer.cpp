@@ -316,7 +316,7 @@ PerformDelete(FileMultiSelectWidget &file_list)
     prompt.Format(_("Delete %u items?"), (unsigned)selected.size());
   }
 
-  int rr = ShowMessageBox(prompt, C_("Button", "Delete"), MB_YESNO);
+  int rr = ShowMessageBox(prompt, C_("Button", "Delete"), MB_YESNO, IDNO);
   if (rr != IDYES)
     return;
 
@@ -402,7 +402,8 @@ PerformRename(FileMultiSelectWidget &file_list)
   }
 
   if (File::ExistsAny(dest_path)) {
-    int rr = ShowMessageBox(_("Destination exists. Overwrite?"), _("Rename"), MB_YESNO);
+    int rr = ShowMessageBox(_("Destination exists. Overwrite?"), _("Rename"),
+                            MB_YESNO, IDNO);
     if (rr != IDYES)
       return;
     if (!File::Replace(oldp, dest_path)) {
@@ -429,7 +430,8 @@ PromptOverwrite(Path source, Path destination, const char *caption) noexcept
   prompt.Format(_("Overwrite '%s' with '%s'?"),
                 destination_base != nullptr ? destination_base.c_str() : destination.c_str(),
                 source_base != nullptr ? source_base.c_str() : source.c_str());
-  return ShowMessageBox(prompt, caption, MB_YESNO | MB_ICONQUESTION) == IDYES;
+  return ShowMessageBox(prompt, caption,
+                        MB_YESNO | MB_ICONQUESTION, IDNO) == IDYES;
 }
 
 static void

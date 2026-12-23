@@ -106,7 +106,7 @@ ManageCAI302Widget::Prepare([[maybe_unused]] ContainerWindow &parent,
 
   AddButton(_("Delete all flights"), [this](){
     if (ShowMessageBox(_("Do you really want to delete all flights from the device?"),
-                       "CAI 302", MB_YESNO) != IDYES)
+                       "CAI 302", MB_YESNO, IDNO) != IDYES)
       return;
 
     MessageOperationEnvironment env;

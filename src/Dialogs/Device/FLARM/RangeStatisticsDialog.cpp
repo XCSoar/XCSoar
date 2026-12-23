@@ -207,7 +207,8 @@ FlarmRangeWidget::Reset() noexcept
   if (ShowMessageBox(_("Reset the range statistics? Do this after a "
                        "change to the antennas; the FLARM then collects "
                        "them anew."),
-                     _("FLARM range"), MB_YESNO | MB_ICONQUESTION) != IDYES)
+                     _("FLARM range"),
+                     MB_YESNO | MB_ICONQUESTION, IDNO) != IDYES)
     return;
 
   try {
@@ -383,7 +384,7 @@ FlarmRangeEstimateWidget::Reset() noexcept
                        "change to the antenna; XCSoar then collects it "
                        "anew."),
                      _("FLARM range estimate"),
-                     MB_YESNO | MB_ICONQUESTION) != IDYES)
+                     MB_YESNO | MB_ICONQUESTION, IDNO) != IDYES)
     return;
 
   computer.Reset();

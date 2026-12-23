@@ -265,7 +265,7 @@ InfoBoxesConfigWidget::OnPaste() noexcept
 
   if (ShowMessageBox(_("Overwrite all InfoBoxes in this set?"),
                      _("InfoBox paste set"),
-                     MB_YESNO | MB_ICONQUESTION) != IDYES)
+                     MB_YESNO | MB_ICONQUESTION, IDNO) != IDYES)
     return;
 
   for (unsigned item = 0; item < clipboard_size; item++) {

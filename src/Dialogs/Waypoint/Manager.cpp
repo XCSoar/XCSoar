@@ -261,7 +261,7 @@ WaypointManagerWidget::OnWaypointDeleteClicked(unsigned i)
   WaypointPtr &&wp = std::move(items[i].waypoint);
 
   if (ShowMessageBox(wp->name.c_str(), _("Delete waypoint?"),
-                     MB_YESNO | MB_ICONQUESTION) == IDYES) {
+                     MB_YESNO | MB_ICONQUESTION, IDNO) == IDYES) {
     modified = true;
 
     {

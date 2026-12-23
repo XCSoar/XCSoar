@@ -526,7 +526,8 @@ XCThermOptionsPanel::DeleteAllClicked() noexcept
 
   if (ShowMessageBox(_("Delete all cached XC Therm forecast data? "
                        "This includes every altitude layer and region."),
-                     _("XC Therm"), MB_YESNO | MB_ICONWARNING) != IDYES)
+                     _("XC Therm"),
+                     MB_YESNO | MB_ICONWARNING, IDNO) != IDYES)
     return;
 
   /* Clear the map first: ClearMapOverlay() moves the displayed

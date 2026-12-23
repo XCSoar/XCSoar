@@ -131,7 +131,7 @@ SetParametersScheme(PagerWidget &pager, int schemetype)
 {
   if(ShowMessageBox(_("Set new audio scheme? Old values will be lost."),
                  "Vega",
-                 MB_YESNO | MB_ICONQUESTION) != IDYES)
+                 MB_YESNO | MB_ICONQUESTION, IDNO) != IDYES)
     return;
 
   const VEGA_SCHEME &scheme = VegaSchemes[schemetype];

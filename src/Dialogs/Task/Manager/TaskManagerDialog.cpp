@@ -269,7 +269,8 @@ TaskManagerDialog::Commit()
     _("Validation Errors"), MB_OK | MB_ICONEXCLAMATION);
 
   return (ShowMessageBox(_("Task not valid. Changes will be lost.\nContinue?"),
-                      _("Task Manager"), MB_YESNO | MB_ICONQUESTION) == IDYES);
+                      _("Task Manager"),
+                      MB_YESNO | MB_ICONQUESTION, IDNO) == IDYES);
 }
 
 void

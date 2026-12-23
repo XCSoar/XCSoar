@@ -553,7 +553,7 @@ private:
         "downloaded again if Auto update is enabled."),
       size);
     if (ShowMessageBox(prompt.c_str(), _("Clear SkySight cache"),
-                       MB_YESNO | MB_ICONWARNING) != IDYES)
+                       MB_YESNO | MB_ICONWARNING, IDNO) != IDYES)
       return;
 
     const auto deleted = skysight->ClearDownloadedData();

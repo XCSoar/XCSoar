@@ -448,7 +448,7 @@ EdlSettingsWidget::CleanOtherDays()
                  cached_days[selected_index].day.year,
                  cached_days[selected_index].day.month,
                  cached_days[selected_index].day.day);
-  if (ShowMessageBox(message, _("Weather"), MB_YESNO) != IDYES)
+  if (ShowMessageBox(message, _("Weather"), MB_YESNO, IDNO) != IDYES)
     return;
 
   const unsigned deleted =
