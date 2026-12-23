@@ -7,6 +7,7 @@
 
 struct PixelRect;
 struct PixelSize;
+class Color;
 class Canvas;
 class Font;
 struct DialogLook;
@@ -38,6 +39,13 @@ enum class BadgeStyle : uint8_t {
 [[gnu::pure]]
 PixelSize
 GetBadgeSize(const Font &font, const char *text) noexcept;
+
+/**
+ * Draw only the rounded box of a badge, for a caller which has its own
+ * colours and layout.
+ */
+void
+DrawBadgeBox(Canvas &canvas, const PixelRect &rc, Color color) noexcept;
 
 /**
  * Draw a short status text on a rounded box.

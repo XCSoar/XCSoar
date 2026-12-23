@@ -46,6 +46,28 @@ GetFillColor(const DialogLook &look, BadgeStyle style) noexcept
   return look.list.badge.accent;
 }
 
+static void
+DrawBox(Canvas &canvas, const PixelRect &rc, Color color,
+        unsigned corner) noexcept
+{
+  canvas.SelectNullPen();
+  canvas.Select(Brush(color));
+  canvas.DrawRoundRectangle(rc, PixelSize{corner});
+}
+
+[[gnu::pure]]
+static unsigned
+GetCorner(const PixelRect &rc) noexcept
+{
+  return std::min(Layout::VptScale(CORNER_DIAMETER_PT), rc.GetHeight());
+}
+
+void
+DrawBadgeBox(Canvas &canvas, const PixelRect &rc, Color color) noexcept
+{
+  DrawBox(canvas, rc, color, GetCorner(rc));
+}
+
 void
 DrawBadge(Canvas &canvas, const DialogLook &look, const Font &font,
           const PixelRect &rc, const char *text, BadgeStyle style) noexcept
@@ -60,22 +82,15 @@ DrawBadge(Canvas &canvas, const DialogLook &look, const Font &font,
   const bool colored = HasColors() && style != BadgeStyle::OUTLINE &&
     row_color == look.list.background_color;
 
-  const unsigned corner = std::min(Layout::VptScale(CORNER_DIAMETER_PT),
-                                   rc.GetHeight());
-
-  canvas.SelectNullPen();
-  canvas.Select(Brush(colored ? GetFillColor(look, style) : text_color));
-  canvas.DrawRoundRectangle(rc, PixelSize{corner});
+  DrawBadgeBox(canvas, rc, colored ? GetFillColor(look, style) : text_color);
 
   if (style == BadgeStyle::OUTLINE) {
     /* two filled boxes, because OpenGL may draw a thin pen with gaps
        around the corners */
     const unsigned thickness = Layout::ScalePenWidth(1);
-    const unsigned inner_corner = corner - std::min(corner, 2 * thickness);
-
-    canvas.Select(Brush(row_color));
-    canvas.DrawRoundRectangle(rc.WithPadding(thickness),
-                              PixelSize{inner_corner});
+    const unsigned corner = GetCorner(rc);
+    DrawBox(canvas, rc.WithPadding(thickness), row_color,
+            corner - std::min(corner, 2 * thickness));
   } else
     canvas.SetTextColor(colored ? look.list.badge.text_color : row_color);
 
