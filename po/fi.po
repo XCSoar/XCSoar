@@ -2251,6 +2251,10 @@ msgid "Please enter the registration of the plane!"
 msgstr "Ole hyvä ja syötä koneen rekisteritunnus!"
 
 #, c-format
+msgid "The registration must not contain these characters: %s"
+msgstr "Rekisteritunnus ei saa sisältää näitä merkkejä: %s"
+
+#, c-format
 msgid "Plane \"%s\" already exists. Overwrite it?"
 msgstr "Koneprofiili \"%s\" on jo olemassa. Haluatko korvata sen?"
 

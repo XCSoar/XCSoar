@@ -2251,6 +2251,10 @@ msgid "Please enter the registration of the plane!"
 msgstr "기체등록정보를 입력하시오!"
 
 #, c-format
+msgid "The registration must not contain these characters: %s"
+msgstr "등록명에는 다음 문자를 사용할 수 없습니다: %s"
+
+#, c-format
 msgid "Plane \"%s\" already exists. Overwrite it?"
 msgstr "\"%s\" 기체는 있음. 덮어쓰겠습니까?"
 
