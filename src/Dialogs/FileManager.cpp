@@ -489,6 +489,13 @@ ManagedFileListWidget::OnPaintItem(Canvas &canvas, const PixelRect rc,
 
   row_renderer.DrawFirstRow(canvas, rc, file.name.c_str());
 
+  const char *description = nullptr;
+#ifdef HAVE_DOWNLOAD_MANAGER
+  const AvailableFile *remote_file = FindRemoteFile(repository, file.name);
+  if (remote_file != nullptr)
+    description = remote_file->GetDescription();
+#endif
+
   if (file.downloading) {
     StaticString<64> text;
     if (file.download_status.position < 0) {
@@ -508,9 +515,13 @@ ManagedFileListWidget::OnPaintItem(Canvas &canvas, const PixelRect rc,
   } else if (file.failed) {
     const char *text = _("Error");
     row_renderer.DrawRightFirstRow(canvas, rc, text);
+  } else if (description != nullptr && description[0] != '\0') {
+    row_renderer.DrawRightFirstRow(canvas, rc, file.size.c_str());
   }
 
-  row_renderer.DrawSecondRow(canvas, rc, file.size.c_str());
+  row_renderer.DrawSecondRow(canvas, rc,
+                             description != nullptr && description[0] != '\0'
+                               ? description : file.size.c_str());
 
   if (file.out_of_date) {
     row_renderer.DrawRightSecondRow(canvas, rc, _("Update available"));
