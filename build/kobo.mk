@@ -14,6 +14,7 @@ KOBO_MENU_SOURCES = \
 	$(SRC)/Look/ButtonLook.cpp \
 	$(SRC)/Look/CheckBoxLook.cpp \
 	$(SRC)/Renderer/TwoTextRowsRenderer.cpp \
+	$(SRC)/Renderer/BadgeRenderer.cpp \
 	$(SRC)/Renderer/GradientRenderer.cpp \
 	$(SRC)/Gauge/LogoView.cpp \
 	$(SRC)/Renderer/WarningRibbonRenderer.cpp \
