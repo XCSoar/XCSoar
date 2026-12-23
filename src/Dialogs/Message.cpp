@@ -19,6 +19,7 @@
 #include <algorithm>
 #include <cassert>
 #include <cstdlib>
+#include <vector>
 
 static WindowStyle
 GetMessageBoxStyle() noexcept
@@ -231,37 +232,43 @@ ShowMessageBox(const char *text, const char *caption,
   return form.ShowModal();
 }
 
+using StandardButtons =
+  std::vector<MessageBoxButton>;
+
+static StandardButtons
+MakeStandardButtons(unsigned flags) noexcept
+{
+  switch (flags & 0x000f) {
+  case MB_OK:
+    return {{_("OK"), IDOK}};
+
+  case MB_OKCANCEL:
+    return {{_("OK"), IDOK}, {_("Cancel"), IDCANCEL}};
+
+  case MB_YESNO:
+    return {{_("Yes"), IDYES}, {_("No"), IDNO}};
+
+  case MB_YESNOCANCEL:
+    return {{_("Yes"), IDYES}, {_("No"), IDNO}, {_("Cancel"), IDCANCEL}};
+
+  case MB_RETRYCANCEL:
+    return {{_("Retry"), IDRETRY}, {_("Cancel"), IDCANCEL}};
+
+  case MB_ABORTRETRYIGNORE:
+    return {{_("Retry"), IDRETRY}, {_("Abort"), IDABORT},
+            {_("Ignore"), IDIGNORE}};
+  }
+
+  assert(false);
+  return {};
+}
+
 int
 ShowMessageBox(const char *text, const char *caption,
                unsigned flags) noexcept
 {
-  boost::container::static_vector<MessageBoxButton, 3> buttons;
-
-  const unsigned button_flags = flags & 0x000f;
-  if (button_flags == MB_OK || button_flags == MB_OKCANCEL)
-    buttons.push_back({_("OK"), IDOK});
-
-  if (button_flags == MB_YESNO || button_flags == MB_YESNOCANCEL) {
-    buttons.push_back({_("Yes"), IDYES});
-    buttons.push_back({_("No"), IDNO});
-  }
-
-  if (button_flags == MB_ABORTRETRYIGNORE ||
-      button_flags == MB_RETRYCANCEL)
-    buttons.push_back({_("Retry"), IDRETRY});
-
-  if (button_flags == MB_OKCANCEL ||
-      button_flags == MB_RETRYCANCEL ||
-      button_flags == MB_YESNOCANCEL)
-    buttons.push_back({_("Cancel"), IDCANCEL});
-
-  if (button_flags == MB_ABORTRETRYIGNORE) {
-    buttons.push_back({_("Abort"), IDABORT});
-    buttons.push_back({_("Ignore"), IDIGNORE});
-  }
-
-  return ShowMessageBox(text, caption,
-                        {buttons.data(), buttons.size()});
+  const auto buttons = MakeStandardButtons(flags);
+  return ShowMessageBox(text, caption, {buttons.data(), buttons.size()});
 }
 
 int
@@ -269,48 +276,32 @@ ShowMessageBox(const char *text, const char *caption,
                unsigned flags, std::chrono::seconds timeout,
                int timeout_id) noexcept
 {
-  char yes_caption[40];
-  unsigned seconds_left = timeout.count();
-  const bool countdown = seconds_left > 0;
-  if (countdown)
-    StringFormat(yes_caption, sizeof(yes_caption), "%s (%u)",
-                 _("Yes"), seconds_left);
+  const auto buttons = MakeStandardButtons(flags);
+  if (timeout.count() <= 0)
+    return ShowMessageBox(text, caption, {buttons.data(), buttons.size()});
 
-  boost::container::static_vector<MessageBoxButton, 3> buttons;
-  int yes_index = -1;
-
-  const unsigned button_flags = flags & 0x000f;
-  if (button_flags == MB_OK || button_flags == MB_OKCANCEL)
-    buttons.push_back({_("OK"), IDOK});
-
-  if (button_flags == MB_YESNO || button_flags == MB_YESNOCANCEL) {
-    yes_index = (int)buttons.size();
-    buttons.push_back({countdown ? yes_caption : _("Yes"), IDYES});
-    buttons.push_back({_("No"), IDNO});
-  }
-
-  if (button_flags == MB_ABORTRETRYIGNORE ||
-      button_flags == MB_RETRYCANCEL)
-    buttons.push_back({_("Retry"), IDRETRY});
-
-  if (button_flags == MB_OKCANCEL ||
-      button_flags == MB_RETRYCANCEL ||
-      button_flags == MB_YESNOCANCEL)
-    buttons.push_back({_("Cancel"), IDCANCEL});
-
-  if (button_flags == MB_ABORTRETRYIGNORE) {
-    buttons.push_back({_("Abort"), IDABORT});
-    buttons.push_back({_("Ignore"), IDIGNORE});
-  }
-
-  if (!countdown)
-    return ShowMessageBox(text, caption,
-                          {buttons.data(), buttons.size()});
+  const auto yes = std::find_if(buttons.begin(), buttons.end(),
+                                [](const MessageBoxButton &button) {
+                                  return button.result == IDYES;
+                                });
 
   auto &main_window = UIGlobals::GetMainWindow();
   MessageBoxForm form(main_window, UIGlobals::GetDialogLook(),
                       text, caption,
                       {buttons.data(), buttons.size()}, 0);
+
+  unsigned seconds_left = timeout.count();
+  const auto update_countdown = [&]{
+    if (yes == buttons.end())
+      return;
+
+    char yes_caption[40];
+    StringFormat(yes_caption, sizeof(yes_caption), "%s (%u)",
+                 _("Yes"), seconds_left);
+    form.SetButtonCaption(yes - buttons.begin(), yes_caption);
+  };
+
+  update_countdown();
 
   UI::PeriodicTimer *timer = nullptr;
   UI::PeriodicTimer timeout_timer([&]{
@@ -322,12 +313,7 @@ ShowMessageBox(const char *text, const char *caption,
     }
 
     --seconds_left;
-    if (yes_index < 0)
-      return;
-
-    StringFormat(yes_caption, sizeof(yes_caption), "%s (%u)",
-                 _("Yes"), seconds_left);
-    form.SetButtonCaption((unsigned)yes_index, yes_caption);
+    update_countdown();
   });
   timer = &timeout_timer;
   timeout_timer.Schedule(std::chrono::seconds{1});
