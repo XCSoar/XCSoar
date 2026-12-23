@@ -68,7 +68,7 @@ GetCorner(const PixelRect &rc) noexcept
   return std::min(Layout::VptScale(CORNER_DIAMETER_PT), rc.GetHeight());
 }
 
-static void
+void
 DrawBadgeBox(Canvas &canvas, const PixelRect &rc, Color color) noexcept
 {
   DrawBox(canvas, rc, color, GetCorner(rc));
