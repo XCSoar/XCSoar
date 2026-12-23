@@ -8,6 +8,7 @@
 #include "Engine/GlideSolvers/GlidePolar.hpp"
 #include "Polar/PolarGlue.hpp"
 #include "io/FileLineReader.hpp"
+#include "io/FileOutputStream.hxx"
 #include "io/KeyValueFileReader.hpp"
 #include "io/KeyValueFileWriter.hpp"
 #include "Units/System.hpp"
@@ -16,6 +17,7 @@
 #include "TestUtil.hpp"
 #include "util/StringAPI.hxx"
 #include "util/PrintException.hxx"
+#include "util/SpanCast.hxx"
 
 #include <stdlib.h>
 
@@ -149,6 +151,36 @@ TestWriter()
   ok1(found15);
 }
 
+/**
+ * A plane which cannot be read must not modify the current one.
+ */
+static void
+TestReadFailure()
+{
+  Plane plane;
+  ok1(PlaneGlue::ReadFile(plane, Path("test/data/D-4449.xcp")));
+  const double empty_mass = plane.empty_mass;
+
+  /* the polar is missing */
+  const Path malformed("output/malformed.xcp");
+  {
+    FileOutputStream file(malformed);
+    file.Write(AsBytes(std::string_view{"Registration=\"D-0000\"\n"
+                                        "PlaneEmptyMass=\"1\"\n"}));
+    file.Commit();
+  }
+
+  ok1(!PlaneGlue::ReadFile(plane, malformed));
+  ok1(StringIsEqual(plane.registration, "D-4449"));
+  ok1(plane.empty_mass == empty_mass);
+  ok1(plane.plane_profile_active);
+  File::Delete(malformed);
+
+  ok1(!PlaneGlue::ReadFile(plane, malformed));
+  ok1(StringIsEqual(plane.registration, "D-4449"));
+  ok1(plane.plane_profile_active);
+}
+
 static bool
 HasRegistration(Path path, const char *registration)
 {
@@ -253,9 +285,10 @@ TestSynchronize()
 
 int main()
 try {
-  plan_tests(58);
+  plan_tests(66);
 
   TestReader();
+  TestReadFailure();
   TestSynchronize();
   TestOverMaxTakeoffMass();
   TestWriter();

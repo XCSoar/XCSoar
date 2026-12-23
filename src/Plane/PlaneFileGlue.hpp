@@ -18,6 +18,10 @@ namespace PlaneGlue {
 bool
 Read(Plane &plane, KeyValueFileReader &reader);
 
+/**
+ * @return false if the file cannot be read or is not a valid plane;
+ * the plane is then left unchanged
+ */
 bool
 ReadFile(Plane &plane, Path path) noexcept;
 
