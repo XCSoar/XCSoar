@@ -266,12 +266,12 @@ ShowMessageBox(const char *text, const char *caption,
 
 int
 ShowMessageBox(const char *text, const char *caption,
-               unsigned flags, unsigned timeout_ms,
+               unsigned flags, std::chrono::seconds timeout,
                int timeout_id) noexcept
 {
   char yes_caption[40];
-  unsigned seconds_left = timeout_ms / 1000;
-  const bool countdown = timeout_ms > 0 && seconds_left > 0;
+  unsigned seconds_left = timeout.count();
+  const bool countdown = seconds_left > 0;
   if (countdown)
     StringFormat(yes_caption, sizeof(yes_caption), "%s (%u)",
                  _("Yes"), seconds_left);
