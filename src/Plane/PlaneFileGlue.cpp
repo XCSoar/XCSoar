@@ -118,9 +118,6 @@ PlaneGlue::Read(Plane &plane, KeyValueFileReader &reader)
     }
   }
 
-  if (!has_polar || !has_reference_mass)
-    return false;
-
   if (!has_registration)
     plane.registration.clear();
   if (!has_competition_id)
@@ -150,18 +147,24 @@ PlaneGlue::Read(Plane &plane, KeyValueFileReader &reader)
   if (!has_wing_area)
     plane.wing_area = 0;
 
-  return true;
+  return has_polar && has_reference_mass;
+}
+
+bool
+PlaneGlue::ReadPartialFile(Plane &plane, Path path)
+{
+  FileLineReaderA reader(path);
+  KeyValueFileReader kvreader(reader);
+
+  plane = {};
+  return Read(plane, kvreader);
 }
 
 bool
 PlaneGlue::ReadFile(Plane &plane, Path path) noexcept
 try {
-  FileLineReaderA reader(path);
-  KeyValueFileReader kvreader(reader);
-
-  /* Read() modifies the plane even if it fails later */
-  Plane new_plane{};
-  if (!Read(new_plane, kvreader))
+  Plane new_plane;
+  if (!ReadPartialFile(new_plane, path))
     return false;
 
   new_plane.plane_profile_active = true;
