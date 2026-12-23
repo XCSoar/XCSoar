@@ -68,10 +68,13 @@ ShowMessageBox(const char *text, const char *caption,
                int default_result = 0) noexcept;
 
 /**
- * Same dialog.  After @p timeout with no answer, returns
- * @p timeout_id.  Zero waits forever.  A Yes button counts down.
+ * Like ShowMessageBox(), but closes itself when there is no answer.  A
+ * Yes button shows the seconds left.
+ *
+ * @param timeout must be positive
+ * @param timeout_id the return value after the timeout
  */
 int
-ShowMessageBox(const char *text, const char *caption,
-               unsigned flags, std::chrono::seconds timeout,
-               int timeout_id) noexcept;
+ShowTimedMessageBox(const char *text, const char *caption,
+                    unsigned flags, std::chrono::seconds timeout,
+                    int timeout_id) noexcept;

@@ -272,14 +272,13 @@ ShowMessageBox(const char *text, const char *caption,
 }
 
 int
-ShowMessageBox(const char *text, const char *caption,
-               unsigned flags, std::chrono::seconds timeout,
-               int timeout_id) noexcept
+ShowTimedMessageBox(const char *text, const char *caption,
+                    unsigned flags, std::chrono::seconds timeout,
+                    int timeout_id) noexcept
 {
-  const auto buttons = MakeStandardButtons(flags);
-  if (timeout.count() <= 0)
-    return ShowMessageBox(text, caption, {buttons.data(), buttons.size()});
+  assert(timeout.count() > 0);
 
+  const auto buttons = MakeStandardButtons(flags);
   const auto yes = std::find_if(buttons.begin(), buttons.end(),
                                 [](const MessageBoxButton &button) {
                                   return button.result == IDYES;

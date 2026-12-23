@@ -363,7 +363,7 @@ ConfirmSessionRestore() noexcept
     return;
 
   /* No answer restores.  A crash restart should not wait on a tap. */
-  const int answer = ShowMessageBox(
+  const int answer = ShowTimedMessageBox(
     _("Unfinished flight detected. Restore flight settings?"),
     _("Flight"), MB_YESNO, std::chrono::seconds{5}, IDYES);
   if (answer == IDYES)
