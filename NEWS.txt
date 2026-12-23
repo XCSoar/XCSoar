@@ -52,6 +52,7 @@ Version 7.48 - not yet released
     because its file cannot be read
   - load the new values when saving a plane replaces the file of the
     active one
+  - show the full name in the question before deleting a plane
   - fix crash when editing or copying a plane whose file is damaged;
     the values which can be read are shown for repair
 
