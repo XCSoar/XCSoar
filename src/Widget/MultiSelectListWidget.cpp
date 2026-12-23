@@ -8,7 +8,6 @@
 #include "ui/dim/Rect.hpp"
 #include "ui/event/KeyCode.hpp"
 #include "util/Macros.hpp"
-#include "Asset.hpp"
 #include "Form/CheckBox.hpp"
 
 bool
@@ -38,10 +37,9 @@ MultiSelectListWidget::DrawCheckboxText(Canvas &canvas, const PixelRect &rc,
                                         const char *text, bool checked) noexcept
 {
   const DialogLook &look = UIGlobals::GetDialogLook();
-  const bool focused = !HasCursorKeys() || GetList().HasFocus();
 
   const PixelRect text_rc =
-    DrawListRowCheckBox(canvas, look, rc, checked, focused);
+    DrawListRowCheckBox(canvas, look, rc, checked, GetList().HasFocus());
 
   // Draw text to the right of the checkbox, clipped to row
   const Font &font = *look.list.font;
