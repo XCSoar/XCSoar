@@ -514,12 +514,8 @@ PlaneListWidget::DeleteClicked() noexcept
   assert(GetList().GetCursorIndex() < list.size());
 
   StaticString<256> tmp;
-  StaticString<256> tmp_name(list[GetList().GetCursorIndex()].name.c_str());
-  if (tmp_name.length() > 4)
-    tmp_name.Truncate(tmp_name.length() - 4);
-
   tmp.Format(_("Delete plane \"%s\"?"),
-             tmp_name.c_str());
+             list[GetList().GetCursorIndex()].name.c_str());
   if (ShowMessageBox(tmp, C_("Button", "Delete"), MB_YESNO) != IDYES)
     return;
 
