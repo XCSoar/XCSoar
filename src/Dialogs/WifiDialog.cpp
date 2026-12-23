@@ -11,8 +11,8 @@
 #include "Look/DialogLook.hpp"
 #include "LogFile.hpp"
 #include "ui/canvas/Canvas.hpp"
-#include "ui/canvas/Color.hpp"
 #include "Screen/Layout.hpp"
+#include "Renderer/BadgeRenderer.hpp"
 #include "Renderer/TwoTextRowsRenderer.hpp"
 #include "util/Exception.hxx"
 #include "Language/FormatText.hpp"
@@ -342,17 +342,13 @@ WifiListWidget::OnPaintItem(Canvas &canvas, const PixelRect rc,
   const char *const state = WifiNetworkEntry::FormatState(info);
   PixelRect primary_rc = rc;
 
-  if (state != nullptr) {
-    const auto old_text_color = canvas.GetTextColor();
-    if (connected)
-      canvas.SetTextColor(COLOR_GREEN);
-
+  if (state != nullptr)
     primary_rc.right =
-      row_renderer.DrawRightFirstRow(canvas, rc, state);
-
-    if (connected)
-      canvas.SetTextColor(old_text_color);
-  }
+      row_renderer.DrawRightBadge(canvas, UIGlobals::GetDialogLook(), rc,
+                                  state,
+                                  connected
+                                  ? BadgeStyle::SUCCESS
+                                  : BadgeStyle::OUTLINE);
 
   row_renderer.DrawFirstRow(canvas, primary_rc, GetPrimaryText(info));
 
