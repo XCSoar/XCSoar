@@ -3,9 +3,13 @@
 
 #pragma once
 
+#include <cstdint>
+
 struct PixelRect;
 class Font;
 class Canvas;
+struct DialogLook;
+enum class BadgeStyle : uint8_t;
 
 /**
  * A helper for drawing two text rows into a rectangular area.
@@ -29,6 +33,10 @@ class TwoTextRowsRenderer {
   mutable int edge_row_top = 0x7fffffff;
 
   void PrepareRow(const PixelRect &rc) const noexcept;
+
+  int DrawRightBadge(Canvas &canvas, const DialogLook &look,
+                     const PixelRect &rc, int y, const Font &row_font,
+                     const char *text, BadgeStyle style) const noexcept;
 
 public:
   /**
@@ -79,4 +87,23 @@ public:
    */
   int DrawRightSecondRow(Canvas &canvas, const PixelRect &rc,
                          const char *text) const noexcept;
+
+  /**
+   * Draws a right-aligned badge in the first row with the second font
+   * and returns the new "right" coordinate.  Call this before
+   * DrawFirstRow() and pass the reduced rectangle there, so that a
+   * long text is clipped instead of the badge.
+   */
+  int DrawRightBadge(Canvas &canvas, const DialogLook &look,
+                     const PixelRect &rc,
+                     const char *text, BadgeStyle style) const noexcept;
+
+  /**
+   * Like DrawRightBadge(), but in the second row.  Call this before
+   * DrawSecondRow().
+   */
+  int DrawRightSecondRowBadge(Canvas &canvas, const DialogLook &look,
+                              const PixelRect &rc,
+                              const char *text,
+                              BadgeStyle style) const noexcept;
 };

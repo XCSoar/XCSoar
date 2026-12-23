@@ -2,6 +2,7 @@
 // Copyright The XCSoar Project
 
 #include "TwoTextRowsRenderer.hpp"
+#include "BadgeRenderer.hpp"
 #include "ui/canvas/Canvas.hpp"
 #include "Screen/Layout.hpp"
 #include "ui/dim/Rect.hpp"
@@ -106,4 +107,43 @@ TwoTextRowsRenderer::DrawRightSecondRow(Canvas &canvas, const PixelRect &rc,
 
   canvas.DrawText({text_x, rc.top + second_y}, text);
   return text_x - x;
+}
+
+int
+TwoTextRowsRenderer::DrawRightBadge(Canvas &canvas, const DialogLook &look,
+                                    const PixelRect &rc,
+                                    int y, const Font &row_font,
+                                    const char *text,
+                                    BadgeStyle style) const noexcept
+{
+  const PixelSize size = GetBadgeSize(*second_font, text);
+
+  PixelRect badge_rc;
+  badge_rc.right = rc.right - x;
+  badge_rc.left = std::max(rc.left + x, badge_rc.right - (int)size.width);
+  badge_rc.top = rc.top + y +
+    ((int)row_font.GetHeight() - (int)size.height) / 2;
+  badge_rc.bottom = badge_rc.top + (int)size.height;
+
+  DrawBadge(canvas, look, *second_font, badge_rc, text, style);
+  return badge_rc.left - x;
+}
+
+int
+TwoTextRowsRenderer::DrawRightBadge(Canvas &canvas, const DialogLook &look,
+                                    const PixelRect &rc,
+                                    const char *text,
+                                    BadgeStyle style) const noexcept
+{
+  return DrawRightBadge(canvas, look, rc, first_y, *first_font, text, style);
+}
+
+int
+TwoTextRowsRenderer::DrawRightSecondRowBadge(Canvas &canvas,
+                                             const DialogLook &look,
+                                             const PixelRect &rc,
+                                             const char *text,
+                                             BadgeStyle style) const noexcept
+{
+  return DrawRightBadge(canvas, look, rc, second_y, *second_font, text, style);
 }

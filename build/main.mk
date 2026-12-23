@@ -255,6 +255,7 @@ XCSOAR_SOURCES := \
 	$(SRC)/HorizonWidget.cpp \
 	$(SRC)/Renderer/TextRowRenderer.cpp \
 	$(SRC)/Renderer/TwoTextRowsRenderer.cpp \
+	$(SRC)/Renderer/BadgeRenderer.cpp \
 	$(SRC)/Renderer/HorizonRenderer.cpp \
 	$(SRC)/Renderer/WarningRibbonRenderer.cpp \
 	$(SRC)/Renderer/GradientRenderer.cpp \

@@ -17,6 +17,7 @@ OV_MENU_SOURCES = \
 	$(SRC)/Look/ButtonLook.cpp \
 	$(SRC)/Look/CheckBoxLook.cpp \
 	$(SRC)/Renderer/TwoTextRowsRenderer.cpp \
+	$(SRC)/Renderer/BadgeRenderer.cpp \
 	$(SRC)/Renderer/FlightListRenderer.cpp \
 	$(SRC)/Logger/FlightParser.cpp \
 	$(SRC)/Gauge/LogoView.cpp \

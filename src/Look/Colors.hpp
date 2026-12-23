@@ -64,6 +64,17 @@ static constexpr Color COLOR_LIGHT_GREEN = Color(0x00, 0xc0, 0x00);
 static constexpr Color COLOR_AMBER = Color(0xb3, 0x5a, 0x00);
 
 /**
+ * Fill colours of the badges in dialog lists, for white text in light
+ * mode and black text in dark mode.
+ */
+static constexpr Color COLOR_BADGE_SUCCESS = Color(0x15, 0x80, 0x3d);
+static constexpr Color COLOR_BADGE_SUCCESS_DARK = Color(0x4a, 0xde, 0x80);
+static constexpr Color COLOR_BADGE_WARNING = COLOR_AMBER;
+static constexpr Color COLOR_BADGE_WARNING_DARK = Color(0xea, 0xb3, 0x08);
+static constexpr Color COLOR_BADGE_DANGER = Color(0xdc, 0x26, 0x26);
+static constexpr Color COLOR_BADGE_DANGER_DARK = Color(0xf8, 0x71, 0x71);
+
+/**
  * Airspace warning list / map-item status badge colours.
  */
 static constexpr Color COLOR_AIRSPACE_WARNING_INSIDE =
