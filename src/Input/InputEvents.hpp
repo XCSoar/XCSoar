@@ -216,6 +216,7 @@ void eventUserDisplayModeForce(const char *misc);
 void eventAirspaceDisplayMode(const char *misc);
 void eventAutoLogger(const char *misc);
 void eventLiveTrack24Landing(const char *misc);
+void eventLoctomeLanding(const char *misc);
 void eventGotoLookup(const char *misc);
 void eventInfoBoxGeometry(const char *misc);
 void eventTextSize(const char *misc);

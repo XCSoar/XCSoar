@@ -265,6 +265,10 @@ GetConfigurationHelpText()
   text += _("- [ ] [LiveTrack24](xcsoar://config/livetrack24) *(optional)* - "
             "Share your position via LiveTrack24\n\n");
 #endif
+#ifdef HAVE_LOCTOME
+  text += _("- [ ] [Loctome](xcsoar://config/loctome) *(optional)* - "
+            "Share your position via Loctome\n\n");
+#endif
 #ifdef HAVE_TRACKING
   text += _("- [ ] [XCSoar Cloud](xcsoar://config/cloud) *(optional)* - "
             "Share position and thermals, and receive OGN traffic\n\n");
@@ -383,7 +387,8 @@ GetLocationDisclosureText() noexcept
     "Your location data is stored locally on your device. It is "
     "not shared unless you explicitly enable "
     "[SkyLines](xcsoar://config/skylines), "
-    "[LiveTrack24](xcsoar://config/livetrack24) or "
+    "[LiveTrack24](xcsoar://config/livetrack24), "
+    "[Loctome](xcsoar://config/loctome) or "
     "[XCSoar Cloud](xcsoar://config/cloud).\n\n"
     "[Privacy Policy](https://github.com/XCSoar/XCSoar/blob/master/PRIVACY.md)");
 }

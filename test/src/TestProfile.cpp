@@ -469,7 +469,18 @@ TestTrackingProfile()
   map.Set(ProfileKeys::LiveTrack24AskStatus, false);
   map.Set(ProfileKeys::LiveTrack24DeviceID, "lt24-device-id");
 
-
+  /* Load Loctome settings from the profile. */
+  map.Set(ProfileKeys::LoctomeEnabled, true);
+  map.Set(ProfileKeys::LoctomeUsername, "loctome-user");
+  map.Set(ProfileKeys::LoctomePassword, "loctome-password");
+  map.Set(ProfileKeys::LoctomeTrackingInterval, 75u);
+  map.Set(ProfileKeys::LoctomeTrackingVehicleType,
+          unsigned(Loctome::Settings::VehicleType::PARAGLIDER));
+  map.Set(ProfileKeys::LoctomeTrackingVehicleName, "Loctome glider");
+  map.Set(ProfileKeys::LoctomePrivacy,
+          unsigned(Loctome::Settings::Privacy::PRIVATE));
+  map.Set(ProfileKeys::LoctomeAskStatus, false);
+  map.Set(ProfileKeys::LoctomeDeviceID, "loctome-device-id");
 
   Profile::Load(map, settings);
 
@@ -484,7 +495,16 @@ TestTrackingProfile()
   ok1(!settings.livetrack24.ask_status);
   ok1(settings.livetrack24.device_id == "lt24-device-id");
 
-
+  ok1(settings.loctome.enabled);
+  ok1(settings.loctome.username == "loctome-user");
+  ok1(settings.loctome.password == "loctome-password");
+  ok1(settings.loctome.interval == 75);
+  ok1(settings.loctome.vehicleType ==
+      Loctome::Settings::VehicleType::PARAGLIDER);
+  ok1(settings.loctome.vehicle_name == "Loctome glider");
+  ok1(settings.loctome.privacy == Loctome::Settings::Privacy::PRIVATE);
+  ok1(!settings.loctome.ask_status);
+  ok1(settings.loctome.device_id == "loctome-device-id");
 
   /* Missing keys must leave the service defaults intact. */
   ProfileMap empty_map;
@@ -519,6 +539,53 @@ TestTrackingProfile()
   ok1(ids.Get(ProfileKeys::LiveTrack24DeviceID, live_track24_id_again) &&
       live_track24_id_again == live_track24_id);
 
+  /* The Loctome initializer creates an ID once and preserves it. */
+  ProfileMap loctome_ids;
+  Profile::InitLoctomeDeviceID(loctome_ids);
+
+  StaticString<20> loctome_id;
+  ok1(loctome_ids.Get(ProfileKeys::LoctomeDeviceID, loctome_id) &&
+      !loctome_id.empty());
+
+  Profile::InitLoctomeDeviceID(loctome_ids);
+
+  StaticString<20> loctome_id_again;
+  ok1(loctome_ids.Get(ProfileKeys::LoctomeDeviceID, loctome_id_again) &&
+      loctome_id_again == loctome_id);
+
+  /* Invalid Loctome enum values must fall back to their defaults. */
+  ProfileMap invalid_enums;
+  invalid_enums.Set(ProfileKeys::LoctomeTrackingVehicleType, 6);
+  invalid_enums.Set(ProfileKeys::LoctomePrivacy, 3);
+
+  TrackingSettings invalid_settings;
+  invalid_settings.SetDefaults();
+  invalid_settings.loctome.vehicleType =
+    Loctome::Settings::VehicleType::PARAGLIDER;
+  invalid_settings.loctome.privacy =
+    Loctome::Settings::Privacy::PRIVATE;
+
+  Profile::Load(invalid_enums, invalid_settings);
+
+  ok1(invalid_settings.loctome.vehicleType ==
+      Loctome::Settings::VehicleType::GLIDER);
+  ok1(invalid_settings.loctome.privacy ==
+      Loctome::Settings::Privacy::PUBLIC);
+
+  invalid_enums.Set(ProfileKeys::LoctomeTrackingVehicleType, -1);
+  invalid_enums.Set(ProfileKeys::LoctomePrivacy, -1);
+
+  invalid_settings.loctome.vehicleType =
+    Loctome::Settings::VehicleType::PARAGLIDER;
+  invalid_settings.loctome.privacy =
+    Loctome::Settings::Privacy::PRIVATE;
+
+  Profile::Load(invalid_enums, invalid_settings);
+
+  ok1(invalid_settings.loctome.vehicleType ==
+      Loctome::Settings::VehicleType::GLIDER);
+  ok1(invalid_settings.loctome.privacy ==
+      Loctome::Settings::Privacy::PUBLIC);
 }
 #endif
 
@@ -532,7 +599,7 @@ try {
              + 8
 #endif
 #ifdef HAVE_TRACKING
-             + 20
+             + 35
 #endif
              );
 

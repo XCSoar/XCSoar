@@ -9,11 +9,15 @@
 namespace Curl {
 
 CoRequest::CoRequest(CurlGlobal &global, CurlEasy easy,
-			   HeaderListener _header_listener)
+			   HeaderListener _header_listener,
+			   FinalSetup final_setup)
 	:request(global, std::move(easy), *this),
 	 defer_error(global.GetEventLoop(), BIND_THIS_METHOD(OnDeferredError)),
 	 header_listener(std::move(_header_listener))
 {
+	if (final_setup != nullptr)
+		final_setup(request.GetEasy());
+
 	request.Start();
 }
 

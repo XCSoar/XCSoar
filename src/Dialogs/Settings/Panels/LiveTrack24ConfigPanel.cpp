@@ -3,6 +3,7 @@
 
 #include "LiveTrack24ConfigPanel.hpp"
 #include "TrackingIntervalChoices.hpp"
+#include "TrackingVehicleChoices.hpp"
 #include "Profile/Keys.hpp"
 #include "Form/Edit.hpp"
 #include "Form/DataField/Boolean.hpp"
@@ -26,16 +27,6 @@ enum ControlIndex {
   LT24_PASSWORD,
   LT24_PRIVACY,
   LT24_ASK_STATUS,
-};
-
-static constexpr StaticEnumChoice vehicle_type_list[] = {
-  { LiveTrack24::Settings::VehicleType::GLIDER, N_("Glider") },
-  { LiveTrack24::Settings::VehicleType::PARAGLIDER, N_("Paraglider") },
-  { LiveTrack24::Settings::VehicleType::POWERED_AIRCRAFT, N_("Powered aircraft") },
-  { LiveTrack24::Settings::VehicleType::HOT_AIR_BALLOON, N_("Hot-air balloon") },
-  { LiveTrack24::Settings::VehicleType::HANGGLIDER_FLEX, N_("Hangglider (Flex/FAI1)") },
-  { LiveTrack24::Settings::VehicleType::HANGGLIDER_RIGID, N_("Hangglider (Rigid/FAI5)") },
-  nullptr,
 };
 
 static constexpr StaticEnumChoice privacy_list[] = {
@@ -97,7 +88,8 @@ LiveTrack24ConfigPanel::Prepare(ContainerWindow &parent,
 
   AddTrackingIntervalRow(*this, settings.livetrack24.interval);
 
-  AddEnum(_("Vehicle Type"), _("Type of vehicle used."), vehicle_type_list,
+  AddEnum(_("Vehicle Type"), _("Type of vehicle used."),
+          tracking_vehicle_type_list,
           (unsigned)settings.livetrack24.vehicleType);
   AddText(_("Vehicle Name"), _("Name of vehicle used."),
           settings.livetrack24.vehicle_name);

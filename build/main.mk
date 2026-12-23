@@ -153,8 +153,8 @@ DIALOG_SOURCES = \
 	$(if $(filter y,$(HAVE_HTTP)),$(SRC)/Dialogs/Settings/Panels/PCMetConfigPanel.cpp) \
 	$(if $(filter y,$(HAVE_HTTP)),$(SRC)/Dialogs/Settings/Panels/XCThermConfigPanel.cpp) \
 	$(SRC)/Dialogs/Settings/Panels/WeGlideConfigPanel.cpp \
+	$(SRC)/Dialogs/Settings/Panels/LoctomeConfigPanel.cpp \
 	$(SRC)/Dialogs/Settings/Panels/SoaringScoringConfigPanel.cpp \
-	\
 	$(SRC)/Dialogs/Task/Widgets/ObservationZoneEditWidget.cpp \
 	$(SRC)/Dialogs/Task/Widgets/CylinderZoneEditWidget.cpp \
 	$(SRC)/Dialogs/Task/Widgets/LineSectorZoneEditWidget.cpp \
@@ -821,6 +821,7 @@ XCSOAR_SOURCES += \
 	$(SRC)/Dialogs/Settings/Panels/SkyLinesConfigPanel.cpp \
 	$(SRC)/Dialogs/Settings/Panels/LiveTrack24ConfigPanel.cpp \
 	$(SRC)/Dialogs/Settings/Panels/TrackingIntervalChoices.cpp \
+	$(SRC)/Dialogs/Settings/Panels/TrackingVehicleChoices.cpp \
 	$(SRC)/Dialogs/Settings/Panels/CloudConfigPanel.cpp
 
 # Common LiveTracking implementation
@@ -832,7 +833,8 @@ XCSOAR_SOURCES += \
 
 # Service-specific protocols
 XCSOAR_SOURCES += \
-	$(SRC)/Tracking/LiveTrack24/Protocol.cpp
+	$(SRC)/Tracking/LiveTrack24/Protocol.cpp \
+	$(SRC)/Tracking/Loctome/Protocol.cpp
 
 
 XCSOAR_SOURCES += \

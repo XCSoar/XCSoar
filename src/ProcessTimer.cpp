@@ -412,13 +412,16 @@ ProcessTimer() noexcept
     if (net_components->tracking) {
       const ComputerSettings &computer = CommonInterface::GetComputerSettings();
       TrackingSettings tracking = computer.tracking;
+      /* when the pilot has not named the vehicle, LiveTrack24 and
+         Loctome show the registration, or else the glider type */
+      const char *const default_vehicle_name =
+        computer.plane.registration.empty()
+        ? computer.plane.type.c_str()
+        : computer.plane.registration.c_str();
       if (tracking.livetrack24.vehicle_name.empty())
-        /* when the pilot has not named the vehicle, LiveTrack24
-           shows the registration, or else the glider type */
-        tracking.livetrack24.vehicle_name =
-          computer.plane.registration.empty()
-          ? computer.plane.type.c_str()
-          : computer.plane.registration.c_str();
+        tracking.livetrack24.vehicle_name = default_vehicle_name;
+      if (tracking.loctome.vehicle_name.empty())
+        tracking.loctome.vehicle_name = default_vehicle_name;
 
       net_components->tracking->SetSettings(tracking);
       net_components->tracking->OnTimer(CommonInterface::Basic(), CommonInterface::Calculated());

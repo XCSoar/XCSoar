@@ -116,19 +116,19 @@ Glue::OnTimer(const MoreData &basic, const DerivedInfo &calculated)
     return;
 
   if (!calculated.flight.flying)
-	/* remember a landing even while tracking is disabled */
-	landed.store(true);
+    /* remember a landing even while tracking is disabled */
+    landed.store(true);
 
   if (!settings.enabled)
-	/* disabled by configuration */
-	/* note that we are allowed to read "settings" without locking the
-	   mutex, because the background thread never writes to this
-	   attribute */
-	return;
+    /* disabled by configuration */
+    /* note that we are allowed to read "settings" without locking the
+       mutex, because the background thread never writes to this
+       attribute */
+    return;
 
   if (settings.username.empty() || settings.password.empty())
-	/* the server only takes tracks of a logged-in pilot */
-	return;
+    /* the server only takes tracks of a logged-in pilot */
+    return;
 
   if (std::chrono::steady_clock::now() < next_request.load())
     /* the server measures the time between two requests as they
