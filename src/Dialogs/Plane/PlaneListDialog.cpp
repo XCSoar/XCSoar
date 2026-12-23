@@ -395,7 +395,15 @@ PlaneListWidget::EditClicked(bool copy) noexcept
   const char *old_filename = list[index].name;
 
   Plane plane;
-  PlaneGlue::ReadFile(plane, old_path);
+  try {
+    if (!PlaneGlue::ReadPartialFile(plane, old_path))
+      ShowMessageBox(_("The polar of this plane is invalid. "
+                       "Check it in the plane setup."),
+                     _("Polar"), MB_OK | MB_ICONWARNING);
+  } catch (...) {
+    ShowError(std::current_exception(), _("Failed to load file."));
+    return;
+  }
 
   while (dlgPlaneDetailsShowModal(plane)) {
     if (plane.registration.empty()) {

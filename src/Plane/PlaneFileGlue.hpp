@@ -13,10 +13,27 @@ class KeyValueFileWriter;
 namespace PlaneGlue {
 
 /**
+ * Missing values are set to defaults, except for the polar and its
+ * reference mass.
+ *
  * Throws on I/O error.
+ *
+ * @return false if the polar or its reference mass is missing
  */
 bool
 Read(Plane &plane, KeyValueFileReader &reader);
+
+/**
+ * Read a plane file which may be incomplete, to let the user repair
+ * it.  Missing values are set to defaults.
+ *
+ * Throws on I/O error.
+ *
+ * @return false if the polar or its reference mass is missing; such a
+ * plane must not be activated
+ */
+bool
+ReadPartialFile(Plane &plane, Path path);
 
 /**
  * @return false if the file cannot be read or is not a valid plane;

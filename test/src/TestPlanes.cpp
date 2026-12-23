@@ -181,6 +181,41 @@ TestReadFailure()
   ok1(plane.plane_profile_active);
 }
 
+/**
+ * An incomplete plane can be repaired with the values which are there.
+ */
+static void
+TestReadPartialFile()
+{
+  /* the polar is missing */
+  const Path path("output/partial.xcp");
+  {
+    FileOutputStream file(path);
+    file.Write(AsBytes(std::string_view{"Registration=\"D-0000\"\n"
+                                        "PlaneEmptyMass=\"250\"\n"}));
+    file.Commit();
+  }
+
+  Plane plane;
+  ok1(!PlaneGlue::ReadPartialFile(plane, path));
+  ok1(StringIsEqual(plane.registration, "D-0000"));
+  ok1(equals(plane.empty_mass, 250));
+  ok1(plane.type.empty());
+  ok1(plane.handicap == 100);
+  ok1(equals(plane.polar_shape.reference_mass, 0));
+  File::Delete(path);
+
+  bool threw = false;
+  try {
+    PlaneGlue::ReadPartialFile(plane, path);
+  } catch (...) {
+    threw = true;
+  }
+  ok1(threw);
+
+  ok1(PlaneGlue::ReadPartialFile(plane, Path("test/data/D-4449.xcp")));
+}
+
 static bool
 HasRegistration(Path path, const char *registration)
 {
@@ -285,10 +320,11 @@ TestSynchronize()
 
 int main()
 try {
-  plan_tests(66);
+  plan_tests(74);
 
   TestReader();
   TestReadFailure();
+  TestReadPartialFile();
   TestSynchronize();
   TestOverMaxTakeoffMass();
   TestWriter();
