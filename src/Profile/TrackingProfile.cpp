@@ -12,6 +12,7 @@
 
 #include <cstdint>
 #include <random>
+#include <string_view>
 
 #ifdef HAVE_TRACKING
 
@@ -97,6 +98,35 @@ Load(const ProfileMap &map,
   map.Get(ProfileKeys::LiveTrack24DeviceID, settings.device_id);
 }
 
+/**
+ * Loads Loctome settings using its own profile keys.  This must not
+ * use the LiveTracking::Settings overload because Loctome and
+ * LiveTrack24 share that settings type.
+ */
+static void
+LoadLoctome(const ProfileMap &map, Loctome::Settings &settings)
+{
+  map.Get(ProfileKeys::LoctomeEnabled, settings.enabled);
+  map.Get(ProfileKeys::LoctomeUsername, settings.username);
+  map.Get(ProfileKeys::LoctomePassword, settings.password);
+  map.Get(ProfileKeys::LoctomeTrackingInterval, settings.interval);
+  if (!map.GetEnum(ProfileKeys::LoctomeTrackingVehicleType,
+                   settings.vehicleType) ||
+      unsigned(settings.vehicleType) >=
+        unsigned(Loctome::Settings::VehicleType::COUNT))
+    settings.vehicleType = Loctome::Settings::VehicleType::GLIDER;
+
+  map.Get(ProfileKeys::LoctomeTrackingVehicleName,
+          settings.vehicle_name);
+
+  if (!map.GetEnum(ProfileKeys::LoctomePrivacy, settings.privacy) ||
+      unsigned(settings.privacy) >=
+        unsigned(Loctome::Settings::Privacy::COUNT))
+    settings.privacy = Loctome::Settings::Privacy::PUBLIC;
+  map.Get(ProfileKeys::LoctomeAskStatus, settings.ask_status);
+  map.Get(ProfileKeys::LoctomeDeviceID, settings.device_id);
+}
+
 } // namespace Profile
 
 /**
@@ -108,6 +138,23 @@ Profile::Load(const ProfileMap &map, TrackingSettings &settings)
   Load(map, settings.skylines);
   Load(map, settings.cloud);
   Load(map, settings.livetrack24);
+  LoadLoctome(map, settings.loctome);
+}
+
+/**
+ * Initializes a live tracking device ID if it does not exist.
+ */
+static void
+InitDeviceID(ProfileMap &map, std::string_view key)
+{
+  if (map.Get(key) != nullptr)
+    return;
+
+  /* 16 random hexadecimal digits, derived from no hardware number */
+  std::random_device random;
+  const uint64_t id = (uint64_t(random()) << 32) | random();
+
+  map.Set(key, fmt::format("{:016x}", id).c_str());
 }
 
 /**
@@ -116,15 +163,16 @@ Profile::Load(const ProfileMap &map, TrackingSettings &settings)
 void
 Profile::InitLiveTrack24DeviceID(ProfileMap &map)
 {
-  if (map.Get(ProfileKeys::LiveTrack24DeviceID) != nullptr)
-    return;
+  InitDeviceID(map, ProfileKeys::LiveTrack24DeviceID);
+}
 
-  /* 16 random hexadecimal digits, derived from no hardware number */
-  std::random_device random;
-  const uint64_t id = (uint64_t(random()) << 32) | random();
-
-  map.Set(ProfileKeys::LiveTrack24DeviceID,
-          fmt::format("{:016x}", id).c_str());
+/**
+ * Initializes Loctome device ID.
+ */
+void
+Profile::InitLoctomeDeviceID(ProfileMap &map)
+{
+  InitDeviceID(map, ProfileKeys::LoctomeDeviceID);
 }
 
 #endif /* HAVE_TRACKING */

@@ -376,18 +376,27 @@ TEST_SOARING_SCORING_SOURCES = \
 TEST_SOARING_SCORING_DEPENDS = JSON UTIL
 $(eval $(call link-program,TestSoaringScoring,TEST_SOARING_SCORING))
 
-TEST_NAMES += TestLiveTrack24
+TEST_NAMES += TestLiveTracking
 
-TEST_LIVETRACK24_SOURCES = \
+TEST_LIVE_TRACKING_SOURCES = \
 	$(SRC)/Tracking/LiveTracking/Protocol.cpp \
 	$(SRC)/Tracking/LiveTrack24/Protocol.cpp \
 	$(SRC)/util/MD5.cpp \
 	$(TEST_SRC_DIR)/tap.c \
 	$(TEST_SRC_DIR)/TestLiveTracking.cpp
-TEST_LIVETRACK24_DEPENDS = FMT GEO MATH UTIL
-$(eval $(call link-program,TestLiveTrack24,TEST_LIVETRACK24))
+TEST_LIVE_TRACKING_DEPENDS = FMT GEO MATH UTIL
+$(eval $(call link-program,TestLiveTracking,TEST_LIVE_TRACKING))
 
+TEST_NAMES += TestLoctome
 
+TEST_LOCTOME_SOURCES = \
+	$(SRC)/Tracking/LiveTracking/Protocol.cpp \
+	$(SRC)/Tracking/Loctome/Protocol.cpp \
+	$(SRC)/util/MD5.cpp \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestLoctome.cpp
+TEST_LOCTOME_DEPENDS = FMT GEO MATH UTIL
+$(eval $(call link-program,TestLoctome,TEST_LOCTOME))
 
 ifeq ($(HAVE_HTTP),y)
 TEST_NAMES += TestLiveTrackingGlue
@@ -733,7 +742,7 @@ TEST_PROFILE_SOURCES = \
 	$(TEST_SRC_DIR)/FakeLanguage.cpp \
 	$(TEST_SRC_DIR)/PageOverlayTitleStub.cpp \
 	$(TEST_SRC_DIR)/TestProfile.cpp
-TEST_PROFILE_DEPENDS = PROFILE TRACKING MATH IO OS UTIL
+TEST_PROFILE_DEPENDS = PROFILE FLARM MATH IO OS UTIL
 $(eval $(call link-program,TestProfile,TEST_PROFILE))
 
 TEST_SESSION_SOURCES = \
@@ -1830,7 +1839,7 @@ DEBUG_PROGRAM_NAMES += DownloadFile \
 	UploadFile \
 	RunWeGlideClient \
 	RunTimClient \
-	RunNOAADownloader RunSkyLinesTracking RunLiveTrack24
+	RunNOAADownloader RunSkyLinesTracking RunLiveTrack24 RunLoctome
 endif
 
 ifeq ($(TARGET_IS_LINUX),y)
@@ -2046,6 +2055,27 @@ RUN_LIVETRACK24_SOURCES = \
 	$(TEST_SRC_DIR)/RunLiveTrack24.cpp
 RUN_LIVETRACK24_DEPENDS = LIBHTTP $(DEBUG_REPLAY_DEPENDS) CO ASYNC LIBNET OS IO THREAD GEO MATH UTIL
 $(eval $(call link-program,RunLiveTrack24,RUN_LIVETRACK24))
+
+
+RUN_LOCTOME_SOURCES = \
+	$(DEBUG_REPLAY_SOURCES) \
+	$(SRC)/net/SocketError.cxx \
+	$(SRC)/Tracking/LiveTracking/Client.cpp \
+	$(SRC)/Tracking/LiveTracking/SessionID.cpp \
+	$(SRC)/Tracking/LiveTracking/Protocol.cpp \
+	$(SRC)/Tracking/Loctome/Protocol.cpp \
+	$(SRC)/util/MD5.cpp \
+	$(SRC)/system/StandardVersion.cpp \
+	$(SRC)/Version.cpp \
+	$(SRC)/Units/Units.cpp \
+	$(SRC)/Units/Settings.cpp \
+	$(SRC)/Units/Descriptor.cpp \
+	$(SRC)/Operation/ConsoleOperationEnvironment.cpp \
+	$(SRC)/Formatter/NMEAFormatter.cpp \
+	$(SRC)/Radio/TransponderCode.cpp \
+	$(TEST_SRC_DIR)/RunLoctome.cpp
+RUN_LOCTOME_DEPENDS = LIBHTTP $(DEBUG_REPLAY_DEPENDS) CO ASYNC LIBNET OS IO THREAD GEO MATH UTIL
+$(eval $(call link-program,RunLoctome,RUN_LOCTOME))
 
 RUN_REPOSITORY_PARSER_SOURCES = \
 	$(SRC)/Repository/FileRepository.cpp \

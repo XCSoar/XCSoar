@@ -18,6 +18,7 @@ struct Settings {
     HOT_AIR_BALLOON = 3,
     HANGGLIDER_FLEX = 4,
     HANGGLIDER_RIGID = 5,
+    COUNT = 6,
   };
 
   /** Who may see the track; the values are the protocol's. */
@@ -25,6 +26,7 @@ struct Settings {
     PUBLIC = 0,
     PRIVATE = 1,
     FRIENDS = 2,
+    COUNT = 3,
   };
 
   bool enabled;

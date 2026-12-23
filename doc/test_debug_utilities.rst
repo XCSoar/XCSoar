@@ -1244,3 +1244,38 @@ Text entry
 
 ``RunTextEntry [--rotary] [--initial TEXT] [--allowed CHARS]`` opens the
 keyboard editor, or the HighScore editor with ``--rotary``.
+
+Loctome live tracking replay
+----------------------------
+
+``RunLoctome`` replays an IGC or NMEA flight recording and sends the
+positions to the Loctome live tracking service.
+
+Build it with:
+
+.. code-block:: bash
+
+   make output/UNIX/bin/RunLoctome
+
+Usage:
+
+.. code-block:: bash
+
+   ./output/UNIX/bin/RunLoctome [DRIVER] FILE USERNAME PASSWORD
+
+The optional ``DRIVER`` argument is used when replaying NMEA files.
+IGC files are detected by their extension.
+
+The utility is intended for development and testing:
+
+- Sends at most 12 position fixes.
+- Sends fixes at intervals of at least 5 seconds.
+- Uses private track visibility during development.
+- Ends the tracking session after the replay.
+
+**Warning**: ``RunLoctome`` makes real network requests to the Loctome
+service. Running it with valid credentials sends actual tracking data.
+Do not run it unless this is intended.
+
+The replay and tracking operation is implemented by the ``TestTracking``
+coroutine in ``test/src/RunLoctome.cpp``.
