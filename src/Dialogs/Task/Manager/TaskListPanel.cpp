@@ -196,8 +196,10 @@ TaskListPanel::LoadTask()
     text.append(getTaskValidationErrors(errors));
   }
 
+  // Loading replaces the edited task, including unsaved changes.
   if (ShowMessageBox(text.c_str(), _("Task Browser"),
-                  MB_YESNO | MB_ICONQUESTION) != IDYES)
+                  MB_YESNO | MB_ICONQUESTION,
+                  *task_modified ? IDNO : IDYES) != IDYES)
     return;
 
   // create new task first to guarantee pointers are different
@@ -231,7 +233,7 @@ TaskListPanel::DeleteTask()
   StaticString<1024> text;
   text.Format("%s\n(%s)", _("Delete the selected task?"), fname);
   if (ShowMessageBox(text.c_str(), _("Task Browser"),
-                  MB_YESNO | MB_ICONQUESTION) != IDYES)
+                  MB_YESNO | MB_ICONQUESTION, IDNO) != IDYES)
     return;
 
   File::Delete(path);

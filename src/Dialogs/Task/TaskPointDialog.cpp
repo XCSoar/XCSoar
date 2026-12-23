@@ -500,7 +500,7 @@ inline void
 TaskPointWidget::OnRemoveClicked()
 {
   if (ShowMessageBox(_("Remove task point?"), _("Task point"),
-                  MB_YESNO | MB_ICONQUESTION) != IDYES)
+                  MB_YESNO | MB_ICONQUESTION, IDNO) != IDYES)
     return;
 
   if (!ordered_task.GetFactory().Remove(active_index))

@@ -182,7 +182,7 @@ RunRestoreJob(Path device_root, Path tar_name)
   }
 
   int rr = ShowMessageBox(_("Restoring will overwrite existing data. Continue?"),
-                          C_("Button", "Restore"), MB_YESNO);
+                          C_("Button", "Restore"), MB_YESNO, IDNO);
   if (rr != IDYES)
     return;
 
@@ -466,7 +466,7 @@ ShowBackupManagerDialogWithTarget(const AllocatedPath &initial_target)
     }
 
     if (ShowMessageBox(_("Delete this backup?"),
-                       C_("Button", "Delete backup"), MB_YESNO) != IDYES)
+                       C_("Button", "Delete backup"), MB_YESNO, IDNO) != IDYES)
       return;
 
     auto dev = FindDeviceByName(container_ptr->target_device_path);

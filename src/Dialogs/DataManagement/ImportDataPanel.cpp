@@ -408,7 +408,8 @@ ShowImportDataDialog()
           const auto base = Path(dest).GetBase();
           prompt.Format(_("'%s' already exists. Overwrite?"),
                         base != nullptr ? base.c_str() : dest.c_str());
-          int answer = ShowMessageBox(prompt, C_("Menu", "Import data"), MB_YESNOCANCEL);
+          int answer = ShowMessageBox(prompt, C_("Menu", "Import data"),
+                                      MB_YESNOCANCEL, IDNO);
           if (answer == IDCANCEL)
             return;
           if (answer != IDYES) {

@@ -204,7 +204,7 @@ TaskEditPanel::OnClearAllClicked()
 {
   if ((ordered_task->TaskSize() < 2) ||
       (ShowMessageBox(_("Clear all points?"), _("Task edit"),
-                   MB_YESNO|MB_ICONQUESTION) == IDYES)) {
+                   MB_YESNO|MB_ICONQUESTION, IDNO) == IDYES)) {
 
     ordered_task->RemoveAllPoints();
     ordered_task->ClearName();

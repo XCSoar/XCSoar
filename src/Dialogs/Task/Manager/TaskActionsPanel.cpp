@@ -64,7 +64,7 @@ TaskActionsPanel::OnNewTaskClicked()
 {
   if ((active_task->TaskSize() < 2) ||
       (ShowMessageBox(_("Create new task?"), _("Task New"),
-                   MB_YESNO|MB_ICONQUESTION) == IDYES)) {
+                   MB_YESNO|MB_ICONQUESTION, IDNO) == IDYES)) {
     active_task->Clear();
     active_task->SetFactory(CommonInterface::GetComputerSettings().task.task_type_default);
     *task_modified = true;

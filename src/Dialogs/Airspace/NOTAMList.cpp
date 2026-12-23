@@ -606,7 +606,7 @@ NOTAMListWidget::FilterSelectedQCode() noexcept
                    notam->feature_type.c_str());
 
     if (ShowMessageBox(message.c_str(), C_("Menu", "NOTAM"),
-                       MB_YESNO | MB_ICONQUESTION) != IDYES)
+                       MB_YESNO | MB_ICONQUESTION, IDNO) != IDYES)
       return;
 
     if (!RemoveHiddenQCode(settings, qcode))

@@ -139,7 +139,7 @@ SystemWidget::SwitchKernel()
       model != KoboModel::GLO_HD &&
       model != KoboModel::AURA2 &&
       ShowMessageBox("This feature was designed for the Kobo Mini, Touch 2.0, Glo HD and Aura 2, but this is not one.  Use at your own risk.  Continue?",
-                     "USB-OTG", MB_YESNO) != IDYES)
+                     "USB-OTG", MB_YESNO, IDNO) != IDYES)
     return;
 
   const char *otg_kernel_image, *kobo_kernel_image;

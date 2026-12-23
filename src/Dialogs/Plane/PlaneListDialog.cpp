@@ -435,7 +435,7 @@ PlaneListWidget::NewClicked() noexcept
       tmp.Format(_("Plane \"%s\" already exists. "
                    "Overwrite it?"),
                    plane.registration.c_str());
-      if (ShowMessageBox(tmp, _("Overwrite"), MB_YESNO) != IDYES)
+      if (ShowMessageBox(tmp, _("Overwrite"), MB_YESNO, IDNO) != IDYES)
         continue;
     }
 
@@ -490,7 +490,7 @@ PlaneListWidget::EditClicked(bool copy) noexcept
         tmp.Format(_("Plane \"%s\" already exists. "
                      "Overwrite it?"),
                      plane.registration.c_str());
-        if (ShowMessageBox(tmp, _("Overwrite"), MB_YESNO) != IDYES)
+        if (ShowMessageBox(tmp, _("Overwrite"), MB_YESNO, IDNO) != IDYES)
           continue;
       }
 
@@ -545,7 +545,7 @@ PlaneListWidget::DeleteClicked() noexcept
   StaticString<256> tmp;
   tmp.Format(_("Delete plane \"%s\"?"),
              list[GetList().GetCursorIndex()].name.c_str());
-  if (ShowMessageBox(tmp, C_("Button", "Delete"), MB_YESNO) != IDYES)
+  if (ShowMessageBox(tmp, C_("Button", "Delete"), MB_YESNO, IDNO) != IDYES)
     return;
 
   File::Delete(list[GetList().GetCursorIndex()].path);

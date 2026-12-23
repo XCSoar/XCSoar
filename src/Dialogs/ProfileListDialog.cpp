@@ -277,7 +277,7 @@ ConfirmDeleteProfile(const char *name)
 
   tmp.Format(_("Delete \"%s\"?"),
              tmp_name.c_str());
-  return ShowMessageBox(tmp, C_("Button", "Delete"), MB_YESNO) == IDYES;
+  return ShowMessageBox(tmp, C_("Button", "Delete"), MB_YESNO, IDNO) == IDYES;
 }
 
 inline void
