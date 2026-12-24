@@ -492,7 +492,7 @@ DrawFileDescription(Canvas &canvas, const PixelRect rc,
   if (max_width < 0)
     max_width = 0;
 
-  StaticString<256> text;
+  StaticString<256> text{""};
   const char *p = description;
   while (*p != '\0') {
     const std::size_t sequence = SequenceLengthUTF8(p);
@@ -565,6 +565,7 @@ ManagedFileListWidget::OnPaintItem(Canvas &canvas, const PixelRect rc,
     const char *text = _("Error");
     row_renderer.DrawRightFirstRow(canvas, rc, text);
   } else if (!file.description.empty()) {
+    row_renderer.DrawFirstRow(canvas, rc, "");
     const int size_right =
       row_renderer.DrawRightFirstRow(canvas, rc, file.size.c_str());
 
