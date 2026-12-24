@@ -21,11 +21,17 @@
 #include "ui/canvas/opengl/Triangulate.hpp"
 #endif
 
-/** Alias raster (e-paper panels). */
-static bool
+bool
 LabelUsesAliasRaster() noexcept
 {
   return HasEPaper() || IsDithered();
+}
+
+unsigned
+GetTextHaloWidth(unsigned font_height) noexcept
+{
+  /* at least 1px, or tiny fonts get no halo at all */
+  return std::max(1u, font_height / 12u);
 }
 
 static PixelPoint
@@ -108,9 +114,8 @@ RenderShadowedText(Canvas &canvas, const char *text,
 
   if (!LabelUsesAliasRaster()) {
     canvas.SetTextColor(inverted ? COLOR_BLACK : COLOR_WHITE);
-    /* at least 1px, or tiny fonts get no halo at all */
-    const unsigned halo = std::max(1u, canvas.GetFontHeight() / 12u);
-    DrawTextHalo(canvas, text, p, halo);
+    DrawTextHalo(canvas, text, p,
+                 GetTextHaloWidth(canvas.GetFontHeight()));
   }
 
   canvas.SetTextColor(inverted ? COLOR_WHITE : COLOR_BLACK);
