@@ -36,8 +36,10 @@ TaskActionsPanel::SaveTask()
 {
   AbstractTaskFactory &factory = active_task->GetFactory();
   factory.UpdateStatsGeometry();
-  if (factory.CheckAddFinish())
+  if (factory.CheckAddFinish()) {
+    *task_modified = true;
     factory.UpdateGeometry();
+  }
 
   const auto errors = active_task->CheckTask();
   if (!IsError(errors)) {

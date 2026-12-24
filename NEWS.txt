@@ -62,6 +62,8 @@ Version 7.48 - not yet released
     in file names, such as "D/1234", instead of saving the plane in a
     subfolder
   - show the full name in the question before deleting a plane
+  - fix losing the finish added with "Make Finish" when closing the
+    task manager without any other change
   - fix crash when editing or copying a plane whose file is damaged;
     the values which can be read are shown for repair
 
