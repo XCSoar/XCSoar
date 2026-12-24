@@ -51,6 +51,7 @@ Version 7.48 - not yet released
     white
   - show downloads, errors and available updates in the File Manager in a
     badge
+  - mark the SkySight layer of the current page with a badge
   - fix Enter in list dialogs acting on a different button than the
     one Up or Down had moved the keyboard focus to, after Left or
     Right picked another button

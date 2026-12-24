@@ -24,6 +24,7 @@
 #include "Profile/Keys.hpp"
 #include "Profile/Profile.hpp"
 #include "Look/DialogLook.hpp"
+#include "Renderer/BadgeRenderer.hpp"
 #include "Renderer/TwoTextRowsRenderer.hpp"
 #include "Widget/ButtonPanelWidget.hpp"
 #include "Widget/ListWidget.hpp"
@@ -82,11 +83,6 @@ public:
     const auto *layer = skysight->GetSelectedLayer(index);
     if (layer == nullptr)
       return;
-
-    StaticString<128> first_row;
-    first_row = layer->name.c_str();
-    if (skysight->GetActiveLayerId() == layer->id)
-      first_row.AppendFormat(" [%s]", C_("Status", "Current page"));
 
     StaticString<256> second_row;
     if (const auto rejected = skysight->GetLoginRejectedMessage();
@@ -159,7 +155,14 @@ public:
       }
     }
 
-    row_renderer.DrawFirstRow(canvas, rc, first_row.c_str());
+    PixelRect name_rc = rc;
+    if (skysight->GetActiveLayerId() == layer->id)
+      name_rc.right =
+        row_renderer.DrawRightBadge(canvas, UIGlobals::GetDialogLook(), rc,
+                                    C_("Status", "Current page"),
+                                    BadgeStyle::ACCENT);
+
+    row_renderer.DrawFirstRow(canvas, name_rc, layer->name.c_str());
     row_renderer.DrawSecondRow(canvas, rc, second_row.c_str());
   }
 };
