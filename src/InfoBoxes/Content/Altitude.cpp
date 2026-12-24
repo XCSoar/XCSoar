@@ -59,7 +59,10 @@ UpdateInfoBoxAltitudeNav(InfoBoxData &data) noexcept
   if (!basic.NavAltitudeAvailable()) {
     data.SetInvalid();
 
-    if (basic.pressure_altitude_available)
+    /* "no QNH" explains a missing baro altitude; if the baro
+       altitude is available, the selected source (GPS) is what is
+       missing instead */
+    if (basic.pressure_altitude_available && !basic.baro_altitude_available)
       data.SetComment(_("no QNH"));
 
     return;

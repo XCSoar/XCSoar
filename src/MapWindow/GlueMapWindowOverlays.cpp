@@ -115,6 +115,7 @@ DebugThermalBandBasic(MoreData basic) noexcept
   basic.gps_altitude = 1200;
   basic.gps_altitude_available.Update(basic.clock);
   basic.nav_altitude = 1200;
+  basic.nav_altitude_available = basic.gps_altitude_available;
   return basic;
 }
 #endif

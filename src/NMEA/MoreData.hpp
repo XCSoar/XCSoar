@@ -16,6 +16,14 @@ struct MoreData : public NMEAInfo {
   /** Altitude used for navigation (GPS or Baro) */
   double nav_altitude;
 
+  /**
+   * Whether #nav_altitude was copied from an available source.
+   * Mirrors the validity of the source selected by
+   * BasicComputer::Fill(), which may disagree with
+   * baro_altitude_available || gps_altitude_available.
+   */
+  Validity nav_altitude_available;
+
   /** Energy height excess to slow to best glide speed */
   double energy_height;
 
@@ -55,7 +63,7 @@ struct MoreData : public NMEAInfo {
   void Reset() noexcept;
 
   constexpr bool NavAltitudeAvailable() const noexcept {
-    return baro_altitude_available || gps_altitude_available;
+    return nav_altitude_available;
   }
 
   [[gnu::pure]]

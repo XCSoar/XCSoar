@@ -28,6 +28,7 @@ main()
   both.ground_speed = 10;
   both.gps_altitude_available.Update(both.clock);
   both.nav_altitude = 1500;
+  both.nav_altitude_available.Update(both.clock);
 
   const auto ias = HorizonRenderer::Readout(both);
   ok1(ias.speed && equals(*ias.speed, 90));

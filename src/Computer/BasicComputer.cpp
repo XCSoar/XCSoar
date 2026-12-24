@@ -92,10 +92,13 @@ ComputePressure(NMEAInfo &basic, const AtmosphericPressure qnh) noexcept
 static void
 ComputeNavAltitude(MoreData &basic, const FeaturesSettings &features) noexcept
 {
-  basic.nav_altitude = features.nav_baro_altitude_enabled &&
-    basic.baro_altitude_available
-    ? basic.baro_altitude
-    : basic.gps_altitude;
+  if (features.nav_baro_altitude_enabled && basic.baro_altitude_available) {
+    basic.nav_altitude = basic.baro_altitude;
+    basic.nav_altitude_available = basic.baro_altitude_available;
+  } else {
+    basic.nav_altitude = basic.gps_altitude;
+    basic.nav_altitude_available = basic.gps_altitude_available;
+  }
 }
 
 static void
