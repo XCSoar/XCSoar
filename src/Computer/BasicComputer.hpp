@@ -52,7 +52,8 @@ class BasicComputer {
 
 public:
   /**
-   * Fill the missing attributes with a fallback.
+   * Fill the missing attributes with a fallback.  The input must be a
+   * freshly merged sensor sample, not the output of a previous Fill().
    */
   void Fill(MoreData &data, const AtmosphericPressure qnh,
             const FeaturesSettings &features) noexcept;

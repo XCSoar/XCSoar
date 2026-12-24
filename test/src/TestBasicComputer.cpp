@@ -3,6 +3,7 @@
 
 #include "Computer/BasicComputer.hpp"
 #include "Computer/Settings.hpp"
+#include "Atmosphere/AirDensity.hpp"
 #include "Atmosphere/Pressure.hpp"
 #include "NMEA/Derived.hpp"
 #include "NMEA/MoreData.hpp"
@@ -54,10 +55,387 @@ Settle(BasicComputer &computer, const MoreData &sample,
   return data;
 }
 
+struct PressureCase {
+  bool static_available;
+  bool pressure_available;
+  bool baro_available;
+  bool baro_weak;
+  bool pressure_weak;
+  unsigned baro_qnh_state;
+  unsigned ambient_qnh_state;
+  unsigned global_qnh_state;
+};
+
+/* 2^5 availability/weak flags * 7 baro QNH states * 7 ambient states *
+   4 global QNH states. */
+constexpr unsigned PRESSURE_CASE_COUNT = 6272;
+
+struct PressureResult {
+  double static_pressure;
+  double pressure_altitude;
+  double baro_altitude;
+  bool static_available;
+  bool pressure_available;
+  bool baro_available;
+  bool baro_weak;
+  bool pressure_weak;
+  AtmosphericPressure baro_qnh;
+  AtmosphericPressure ambient_qnh;
+  bool baro_qnh_available;
+  bool ambient_qnh_available;
+};
+
+static PressureCase
+DecodePressureCase(unsigned i) noexcept
+{
+  PressureCase c{};
+  c.static_available = (i >> 0) & 1;
+  c.pressure_available = (i >> 1) & 1;
+  c.baro_available = (i >> 2) & 1;
+  c.baro_weak = (i >> 3) & 1;
+  c.pressure_weak = (i >> 4) & 1;
+
+  i >>= 5;
+  c.baro_qnh_state = i % 7;
+  i /= 7;
+  c.ambient_qnh_state = i % 7;
+  i /= 7;
+  c.global_qnh_state = i % 4;
+  return c;
+}
+
+static void
+SetPressureAvailability(Validity &available, bool valid,
+                        TimeStamp clock) noexcept
+{
+  if (valid)
+    available.Update(clock);
+  else
+    available.Clear();
+}
+
+static void
+SetPressureQnh(AtmosphericPressure &value, Validity &available,
+               unsigned state, double plausible_value, TimeStamp clock,
+               unsigned sentinel) noexcept
+{
+  switch (state) {
+  case 0:
+    value = AtmosphericPressure::HectoPascal(700 + sentinel);
+    available.Clear();
+    break;
+  case 1:
+    value = AtmosphericPressure::HectoPascal(plausible_value);
+    available.Update(clock);
+    break;
+  case 2:
+    value = AtmosphericPressure::HectoPascal(1300 + 100 * sentinel);
+    available.Update(clock);
+    break;
+  case 3:
+    value = AtmosphericPressure::HectoPascal(100);
+    available.Update(clock);
+    break;
+  case 4:
+    value = AtmosphericPressure::HectoPascal(100.01);
+    available.Update(clock);
+    break;
+  case 5:
+    value = AtmosphericPressure::HectoPascal(1199.99);
+    available.Update(clock);
+    break;
+  default:
+    value = AtmosphericPressure::HectoPascal(1200);
+    available.Update(clock);
+    break;
+  }
+}
+
+static MoreData
+MakePressureInput(const PressureCase &c, unsigned sentinel) noexcept
+{
+  MoreData data;
+  data.Reset();
+  const auto clock = TimeStamp{FloatDuration{100}};
+  data.clock = clock;
+
+  data.static_pressure = AtmosphericPressure::HectoPascal(
+    c.static_available ? 900 : 800 + sentinel);
+  SetPressureAvailability(data.static_pressure_available,
+                          c.static_available, clock);
+  data.pressure_altitude = c.pressure_available ? 400 : 700 + sentinel;
+  SetPressureAvailability(data.pressure_altitude_available,
+                          c.pressure_available, clock);
+  data.pressure_altitude_weak = c.pressure_weak;
+  data.baro_altitude = c.baro_available ? 450 : 750 + sentinel;
+  SetPressureAvailability(data.baro_altitude_available,
+                          c.baro_available, clock);
+  data.baro_altitude_weak = c.baro_weak;
+
+  SetPressureQnh(data.baro_altitude_qnh, data.baro_altitude_qnh_available,
+                 c.baro_qnh_state, 1020, clock, sentinel);
+  SetPressureQnh(data.ambient_pressure_qnh,
+                 data.ambient_pressure_qnh_available,
+                 c.ambient_qnh_state, 1015, clock, sentinel);
+  return data;
+}
+
+static PressureResult
+CapturePressure(const MoreData &data) noexcept
+{
+  PressureResult r;
+  r.static_pressure = data.static_pressure.GetHectoPascal();
+  r.pressure_altitude = data.pressure_altitude;
+  r.baro_altitude = data.baro_altitude;
+  r.static_available = data.static_pressure_available;
+  r.pressure_available = data.pressure_altitude_available;
+  r.baro_available = data.baro_altitude_available;
+  r.baro_weak = data.baro_altitude_weak;
+  r.pressure_weak = data.pressure_altitude_weak;
+  r.baro_qnh = data.baro_altitude_qnh;
+  r.ambient_qnh = data.ambient_pressure_qnh;
+  r.baro_qnh_available = data.baro_altitude_qnh_available;
+  r.ambient_qnh_available = data.ambient_pressure_qnh_available;
+  return r;
+}
+
+static AtmosphericPressure
+GlobalPressureQnh(const PressureCase &c) noexcept
+{
+  switch (c.global_qnh_state) {
+  case 0:
+    return AtmosphericPressure::Zero();
+  case 1:
+    return AtmosphericPressure::HectoPascal(1003);
+  case 2:
+    return AtmosphericPressure::HectoPascal(100);
+  default:
+    return AtmosphericPressure::HectoPascal(1200);
+  }
+}
+
+static PressureResult
+RunPressureFill(MoreData &data, AtmosphericPressure qnh) noexcept
+{
+  BasicComputer computer;
+  ComputerSettings settings{};
+  computer.Fill(data, qnh, settings.features);
+  return CapturePressure(data);
+}
+
+static bool
+SamePressureResult(const PressureResult &a, const PressureResult &b)
+{
+  if (a.static_available != b.static_available ||
+      a.pressure_available != b.pressure_available ||
+      a.baro_available != b.baro_available ||
+      a.baro_weak != b.baro_weak ||
+      a.pressure_weak != b.pressure_weak ||
+      a.baro_qnh_available != b.baro_qnh_available ||
+      a.ambient_qnh_available != b.ambient_qnh_available)
+    return false;
+
+  if (a.static_available &&
+      !equals(a.static_pressure, b.static_pressure))
+    return false;
+  if (a.pressure_available &&
+      !equals(a.pressure_altitude, b.pressure_altitude))
+    return false;
+  if (a.baro_available && !equals(a.baro_altitude, b.baro_altitude))
+    return false;
+  if (a.baro_qnh_available && b.baro_qnh_available &&
+      (a.baro_qnh.IsPlausible() != b.baro_qnh.IsPlausible()))
+    return false;
+  if (a.baro_qnh_available && a.baro_qnh.IsPlausible() &&
+      !equals(a.baro_qnh.GetHectoPascal(), b.baro_qnh.GetHectoPascal()))
+    return false;
+  if (a.ambient_qnh_available && b.ambient_qnh_available &&
+      (a.ambient_qnh.IsPlausible() != b.ambient_qnh.IsPlausible()))
+    return false;
+  if (a.ambient_qnh_available && a.ambient_qnh.IsPlausible() &&
+      !equals(a.ambient_qnh.GetHectoPascal(),
+              b.ambient_qnh.GetHectoPascal()))
+    return false;
+  return true;
+}
+
+static bool
+SamePressureValues(const PressureResult &a, const PressureResult &b)
+{
+  if (a.static_available != b.static_available ||
+      a.pressure_available != b.pressure_available ||
+      a.baro_available != b.baro_available)
+    return false;
+  if (a.static_available &&
+      !equals(a.static_pressure, b.static_pressure))
+    return false;
+  if (a.pressure_available &&
+      !equals(a.pressure_altitude, b.pressure_altitude))
+    return false;
+  return !a.baro_available ||
+    equals(a.baro_altitude, b.baro_altitude);
+}
+
+/* The no-QNH fallback intentionally writes a baro value while its
+   availability is false.  Check that value against the reference, but not
+   against sentinel inputs, whose unavailable values may legitimately
+   differ. */
+static bool
+SameUnavailableBaroValue(const PressureResult &a,
+                         const PressureResult &b)
+{
+  return a.baro_available || b.baro_available ||
+    equals(a.baro_altitude, b.baro_altitude);
+}
+
+/* Independent single-pass model: every input is a fresh sensor sample,
+   not the output of an earlier Fill() call. */
+static PressureResult
+ReferencePressureFill(PressureResult x, AtmosphericPressure global) noexcept
+{
+  const bool static_entry = x.static_available;
+  const bool pressure_entry = x.pressure_available;
+  const bool baro_device_qnh =
+    x.baro_qnh_available && x.baro_qnh.IsPlausible();
+  const bool ambient_device_qnh =
+    x.ambient_qnh_available && x.ambient_qnh.IsPlausible();
+  const AtmosphericPressure baro_qnh =
+    baro_device_qnh ? x.baro_qnh : global;
+  const AtmosphericPressure ambient_qnh =
+    ambient_device_qnh ? x.ambient_qnh : global;
+
+  if (!static_entry) {
+    if (pressure_entry) {
+      x.static_pressure =
+        AtmosphericPressure::PressureAltitudeToStaticPressure(
+          x.pressure_altitude).GetHectoPascal();
+      x.static_available = x.pressure_available;
+    } else if (x.baro_available && baro_qnh.IsPlausible()) {
+      x.static_pressure =
+        baro_qnh.QNHAltitudeToStaticPressure(x.baro_altitude)
+        .GetHectoPascal();
+      x.static_available = x.baro_available;
+    }
+  }
+
+  if (!pressure_entry) {
+    if (static_entry) {
+      x.pressure_altitude =
+        AtmosphericPressure::StaticPressureToPressureAltitude(
+          AtmosphericPressure::HectoPascal(x.static_pressure));
+      x.pressure_available = x.static_available;
+    } else if (x.baro_available && baro_qnh.IsPlausible()) {
+      x.pressure_altitude =
+        baro_qnh.QNHAltitudeToPressureAltitude(x.baro_altitude);
+      x.pressure_available = x.baro_available;
+    }
+  }
+
+  if (!static_entry && !pressure_entry && x.baro_available &&
+      baro_qnh.IsPlausible()) {
+    x.ambient_qnh = AtmosphericPressure::Zero();
+    x.ambient_qnh_available = false;
+    if (baro_device_qnh) {
+      x.ambient_qnh = x.baro_qnh;
+      x.ambient_qnh_available = x.baro_qnh_available;
+    }
+  }
+
+  if (ambient_qnh.IsPlausible() &&
+      (!x.baro_available || x.baro_weak)) {
+    if (static_entry) {
+      x.baro_altitude =
+        ambient_qnh.StaticPressureToQNHAltitude(
+          AtmosphericPressure::HectoPascal(x.static_pressure));
+      x.baro_available = static_entry;
+    } else if (pressure_entry) {
+      x.baro_altitude =
+        ambient_qnh.PressureAltitudeToQNHAltitude(x.pressure_altitude);
+      x.baro_available = pressure_entry;
+    } else {
+      return x;
+    }
+
+  } else if (!x.baro_available && pressure_entry) {
+    x.baro_altitude = x.pressure_altitude;
+  }
+
+  return x;
+}
+
+static void
+DiagPressureCase(unsigned i, const PressureCase &c)
+{
+  diag("case %u: SP=%d PA=%d BA=%d BW=%d PW=%d BQ=%u AQ=%u G=%d",
+       i, c.static_available, c.pressure_available, c.baro_available,
+       c.baro_weak, c.pressure_weak, c.baro_qnh_state,
+       c.ambient_qnh_state, c.global_qnh_state);
+}
+
+static void
+DiagPressureResult(const char *label, const PressureResult &r)
+{
+  diag("%s SP=%.3f/%d PA=%.3f/%d BA=%.3f/%d BW=%d BQ=%.2f/%d AQ=%.2f/%d",
+       label, r.static_pressure, r.static_available,
+       r.pressure_altitude, r.pressure_available,
+       r.baro_altitude, r.baro_available, r.baro_weak,
+       r.baro_qnh.GetHectoPascal(), r.baro_qnh_available,
+       r.ambient_qnh.GetHectoPascal(), r.ambient_qnh_available);
+}
+
+static void
+RunPressureMatrix()
+{
+  unsigned value_failures = 0, provenance_failures = 0;
+
+  /* Fill() is single-pass: every case starts with a fresh sensor sample. */
+  for (unsigned i = 0; i < PRESSURE_CASE_COUNT; ++i) {
+    const auto c = DecodePressureCase(i);
+    const auto global = GlobalPressureQnh(c);
+
+    auto first = MakePressureInput(c, 0);
+    const auto raw = CapturePressure(first);
+    const auto actual = RunPressureFill(first, global);
+    const auto expected = ReferencePressureFill(raw, global);
+    auto sentinel = MakePressureInput(c, 1);
+    const auto sentinel_result = RunPressureFill(sentinel, global);
+    const bool values_ok =
+      SamePressureValues(actual, expected) &&
+      SameUnavailableBaroValue(actual, expected) &&
+      SamePressureValues(actual, sentinel_result);
+    if (!values_ok) {
+      ++value_failures;
+      if (value_failures <= 12) {
+        DiagPressureCase(i, c);
+        DiagPressureResult("actual  ", actual);
+        DiagPressureResult("expected", expected);
+      }
+    }
+    ok1(values_ok);
+
+    const bool provenance_ok =
+      SamePressureResult(actual, expected) &&
+      SamePressureResult(actual, sentinel_result);
+    if (!provenance_ok) {
+      ++provenance_failures;
+      if (provenance_failures <= 12) {
+        DiagPressureCase(i, c);
+        DiagPressureResult("actual  ", actual);
+        DiagPressureResult("expected", expected);
+        DiagPressureResult("sentinel", sentinel_result);
+      }
+    }
+    ok1(provenance_ok);
+  }
+
+  diag("pressure matrix failures: values=%u provenance=%u",
+       value_failures, provenance_failures);
+}
+
 int
 main()
 {
-  plan_tests(55);
+  plan_tests(55 + PRESSURE_CASE_COUNT * 2 + 10 /* QNE/pitot */);
 
   BasicComputer computer;
   /* One merge of the 15° roll must be the 50 ms ease step. */
@@ -328,8 +706,7 @@ main()
   ok1(!merged6.static_pressure_available);
   ok1(equals(merged6.pressure_altitude, 500));
 
-  /* baro-derived ambient values inherit the source QNH, so a second
-     Fill() does not switch to the global QNH */
+  /* a fresh weak baro sample inherits its source QNH and remains weak */
   MoreData weak_baro_source;
   weak_baro_source.Reset();
   weak_baro_source.clock = TimeStamp{FloatDuration{53}};
@@ -339,9 +716,6 @@ main()
   computer.Fill(weak_baro_source, qnh, settings.features);
   ok1(weak_baro_source.ambient_pressure_qnh_available &&
       equals(weak_baro_source.ambient_pressure_qnh.GetHectoPascal(), 1020.));
-
-  weak_baro_source.clock = TimeStamp{FloatDuration{54}};
-  computer.Fill(weak_baro_source, qnh, settings.features);
   ok1(equals(weak_baro_source.baro_altitude, 450));
 
   /* an implausible QNH neither keeps the ambient slot nor takes it
@@ -490,6 +864,78 @@ main()
       equals(preferred_pair.static_pressure.GetHectoPascal(), 901.) &&
       equals(preferred_pair.pitot_pressure.GetHectoPascal(), 905.));
 
+  /* QNE can provide the static side of a pitot pair when an ambient
+     source with its own QNH replaces it */
+  NMEAInfo qne_pair;
+  qne_pair.Reset();
+  qne_pair.clock = TimeStamp{FloatDuration{64}};
+  qne_pair.alive.Update(qne_pair.clock);
+  const auto qne_static =
+    AtmosphericPressure::PressureAltitudeToStaticPressure(400);
+  qne_pair.ProvidePitotPressure(AtmosphericPressure::HectoPascal(
+    qne_static.GetHectoPascal() + 2));
+  qne_pair.clock = TimeStamp{FloatDuration{65}};
+  qne_pair.ProvidePressureAltitude(400);
+
+  NMEAInfo qne_replacement;
+  qne_replacement.Reset();
+  qne_replacement.clock = TimeStamp{FloatDuration{66}};
+  qne_replacement.alive.Update(qne_replacement.clock);
+  qne_replacement.ProvidePressureAltitude(500);
+  qne_replacement.settings.ProvideQNH(source_qnh, qne_replacement.clock);
+
+  MoreData qne_airspeed_merge;
+  qne_airspeed_merge.Reset();
+  qne_airspeed_merge.Complement(qne_pair);
+  qne_airspeed_merge.Complement(qne_replacement);
+  ok1(qne_airspeed_merge.dyn_pressure_available &&
+      equals(qne_airspeed_merge.dyn_pressure.GetHectoPascal(), 2.));
+  ok1(qne_airspeed_merge.dyn_pressure_available ==
+      qne_pair.pitot_pressure_available);
+  ok1(!qne_airspeed_merge.pitot_pressure_available);
+  ok1(equals(qne_airspeed_merge.pressure_altitude, 500));
+
+  qne_airspeed_merge.clock = TimeStamp{FloatDuration{67}};
+  Run(computer, qne_airspeed_merge, qne_airspeed_merge, calculated,
+      settings);
+  ok1(qne_airspeed_merge.airspeed_available &&
+      qne_airspeed_merge.airspeed_real);
+
+  /* an incoming QNE/pitot pair is an airspeed source too, so it must
+     not inherit the replaced pair's differential */
+  NMEAInfo incoming_qne_pair;
+  incoming_qne_pair.Reset();
+  incoming_qne_pair.clock = TimeStamp{FloatDuration{68}};
+  incoming_qne_pair.alive.Update(incoming_qne_pair.clock);
+  incoming_qne_pair.ProvidePressureAltitude(500);
+  const auto incoming_qne_static =
+    AtmosphericPressure::PressureAltitudeToStaticPressure(500);
+  incoming_qne_pair.clock = TimeStamp{FloatDuration{69}};
+  incoming_qne_pair.ProvidePitotPressure(AtmosphericPressure::HectoPascal(
+    incoming_qne_static.GetHectoPascal() + 4));
+  incoming_qne_pair.settings.ProvideQNH(source_qnh,
+                                        incoming_qne_pair.clock);
+
+  MoreData incoming_qne_merge;
+  incoming_qne_merge.Reset();
+  incoming_qne_merge.Complement(open_vario);
+  incoming_qne_merge.Complement(incoming_qne_pair);
+  ok1(!incoming_qne_merge.dyn_pressure_available);
+  ok1(incoming_qne_merge.pitot_pressure_available &&
+      equals(incoming_qne_merge.pressure_altitude, 500));
+
+  computer.Fill(incoming_qne_merge, qnh, settings.features);
+  ok1(incoming_qne_merge.static_pressure_available &&
+      equals(incoming_qne_merge.static_pressure.GetHectoPascal(),
+             incoming_qne_static.GetHectoPascal()));
+  incoming_qne_merge.clock = TimeStamp{FloatDuration{70}};
+  Run(computer, incoming_qne_merge, incoming_qne_merge, calculated,
+      settings);
+  ok1(incoming_qne_merge.airspeed_available &&
+      incoming_qne_merge.airspeed_real);
+  ok1(equals(incoming_qne_merge.indicated_airspeed,
+             IndicatedAirspeedFromDynamicPressure(4)));
+
   /* an implausible device QNH is not recorded as the datum when the
      global QNH was used for the derivation */
   MoreData implausible_baro_source;
@@ -504,6 +950,8 @@ main()
   ok1(!implausible_baro_source.ambient_pressure_qnh_available &&
       equals(implausible_baro_source.static_pressure.GetHectoPascal(),
              qnh.QNHAltitudeToStaticPressure(450).GetHectoPascal()));
+
+  RunPressureMatrix();
 
   return exit_status();
 }

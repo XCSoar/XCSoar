@@ -162,8 +162,8 @@ struct NMEAInfo {
    * Barometric altitude on the QNH datum (m), if available.  The value
    * may be reported by a device (already corrected with that device's
    * QNH) or computed by ComputePressure() from static pressure or
-   * pressure altitude; baro_altitude_qnh records the QNH that applies
-   * to this value, if the supplying device reported one.
+   * pressure altitude. For device-reported values, baro_altitude_qnh
+   * records the supplying device's QNH; derived output does not update it.
    */
   double baro_altitude;
 
@@ -187,8 +187,8 @@ struct NMEAInfo {
   Validity ambient_pressure_qnh_available;
 
   /**
-   * The QNH reported by the device that supplied the baro altitude,
-   * i.e. the QNH the baro altitude was computed with (if any).
+   * The QNH reported by the device that supplied a device-reported baro
+   * altitude. ComputePressure() does not maintain it for derived output.
    */
   AtmosphericPressure baro_altitude_qnh;
   Validity baro_altitude_qnh_available;
@@ -209,7 +209,8 @@ struct NMEAInfo {
    * a strong one (ProvideWeakBaroAltitude); the flag is propagated by
    * Complement() across the device merge, and ComputePressure() may
    * replace it with a value computed from static pressure or pressure
-   * altitude and QNH (#3627).
+   * altitude and QNH (#3627). ComputePressure() reads but does not
+   * reclassify this flag; it is only meaningful on freshly merged input.
    */
   bool baro_altitude_weak;
 

@@ -535,6 +535,10 @@ without temperature correction to true altitude.
 Derivation and selection
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
+``BasicComputer::Fill()`` is single-pass: its input is a freshly merged
+sensor sample, not the output of an earlier call. Derived-output
+provenance is not fed back into another conversion.
+
 Across devices, ``NMEAInfo::Complement()`` fills only values that are
 still missing, so the first device in list order normally wins.  Static
 pressure and pressure altitude count as one ambient-pressure source.
@@ -545,9 +549,10 @@ order wins, and devices without a QNH only fill an empty slot.  Slot
 priority otherwise ignores the weak/strong flags.  The Devices list
 shows the winning flags in bold.  When such a device replaces the
 ambient source, a usable differential pressure from the previous
-static/pitot pair is retained as dynamic pressure only when the incoming
-device has no airspeed source of its own.  The old pitot value is not
-combined with the new static pressure.
+ambient-pressure/pitot pair is retained as dynamic pressure only when
+the incoming device has no airspeed source of its own.  The static side
+may be reported directly or derived from QNE.  The old pitot value is
+not combined with the new static pressure.
 
 ``BasicComputer::ComputePressure()``
 (:file:`src/Computer/BasicComputer.cpp`) fills missing values from

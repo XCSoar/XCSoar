@@ -325,17 +325,27 @@ NMEAInfo::Complement(const NMEAInfo &add) noexcept
       (add.static_pressure_available || add.pressure_altitude_available) &&
       add.settings.qnh_available && add.settings.qnh.IsPlausible()) {
     /* Preserve the previous pair's differential pressure only when the
-       incoming device has no airspeed source of its own. */
+       incoming device has no airspeed source of its own. Pressure
+       altitude can provide the static side through the ISA conversion. */
     const bool add_has_airspeed_source =
       add.dyn_pressure_available ||
-      (add.static_pressure_available && add.pitot_pressure_available);
+      ((add.static_pressure_available ||
+        add.pressure_altitude_available) &&
+       add.pitot_pressure_available);
     if (!dyn_pressure_available && !add_has_airspeed_source &&
-        static_pressure_available && pitot_pressure_available) {
-      const auto differential = pitot_pressure - static_pressure;
+        pitot_pressure_available) {
+      const auto previous_static_pressure =
+        static_pressure_available ? static_pressure :
+        AtmosphericPressure::PressureAltitudeToStaticPressure(
+          pressure_altitude);
+      const auto previous_static_available =
+        static_pressure_available ? static_pressure_available :
+                                    pressure_altitude_available;
+      const auto differential = pitot_pressure - previous_static_pressure;
       if (differential.GetHectoPascal() >= MIN_DYNAMIC_PRESSURE_HPA) {
         dyn_pressure = differential;
         dyn_pressure_available =
-          std::min(static_pressure_available, pitot_pressure_available);
+          std::min(previous_static_available, pitot_pressure_available);
       }
     }
 
