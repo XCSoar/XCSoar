@@ -335,8 +335,10 @@ void
 TaskEditPanel::OnMakeFinish()
 {
   ordered_task->UpdateStatsGeometry();
-  if (ordered_task->GetFactory().CheckAddFinish())
+  if (ordered_task->GetFactory().CheckAddFinish()) {
+    *task_modified = true;
     ordered_task->UpdateGeometry();
+  }
 
   RefreshView();
 }
