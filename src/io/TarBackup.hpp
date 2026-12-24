@@ -42,6 +42,9 @@ CreateBackup(Path source_root, OutputStream &output,
  * Restore files from a tar archive read from the given reader
  * into @p destination_root.
  *
+ * Cancellation is only honoured until the first file in
+ * @p destination_root gets replaced.
+ *
  * The caller is responsible for opening the stream.
  */
 bool

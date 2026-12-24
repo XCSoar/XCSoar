@@ -255,13 +255,58 @@ TestRejectSymlinkedTools()
   Directory::Remove(Path{directory});
 }
 
+/** Requests cancellation as soon as the specified file exists. */
+class CancelWhenFileExists final : public QuietOperationEnvironment {
+  const Path path;
+
+public:
+  explicit CancelWhenFileExists(Path _path) noexcept :path(_path) {}
+
+  bool IsCancelled() const noexcept override {
+    return File::Exists(path);
+  }
+};
+
+/**
+ * Cancelling must leave the data directory either untouched or
+ * completely restored.
+ */
+static void
+TestCancelRestore(const char *trigger, bool expect_restored)
+{
+  char directory_template[] = "/tmp/xcsoar-restore-cancel-XXXXXX";
+  const char *const directory = mkdtemp(directory_template);
+  ok1(directory != nullptr);
+  if (directory == nullptr) {
+    skip(5, 0, "mkdtemp failed");
+    return;
+  }
+
+  const std::string archive = MakeArchive();
+  MemoryReader input{std::as_bytes(std::span{archive})};
+  const auto trigger_path = AllocatedPath::Build(Path{directory}, trigger);
+  CancelWhenFileExists env{trigger_path};
+  unsigned restored = 0, failed = 0;
+  std::string error;
+  ok1(RestoreBackup(input, Path{directory}, {}, env,
+                    restored, failed, error) == expect_restored);
+  ok1(restored == (expect_restored ? 2 : 0));
+  ok1(error.empty() == expect_restored);
+  ok1(File::Exists(AllocatedPath::Build(Path{directory}, "a")) ==
+      expect_restored);
+  ok1(File::Exists(AllocatedPath::Build(Path{directory}, "b")) ==
+      expect_restored);
+
+  Directory::Remove(Path{directory});
+}
+
 #endif
 
 int
 main()
 {
 #ifdef HAVE_POSIX
-  plan_tests(7 + 4 + 3 + 5 * 9 + 6);
+  plan_tests(7 + 4 + 3 + 5 * 9 + 6 + 2 * 6);
 #else
   plan_tests(7 + 4 + 3);
 #endif
@@ -278,6 +323,10 @@ main()
   TestRestoreUserTools(0002, 0700);
   TestRestoreUserTools(0002, 02750);
   TestRejectSymlinkedTools();
+  /* during extraction */
+  TestCancelRestore(".restore_tmp/a", false);
+  /* after the first file has been replaced */
+  TestCancelRestore("a", true);
 #endif
   return exit_status();
 }

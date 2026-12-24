@@ -96,6 +96,8 @@ Version 7.48 - not yet released
 
 * data
   - show repository descriptions beside downloaded files when available
+  - fix cancelling a restore leaving a mix of old and restored files;
+    it can no longer be cancelled once files are being replaced
 
 * ui
   - show only the logger pressure altitude in the "Alt IGC" InfoBox and
