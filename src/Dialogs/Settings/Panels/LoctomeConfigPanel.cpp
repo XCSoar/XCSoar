@@ -21,7 +21,7 @@
 
 enum ControlIndex {
   LOC_ENABLED,
-  LOC_INVERVAL,
+  LOC_INTERVAL,
   LOC_VEHICLE_TYPE,
   LOC_VEHICLE_NAME,
   LOC_USERNAME,
@@ -62,7 +62,7 @@ private:
 void
 LoctomeConfigPanel::SetEnabled(bool enabled)
 {
-  SetRowEnabled(LOC_INVERVAL, enabled);
+  SetRowEnabled(LOC_INTERVAL, enabled);
   SetRowEnabled(LOC_VEHICLE_TYPE, enabled);
   SetRowEnabled(LOC_VEHICLE_NAME, enabled);
   SetRowEnabled(LOC_USERNAME, enabled);
@@ -128,7 +128,7 @@ LoctomeConfigPanel::Save(bool &_changed) noexcept
   changed |= SaveValue(LOC_ENABLED, ProfileKeys::LoctomeEnabled,
                        settings.loctome.enabled);
 
-  changed |= SaveValueEnum(LOC_INVERVAL,
+  changed |= SaveValueEnum(LOC_INTERVAL,
                            ProfileKeys::LoctomeTrackingInterval,
                            settings.loctome.interval);
 
