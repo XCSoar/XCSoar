@@ -111,6 +111,8 @@ Version 7.48 - not yet released
 * devices
   - drop the external wind as soon as the device marks it as invalid,
     and one minute after it was last received instead of ten
+  - fix long names being cut in the middle of an accented letter when
+    declaring a task to an LX Eos or Era #2188
 
 * WeGlide
   - fix Upload Flight failing with "Unreadable WeGlide server

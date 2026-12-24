@@ -279,7 +279,8 @@ private:
 
   /**
    * @brief Fills destination buffer of given length by characters of string
-   * followed by spaces and ended by 0x00
+   * followed by spaces and ended by 0x00. A valid UTF-8 string which is
+   * too long is truncated without splitting a multi-byte character.
    *
    * @param dest destination buffer
    * @param src source buffer (0x00 terminated string)

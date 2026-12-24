@@ -14,7 +14,12 @@
 #include "NMEA/MoreData.hpp"
 #include "Units/Units.hpp"
 #include "util/ByteOrder.hxx"
+#include "util/StringAPI.hxx"
+#include "util/TruncateString.hpp"
+#include "util/UTF8.hpp"
 #include "util/VersionNumber.hxx"
+
+#include <algorithm>
 
 using std::string_view_literals::operator""sv;
 
@@ -159,13 +164,14 @@ void
 LXEosDevice::CopyStringSpacePadded(char dest[], const char src[],
                                    const size_t len)
 {
-  bool src_end_reached = false;
-  for (uint8_t i = 0; i < (len - 1); i++) {
-    if (!src_end_reached)
-      if (src[i] == 0) src_end_reached = true;
-    dest[i] = src_end_reached ? '\x20' : src[i];
-  }
+  /* CopyTruncateString() expects valid UTF-8, but names from .tsk files
+     are not checked; copy a malformed one byte by byte */
+  char *end = ValidateUTF8(src)
+    ? CopyTruncateString(dest, len, src)
+    : std::copy_n(src, std::min(StringLength(src), len - 1), dest);
 
+  // fill up with spaces
+  std::fill(end, dest + len - 1, ' ');
   dest[len - 1] = 0;
 }
 
