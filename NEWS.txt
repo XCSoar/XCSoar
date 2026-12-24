@@ -104,6 +104,8 @@ Version 7.48 - not yet released
     it can no longer be cancelled once files are being replaced
   - fix the missing message about how many files were imported after
     cancelling an import
+  - fix losing the existing file when an import that overwrites it is
+    cancelled or fails, e.g. because the USB stick was removed
 
 * ui
   - show only the logger pressure altitude in the "Alt IGC" InfoBox and
