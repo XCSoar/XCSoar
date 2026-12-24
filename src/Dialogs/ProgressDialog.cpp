@@ -68,8 +68,12 @@ ProgressDialog::AddCancelButton(std::function<void()> &&callback)
 void
 ProgressDialog::SetModalResult(int id) noexcept
 {
-  if (id == mrCancel && cancel_callback)
+  if (id == mrCancel && cancel_callback) {
+    /* the dialog stays open until the operation has stopped */
+    cancel_button.SetCaption(_("Stopping..."));
+    cancel_button.SetEnabled(false);
+
     cancel_callback();
-  else
+  } else
     WndForm::SetModalResult(id);
 }
