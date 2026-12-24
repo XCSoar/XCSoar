@@ -1,4 +1,5 @@
 LIBNMEA_SOURCES = \
+	$(SRC)/Atmosphere/Pressure.cpp \
 	$(SRC)/NMEA/Info.cpp \
 	$(SRC)/NMEA/MoreData.cpp \
 	$(SRC)/NMEA/GPSState.cpp \
