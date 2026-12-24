@@ -93,6 +93,8 @@ Version 7.48 - not yet released
     the values which can be read are shown for repair
   - fix the Map button in the traffic list not following the selected
     target when its position is received or lost
+  - fix Escape not cancelling a running operation such as a flight
+    download, an import or a backup
 
 * data
   - show repository descriptions beside downloaded files when available
