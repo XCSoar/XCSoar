@@ -17,19 +17,19 @@ struct DialogLook;
  * colour.  Therefore the text must always name the state.
  */
 enum class BadgeStyle : uint8_t {
-  /** the state is in effect, e.g. "Active"; not a safety colour */
+  /** in use or worth acting on, e.g. "Active"; not a safety colour */
   ACCENT,
 
   /** something is OK, e.g. "Connected" */
   SUCCESS,
 
-  /** something needs attention, but works */
+  /** something needs attention or is changing, e.g. "Starting..." */
   WARNING,
 
   /** something is broken */
   DANGER,
 
-  /** the state is not in effect, e.g. "Expired" */
+  /** a neutral state, e.g. "Off" or "Expired" */
   OUTLINE,
 };
 
