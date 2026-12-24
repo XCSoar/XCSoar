@@ -339,23 +339,28 @@ WifiListWidget::OnPaintItem(Canvas &canvas, const PixelRect rc,
     : FormatWifiSecurityLabel(info.security);
 
   const bool connected = info.kind == WifiNetworkKind::ConnectedNetwork;
-  const auto state = WifiNetworkEntry::FormatState(info);
+  const char *const state = WifiNetworkEntry::FormatState(info);
   PixelRect primary_rc = rc;
 
-  if (!state.empty()) {
+  if (state != nullptr) {
     const auto old_text_color = canvas.GetTextColor();
     if (connected)
       canvas.SetTextColor(COLOR_GREEN);
 
     primary_rc.right =
-      row_renderer.DrawRightFirstRow(canvas, rc, state.c_str());
+      row_renderer.DrawRightFirstRow(canvas, rc, state);
 
     if (connected)
       canvas.SetTextColor(old_text_color);
   }
 
   row_renderer.DrawFirstRow(canvas, primary_rc, GetPrimaryText(info));
-  row_renderer.DrawSecondRow(canvas, rc, GetSecondaryText(info));
+
+  const auto ip_address = WifiNetworkEntry::FormatIpAddress(info);
+  row_renderer.DrawSecondRow(canvas, rc,
+                             ip_address.empty()
+                             ? GetSecondaryText(info)
+                             : ip_address.c_str());
 
   if (info.is_visible) {
     StaticString<64> text;
