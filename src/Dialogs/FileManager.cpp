@@ -22,7 +22,6 @@
 #include "util/Macros.hpp"
 #include "Repository/FileRepository.hpp"
 #include "UtilsSettings.hpp"
-#include "util/UTF8.hpp"
 
 #ifdef HAVE_DOWNLOAD_MANAGER
 #include "Repository/Glue.hpp"
@@ -478,55 +477,6 @@ ManagedFileListWidget::OnActivateItem(unsigned index) noexcept
 #endif
 }
 
-static void
-DrawFileDescription(Canvas &canvas, const PixelRect rc,
-                    const TwoTextRowsRenderer &renderer,
-                    const char *description,
-                    const char *right_text) noexcept
-{
-  canvas.Select(renderer.GetSecondFont());
-
-  const int right_text_x =
-    rc.right - renderer.GetX() - canvas.CalcTextWidth(right_text);
-  int max_width = right_text_x - rc.left - 2 * renderer.GetX();
-  if (max_width < 0)
-    max_width = 0;
-
-  StaticString<256> text{""};
-  const char *p = description;
-  while (*p != '\0') {
-    const std::size_t sequence = SequenceLengthUTF8(p);
-    if (sequence == 0 || text.length() + sequence >= text.capacity())
-      break;
-
-    const std::size_t old_length = text.length();
-    text.append(std::string_view{p, sequence});
-    if (canvas.CalcTextWidth(text.c_str()) > max_width) {
-      text.Truncate(old_length);
-      break;
-    }
-
-    p += sequence;
-  }
-
-  if (*p != '\0') {
-    std::size_t characters = LengthUTF8(text.c_str());
-    while (characters > 0) {
-      const auto prefix_length =
-        TruncateStringUTF8(std::string_view{text.c_str()}, --characters);
-      text.Truncate(prefix_length);
-      const std::size_t old_length = text.length();
-      text += "…";
-      if (canvas.CalcTextWidth(text.c_str()) <= max_width)
-        break;
-
-      text.Truncate(old_length);
-    }
-  }
-
-  renderer.DrawSecondRow(canvas, rc, text.c_str());
-}
-
 void
 ManagedFileListWidget::OnPaintItem(Canvas &canvas, const PixelRect rc,
                                    unsigned i) noexcept
@@ -566,15 +516,11 @@ ManagedFileListWidget::OnPaintItem(Canvas &canvas, const PixelRect rc,
     row_renderer.DrawRightFirstRow(canvas, rc, text);
   } else if (!file.description.empty()) {
     row_renderer.DrawFirstRow(canvas, rc, "");
-    const int size_right =
-      row_renderer.DrawRightFirstRow(canvas, rc, file.size.c_str());
 
     PixelRect name_rc = rc;
-    name_rc.right = size_right;
-    canvas.Select(row_renderer.GetFirstFont());
-    canvas.DrawClippedText({rc.left + row_renderer.GetX(),
-                            rc.top + row_renderer.GetFirstY()},
-                           name_rc, file.name.c_str());
+    name_rc.right =
+      row_renderer.DrawRightFirstRow(canvas, rc, file.size.c_str());
+    row_renderer.DrawFirstRow(canvas, name_rc, file.name.c_str());
   } else {
     row_renderer.DrawFirstRow(canvas, rc, file.name.c_str());
   }
@@ -585,11 +531,17 @@ ManagedFileListWidget::OnPaintItem(Canvas &canvas, const PixelRect rc,
     ? file.description.c_str() : file.size.c_str();
   const char *right_second = file.out_of_date
     ? _("Update available") : file.last_modified.c_str();
-  if (show_description)
-    DrawFileDescription(canvas, rc, row_renderer, second_row, right_second);
-  else
+  if (show_description) {
+    row_renderer.DrawSecondRow(canvas, rc, "");
+
+    PixelRect description_rc = rc;
+    description_rc.right =
+      row_renderer.DrawRightSecondRow(canvas, rc, right_second);
+    row_renderer.DrawSecondRow(canvas, description_rc, second_row);
+  } else {
     row_renderer.DrawSecondRow(canvas, rc, second_row);
-  row_renderer.DrawRightSecondRow(canvas, rc, right_second);
+    row_renderer.DrawRightSecondRow(canvas, rc, right_second);
+  }
 }
 
 unsigned
