@@ -87,6 +87,7 @@ TEST_NAMES = \
 	TestTransponderCode \
 	TestMath \
 	TestAngle TestARange \
+	TestObservationZone TestReachResult TestTaskStats TestFAITriangleRules \
 	TestGrahamScan \
 	TestUnits TestHorizonReadout TestEarth TestSunEphemeris \
 	TestValidity TestUTM TestSwitchState \
@@ -741,6 +742,30 @@ TEST_TERRAIN_REACH_SOURCES = \
 	$(TEST_SRC_DIR)/TestTerrainReach.cpp
 TEST_TERRAIN_REACH_DEPENDS = TERRAIN OPERATION IO ZZIP OS ROUTE GLIDE GEO MATH UTIL
 $(eval $(call link-program,TestTerrainReach,TEST_TERRAIN_REACH))
+
+TEST_OBSERVATION_ZONE_SOURCES = \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestObservationZone.cpp
+TEST_OBSERVATION_ZONE_DEPENDS = TASK GEO MATH UTIL
+$(eval $(call link-program,TestObservationZone,TEST_OBSERVATION_ZONE))
+
+TEST_REACH_RESULT_SOURCES = \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestReachResult.cpp
+TEST_REACH_RESULT_DEPENDS = UTIL
+$(eval $(call link-program,TestReachResult,TEST_REACH_RESULT))
+
+TEST_TASK_STATS_SOURCES = \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestTaskStats.cpp
+TEST_TASK_STATS_DEPENDS = TASK GEO MATH UTIL TIME
+$(eval $(call link-program,TestTaskStats,TEST_TASK_STATS))
+
+TEST_FAI_TRIANGLE_RULES_SOURCES = \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestFAITriangleRules.cpp
+TEST_FAI_TRIANGLE_RULES_DEPENDS = TASK GEO MATH UTIL
+$(eval $(call link-program,TestFAITriangleRules,TEST_FAI_TRIANGLE_RULES))
 
 TEST_ORDERED_TASK_SOURCES = \
 	$(SRC)/Engine/Navigation/Aircraft.cpp \

@@ -59,8 +59,8 @@ SectorZone::SetEndRadial(const Angle x) noexcept
 bool
 SectorZone::IsAngleInSector(const Angle b) const noexcept
 {
-  // Quit early if we have a full circle
-  if ((end_radial - start_radial).AsBearing() <= Angle::FullCircle() / 512)
+  // Quit early if we have a full circle (zero-width sector)
+  if ((end_radial - start_radial).AsBearing() == Angle::Zero())
     return true;
 
   return b.Between(start_radial, end_radial);
