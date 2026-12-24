@@ -74,6 +74,7 @@ public:
 
   /**
    * Copy a file from this storage device to a local filesystem path.
+   * An existing file is only replaced after everything was copied.
    *
    * @param remote_path path relative to the device root
    * @param local_dest absolute local filesystem path

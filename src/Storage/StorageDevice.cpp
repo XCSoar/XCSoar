@@ -30,8 +30,8 @@ StorageDevice::CopyToLocal(Path remote_path, Path local_dest,
                            OperationEnvironment *env) const
 {
   auto reader = OpenRead(remote_path);
-  FileOutputStream writer(local_dest,
-                          FileOutputStream::Mode::CREATE_VISIBLE);
+  /* keep an existing file until the copy is complete */
+  FileOutputStream writer(local_dest);
   CopyStream(*reader, writer, env, reader->GetSize());
   writer.Commit();
 }

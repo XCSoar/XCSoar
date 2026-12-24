@@ -182,6 +182,7 @@ TEST_NAMES += \
 	TestDataLayoutMigration \
 	TestLocalPathResolve \
 	TestFileOutputStream \
+	TestStorageDevice \
 	TestDeviceFile
 endif
 
@@ -1335,6 +1336,16 @@ TEST_FILE_OUTPUT_STREAM_SOURCES = \
 	$(TEST_SRC_DIR)/TestFileOutputStream.cpp
 TEST_FILE_OUTPUT_STREAM_DEPENDS = IO OS UTIL
 $(eval $(call link-program,TestFileOutputStream,TEST_FILE_OUTPUT_STREAM))
+
+TEST_STORAGE_DEVICE_SOURCES = \
+	$(SRC)/Operation/Operation.cpp \
+	$(SRC)/Storage/DirEntry.cpp \
+	$(SRC)/Storage/StorageDevice.cpp \
+	$(SRC)/io/MemoryReader.cxx \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestStorageDevice.cpp
+TEST_STORAGE_DEVICE_DEPENDS = IO OS UTIL
+$(eval $(call link-program,TestStorageDevice,TEST_STORAGE_DEVICE))
 endif
 
 TEST_PATH_SOURCES = \
