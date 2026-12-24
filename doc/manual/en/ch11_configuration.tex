@@ -1523,16 +1523,22 @@ lists.
   charge is known, including BLE sensors that expose the standard
   heart-rate, Pulse Oximeter, Environmental Sensing, and Battery
   services.
-  XCSoar uses the first device that supplies each value (device~A
-  before~B, and so on).  Winning sensor flags such as {\it GPS fix},
-  {\it Baro} (QNH height), {\it QNE} (pressure altitude), and
-  {\it Alt IGC} (the altitude written to the IGC log) are
-  drawn in bold; the same flag that is not bold on a later device is
-  present but ignored.  {\it Baro}, {\it QNE}, and {\it Alt IGC} are
-  separate values, so one device can supply QNH height while another
-  supplies pressure altitude or the logger altitude.
-  {\it Pressure} (static pressure) and {\it QNE} are the same ambient
-  pressure, so only the earlier of those two is bold.
+  Winning sensor flags such as {\it GPS fix}, {\it Baro} (height on
+  the supplying device's QNH datum), {\it QNE} (pressure altitude),
+  and {\it Alt IGC} (the altitude written to the IGC log) are drawn in
+  bold when that device's reported value won the merge.  The newest
+  value wins where applicable, and device order (A before~B) breaks
+  exact timestamp and value ties.  A flag that is not bold is present
+  but was not selected.  {\it QNH} shows a device-reported altimeter
+  setting and is bold when a currently merged device setting is also
+  the effective global QNH; other QNH sources have no bold device flag.
+  {\it Baro}, {\it QNE}, and {\it Alt IGC} are separate values, so one
+  device can supply QNH height while another supplies pressure altitude
+  or the logger altitude.  {\it Pressure} (static pressure) and
+  {\it QNE} are one ambient-pressure source: a device reporting that
+  pressure with a plausible QNH can replace an earlier source without
+  one.  Calculated values may be derived from selected inputs and may
+  have no bold device flag.
   {\it Bad GPS} is shown in red on a colour display, or in bold on
   e-paper, when the device sends GPS sentences without a valid fix.
   {\it Battery=N\%} is shown in red on a colour display, or in bold

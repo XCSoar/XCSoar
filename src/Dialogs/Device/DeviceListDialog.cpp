@@ -63,16 +63,19 @@ GetDeviceListHelp() noexcept
 {
   return
     /* xgettext:no-c-format */
-    _("XCSoar uses the first device that supplies each value "
-           "(device A before B, and so on). "
-           "Bold flags are the values XCSoar is using from this device. "
-           "Flags that are not bold mean an earlier device already "
-           "supplies the same data. "
-           "Baro is height with the current QNH; QNE is pressure "
-           "altitude; Alt IGC is the altitude the logger writes. "
-           "QNE and Pressure are the same ambient pressure, so only "
-           "the earlier of those two is bold. "
-           "Bad GPS and a battery below 10% are shown in red on a colour "
+    _("Bold flags mark the device whose reported value won the merge; "
+           "other flags are present but not selected. The newest value "
+           "wins where applicable; device order breaks exact timestamp "
+           "and value ties (device A before B, and so on). Baro is "
+           "height on the supplying device's QNH datum; QNH is the "
+           "altimeter setting; QNE is pressure altitude; Alt IGC is "
+           "the altitude the logger writes. QNE and Pressure are one "
+           "ambient-pressure source: a device reporting that pressure "
+           "with a plausible QNH can replace an earlier source without "
+           "one. Bold QNH marks a currently merged device setting that "
+           "is also effective; other QNH sources have no bold device "
+           "flag. Derived values may have no bold device flag. Bad GPS "
+           "and a battery below 10% are shown in red on a colour "
            "display, and in bold on e-paper.");
 }
 
@@ -102,6 +105,36 @@ DrawStatusToken(Canvas &canvas, PixelPoint &p,
   need_sep = true;
 }
 
+template<typename T>
+static bool
+MatchesMerge(const Validity &device_available,
+             const Validity &merged_available,
+             const T &device_value, const T &merged_value) noexcept
+{
+  return device_available && device_available == merged_available &&
+         device_value == merged_value;
+}
+
+static bool
+MatchesSourceQnh(const ExternalSettings &device,
+                 const AtmosphericPressure &merged_qnh,
+                 const Validity &merged_available) noexcept
+{
+  return device.qnh_available == merged_available &&
+         (!merged_available || device.qnh == merged_qnh);
+}
+
+static bool
+MatchesMerge(const Validity &device_available,
+             const Validity &merged_available,
+             const TransponderCode &device_value,
+             const TransponderCode &merged_value) noexcept
+{
+  return device_available && device_available == merged_available &&
+         device_value.IsDefined() && merged_value.IsDefined() &&
+         device_value.GetCode() == merged_value.GetCode();
+}
+
 class DeviceListWidget final
   : public ListWidget,
     NullBlackboardListener, PortListener {
@@ -123,6 +156,7 @@ class DeviceListWidget final
     bool temperature:1;
     bool humidity:1;
     bool pressure:1;
+    bool qnh:1;
     bool imu:1;
     bool accel:1;
     bool heart_rate:1;
@@ -130,6 +164,9 @@ class DeviceListWidget final
     bool radio:1, transponder:1;
     bool engine:1;
     bool debug:1;
+    bool baro_selected:1, ambient_selected:1;
+    bool pitot_selected:1, airspeed_selected:1, qnh_selected:1;
+    bool radio_selected:1, transponder_selected:1;
 
 #ifdef ANDROID
     bool bluetooth_disabled:1;
@@ -173,6 +210,7 @@ class DeviceListWidget final
       pressure_altitude = basic.pressure_altitude_available;
       igc_altitude = basic.igc_pressure_altitude_available;
       pressure = basic.static_pressure_available;
+      qnh = basic.settings.qnh_available;
       pitot = basic.pitot_pressure_available;
       airspeed = basic.airspeed_available ||
         basic.dyn_pressure_available;
@@ -213,6 +251,67 @@ class DeviceListWidget final
         ? (int)basic.battery_level
         : -1;
     }
+
+    /* shortcut: matching attributes merge inputs, not values derived
+       later, upgrade if derived-value provenance is required. */
+    void SetSelected(const NMEAInfo &basic, const NMEAInfo &merged,
+                     const ComputerSettings &settings) noexcept {
+      baro_selected =
+        MatchesMerge(basic.baro_altitude_available,
+                     merged.baro_altitude_available,
+                     basic.baro_altitude, merged.baro_altitude) &&
+        basic.baro_altitude_weak == merged.baro_altitude_weak &&
+        MatchesSourceQnh(basic.settings, merged.baro_altitude_qnh,
+                         merged.baro_altitude_qnh_available);
+
+      const bool static_match =
+        MatchesMerge(basic.static_pressure_available,
+                     merged.static_pressure_available,
+                     basic.static_pressure, merged.static_pressure);
+      const bool qne_match =
+        MatchesMerge(basic.pressure_altitude_available,
+                     merged.pressure_altitude_available,
+                     basic.pressure_altitude, merged.pressure_altitude);
+      ambient_selected = (static_match || qne_match) &&
+        MatchesSourceQnh(basic.settings, merged.ambient_pressure_qnh,
+                         merged.ambient_pressure_qnh_available);
+
+      pitot_selected =
+        MatchesMerge(basic.pitot_pressure_available,
+                     merged.pitot_pressure_available,
+                     basic.pitot_pressure, merged.pitot_pressure);
+
+      const bool direct_airspeed =
+        MatchesMerge(basic.airspeed_available, merged.airspeed_available,
+                     basic.true_airspeed, merged.true_airspeed) &&
+        basic.indicated_airspeed == merged.indicated_airspeed;
+      airspeed_selected = direct_airspeed ||
+        MatchesMerge(basic.dyn_pressure_available,
+                     merged.dyn_pressure_available,
+                     basic.dyn_pressure, merged.dyn_pressure);
+
+      qnh_selected =
+        MatchesMerge(basic.settings.qnh_available,
+                     merged.settings.qnh_available,
+                     basic.settings.qnh, merged.settings.qnh) &&
+        merged.settings.qnh_available == settings.pressure_available &&
+        merged.settings.qnh == settings.pressure;
+
+      radio_selected =
+        MatchesMerge(basic.settings.has_active_frequency,
+                     merged.settings.has_active_frequency,
+                     basic.settings.active_frequency,
+                     merged.settings.active_frequency) ||
+        MatchesMerge(basic.settings.has_standby_frequency,
+                     merged.settings.has_standby_frequency,
+                     basic.settings.standby_frequency,
+                     merged.settings.standby_frequency);
+      transponder_selected =
+        MatchesMerge(basic.settings.has_transponder_code,
+                     merged.settings.has_transponder_code,
+                     basic.settings.transponder_code,
+                     merged.settings.transponder_code);
+    }
   };
 
   union Item {
@@ -228,9 +327,11 @@ class DeviceListWidget final
     }
 
     void Set(const DeviceConfig &config, const DeviceDescriptor *device,
-             const NMEAInfo &basic) {
+             const NMEAInfo &basic, const NMEAInfo &merged,
+             const ComputerSettings &settings) {
       i = 0;
       flags.Set(config, device, basic);
+      flags.SetSelected(basic, merged, settings);
     }
 
     bool operator==(const Item &other) const {
@@ -253,6 +354,7 @@ class DeviceListWidget final
   static_assert(sizeof(Item) == 8, "wrong size");
 
   Item items[NUMDEV];
+  NMEAInfo merged_data;
   std::string error_messages[NUMDEV];
 
   Button *disable_button;
@@ -359,25 +461,33 @@ DeviceListWidget::Prepare(ContainerWindow &parent,
 bool
 DeviceListWidget::RefreshList()
 {
+  const ComputerSettings computer_settings =
+    CommonInterface::GetComputerSettings();
   bool modified = false;
-  for (unsigned i = 0; i < NUMDEV; ++i) {
-    Item &item = items[i];
 
-    Item n;
-    n.Set(CommonInterface::GetSystemSettings().devices[i],
-          devices != nullptr ? &(*devices)[i] : nullptr,
-          device_blackboard.RealState(i));
+  {
+    const std::lock_guard lock{device_blackboard.mutex};
+    merged_data = device_blackboard.RealState();
 
-    if (n != item) {
-      item = n;
-      modified = true;
-    }
+    for (unsigned i = 0; i < NUMDEV; ++i) {
+      Item &item = items[i];
 
-    if (devices != nullptr) {
-      auto error_message = (*devices)[i].GetErrorMessage();
-      if (error_message != error_messages[i]) {
-        error_messages[i] = std::move(error_message);
+      Item n;
+      n.Set(CommonInterface::GetSystemSettings().devices[i],
+            devices != nullptr ? &(*devices)[i] : nullptr,
+            device_blackboard.RealState(i), merged_data, computer_settings);
+
+      if (n != item) {
+        item = n;
         modified = true;
+      }
+
+      if (devices != nullptr) {
+        auto error_message = (*devices)[i].GetErrorMessage();
+        if (error_message != error_messages[i]) {
+          error_messages[i] = std::move(error_message);
+          modified = true;
+        }
       }
     }
   }
@@ -480,17 +590,26 @@ DeviceListWidget::DrawAliveStatus(Canvas &canvas, PixelPoint p,
 
   if (flags.baro)
     DrawStatusToken(canvas, p, regular, bold, _("Baro"),
+                    flags.baro_selected &&
                     !EarlierHas(idx, [](const Flags &f) {
-                      return f.baro;
+                      return f.baro_selected;
+                    }), need_sep);
+
+  if (flags.qnh)
+    DrawStatusToken(canvas, p, regular, bold, "QNH",
+                    flags.qnh_selected &&
+                    !EarlierHas(idx, [](const Flags &f) {
+                      return f.qnh_selected;
                     }), need_sep);
 
   /* QNE and Pressure are one ambient-pressure source (#3268). */
   const auto earlier_ambient = [](const Flags &f) {
-    return f.pressure_altitude || f.pressure;
+    return f.ambient_selected;
   };
 
   if (flags.pressure_altitude)
     DrawStatusToken(canvas, p, regular, bold, _("QNE"),
+                    flags.ambient_selected &&
                     !EarlierHas(idx, earlier_ambient), need_sep);
 
   if (flags.igc_altitude)
@@ -502,18 +621,21 @@ DeviceListWidget::DrawAliveStatus(Canvas &canvas, PixelPoint p,
 
   if (flags.pressure)
     DrawStatusToken(canvas, p, regular, bold, _("Pressure"),
+                    flags.ambient_selected &&
                     !EarlierHas(idx, earlier_ambient), need_sep);
 
   if (flags.pitot)
     DrawStatusToken(canvas, p, regular, bold, _("Pitot"),
+                    flags.pitot_selected &&
                     !EarlierHas(idx, [](const Flags &f) {
-                      return f.pitot;
+                      return f.pitot_selected;
                     }), need_sep);
 
   if (flags.airspeed)
     DrawStatusToken(canvas, p, regular, bold, _("Airspeed"),
+                    flags.airspeed_selected &&
                     !EarlierHas(idx, [](const Flags &f) {
-                      return f.airspeed;
+                      return f.airspeed_selected;
                     }), need_sep);
 
   if (flags.vario)
@@ -577,14 +699,16 @@ DeviceListWidget::DrawAliveStatus(Canvas &canvas, PixelPoint p,
 
   if (flags.radio)
     DrawStatusToken(canvas, p, regular, bold, _("Radio"),
+                    flags.radio_selected &&
                     !EarlierHas(idx, [](const Flags &f) {
-                      return f.radio;
+                      return f.radio_selected;
                     }), need_sep);
 
   if (flags.transponder)
     DrawStatusToken(canvas, p, regular, bold, "XPDR",
+                    flags.transponder_selected &&
                     !EarlierHas(idx, [](const Flags &f) {
-                      return f.transponder;
+                      return f.transponder_selected;
                     }), need_sep);
 
   if (flags.engine)

@@ -66,7 +66,9 @@ Version 7.48 - not yet released
 * ui
   - show only the logger pressure altitude in the "Alt IGC" InfoBox and
     display nothing when no connected device provides one, instead of
-    falling back to ISA pressure altitude #3627
+    falling back to ISA pressure altitude; mark the device whose reported
+    value won each merge in bold in the device list and add a QNH flag
+    #3627
 
 * glide computer
   - prefer the wind of an external device over XCSoar's own estimate,
@@ -114,7 +116,8 @@ Version 7.48 - not yet released
 
 * documentation
   - document the "Alt IGC" InfoBox in the InfoBox reference: logger
-    pressure altitude only, blank when no connected device provides one
+    pressure altitude only, blank when no connected device provides one;
+    document the device-list merge-winner and QNH flags
   - document the altitude domains (pressure, barometric, GPS,
     navigation and logger altitude) and the fallbacks between them,
     including the behaviour when the GNSS drops from a 3D to a 2D
