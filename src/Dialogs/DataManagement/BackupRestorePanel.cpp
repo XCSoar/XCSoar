@@ -189,7 +189,11 @@ RunRestoreJob(Path device_root, Path tar_name)
   unsigned restored = 0, failed = 0;
   RestoreJob job(device_root, tar_name, restored, failed);
   if (!JobDialog(UIGlobals::GetMainWindow(), UIGlobals::GetDialogLook(),
-                 _("Restoring backup"), job, true))
+                 _("Restoring backup"), job, true) &&
+      restored == 0 && (job.aborted || failed == 0))
+    /* cancelled before any file was replaced; a later request does
+       not stop the restore, and its result must be shown, even if
+       every file has failed */
     return;
 
   if (job.aborted) {

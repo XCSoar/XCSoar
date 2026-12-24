@@ -465,11 +465,12 @@ try {
     throw;
   }
 
-  /* move extracted files to final destination */
-  for (const auto &name : extracted_names) {
-    if (env.IsCancelled())
-      throw OperationCancelled{};
+  if (env.IsCancelled())
+    throw OperationCancelled{};
 
+  /* move extracted files to final destination; not cancellable, because
+     stopping halfway would leave a mix of old and restored files */
+  for (const auto &name : extracted_names) {
     AllocatedPath source = AllocatedPath::Build(temp_root, name.c_str());
     AllocatedPath dest = ResolveRestoreDestination(source, destination_root,
                                                    name, extracted_names);
