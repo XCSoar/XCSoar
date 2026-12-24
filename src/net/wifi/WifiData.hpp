@@ -125,40 +125,34 @@ struct WifiNetworkEntry {
   bool can_disconnect = false;
   bool can_forget = false;
 
-  static StaticString<64> FormatState(const WifiNetworkEntry &entry) {
+  /**
+   * @return nullptr if there is nothing to show
+   */
+  static const char *FormatState(const WifiNetworkEntry &entry) {
+    if (entry.kind == WifiNetworkKind::ConnectedNetwork)
+      return _("Connected");
+
+    if (entry.has_stored_credentials)
+      return entry.is_visible ? _("Saved, available") : _("Saved");
+
+    return entry.is_visible ? _("Available") : nullptr;
+  }
+
+  /**
+   * @return the IP address of this device in the connected network, or
+   * an empty string if it is not connected or the address is unknown
+   */
+  static StaticString<64> FormatIpAddress(const WifiNetworkEntry &entry) {
     StaticString<64> text;
     text.clear();
 
-    if (entry.kind == WifiNetworkKind::ConnectedNetwork) {
-      if (!entry.ip_address.empty()) {
-        text.Format("%s (%s)", _("Connected"), entry.ip_address.c_str());
-        return text;
-      }
-
-      if (!entry.interface_name.empty()) {
-        StaticString<64> address;
-        if (TryFormatWifiInterfaceAddress(entry.interface_name.c_str(),
-                                          address)) {
-          text.Format("%s (%s)", _("Connected"), address.c_str());
-          return text;
-        }
-      }
-
-      text = _("Connected");
+    if (entry.kind != WifiNetworkKind::ConnectedNetwork)
       return text;
-    }
 
-    if (entry.has_stored_credentials) {
-      if (entry.is_visible)
-        text = _("Saved, available");
-      else
-        text = _("Saved");
-
-      return text;
-    }
-
-    if (entry.is_visible)
-      text = _("Available");
+    if (!entry.ip_address.empty())
+      text = entry.ip_address;
+    else
+      (void)TryFormatWifiInterfaceAddress(entry.interface_name.c_str(), text);
 
     return text;
   }
