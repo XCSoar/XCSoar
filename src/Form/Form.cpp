@@ -374,14 +374,14 @@ WndForm::ShowModal()
       }
 
       if (event.GetKeyCode() == KEY_ESCAPE) {
-        modal_result = mrCancel;
+        SetModalResult(mrCancel);
         continue;
       }
 
 #ifdef KOBO
       if (event.GetKeyCode() == KEY_POWER) {
         /* the Kobo power button closes the modal dialog */
-        modal_result = mrCancel;
+        SetModalResult(mrCancel);
         continue;
       }
 #endif
