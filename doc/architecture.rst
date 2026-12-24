@@ -786,8 +786,13 @@ Select buttons.
    These shall have a Close button
 
 A destructive action asks before it runs, and the question says what
-will be lost.  When an entry is wrong, say so on that control, and
-say what to do.
+will be lost.  This applies when Yes deletes, overwrites or resets
+something, or discards changes.  Such a question starts on No, so that
+pressing Enter twice, or holding it, does not confirm it unread.  Pass
+``IDNO`` as the ``default_result`` of ``ShowMessageBox()``.  Other
+questions start on their first button.
+
+When an entry is wrong, say so on that control, and say what to do.
 
 dialogue button placement and size
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
