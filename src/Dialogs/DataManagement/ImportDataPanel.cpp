@@ -9,6 +9,7 @@
 #include "Dialogs/WidgetDialog.hpp"
 #include "Formatter/FileMetadataFormatter.hpp"
 #include "Job/Job.hpp"
+#include "Operation/Cancelled.hpp"
 #include "Operation/Operation.hpp"
 #include "Operation/SubOperationEnvironment.hpp"
 #include "UIGlobals.hpp"
@@ -163,6 +164,9 @@ struct ImportJob : public Job {
         dest = DataFileLayout::RelocateRootDataFileToLayoutSubdir(dest);
 
         ++completed;
+      } catch (OperationCancelled) {
+        cancelled = true;
+        break;
       } catch (...) {
         ++failed;
         if (failed_files.size() < 5) {
@@ -441,7 +445,8 @@ ShowImportDataDialog()
                   completed, failed,
                   cancelled, failed_files);
     if (!JobDialog(UIGlobals::GetMainWindow(), UIGlobals::GetDialogLook(),
-                   _("Importing"), job, true))
+                   _("Importing"), job, true) &&
+        completed + failed == 0)
       return;
 
     if (cancelled || (completed + failed) < selected_files.size()) {

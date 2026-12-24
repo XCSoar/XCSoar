@@ -102,6 +102,8 @@ Version 7.48 - not yet released
   - show repository descriptions beside downloaded files when available
   - fix cancelling a restore leaving a mix of old and restored files;
     it can no longer be cancelled once files are being replaced
+  - fix the missing message about how many files were imported after
+    cancelling an import
 
 * ui
   - show only the logger pressure altitude in the "Alt IGC" InfoBox and
