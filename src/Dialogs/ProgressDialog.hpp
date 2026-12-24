@@ -22,6 +22,11 @@ public:
   ProgressDialog(UI::SingleWindow &parent, const DialogLook &dialog_look,
                  const char *caption);
 
+  /**
+   * @param callback asks the operation to stop; whoever runs it must
+   * close the dialog when it has stopped.  Without a callback,
+   * cancelling closes the dialog.
+   */
   void AddCancelButton(std::function<void()> &&callback={});
 
   /* virtual methods from class OperationEnvironment */
