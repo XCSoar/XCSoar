@@ -7,6 +7,7 @@
 #include "ui/canvas/Canvas.hpp"
 #include "ui/event/Queue.hpp"
 #include "ui/event/Globals.hpp"
+#include "ui/event/KeyRepeat.hpp"
 #include "Hardware/CPU.hpp"
 
 #ifdef __APPLE__
@@ -382,8 +383,12 @@ TopWindow::RunEventLoop() noexcept
 
   EventLoop loop(*event_queue, *this);
   Event event;
-  while (IsDefined() && loop.Get(event))
+  while (IsDefined() && loop.Get(event)) {
+    if (event.IsKey())
+      UpdateKeyRepeat(event.GetKeyCode(), event.IsKeyDown());
+
     loop.Dispatch(event);
+  }
 
   return 0;
 }

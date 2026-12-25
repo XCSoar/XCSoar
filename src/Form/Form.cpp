@@ -12,6 +12,7 @@
 #include "Look/DialogLook.hpp"
 #include "Renderer/BoxShadowRenderer.hpp"
 #include "ui/event/Globals.hpp"
+#include "ui/event/KeyRepeat.hpp"
 
 #include <algorithm>
 #include <utility>
@@ -285,6 +286,9 @@ WndForm::ShowModal()
   Event event;
 
   while ((modal_result == 0 || force) && loop.Get(event)) {
+    if (event.IsKey())
+      UpdateKeyRepeat(event.GetKeyCode(), event.IsKeyDown());
+
     const bool dialog_event = main_window.FilterEvent(event, this);
     Window *overlay = main_window.GetDialogOverlay();
     const bool overlay_event =

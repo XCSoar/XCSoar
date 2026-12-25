@@ -23,6 +23,10 @@
 #include <X11/Xlib.h>
 #include <X11/Xutil.h> // for XLookupString()
 
+#define Status int // needed by XKBlib.h, but ui/egl/System.hpp undefines it
+#include <X11/XKBlib.h>
+#undef Status
+
 #undef Font
 #undef Window
 #undef Display
@@ -36,6 +40,10 @@ X11EventQueue::X11EventQueue(Display &_display, EventQueue &_queue)
    display(_display.GetXDisplay()),
    socket_event(queue.GetEventLoop(), BIND_THIS_METHOD(OnSocketReady))
 {
+  /* report a held key as repeated presses, like all other platforms;
+     by default, X11 adds a release before each of them */
+  XkbSetDetectableAutoRepeat(display, true, nullptr);
+
   wm_delete_window = XInternAtom(display, "WM_DELETE_WINDOW", false);
 
   socket_event.Open(SocketDescriptor(ConnectionNumber(display)));
