@@ -89,9 +89,12 @@ IsMode(const char *name) noexcept;
 
 /**
  * Process an event chain.
+ *
+ * @param enter_key triggered by the Enter key?  Then
+ * #eventClearAirspaceWarnings is skipped.
  */
 void
-ProcessEvent(unsigned event_id) noexcept;
+ProcessEvent(unsigned event_id, bool enter_key=false) noexcept;
 
 /**
  * Process a hot key for the specified mode.

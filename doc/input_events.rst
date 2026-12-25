@@ -303,7 +303,8 @@ Event list
  * - ``Checklist``
    - Displays the checklist dialog.
  * - ``ClearAirspaceWarnings``
-   - Acknowledges all active airspace warnings.
+   - Acknowledges all active airspace warnings. Ignored on the
+     ``RETURN`` key, which is pressed for many other reasons.
  * - ``ClearStatusMessages``
    - Acknowledges and clears all status message warnings.
  * - ``Credits``
