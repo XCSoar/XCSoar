@@ -6,6 +6,7 @@
 #include "Compatibility/path.h"
 #include "util/StringCompare.hxx"
 
+#include <cassert>
 #include <cstring>
 #include <string_view>
 
@@ -54,6 +55,12 @@ GetFileTypePatterns(const FileType file_type) noexcept
 
   case FileType::PROFILE:
     return "*.prf\0";
+  case FileType::PILOT:
+    return "*.xpl\0";
+  case FileType::REGION:
+    return "*.xcr\0";
+  case FileType::DEVICE:
+    return "*.xcd\0";
 
   case FileType::PLANE:
     return "*.xcp\0";
@@ -64,6 +71,14 @@ GetFileTypePatterns(const FileType file_type) noexcept
   }
 
   return "\0";
+}
+
+const char *
+GetFileTypeSuffix(const FileType file_type) noexcept
+{
+  const char *pattern = GetFileTypePatterns(file_type);
+  assert(pattern[0] == '*');
+  return pattern + 1;
 }
 
 AllocatedPath
@@ -110,6 +125,12 @@ GetFileTypeDefaultDir(const FileType file_type)
 
   case FileType::PROFILE:
     return AllocatedPath("profiles");
+  case FileType::PILOT:
+    return AllocatedPath("pilots");
+  case FileType::REGION:
+    return AllocatedPath("regions");
+  case FileType::DEVICE:
+    return AllocatedPath("devices");
 
   case FileType::UNKNOWN:
   case FileType::COUNT:

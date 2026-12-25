@@ -79,7 +79,7 @@ event=Beep 1
 # mode=default
 # ------------
 
-mode=Nav1 Nav2 Display1 Display2 Config1 Config2 Config3 Info1 Info2 Menu Vario1 Vario2
+mode=Nav1 Nav2 Display1 Display2 Config1 Config2 Config3 Profiles Info1 Info2 Menu Vario1 Vario2
 type=key
 data=ESCAPE
 event=Mode default
@@ -934,8 +934,7 @@ location=3
 mode=Config2
 type=key
 data=6
-event=Setup Profile
-event=Mode default
+event=Mode Profiles
 label=Profiles
 location=5
 
@@ -1009,6 +1008,42 @@ type=key
 data=9
 event=Mode Vario1
 label=Vega$(CheckVega)
+location=8
+
+# -------------
+# mode=Profiles
+# -------------
+
+mode=Profiles
+type=key
+data=6
+event=Setup Profile
+event=Mode default
+label=Profiles
+location=5
+
+mode=Profiles
+type=key
+data=7
+event=Setup Pilot
+event=Mode default
+label=Pilots
+location=6
+
+mode=Profiles
+type=key
+data=8
+event=Setup Region
+event=Mode default
+label=Regions
+location=7
+
+mode=Profiles
+type=key
+data=9
+event=Setup DeviceFile
+event=Mode default
+label=Devices
 location=8
 
 # -------------

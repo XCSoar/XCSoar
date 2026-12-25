@@ -198,7 +198,7 @@ DownloadFilePickerWidget::Prepare([[maybe_unused]] ContainerWindow &parent,
 
     Add(_("Countries"),
         _("Show only the files of these countries - the same selection "
-          "for maps, waypoints and airspaces, kept in the profile.  "
+          "for maps, waypoints and airspaces, kept in the region file.  "
           "Files that concern every country stay listed."),
         new DownloadAreasDataField(this));
     GetControl(AREAS).SetEditCallback(EditDownloadAreas);

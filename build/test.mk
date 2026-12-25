@@ -732,7 +732,7 @@ TEST_PROFILE_SOURCES = \
 	$(SRC)/PageSettings.cpp \
 	$(SRC)/Profile/InfoBoxConfig.cpp \
 	$(SRC)/Profile/PageProfile.cpp \
-	$(SRC)/Profile/Profile.cpp \
+	$(PROFILE_STORES_SOURCES) \
 	$(SRC)/Profile/RouteProfile.cpp \
 	$(SRC)/Profile/TaskProfile.cpp \
 	$(SRC)/Profile/TrackingProfile.cpp \
@@ -1361,7 +1361,7 @@ TEST_DATA_LAYOUT_MIGRATION_SOURCES = \
 	$(SRC)/DataLayoutMigration.cpp \
 	$(SRC)/DataFilePath.cpp \
 	$(SRC)/LocalPath.cpp \
-	$(SRC)/Profile/Profile.cpp \
+	$(PROFILE_STORES_SOURCES) \
 	$(SRC)/Profile/PathValue.cpp \
 	$(SRC)/Repository/FileType.cpp \
 	$(SRC)/system/FileUtil.cpp \
@@ -1644,7 +1644,7 @@ TEST_DRIVER_SOURCES = \
 	$(SRC)/FLARM/MessagingFile.cpp \
 	$(SRC)/LocalPath.cpp \
 	$(SRC)/Profile/FlarmProfile.cpp \
-	$(SRC)/Profile/Profile.cpp \
+	$(PROFILE_STORES_SOURCES) \
 	$(SRC)/IGC/IGCParser.cpp \
 	$(SRC)/IGC/Generator.cpp \
 	$(SRC)/Computer/ClimbAverageCalculator.cpp \
@@ -2098,7 +2098,7 @@ $(eval $(call link-program,ReadMO,READ_MO))
 
 READ_PROFILE_STRING_SOURCES = \
 	$(SRC)/LocalPath.cpp \
-	$(SRC)/Profile/Profile.cpp \
+	$(PROFILE_STORES_SOURCES) \
 	$(TEST_SRC_DIR)/FakeLogFile.cpp \
 	$(TEST_SRC_DIR)/ReadProfileString.cpp
 READ_PROFILE_STRING_DEPENDS = PROFILE IO OS UTIL
@@ -2106,7 +2106,7 @@ $(eval $(call link-program,ReadProfileString,READ_PROFILE_STRING))
 
 READ_PROFILE_INT_SOURCES = \
 	$(SRC)/LocalPath.cpp \
-	$(SRC)/Profile/Profile.cpp \
+	$(PROFILE_STORES_SOURCES) \
 	$(TEST_SRC_DIR)/FakeLogFile.cpp \
 	$(TEST_SRC_DIR)/ReadProfileInt.cpp
 READ_PROFILE_INT_DEPENDS = PROFILE IO OS UTIL
@@ -2926,7 +2926,7 @@ RUN_MAP_WINDOW_SOURCES = \
 	$(SRC)/Formatter/AirspaceUserUnitsFormatter.cpp \
 	$(SRC)/Formatter/HexColor.cpp \
 	$(SRC)/DataFilePath.cpp \
-	$(SRC)/Profile/Profile.cpp \
+	$(PROFILE_STORES_SOURCES) \
 	$(SRC)/Profile/ComputerProfile.cpp \
 	$(SRC)/Profile/TaskProfile.cpp \
 	$(SRC)/Profile/RouteProfile.cpp \
@@ -3328,7 +3328,7 @@ RUN_ANALYSIS_SOURCES = \
 	$(SRC)/Formatter/NMEAFormatter.cpp \
 	$(SRC)/LocalPath.cpp \
 	$(MORE_SCREEN_SOURCES) \
-	$(SRC)/Profile/Profile.cpp \
+	$(PROFILE_STORES_SOURCES) \
 	$(SRC)/Dialogs/WidgetDialog.cpp \
 	$(SRC)/Dialogs/dlgAnalysis.cpp \
 	$(SRC)/Dialogs/DialogSettings.cpp \
@@ -3487,6 +3487,7 @@ RUN_PROFILE_LIST_DIALOG_SOURCES = \
 	$(SRC)/LocalPath.cpp \
 	$(SRC)/Formatter/HexColor.cpp \
 	$(SRC)/Repository/FileType.cpp \
+	$(PROFILE_STORES_SOURCES) \
 	$(MORE_SCREEN_SOURCES) \
 	$(TEST_SRC_DIR)/Fonts.cpp \
 	$(TEST_SRC_DIR)/FakeAsset.cpp \

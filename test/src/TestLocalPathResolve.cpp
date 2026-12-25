@@ -4,6 +4,7 @@
 #include "DataFilePath.hpp"
 #include "DataFileLayout.hpp"
 #include "Form/DataField/File.hpp"
+#include "Form/DataField/Listener.hpp"
 #include "LocalPath.hpp"
 #include "Repository/FileType.hpp"
 #include "io/FileOutputStream.hxx"
@@ -307,6 +308,79 @@ TestWaypointDetailsPickerFindsLegacyAirspaceTxt()
   ok1(df.Find(legacy_airspace_file) >= 0);
 }
 
+/**
+ * Rescan() after a picker has created or deleted files.
+ */
+static void
+TestFileRescan()
+{
+  char data_path[] = "/tmp/xcsoar-rescan-XXXXXX";
+  char outside_path[] = "/tmp/xcsoar-rescan-outside-XXXXXX";
+  ok1(mkdtemp(data_path) != nullptr && mkdtemp(outside_path) != nullptr);
+  AtScopeExit(&data_path, &outside_path) {
+    Directory::Remove(Path(data_path));
+    Directory::Remove(Path(outside_path));
+  };
+  SetSingleDataPath(Path(data_path));
+
+  const auto dir = LocalPath(GetFileTypeDefaultDir(FileType::PROFILE));
+  Directory::CreateRecursive(dir);
+  const auto anna = AllocatedPath::Build(dir, Path("anna.prf"));
+  const auto bob = AllocatedPath::Build(dir, Path("bob.prf"));
+  const auto outside = AllocatedPath::Build(Path(outside_path),
+                                            Path("guest.prf"));
+  TouchFile(anna);
+  TouchFile(outside);
+
+  struct Counter final : DataFieldListener {
+    unsigned n = 0;
+    void OnModified(DataField &) noexcept override { ++n; }
+  } counter;
+
+  const char *patterns = GetFileTypePatterns(FileType::PROFILE);
+  FileDataField df;
+  df.SetFileType(FileType::PROFILE);
+  df.ScanMultiplePatterns(patterns);
+  df.SetValue(anna);
+  df.SetListener(&counter);
+
+  /* a new file is listed; the selection stays */
+  TouchFile(bob);
+  df.Rescan(patterns);
+  ok1(df.Find(bob) >= 0);
+  ok1(df.GetValue() == anna);
+  ok1(counter.n == 0);
+
+  /* so does one from a place that is not scanned */
+  df.SetValue(outside);
+  df.Rescan(patterns);
+  ok1(df.GetValue() == outside);
+  ok1(counter.n == 0);
+
+  /* a deleted one is gone, and the listener is told */
+  File::Delete(outside);
+  df.Rescan(patterns);
+  ok1(df.GetValue() != outside);
+  ok1(counter.n == 1);
+
+  /* deleted, and another picked: the listener hears only of that */
+  const auto carl = AllocatedPath::Build(dir, Path("carl.prf"));
+  TouchFile(carl);
+  df.SetValue(anna);
+  counter.n = 0;
+  File::Delete(anna);
+  df.Rescan(patterns, carl);
+  ok1(df.GetValue() == carl);
+  ok1(counter.n == 1);
+
+  /* one yet to be created can be picked */
+  df.Rescan(patterns, anna);
+  ok1(df.GetValue() == anna);
+
+  File::Delete(bob);
+  File::Delete(carl);
+}
+
 static void
 TestDataPathForProfile()
 {
@@ -329,7 +403,7 @@ TestRepositoryDownloadRelativePath()
 int
 main()
 {
-  plan_tests(83);
+  plan_tests(83 + 11);
   TestLayoutSubdirForFilename();
   TestResolveTypedDataFilePath();
   TestResolveRepositoryDataPath();
@@ -339,6 +413,7 @@ main()
   TestTypedDataSavePathCreatesNestedDirs();
   TestTextLayoutSniffing();
   TestWaypointDetailsPickerFindsLegacyAirspaceTxt();
+  TestFileRescan();
   TestDataPathForProfile();
   TestRepositoryDownloadRelativePath();
   return exit_status();

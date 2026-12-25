@@ -1,11 +1,14 @@
 \chapter{Configuration}\label{cha:configuration}\label{conf:configuration}
 XCSoar is a highly configurable glide computer and can be customised
 to suit a wide variety of preferences and user requirements. Most of the
-configuration is saved in a so-called profile file.  A few
-device-specific settings, such as the {\bf Startup mode}, are stored on
-the device itself (in the \texttt{device.xcd} file) and apply to all
-profiles. Whenever a configuration is judged being worthy, a
-backup of the profile file is advisable (see Section~\ref{sec:profiles}. This
+configuration is saved in a so-called profile file.  Settings that
+belong to the pilot, such as the name and the units, are saved in a
+pilot file, the map, waypoint and airspace files and the home waypoint
+in a region file, and settings that belong to this computer and the
+glider it is used in, such as the devices, in a device file (see
+Section~\ref{sec:setting-files}). Whenever a configuration is judged
+being worthy, a backup of these files is advisable (see
+Section~\ref{sec:profiles}). This
 chapter describes the configuration settings and options.
 
 \section{Scope of configuration}
@@ -59,8 +62,8 @@ click \button{Close} on the screen to close the dialogue
 and return to the configuration menu. Another button press leads back to 
 the normal map mode.
 
-\tip Once you are happy with your configuration settings, save the
-profile file and make a backup so that you can later restore the
+\tip Once you are happy with your configuration settings, make a
+backup in \button{Data Management} so that you can later restore the
 settings if your PDA's memory is accidentally erased.
 
 See Chapter~\ref{cha:data-files} for a description of the data formats
@@ -1206,10 +1209,10 @@ XCSoar.
   normally want in the cockpit. \\
   {\bf Simulator}: XCSoar starts in simulator mode straight away. \\
   The command line options \verb|-fly| and \verb|-simulator| override this
-  setting.  Unlike the other options on this page, this setting is stored
-  on the device, in the \texttt{device.xcd} file in the data directory
-  (\texttt{XCSoarData}, or \texttt{.xcsoar} on Unix/Linux), not in the
-  profile; it therefore applies no matter which profile is loaded.
+  setting.  It is needed before a profile is chosen, so it is stored in
+  \texttt{xcsoar-session.txt} in the data directory, not in a profile
+  or device file; it therefore applies no matter which profile or
+  device file is loaded.
 \end{description}
 
 Press the \button{Fonts} button to adjust the fonts XCSoar uses.

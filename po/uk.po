@@ -3549,6 +3549,21 @@ msgstr "Лише старт"
 msgid "Pilot name"
 msgstr "Ім'я пілота"
 
+msgid "Pilots"
+msgstr "Пілоти"
+
+msgid "Device"
+msgstr "Пристрій"
+
+msgid "Region"
+msgstr "Регіон"
+
+msgid "Regions"
+msgstr "Регіони"
+
+msgid "This file is in use."
+msgstr "Цей файл використовується."
+
 msgid "Name of the pilot in command, recorded in the IGC flight log."
 msgstr "Прізвище командира, записане в журнал польотів IGC."
 
@@ -8637,6 +8652,18 @@ msgstr ""
 "Відновлення завершено. Перезапустіть XCSoar, щоб застосувати відновлені "
 "налаштування."
 
+msgid "Restart XCSoar to apply restored settings."
+msgstr ""
+
+msgid ""
+"The backup holds complete profiles from an older version, and these newer "
+"files would override them. Delete these files, and the settings they hold "
+"now, so that the backup's settings apply?"
+msgstr ""
+
+msgid "Could not delete file:"
+msgstr ""
+
 #, no-c-format
 msgctxt "Menu"
 msgid "Backup manager"
@@ -12684,7 +12711,8 @@ msgstr "Зараз тут немає супутникового знімка"
 msgid "Countries"
 msgstr "Країни"
 
-msgid "Show only the files of these countries - the same selection for maps, waypoints and airspaces, kept in the profile.  Files that concern every country stay listed."
+#, fuzzy
+msgid "Show only the files of these countries - the same selection for maps, waypoints and airspaces, kept in the region file.  Files that concern every country stay listed."
 msgstr ""
 "Показувати лише файли цих країн — той самий вибір для мап, точок і повітрян"
 "их просторів, збережений у профілі. Файли для всіх країн лишаються в списку"

@@ -9,6 +9,7 @@
 #include "util/StaticArray.hxx"
 #include "util/StaticString.hxx"
 
+#include <string>
 #include <cstdint>
 #include <initializer_list>
 #include <utility>
@@ -95,6 +96,15 @@ private:
    */
   PatternList postponed_patterns;
 
+  /**
+   * Show "club" for "club.prf"?  For lists where all files have the
+   * same suffix.
+   */
+  bool hide_suffix = false;
+
+  /** The buffer GetAsDisplayString() returns with #hide_suffix. */
+  mutable std::string display_name;
+
 public:
   /**
    * Constructor of the FileDataField class
@@ -122,6 +132,10 @@ public:
   [[gnu::pure]]
   bool HasFileType(FileType type) const noexcept;
 
+  void SetHideSuffix(bool _hide_suffix) noexcept {
+    hide_suffix = _hide_suffix;
+  }
+
   /**
    * Adds a filename/filepath couple to the filelist
    */
@@ -131,6 +145,16 @@ public:
    * Adds an empty row to the filelist
    */
   void AddNull() noexcept;
+
+  /**
+   * Scans again after files were created or deleted.  The selected
+   * file stays selected if it is still there, even if it is not in
+   * a scanned place; the listener is notified only if it is gone.
+   *
+   * @param select a file to select instead, which need not exist;
+   * the listener is notified once, of that one
+   */
+  void Rescan(const char *patterns, Path select=nullptr) noexcept;
 
   /**
    * Returns the number of files in the list
@@ -198,8 +222,14 @@ public:
   ComboList CreateComboList(const char *reference) const noexcept override;
   void SetFromCombo(int i, const char *s) noexcept override;
 
-protected:
+  /**
+   * Scans the files now if that is still postponed.
+   */
   void EnsureLoaded() noexcept;
+
+protected:
+  [[gnu::pure]]
+  const char *GetFilenameString() const noexcept;
 
   /**
    * Hack for our "const" methods, to allow them to load on demand.

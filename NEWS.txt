@@ -35,6 +35,49 @@ Version 7.48 - not yet released
     dashes stopped about 256 pixels from the start of the line
   - fix the terrain on the OpenVario: it was pixelated, changed
     colour while panning, and turned into one colour zoomed out
+* profiles
+  - split the profile into a profile, a pilot file, a region file and a
+    device file. The profile keeps the screens and the glide computer
+    settings, so it can be copied to another computer or given to
+    another pilot. Names, units, language and logins go to a pilot
+    file; map, waypoint and airspace files and home to a region file;
+    the display and ports to a device file. An existing profile is
+    split on the first start #1993
+  - before going back to an older version of XCSoar, note that it
+    reads only the profile: units, language, devices, map, waypoint
+    and airspace files, home and logins will be at their defaults
+    there. Check the units first
+  - to back up or move your settings, make a backup in Data
+    Management, or copy the profiles, pilots, regions, devices and
+    planes folders, not just the profile, and xcsoar-session.txt for
+    the zoom, auto MacCready and the files used last
+  - restoring a backup from an older version brings back all of its
+    settings once you accept XCSoar's offer to delete the pilot,
+    region and device files with the name of a restored profile.
+    Settings changed after a restore are not saved until XCSoar is
+    restarted
+  - deleting a profile no longer resets devices, units or files; for
+    a clean start also create a new pilot, region and device file and
+    choose them at startup
+  - choose the pilot, region and device file at startup when there is
+    more than one of them, and manage them from the submenu behind
+    the Profiles menu button
+  - choose the plane at startup when there is more than one plane
+    file. Each device file remembers its plane, so a profile and a
+    device file for each glider also choose its plane, as a profile
+    from an older version did
+  - new command line options -pilot=, -region=, -device= and -plane=
+    name these files like -profile= does, for setups that must start
+    without asking. With -profile= alone, XCSoar still asks for the
+    pilot, region, device and plane file when there is more than one
+  - keep the map and FLARM radar zoom, auto zoom, auto MacCready and
+    the forecast time of weather pages out of the profile, so that
+    flying with a shared profile does not rewrite it
+  - remember the profile used at the last start instead of preselecting
+    the most recently written one
+  - keep the startup mode (Fly, Simulator or Ask) in xcsoar-session.txt
+    instead of device.xcd, so it applies to every profile and device
+    file
 * dialogs
   - use one button to start or stop replay
   - use icons for port monitor pause and resume and for refreshing the
@@ -149,6 +192,8 @@ Version 7.48 - not yet released
     including the behaviour when the GNSS drops from a 3D to a 2D
     fix #2458
   - describe repository descriptions in the File Manager's downloaded-file list
+  - describe the pilot, region and device files, and how to back up
+    and restore the settings
 
 * development
   - documentation: add an altitude domain map to doc/architecture.rst:

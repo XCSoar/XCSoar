@@ -3561,6 +3561,21 @@ msgstr "スタート"
 msgid "Pilot name"
 msgstr "パイロット名"
 
+msgid "Pilots"
+msgstr "パイロット"
+
+msgid "Device"
+msgstr "デバイス"
+
+msgid "Region"
+msgstr "地域"
+
+msgid "Regions"
+msgstr "地域"
+
+msgid "This file is in use."
+msgstr "このファイルは使用中です。"
+
 msgid "Name of the pilot in command, recorded in the IGC flight log."
 msgstr "IGC 飛行記録に記録される、指揮を執るパイロットの名前。"
 
@@ -8641,6 +8656,18 @@ msgstr "復元が完了しましたが %u 個のファイルが失敗しまし�
 msgid "Restore complete. Restart XCSoar to apply restored settings."
 msgstr "復元が完了しました。復元した設定を適用するには XCSoar を再起動してください。"
 
+msgid "Restart XCSoar to apply restored settings."
+msgstr ""
+
+msgid ""
+"The backup holds complete profiles from an older version, and these newer "
+"files would override them. Delete these files, and the settings they hold "
+"now, so that the backup's settings apply?"
+msgstr ""
+
+msgid "Could not delete file:"
+msgstr ""
+
 #, no-c-format
 msgctxt "Menu"
 msgid "Backup manager"
@@ -12519,7 +12546,8 @@ msgstr "現在ここには衛星画像がありません"
 msgid "Countries"
 msgstr "国"
 
-msgid "Show only the files of these countries - the same selection for maps, waypoints and airspaces, kept in the profile.  Files that concern every country stay listed."
+#, fuzzy
+msgid "Show only the files of these countries - the same selection for maps, waypoints and airspaces, kept in the region file.  Files that concern every country stay listed."
 msgstr ""
 "これらの国のファイルだけを表示します。地図、ウェイポイント、空域で同じ選択がプロファイルに保存されます。すべての国に関するファイルは一覧に残ります。"
 

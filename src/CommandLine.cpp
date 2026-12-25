@@ -3,6 +3,7 @@
 
 #include "CommandLine.hpp"
 #include "Profile/Profile.hpp"
+#include "Repository/FileType.hpp"
 #include "system/Args.hpp"
 #include "system/ConvertPathName.hpp"
 #include "Hardware/DisplayDPI.hpp"
@@ -35,10 +36,24 @@ namespace CommandLine {
   const char *replay_path;
   double replay_time_scale = 6;
 #endif
-
-  /** Set by @c -profile=; applied in ApplyPendingProfile(). */
-  static AllocatedPath pending_profile;
 }
+
+/**
+ * The options that name a file, applied in ApplyPendingProfile(): so
+ * a basename is joined to -datapath= even when it comes first on the
+ * command line (#848).
+ */
+static struct {
+  const char *option;
+  FileType type;
+  AllocatedPath pending = nullptr;
+} file_options[] = {
+  {"-profile=", FileType::PROFILE},
+  {"-pilot=", FileType::PILOT},
+  {"-region=", FileType::REGION},
+  {"-device=", FileType::DEVICE},
+  {"-plane=", FileType::PLANE},
+};
 
 /** Option list for Args::UsageError (stderr); leading newline continues Usage:. */
 static const char option_summary[] =
@@ -51,6 +66,10 @@ static const char option_summary[] =
   "  -fly                bypass startup-screen, use fly mode directly\n"
 #endif
   "  -profile=FNAME      load profile from file FNAME\n"
+  "  -pilot=FNAME        use pilot file FNAME\n"
+  "  -region=FNAME       use region file FNAME\n"
+  "  -device=FNAME       use device file FNAME\n"
+  "  -plane=FNAME        use plane file FNAME\n"
   "  -WIDTHxHEIGHT       use screen resolution WIDTH x HEIGHT\n"
   "  -portrait           use a 480x640 screen resolution\n"
   "  -square             use a 480x480 screen resolution\n"
@@ -126,6 +145,30 @@ CommandLine::PrintHelp() noexcept
               PRODUCT_BUGS_URL, PRODUCT_NAME, PRODUCT_WEB_SITE_URL);
 }
 
+/**
+ * Remember the file that one of #file_options names.
+ *
+ * @return false if @p s is none of them
+ */
+static bool
+ParseFileOption(Args &args, const char *s)
+{
+  for (auto &i : file_options) {
+    const char *value = StringAfterPrefix(s, i.option);
+    if (value == nullptr)
+      continue;
+
+    if (StringIsEmpty(value))
+      args.UsageError();
+
+    PathName convert(value);
+    i.pending = AllocatedPath(Path(convert));
+    return true;
+  }
+
+  return false;
+}
+
 void
 CommandLine::Parse(Args &args)
 {
@@ -149,24 +192,13 @@ CommandLine::Parse(Args &args)
       exit(EXIT_SUCCESS);
     }
 
+    if (ParseFileOption(args, s))
+      continue;
+
     if (StringIsEqual(s, "-version")) {
       AttachOutputConsole();
       PrintStandardVersion(PRODUCT_NAME_LC, XCSoar_VersionString);
       exit(EXIT_SUCCESS);
-    }
-
-    if (StringIsEqual(s, "-profile=", 9)) {
-      s += 9;
-
-      if (StringIsEmpty(s))
-        args.UsageError();
-
-      /* Defer Profile::SetFiles() until ApplyPendingProfile() so a
-         basename is joined to -datapath= even when -profile= appears
-         first on the command line (#848). */
-      PathName convert(s);
-      pending_profile = AllocatedPath(Path(convert));
-      continue;
     }
 
     if (StringIsEqual(s, "-datapath=", 10)) {
@@ -305,9 +337,16 @@ CommandLine::Parse(Args &args)
 void
 CommandLine::ApplyPendingProfile() noexcept
 {
-  if (pending_profile == nullptr)
-    return;
+  /* the profile first: it comes first in file_options */
+  for (auto &i : file_options) {
+    if (i.pending == nullptr)
+      continue;
 
-  Profile::SetFiles(pending_profile);
-  pending_profile = nullptr;
+    if (i.type == FileType::PROFILE)
+      Profile::SetFiles(i.pending);
+    else
+      Profile::SetStoreFile(i.type,
+                            Profile::ResolveFileName(i.pending, i.type));
+    i.pending = nullptr;
+  }
 }

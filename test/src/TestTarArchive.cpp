@@ -185,15 +185,16 @@ TestRestoreUserTools(mode_t restore_umask, mode_t existing_mode = 0)
   }
   MemoryReader archive_input(std::as_bytes(std::span(archive)));
   NullOperationEnvironment env;
-  unsigned restored_files = 0, failed_files = 0;
+  std::vector<AllocatedPath> restored_files;
+  std::vector<AllocatedPath> failed_files;
   std::string error;
   const mode_t previous_umask = umask(restore_umask);
   const bool restored = RestoreBackup(archive_input, Path{directory}, {}, env,
                                       restored_files, failed_files, error);
   umask(previous_umask);
   ok1(restored);
-  ok1(restored_files == 3);
-  ok1(failed_files == 0);
+  ok1(restored_files.size() == 3);
+  ok1(failed_files.empty());
 
   const auto executable =
     AllocatedPath::Build(tools_directory, "xcsoar-test-restored-command");
@@ -243,11 +244,12 @@ TestRejectSymlinkedTools()
   const auto archive = archive_output.GetValue();
   MemoryReader archive_input{std::as_bytes(std::span{archive})};
   NullOperationEnvironment env;
-  unsigned restored = 0, failed = 0;
+  std::vector<AllocatedPath> restored;
+  std::vector<AllocatedPath> failed;
   std::string error;
   ok1(!RestoreBackup(archive_input, destination, {}, env,
                      restored, failed, error));
-  ok1(restored == 0);
+  ok1(restored.empty());
   ok1(!error.empty());
   ok1(!File::Exists(AllocatedPath::Build(outside, "command")));
 
