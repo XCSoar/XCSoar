@@ -23,4 +23,19 @@ UpdateKeyRepeat(unsigned key_code, bool down) noexcept;
 bool
 IsKeyRepeat() noexcept;
 
+/**
+ * Call when a dialog opens or closes: the keys held at that time were
+ * not meant for the window which gets the keys from now on.
+ */
+void
+DisownHeldKeys() noexcept;
+
+/**
+ * Is the key press being handled a repeat of a key that was pressed
+ * before the last DisownHeldKeys() call?
+ */
+[[gnu::pure]]
+bool
+IsForeignKeyRepeat() noexcept;
+
 } // namespace UI

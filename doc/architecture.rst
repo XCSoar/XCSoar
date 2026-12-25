@@ -1113,7 +1113,8 @@ Murphy; NASA 9.3.3.4.7).  Do not invent a parallel gesture language.
    highlights Revoke when that button is shown.  The map keeps the
    keyboard focus: ``InputEvents::processKey()`` offers the keys to
    ``MainWindow::OverlayKeyPress()`` first, and Left, Right and Enter
-   pick a button.  A long press,
+   pick a button.  Dialogs ignore a key held since before they opened.
+   A long press,
    and the arrange screen, are the same action.  E-paper skips hold
    animation
    (``HasEPaper()`` / ``IsSlowCPU()``).

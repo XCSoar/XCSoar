@@ -285,9 +285,17 @@ WndForm::ShowModal()
   EventLoop loop(*event_queue, main_window);
   Event event;
 
+  DisownHeldKeys();
+
   while ((modal_result == 0 || force) && loop.Get(event)) {
     if (event.IsKey())
       UpdateKeyRepeat(event.GetKeyCode(), event.IsKeyDown());
+
+    if (IsForeignKeyRepeat() &&
+        (event.IsKey() || event.GetCharacterCount() > 0))
+      /* held since before this dialog opened, or since a dialog above
+         it closed; SDL sends the characters as separate events */
+      continue;
 
     const bool dialog_event = main_window.FilterEvent(event, this);
     Window *overlay = main_window.GetDialogOverlay();
@@ -393,6 +401,8 @@ WndForm::ShowModal()
 
     loop.Dispatch(event);
   } // End Modal Loop
+
+  DisownHeldKeys();
 
   main_window.RemoveDialog(this);
 
