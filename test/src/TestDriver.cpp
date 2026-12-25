@@ -34,6 +34,7 @@
 #include "Device/Driver/LX/LXNAVVario.hpp"
 #include "Device/Driver/LX/NanoFileTransfer.hpp"
 #include "Device/Driver/LX/NanoLogger.hpp"
+#include "Device/Driver/LX_EOS/LXEosDevice.hpp"
 #include "Device/Driver/LX_Eos.hpp"
 #include "Device/Driver/Larus.hpp"
 #include "Device/Driver/Leonardo.hpp"
@@ -114,6 +115,8 @@
 #else
 #include <unistd.h>
 #endif
+
+using std::string_view_literals::operator""sv;
 
 static const DeviceConfig dummy_config = DeviceConfig();
 
@@ -2777,6 +2780,76 @@ TestLXEos()
   delete device;
 }
 
+/**
+ * A #ReplyPort that records the raw bytes written by the LX Eos driver
+ * and acknowledges each message.
+ */
+class LXEosPort final : public ReplyPort {
+public:
+  std::string written;
+
+  LXEosPort() noexcept : ReplyPort("") {}
+
+  std::size_t Write(std::span<const std::byte> src) override {
+    written.append(reinterpret_cast<const char *>(src.data()), src.size());
+    reply += '\x06';
+    return src.size();
+  }
+};
+
+/**
+ * Names that do not fit into their field must not be cut in the middle
+ * of a UTF-8 sequence (#2188).
+ */
+static void
+TestLXEosDeclare()
+{
+  LoggerSettings logger_settings{};
+  logger_settings.pilot_name = "Marie-Louise Andr\xc3\xa9";
+  Declaration declaration(logger_settings, Plane{}, nullptr);
+
+  Waypoint wp(GeoPoint(Angle::Degrees(7.7), Angle::Degrees(51.05)));
+  for (const char *name : {"Altenst\xc3\xa4" "dt", "Hallst\xc3\xa4tt",
+                           "Foo", "Foo\xb0", "1234567\xb0X"}) {
+    wp.name = name;
+    declaration.Append(wp);
+  }
+
+  LXEosPort port;
+  std::unique_ptr<Device> device{lx_eos_driver.CreateOnPort(dummy_config,
+                                                            port)};
+  NullOperationEnvironment env;
+  ok1(device->Declare(declaration, nullptr, env));
+
+  if (!ok1(port.written.size() >= sizeof(EosDeclarationStruct))) {
+    skip(6, 0, "no declaration was sent");
+    return;
+  }
+
+  const auto &data =
+    *reinterpret_cast<const EosDeclarationStruct *>(port.written.data());
+
+  /* the limit is inside the last letter: drop all of it */
+  ok1(std::string_view(data.pilot, sizeof(data.pilot)) ==
+      "Marie-Louise Andr \0"sv);
+  ok1(std::string_view(data.name[1], sizeof(data.name[1])) ==
+      "Altenst \0"sv);
+
+  /* the limit is right after a two-byte letter: keep it */
+  ok1(std::string_view(data.name[2], sizeof(data.name[2])) ==
+      "Hallst\xc3\xa4\0"sv);
+
+  /* a short name is padded with spaces */
+  ok1(std::string_view(data.name[3], sizeof(data.name[3])) ==
+      "Foo     \0"sv);
+
+  /* names that are not valid UTF-8 are copied byte by byte */
+  ok1(std::string_view(data.name[4], sizeof(data.name[4])) ==
+      "Foo\xb0    \0"sv);
+  ok1(std::string_view(data.name[5], sizeof(data.name[5])) ==
+      "1234567\xb0\0"sv);
+}
+
 static void
 TestLXV7()
 {
@@ -5261,7 +5334,8 @@ int main()
              + 6 /* LXNAVQNHEcho */
              + 43 /* POV */
              + 4 /* InvalidWind */
-             + 10 /* CAI302DirectAltitudeMerge */);
+             + 10 /* CAI302DirectAltitudeMerge */
+             + 8 /* LXEosDeclare */);
   TestGeneric();
   TestTasman();
   TestLK8EX1();
@@ -5293,6 +5367,7 @@ int main()
   TestCondor3UDP();
   TestCondor3Spectate();
   TestLXEos();
+  TestLXEosDeclare();
   TestLXV7();
   TestLXV7POLAR();
   TestLXV7PolarWrite();
