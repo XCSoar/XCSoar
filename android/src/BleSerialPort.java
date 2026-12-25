@@ -74,7 +74,8 @@ public class BleSerialPort
    * This pattern avoids the this-escape warning by ensuring
    * the object is fully constructed before passing it to connectGatt().
    */
-  public static BleSerialPort create(Context context, BluetoothDevice device)
+  public static BleSerialPort create(Context context, BluetoothDevice device,
+                                     boolean autoConnect)
     throws IOException
   {
     BleSerialPort port = new BleSerialPort();
@@ -82,9 +83,9 @@ public class BleSerialPort
     // Now that the object is fully constructed, we can safely pass it
     BluetoothGatt connectedGatt;
     if (Build.VERSION.SDK_INT >= 23)
-      connectedGatt = device.connectGatt(context, true, port, BluetoothDevice.TRANSPORT_LE);
+      connectedGatt = device.connectGatt(context, autoConnect, port, BluetoothDevice.TRANSPORT_LE);
     else
-      connectedGatt = device.connectGatt(context, true, port);
+      connectedGatt = device.connectGatt(context, autoConnect, port);
 
     if (connectedGatt == null)
       throw new IOException("Bluetooth GATT connect failed");
