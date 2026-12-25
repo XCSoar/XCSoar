@@ -121,7 +121,15 @@ public:
   }
 
   void CopyList();
-  void UpdateList();
+
+  /**
+   * Show the current warnings.
+   *
+   * @return false if the selected warning was replaced or became more
+   * urgent; an action chosen before must not be applied then
+   */
+  bool UpdateList();
+
   void UpdateButtons();
 
   /**
@@ -373,6 +381,10 @@ AutoHide()
 void
 AirspaceWarningListWidget::Ack()
 {
+  /* the list on the screen may be older than the warning */
+  if (!UpdateList())
+    return;
+
   const auto &airspace = selected_airspace;
   if (airspace != NULL) {
     airspace_warnings.Acknowledge(airspace);
@@ -384,6 +396,9 @@ AirspaceWarningListWidget::Ack()
 void
 AirspaceWarningListWidget::AckDay()
 {
+  if (!UpdateList())
+    return;
+
   const auto &airspace = selected_airspace;
   if (airspace != NULL) {
     try {
@@ -408,7 +423,7 @@ AirspaceWarningListWidget::AckDay()
 void
 AirspaceWarningListWidget::ChangeClearance(bool set)
 {
-  if (selected_airspace == nullptr)
+  if (!UpdateList() || selected_airspace == nullptr)
     return;
   if (!TrySetAirspaceClearance(airspace_warnings, selected_airspace, set))
     return;
@@ -582,7 +597,7 @@ AirspaceWarningListWidget::CopyList()
   warning_list = {lease->begin(), lease->end()};
 }
 
-void
+bool
 AirspaceWarningListWidget::UpdateList()
 {
   CopyList();
@@ -602,13 +617,24 @@ AirspaceWarningListWidget::UpdateList()
 
   OnCursorMoved(GetList().GetCursorIndex());
 
-  if (selected_airspace != old_airspace || (selected_inside && !old_inside))
+  const bool changed = selected_airspace != old_airspace ||
+    (selected_inside && !old_inside);
+  if (changed) {
     /* the warning was replaced or became more urgent without the
        pilot's doing */
     ResetAction(false);
 
+    /* a finger may be holding one of these buttons; disabling cancels
+       that */
+    for (Button *button : {ack_button, ack_day_button, enable_button,
+                           clearance_button, revoke_clearance_button})
+      button->SetEnabled(false);
+    UpdateButtons();
+  }
+
   GetList().Invalidate();
   AutoHide();
+  return !changed;
 }
 
 bool
