@@ -481,9 +481,18 @@ final class BluetoothHelper
     // TODO wait for permission to be granted
     requestConnectPermission(null);
 
+    BluetoothDevice connected = findConnectedLeDevice(device);
+    if (connected != null && addressEquals(connected, address)) {
+      device = connected;
+      Log.i(TAG, "BLE serial " + address + " using connected " +
+            device.getAddress());
+    } else {
+      Log.i(TAG, "BLE serial " + address + " using configured address");
+    }
+
     Log.d(TAG, String.format("Bluetooth device \"%s\" is a LE device, trying to connect using GATT...",
                              getDisplayString(device)));
-    return BleSerialPort.create(context, device);
+    return BleSerialPort.create(context, device, false);
   }
 
   public AndroidPort connect(String address)
