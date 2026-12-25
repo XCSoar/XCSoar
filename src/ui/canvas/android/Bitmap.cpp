@@ -8,9 +8,13 @@
 #include "Android/Main.hpp"
 #include "system/Path.hpp"
 #include "ResourceId.hpp"
+#include "LogFile.hpp"
 
 #include <android/bitmap.h>
 #include <cstdint>
+#include <errno.h>
+#include <stdio.h>
+#include <string.h>
 
 Bitmap::Bitmap(ResourceId id)
 {
@@ -126,6 +130,31 @@ Bitmap::Load(ResourceId id, Type _type)
   return Set(new_bmp.GetEnv(), new_bmp, _type);
 }
 
+/**
+ * Diagnostic helper for LoadFile(), only called on the failure path.  When
+ * decoding fails, report whether the file could be opened and read at all
+ * (a read/permission problem) and the first bytes (to verify the image
+ * magic), to distinguish that from a decoder failure.
+ */
+static void
+LogReadFailure(Path path) noexcept
+{
+  const char *p = path.c_str();
+  errno = 0;
+  FILE *f = fopen(p, "rb");
+  if (f == nullptr) {
+    LogFormat("Bitmap: cannot open '%s': %s", p, strerror(errno));
+    return;
+  }
+
+  unsigned char buf[4] = {0, 0, 0, 0};
+  const size_t n = fread(buf, 1, sizeof(buf), f);
+  fclose(f);
+  LogFormat("Bitmap: read %u bytes from '%s', magic %02x %02x %02x %02x",
+            (unsigned)n, p, (unsigned)buf[0], (unsigned)buf[1],
+            (unsigned)buf[2], (unsigned)buf[3]);
+}
+
 bool
 Bitmap::LoadFile(Path path)
 {
@@ -141,8 +170,17 @@ Bitmap::LoadFile(Path path)
   } else {
     new_bmp = native_view->LoadFileBitmap(Java::GetEnv(), path);
   }
-  if (new_bmp == nullptr)
+  if (new_bmp == nullptr) {
+    LogReadFailure(path);
+    LogFormat("Bitmap: decoder returned null for '%s'", path.c_str());
     return false;
+  }
 
-  return Set(Java::GetEnv(), new_bmp, Type::STANDARD, flipped);
+  if (!Set(Java::GetEnv(), new_bmp, Type::STANDARD, flipped)) {
+    LogFormat("Bitmap: decoded OK but texture upload failed for '%s'",
+              path.c_str());
+    return false;
+  }
+
+  return true;
 }
