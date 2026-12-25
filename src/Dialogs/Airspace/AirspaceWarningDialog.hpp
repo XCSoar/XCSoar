@@ -5,9 +5,14 @@
 
 class ProtectedAirspaceWarningManager;
 
+/**
+ * @param automatic the dialog was not opened by the pilot: the first
+ * Enter only highlights ACK, and the dialog closes itself when there
+ * is no active warning left
+ */
 void
 dlgAirspaceWarningsShowModal(ProtectedAirspaceWarningManager &_warnings,
-                             bool auto_close=false);
+                             bool automatic=false);
 
 bool
 dlgAirspaceWarningVisible();
