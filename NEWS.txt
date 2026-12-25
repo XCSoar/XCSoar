@@ -103,6 +103,8 @@ Version 7.48 - not yet released
     has stopped
   - fix Escape not cancelling a running operation such as a flight
     download, an import or a backup
+  - fix Enter after ACK triggering "Ack Day" in the airspace warnings
+    dialog, and highlight ACK first when the dialog has opened by itself
 
 * data
   - show repository descriptions beside downloaded files when available

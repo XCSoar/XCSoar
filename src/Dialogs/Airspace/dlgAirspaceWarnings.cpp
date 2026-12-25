@@ -13,6 +13,7 @@
 #include "ui/canvas/Canvas.hpp"
 #include "Screen/Layout.hpp"
 #include "ui/event/KeyCode.hpp"
+#include "ui/event/KeyRepeat.hpp"
 #include "ui/event/PeriodicTimer.hpp"
 #include "Airspace/AirspaceWarning.hpp"
 #include "Airspace/ProtectedAirspaceWarningManager.hpp"
@@ -94,6 +95,11 @@ class AirspaceWarningListWidget final
    */
   ConstAirspacePtr selected_airspace;
 
+  /**
+   * Was #selected_airspace alerting because the aircraft is inside?
+   */
+  bool selected_inside = false;
+
   TwoTextRowsRenderer row_renderer;
 
 public:
@@ -117,6 +123,23 @@ public:
   void CopyList();
   void UpdateList();
   void UpdateButtons();
+
+  /**
+   * Return to the list row and its default action, dropping any other
+   * selected action.
+   *
+   * @param highlight highlight ACK, so the next KEY_RETURN presses it;
+   * if false, then that KEY_RETURN only highlights ACK
+   */
+  void ResetAction(bool highlight) noexcept;
+
+  /**
+   * If the selected action has been disabled, go back to ACK.  ACK
+   * itself stays selected while it is disabled: KEY_RETURN then does
+   * nothing.  It must never press another button instead, least of
+   * all Ack Day.
+   */
+  void DropUnavailableAction() noexcept;
 
   [[gnu::pure]]
   const AbstractAirspace *GetSelectedAirspace() const;
@@ -154,7 +177,10 @@ public:
 static WndForm *dialog = NULL;
 static AirspaceWarningListWidget *list;
 
-static bool auto_close = true;
+/**
+ * Opened by the #AirspaceWarningMonitor and not by the pilot.
+ */
+static bool automatic;
 
 
 const AbstractAirspace *
@@ -175,8 +201,7 @@ AirspaceWarningListWidget::UpdateButtons()
     revoke_clearance_button->SetEnabled(false);
     radio_button->SetEnabled(false);
     details_button->SetEnabled(false);
-    if (self_dialog != nullptr)
-      self_dialog->ResyncButtonPanelSelection();
+    DropUnavailableAction();
     return;
   }
 
@@ -190,8 +215,7 @@ AirspaceWarningListWidget::UpdateButtons()
     revoke_clearance_button->SetEnabled(false);
     radio_button->SetEnabled(airspace->GetRadioFrequency().IsDefined());
     details_button->SetEnabled(true);
-    if (self_dialog != nullptr)
-      self_dialog->ResyncButtonPanelSelection();
+    DropUnavailableAction();
     return;
   }
 
@@ -207,11 +231,28 @@ AirspaceWarningListWidget::UpdateButtons()
   radio_button->SetEnabled(airspace->GetRadioFrequency().IsDefined());
   details_button->SetEnabled(true);
 
-  /* #EnableCursorSelection(0) may leave #selected_index on a disabled
-     #Button when ACK is inactive but ACK Day is not; re-arm the first
-     operable action for KEY_LEFT/KEY_RIGHT/KEY_RETURN. */
-  if (self_dialog != nullptr)
-    self_dialog->ResyncButtonPanelSelection();
+  DropUnavailableAction();
+}
+
+void
+AirspaceWarningListWidget::ResetAction(bool highlight) noexcept
+{
+  auto &panel = self_dialog->GetButtonPanel();
+  if (panel.HasFocus())
+    GetList().SetFocus();
+
+  panel.DisableCursorSelection();
+  if (highlight)
+    panel.EnableCursorSelection();
+}
+
+void
+AirspaceWarningListWidget::DropUnavailableAction() noexcept
+{
+  auto &panel = self_dialog->GetButtonPanel();
+  if (panel.GetSelectedButton() == nullptr &&
+      (panel.GetSelectedIndex() > 0 || panel.HasFocus()))
+    ResetAction(panel.GetSelectedIndex() >= 0);
 }
 
 void
@@ -227,26 +268,59 @@ AirspaceWarningListWidget::Prepare(ContainerWindow &parent,
 bool
 AirspaceWarningListWidget::KeyPress(unsigned key_code) noexcept
 {
-  /* Up/Down: list; Left/Right: #ButtonPanel (see #WidgetDialog::OnAnyKeyDown);
-     when focus is on the action bar, Up only returns to the list. */
-  if (key_code == KEY_UP && IsDefined() && !GetList().HasFocus() &&
-      self_dialog != nullptr) {
-    GetList().SetFocus();
-    return true;
+  if (!GetList().HasFocus()) {
+    if (key_code == KEY_UP) {
+      ResetAction(true);
+      return true;
+    }
+
+    return key_code == KEY_RETURN && UI::IsKeyRepeat();
   }
 
-  if (key_code == KEY_UP || key_code == KEY_DOWN)
-    return ListWidget::KeyPress(key_code);
+  auto &panel = self_dialog->GetButtonPanel();
 
-  return false;
+  switch (key_code) {
+  case KEY_UP:
+  case KEY_DOWN:
+    /* stop at both ends: an acknowledged warning moves to the end of
+       the list, and leaving it there would lead to Ack Day */
+    ListWidget::KeyPress(key_code);
+    return true;
+
+  case KEY_LEFT:
+  case KEY_RIGHT:
+  case KEY_RETURN:
+    /* a held key must not answer a warning */
+    if (key_code == KEY_RETURN && UI::IsKeyRepeat())
+      return true;
+
+    if (panel.GetSelectedIndex() < 0) {
+      ResetAction(true);
+      return true;
+    }
+
+    /* the list would open the details if ACK is disabled */
+    return key_code == KEY_RETURN && panel.GetSelectedButton() == nullptr;
+
+  default:
+    return false;
+  }
 }
 
 void
 AirspaceWarningListWidget::OnCursorMoved(unsigned i) noexcept
 {
-  selected_airspace = i < warning_list.size()
+  auto airspace = i < warning_list.size()
     ? warning_list[i].GetAirspacePtr()
     : nullptr;
+  selected_inside = airspace != nullptr &&
+    warning_list[i].IsInside() && warning_list[i].IsActive();
+
+  if (airspace != selected_airspace) {
+    /* an action chosen for one warning must not apply to another */
+    selected_airspace = std::move(airspace);
+    ResetAction(self_dialog->GetButtonPanel().GetSelectedIndex() >= 0);
+  }
 
   UpdateButtons();
 }
@@ -256,6 +330,7 @@ AirspaceWarningListWidget::Show(const PixelRect &rc) noexcept
 {
   ListWidget::Show(rc);
   UpdateList();
+  ResetAction(!automatic);
   update_list_timer.Schedule(std::chrono::milliseconds(500));
 }
 
@@ -290,8 +365,8 @@ Hide()
 static void
 AutoHide()
 {
-  // Close the dialog if no warning exists and AutoClose is set
-  if (!list->HasWarning() && auto_close)
+  // Close an automatically opened dialog if no warning exists
+  if (!list->HasWarning() && automatic)
     Hide();
 }
 
@@ -512,32 +587,27 @@ AirspaceWarningListWidget::UpdateList()
 {
   CopyList();
 
-  if (!warning_list.empty()) {
-    GetList().SetLength(warning_list.size());
+  const auto old_airspace = selected_airspace;
+  const bool old_inside = selected_inside;
 
-    int i = -1;
-    if (selected_airspace != NULL) {
-      auto it = std::find_if(warning_list.begin(), warning_list.end(),
-                             [this](const auto &i){
-                               return &i.GetAirspace() == selected_airspace.get();
-                             });
-      if (it != warning_list.end()) {
-        i = std::distance(warning_list.begin(), it);
-        GetList().SetCursorIndex(i);
-      }
-    }
+  /* this may move the cursor to another airspace */
+  GetList().SetLength(std::max<std::size_t>(warning_list.size(), 1));
 
-    if (i < 0)
-      /* the selection may have changed, update CursorAirspace */
-      OnCursorMoved(GetList().GetCursorIndex());
+  if (const auto it = std::find_if(warning_list.begin(), warning_list.end(),
+                                   [&old_airspace](const auto &i){
+                                     return i.GetAirspacePtr() == old_airspace;
+                                   });
+      it != warning_list.end())
+    GetList().SetCursorIndex(std::distance(warning_list.begin(), it));
 
-  } else {
-    GetList().SetLength(1);
-    selected_airspace = NULL;
-  }
+  OnCursorMoved(GetList().GetCursorIndex());
+
+  if (selected_airspace != old_airspace || (selected_inside && !old_inside))
+    /* the warning was replaced or became more urgent without the
+       pilot's doing */
+    ResetAction(false);
 
   GetList().Invalidate();
-  UpdateButtons();
   AutoHide();
 }
 
@@ -549,12 +619,12 @@ dlgAirspaceWarningVisible()
 
 void
 dlgAirspaceWarningsShowModal(ProtectedAirspaceWarningManager &_warnings,
-                             bool _auto_close)
+                             bool _automatic)
 {
   if (dlgAirspaceWarningVisible())
     return;
 
-  auto_close = _auto_close;
+  automatic = _automatic;
 
   list = new AirspaceWarningListWidget(_warnings);
 
@@ -563,7 +633,6 @@ dlgAirspaceWarningsShowModal(ProtectedAirspaceWarningManager &_warnings,
                        _("Airspace Warnings"), list);
   list->CreateButtons(dialog2);
   dialog2.AddButton(_("Close"), mrOK);
-  dialog2.EnableCursorSelection();
 
   dialog = &dialog2;
 

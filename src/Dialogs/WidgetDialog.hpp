@@ -128,6 +128,10 @@ public:
     return buttons.AddKey(key_code);
   }
 
+  ButtonPanel &GetButtonPanel() noexcept {
+    return buttons;
+  }
+
   /**
    * @see ButtonPanel::EnableCursorSelection()
    */
