@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include "net/client/auth/StoredToken.hpp"
+
 #include <boost/json.hpp>
 
 #include <cmath>
@@ -28,10 +30,7 @@ HasAccessToken(std::string_view access_token) noexcept
 }
 
 /** Bearer token stored in the profile. Not copied into settings. */
-struct AccountToken {
-  std::string access_token;
-  std::string refresh_token;
-  uint32_t access_expires_at = 0;
+struct AccountToken : Net::Client::Auth::StoredToken {
   /** From `GET /v1/user/me`. Not written into the Pilot setting. */
   uint32_t user_id = 0;
 

@@ -5,6 +5,8 @@
 
 #include <boost/json.hpp>
 
+#include <algorithm>
+#include <charconv>
 #include <optional>
 
 namespace Net::Client::Auth {
@@ -241,10 +243,39 @@ DeviceFlow::OnPoll(unsigned http_status, std::string_view json,
       device_expires_at = 0;
       return DeviceFlowAction::DENIED;
     }
+    if (!error.empty() &&
+        (http_status == 400 || http_status == 401 ||
+         http_status == 403)) {
+      /* invalid_grant, invalid_client and the like: repeating the
+         request cannot succeed */
+      pending = {};
+      device_expires_at = 0;
+      return DeviceFlowAction::AUTHORIZE;
+    }
     return DeviceFlowAction::RETRY;
   } catch (...) {
     return DeviceFlowAction::RETRY;
   }
+}
+
+void
+DeviceFlow::OnPollFailed() noexcept
+{
+  const unsigned base = std::max({wait_seconds, poll_interval_seconds, 1u});
+  wait_seconds = std::min(base, kMaxPollBackoffSeconds / 2) * 2;
+}
+
+void
+DeviceFlow::OnRetryAfter(std::string_view value) noexcept
+{
+  unsigned seconds = 0;
+  const auto *const end = value.data() + value.size();
+  const auto result = std::from_chars(value.data(), end, seconds);
+  if (result.ec != std::errc{} || result.ptr != end)
+    return;
+
+  wait_seconds = std::max(wait_seconds,
+                          std::min(seconds, kMaxRetryAfterSeconds));
 }
 
 DeviceFlowAction
@@ -323,6 +354,17 @@ RefreshForm(std::string_view client_id, std::string_view refresh_token)
 }
 
 std::string
+RevokeForm(std::string_view client_id, std::string_view token,
+           std::string_view token_type_hint)
+{
+  std::string body;
+  AppendField(body, "client_id", client_id);
+  AppendField(body, "token", token);
+  AppendField(body, "token_type_hint", token_type_hint);
+  return body;
+}
+
+std::string
 ErrorText(std::string_view json) noexcept
 {
   try {
@@ -332,8 +374,13 @@ ErrorText(std::string_view json) noexcept
     const auto *error = value.as_object().if_contains("error");
     if (error == nullptr)
       return {};
-    if (error->is_string())
+    if (error->is_string()) {
+      if (auto description = ReadString(value.as_object(),
+                                        "error_description");
+          description && !description->empty())
+        return std::move(*description);
       return std::string{error->as_string()};
+    }
     if (!error->is_object())
       return {};
     if (auto message = ReadString(error->as_object(), "message");

@@ -54,9 +54,8 @@ Requires:       hicolor-icon-theme
 BuildRequires:  gettext
 BuildRequires:  librsvg2-tools
 BuildRequires:  libxslt
-# Fedora OBS has multiple providers for curl and NetCDF dependencies.
+# Fedora OBS has multiple providers for curl dependencies.
 BuildRequires:  openssl-devel
-BuildRequires:  hdf-libs
 %endif
 BuildRequires:  pkgconfig(alsa)
 BuildRequires:  pkgconfig(dbus-1)
@@ -71,8 +70,8 @@ BuildRequires:  pkgconfig(libjpeg)
 BuildRequires:  pkgconfig(libpng)
 BuildRequires:  pkgconfig(libsodium)
 BuildRequires:  pkgconfig(libtiff-4)
+BuildRequires:  pkgconfig(libwebpdecoder)
 BuildRequires:  (pkgconfig(lua5.4) or pkgconfig(lua) >= 5.4)
-BuildRequires:  pkgconfig(netcdf)
 BuildRequires:  pkgconfig(proj)
 BuildRequires:  pkgconfig(wayland-client)
 BuildRequires:  pkgconfig(wayland-cursor)

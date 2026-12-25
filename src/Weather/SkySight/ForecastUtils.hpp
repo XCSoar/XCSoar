@@ -4,64 +4,57 @@
 #pragma once
 
 #include "Layers.hpp"
+#include "time/RoughTime.hpp"
 
 #include <algorithm>
 #include <iterator>
-#include <string_view>
-#include <utility>
 #include <vector>
 
 namespace SkySight {
 
-[[nodiscard]] inline bool
-IsFullDayForecastLayerId(std::string_view id) noexcept
-{
-  return id == "pfdtot";
-}
+inline constexpr time_t SECONDS_PER_DAY = 24 * 60 * 60;
 
-[[nodiscard]] inline bool
-IsFullDayForecastLayer(const Layer &layer) noexcept
+/**
+ * 00:00 UTC of the calendar date the pilot's clock shows at @p now.
+ * A daily forecast is labelled with a date, and that label is this
+ * instant.
+ */
+[[nodiscard]] constexpr time_t
+GetLocalForecastDay(time_t now, RoughTimeDelta utc_offset) noexcept
 {
-  return IsFullDayForecastLayerId(layer.id);
-}
-
-[[nodiscard]] inline time_t
-GetForecastDayBucket(time_t forecast_time) noexcept
-{
-  return forecast_time > 0 ? forecast_time / (24 * 60 * 60) : 0;
-}
-
-[[nodiscard]] inline time_t
-GetForecastDayStart(time_t forecast_time) noexcept
-{
-  return GetForecastDayBucket(forecast_time) * 24 * 60 * 60;
+  const time_t local = now + utc_offset.AsSeconds();
+  return local > 0 ? local / SECONDS_PER_DAY * SECONDS_PER_DAY : 0;
 }
 
 /**
- * The deployed API selects a forecast run from this boundary.  Starting in
- * the past can select a historical run which contains no future steps.
+ * The step of @p layer that a time chosen by the pilot stands for.
+ * The choice is kept when the pilot changes the layer, so it may come
+ * from a layer with a step every half hour; a daily forecast has one
+ * step for the whole of the pilot's calendar date.
  */
 [[nodiscard]] inline time_t
-GetForecastCatalogStart(time_t now) noexcept
+GetForecastStepTime(const Layer &layer, time_t chosen,
+                    RoughTimeDelta utc_offset) noexcept
 {
-  return now;
+  return layer.daily && chosen > 0
+    ? GetLocalForecastDay(chosen, utc_offset)
+    : chosen;
 }
 
-[[nodiscard]] inline bool
-HasForecastCatalogLinks(const Layer &layer) noexcept
+/**
+ * The time to remember when the pilot chooses @p step of @p layer;
+ * GetForecastStepTime() leads back from it to the step.  For a daily
+ * forecast this is noon on the pilot's clock: it names that date
+ * east and west of Greenwich alike, and it is a sensible time of day
+ * on the other layers.
+ */
+[[nodiscard]] inline time_t
+GetChosenForecastTime(const Layer &layer, time_t step,
+                      RoughTimeDelta utc_offset) noexcept
 {
-  return std::any_of(layer.forecast_datafiles.begin(),
-                     layer.forecast_datafiles.end(),
-                     [](const auto &datafile) noexcept {
-                       return !datafile.link.empty();
-                     });
-}
-
-[[nodiscard]] inline bool
-IsSameForecastDay(time_t left, time_t right) noexcept
-{
-  return left > 0 && right > 0 &&
-    GetForecastDayBucket(left) == GetForecastDayBucket(right);
+  return layer.daily && step > 0
+    ? step + SECONDS_PER_DAY / 2 - utc_offset.AsSeconds()
+    : step;
 }
 
 template<typename Range, typename GetTime>
@@ -85,154 +78,112 @@ ChooseClosestForecastTime(const Range &values, GetTime get_time, time_t now)
   return latest_past != 0 ? latest_past : earliest_future;
 }
 
-template<typename Range, typename GetTime>
-[[nodiscard]] inline time_t
-ChooseClosestForecastTime(const Range &values, GetTime get_time)
-  noexcept(noexcept(get_time(*std::begin(values))))
-{
-  return ChooseClosestForecastTime(values, get_time, std::time(nullptr));
-}
-
 /**
- * Pick the forecast represented by AUTO.  Full-day products belong to their
- * UTC day even if the provider timestamps today's file later than the current
- * time; applying the generic closest-time rule would keep showing yesterday.
+ * Pick the forecast represented by AUTO: the step that is current at
+ * @p now, or the first one to come.  A daily forecast belongs to a
+ * calendar date; it is the pilot's date that counts, which is ahead
+ * of or behind the UTC date for half of the world.
+ *
+ * @return the valid time of the chosen step, 0 if there is none
  */
 [[nodiscard]] inline time_t
-ChooseAutomaticForecastTime(const Layer &layer, time_t now) noexcept
+ChooseAutomaticForecastTime(const Layer &layer, time_t now,
+                            RoughTimeDelta utc_offset) noexcept
 {
-  if (IsFullDayForecastLayer(layer)) {
-    time_t current_day = 0;
-    for (const auto &datafile : layer.forecast_datafiles)
-      if (IsSameForecastDay(datafile.time, now) &&
-          (current_day == 0 || datafile.time < current_day))
-        current_day = datafile.time;
+  if (layer.daily) {
+    const time_t today = GetLocalForecastDay(now, utc_offset);
+    if (layer.FindFrame(today) != nullptr)
+      return today;
 
-    if (current_day != 0)
-      return current_day;
+    /* not published (yet): fall back to the nearest day there is */
+    now = today;
   }
 
   return ChooseClosestForecastTime(
-    layer.forecast_datafiles,
-    [](const auto &datafile) noexcept {
-      return datafile.time;
+    layer.frames,
+    [](const ForecastFrame &frame) noexcept {
+      return frame.time;
     }, now);
 }
 
-[[nodiscard]] inline time_t
-ChooseAutomaticForecastTime(const Layer &layer) noexcept
-{
-  return ChooseAutomaticForecastTime(layer, std::time(nullptr));
-}
-
-/**
- * Merge display-ready cache entries into the canonical forecast metadata.
- * Existing download links and a still-valid fixed selection are preserved.
- * AUTO is recalculated because a newly cached step may be the new current
- * forecast.
- */
-inline void
-MergeCachedForecastTimes(Layer &layer, const std::vector<time_t> &cached_times,
-                         time_t now)
-{
-  for (const auto time : cached_times) {
-    if (time <= 0 || layer.FindDatafile(time) != nullptr)
-      continue;
-
-    layer.forecast_datafiles.emplace_back(time, std::string{});
-  }
-
-  std::sort(layer.forecast_datafiles.begin(),
-            layer.forecast_datafiles.end(),
-            [](const auto &left, const auto &right) {
-              return left.time > right.time;
-            });
-
-  if (layer.forecast_datafiles.empty())
-    return;
-
-  layer.from = layer.forecast_datafiles.back().time;
-  layer.to = layer.forecast_datafiles.front().time;
-
-  if (layer.UsesAutomaticForecastTime() || layer.forecast_time <= 0 ||
-      layer.FindDatafile(layer.forecast_time) == nullptr)
-    layer.forecast_time = ChooseAutomaticForecastTime(layer, now);
-}
-
-template<typename T, typename GetTime>
-inline void
-CollapseFullDayForecastValues(bool full_day, std::vector<T> &values,
-                              GetTime get_time)
-{
-  if (!full_day || values.empty())
-    return;
-
-  std::vector<T> collapsed;
-  collapsed.reserve(values.size());
-
-  for (auto &value : values) {
-    if (!collapsed.empty() &&
-        IsSameForecastDay(get_time(collapsed.back()), get_time(value)))
-      continue;
-
-    collapsed.push_back(std::move(value));
-  }
-
-  values = std::move(collapsed);
-}
-
-inline void
-CollapseFullDayForecastTimes(std::string_view layer_id,
-                             std::vector<time_t> &times)
-{
-  CollapseFullDayForecastValues(IsFullDayForecastLayerId(layer_id), times,
-                                [](time_t time) noexcept {
-                                  return time;
-                                });
-}
-
+/** The valid times the pilot can choose from, oldest first. */
 [[nodiscard]] inline std::vector<time_t>
 GetSelectableForecastTimes(const Layer &layer)
 {
   std::vector<time_t> times;
-  times.reserve(layer.forecast_datafiles.size());
+  times.reserve(layer.frames.size());
 
-  for (const auto &datafile : layer.forecast_datafiles)
-    if (datafile.time > 0)
-      times.push_back(datafile.time);
+  for (const auto &frame : layer.frames)
+    if (frame.time > 0)
+      times.push_back(frame.time);
 
   std::sort(times.begin(), times.end());
   times.erase(std::unique(times.begin(), times.end()), times.end());
-  CollapseFullDayForecastTimes(layer.id, times);
   return times;
 }
 
 /**
- * Returns pointers into Layer::forecast_datafiles.  They remain valid only
- * while the layer exists and its forecast_datafiles vector is not mutated.
+ * The steps right before and right after @p time, the earlier one
+ * first: where one press of an arrow takes the pilot from there.  At
+ * either end of the forecast there is only one.
  */
-[[nodiscard]] inline std::vector<const ForecastDatafile *>
-GetForecastPreloadDatafiles(const Layer &layer, time_t now)
+[[nodiscard]] inline std::vector<ForecastFrame>
+GetAdjacentForecastFrames(const Layer &layer, time_t time)
 {
-  const time_t day_start = GetForecastDayStart(now);
-  std::vector<const ForecastDatafile *> result;
-  result.reserve(layer.forecast_datafiles.size());
+  time_t before = 0, after = 0;
+  for (const auto &frame : layer.frames) {
+    if (frame.time <= 0)
+      continue;
 
-  for (const auto &datafile : layer.forecast_datafiles)
-    if (datafile.time >= day_start && !datafile.link.empty())
-      result.push_back(&datafile);
+    if (frame.time < time)
+      before = std::max(before, frame.time);
+    else if (frame.time > time && (after == 0 || frame.time < after))
+      after = frame.time;
+  }
 
-  std::sort(result.begin(), result.end(), [](const auto *a, const auto *b) {
-    return a->time < b->time;
-  });
+  std::vector<ForecastFrame> result;
+  for (const time_t i : {before, after})
+    if (const auto *frame = layer.FindFrame(i);
+        i > 0 && frame != nullptr)
+      result.push_back(*frame);
 
-  if (IsFullDayForecastLayer(layer))
-    result.erase(std::unique(result.begin(), result.end(),
-                             [](const auto *a, const auto *b) {
-                               return IsSameForecastDay(a->time, b->time);
-                             }),
-                 result.end());
+  return result;
+}
 
+/** How far ahead of the clock a preload reaches. */
+inline constexpr time_t PRELOAD_SECONDS = 8 * 60 * 60;
+
+/**
+ * The steps worth keeping for a flight without a network: from the
+ * step that is current at @p now to the one that will be current
+ * #PRELOAD_SECONDS later, oldest first.  For a daily forecast this
+ * is the pilot's day.
+ */
+[[nodiscard]] inline std::vector<ForecastFrame>
+GetForecastPreloadFrames(const Layer &layer, time_t now,
+                         RoughTimeDelta utc_offset)
+{
+  std::vector<ForecastFrame> result;
+
+  if (layer.daily) {
+    if (const auto *frame =
+          layer.FindFrame(GetLocalForecastDay(now, utc_offset));
+        frame != nullptr)
+      result.push_back(*frame);
+    return result;
+  }
+
+  const time_t first = ChooseAutomaticForecastTime(layer, now, utc_offset);
+  const time_t last = now + PRELOAD_SECONDS;
+
+  for (const auto &frame : layer.frames)
+    if (frame.time > 0 && frame.time >= first && frame.time <= last)
+      result.push_back(frame);
+
+  std::sort(result.begin(), result.end(),
+            [](const ForecastFrame &a, const ForecastFrame &b) noexcept {
+              return a.time < b.time;
+            });
   return result;
 }
 

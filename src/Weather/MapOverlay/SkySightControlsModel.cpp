@@ -27,7 +27,7 @@ void
 SkySightControlsModel::OnHide() noexcept
 {
   countdown_timer.Cancel();
-  dynamic_status_visible = false;
+  shown_primary_label.clear();
 }
 
 const SkySight::Layer *
@@ -42,14 +42,23 @@ SkySightControlsModel::GetLayer() const noexcept
 void
 SkySightControlsModel::FormatPrimaryLabel(StaticString<64> &text) const noexcept
 {
-  if (skysight != nullptr && skysight->IsThrottled()) {
-    text.Format(_("Download limit: retry in %u s"),
-                unsigned(skysight->GetThrottleRemainingSeconds()));
-    return;
-  }
+  const auto *layer = GetLayer();
 
-  if (skysight != nullptr) {
-    const auto retry = skysight->GetDatafilesRetryRemainingSeconds();
+  /* a notice about the network takes the place of the forecast time
+     only while there is no time to show.  In the air, without a
+     network, the pilot still has to see which time of day is on the
+     map, and the requests that fail there fail all the time. */
+  const bool has_time = layer != nullptr && !layer->SupportsLiveTiles() &&
+    !layer->frames.empty();
+
+  if (skysight != nullptr && !has_time) {
+    if (skysight->IsThrottled()) {
+      text.Format(_("Download limit: retry in %u s"),
+                  unsigned(skysight->GetThrottleRemainingSeconds()));
+      return;
+    }
+
+    const auto retry = skysight->GetForecastRetryRemainingSeconds();
     if (retry > 0) {
       text.Format(_("Retry download in %u s"), unsigned(retry));
       return;
@@ -57,8 +66,7 @@ SkySightControlsModel::FormatPrimaryLabel(StaticString<64> &text) const noexcept
   }
 
   SkySight::FormatTimeLabelForPage(text, PageActions::GetCurrentLayout());
-  if (const auto *layer = GetLayer();
-      layer != nullptr && layer->SupportsLiveTiles() &&
+  if (layer != nullptr && layer->SupportsLiveTiles() &&
       skysight->IsLiveViewUpdating(layer->id))
     text = C_("Status", "Live (updating...)");
 }
@@ -102,16 +110,13 @@ SkySightControlsModel::StepSecondary(int delta) noexcept
 void
 SkySightControlsModel::UpdateCountdownLabel() noexcept
 {
-  const auto *layer = GetLayer();
-  const bool waiting = skysight != nullptr &&
-    (skysight->IsThrottled() ||
-     skysight->GetDatafilesRetryRemainingSeconds() > 0 ||
-     (layer != nullptr && skysight->IsLiveViewUpdating(layer->id)));
+  StaticString<64> label;
+  FormatPrimaryLabel(label);
+  if (label == shown_primary_label)
+    return;
 
-  if (waiting || dynamic_status_visible)
-    Notify(ControlsUpdate::LABELS);
-
-  dynamic_status_visible = waiting;
+  shown_primary_label = label;
+  Notify(ControlsUpdate::LABELS);
 }
 
 bool
@@ -178,6 +183,30 @@ SkySightControlsModel::ResumePrimaryAuto() noexcept
 
   SetPrimaryAutoAdvance(true);
   Notify(ControlsUpdate::OVERLAY);
+}
+
+bool
+SkySightControlsModel::HasLevelAxis() const noexcept
+{
+  return SkySight::HasLevels();
+}
+
+void
+SkySightControlsModel::FormatLevelLabel(StaticString<64> &text) const noexcept
+{
+  SkySight::FormatLevelLabel(text);
+}
+
+bool
+SkySightControlsModel::StepLevel(int delta) noexcept
+{
+  return SkySight::StepLevel(delta);
+}
+
+void
+SkySightControlsModel::ResumeLevelAuto() noexcept
+{
+  SkySight::ResumeLevelAuto();
 }
 
 void

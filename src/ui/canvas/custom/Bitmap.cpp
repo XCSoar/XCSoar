@@ -13,11 +13,19 @@
 #include "LibJPEG.hpp"
 #endif
 
+#ifdef USE_LIBWEBP
+#include "LibWebP.hpp"
+#endif
+
 #ifdef USE_LIBTIFF
 #include "LibTiff.hpp"
 #endif
 
 #include "UncompressedImage.hpp"
+
+#if defined(ENABLE_COREGRAPHICS) || defined(USE_LIBWEBP)
+#define HAVE_WEBP
+#endif
 
 Bitmap::Bitmap(std::span<const std::byte> _buffer)
 {
@@ -34,12 +42,45 @@ IsJPEG(std::span<const std::byte> buffer) noexcept
     buffer[2] == std::byte{0xFF};
 }
 
+#ifdef HAVE_WEBP
+
+/**
+ * A WebP file is a RIFF container with the form type "WEBP".
+ */
+[[gnu::pure]]
+static bool
+IsWebP(std::span<const std::byte> buffer) noexcept
+{
+  return buffer.size() >= 12 &&
+    buffer[0] == std::byte{'R'} &&
+    buffer[1] == std::byte{'I'} &&
+    buffer[2] == std::byte{'F'} &&
+    buffer[3] == std::byte{'F'} &&
+    buffer[8] == std::byte{'W'} &&
+    buffer[9] == std::byte{'E'} &&
+    buffer[10] == std::byte{'B'} &&
+    buffer[11] == std::byte{'P'};
+}
+
+#endif
+
+static UncompressedImage
+DecompressImage(std::span<const std::byte> buffer)
+{
+#ifdef HAVE_WEBP
+  if (IsWebP(buffer))
+    return LoadWebP(buffer);
+#endif
+
+  return IsJPEG(buffer)
+    ? LoadJPEG(buffer)
+    : LoadPNG(buffer);
+}
+
 bool
 Bitmap::Load(std::span<const std::byte> buffer, Type type)
 {
-  auto uncompressed = IsJPEG(buffer)
-    ? LoadJPEG(buffer)
-    : LoadPNG(buffer);
+  auto uncompressed = DecompressImage(buffer);
   return uncompressed.IsDefined() && Load(std::move(uncompressed), type);
 }
 
@@ -52,9 +93,7 @@ DecompressImageFile(Path path)
 #endif
 
   FileMapping map(path);
-  return IsJPEG(map)
-    ? LoadJPEG(map)
-    : LoadPNG(map);
+  return DecompressImage(map);
 }
 
 bool

@@ -83,6 +83,73 @@ TestDeniedAndExpired()
 }
 
 static void
+TestTerminalPollError()
+{
+  DeviceFlow flow;
+  ok1(flow.OnAuthorize(kAuthorize, 1'000));
+
+  /* a server error may pass; keep the code */
+  ok1(flow.OnPoll(503, R"({"error":"temporarily_unavailable"})", 1'005) ==
+      DeviceFlowAction::RETRY);
+  ok1(flow.OnPoll(429, R"({"error":"rate_limited"})", 1'010) ==
+      DeviceFlowAction::RETRY);
+  ok1(flow.OnPoll(400, "{}", 1'015) == DeviceFlowAction::RETRY);
+  ok1(flow.pending.device_code == "dev");
+
+  ok1(flow.OnPoll(400, R"({"error":"invalid_grant"})", 1'020) ==
+      DeviceFlowAction::AUTHORIZE);
+  ok1(flow.pending.device_code.empty());
+  ok1(flow.device_expires_at == 0);
+  ok1(flow.Next(1'020, 60) == DeviceFlowAction::AUTHORIZE);
+
+  ok1(flow.OnAuthorize(kAuthorize, 1'100));
+  ok1(flow.OnPoll(401, R"({"error":"invalid_client"})", 1'105) ==
+      DeviceFlowAction::AUTHORIZE);
+  ok1(flow.pending.device_code.empty());
+}
+
+static void
+TestPollBackoff()
+{
+  DeviceFlow flow;
+  ok1(flow.OnAuthorize(kAuthorize, 1'000));
+  ok1(flow.wait_seconds == 5);
+
+  flow.OnPollFailed();
+  ok1(flow.wait_seconds == 10);
+  flow.OnPollFailed();
+  ok1(flow.wait_seconds == 20);
+  flow.OnPollFailed();
+  flow.OnPollFailed();
+  ok1(flow.wait_seconds == 60);
+  flow.OnPollFailed();
+  ok1(flow.wait_seconds == 60);
+  ok1(flow.poll_interval_seconds == 5);
+
+  /* the server answers again */
+  ok1(flow.OnPoll(400, R"({"error":"authorization_pending"})", 1'200) ==
+      DeviceFlowAction::WAIT);
+  ok1(flow.wait_seconds == 5);
+
+  ok1(flow.OnPoll(503, R"({"error":"temporarily_unavailable"})", 1'205) ==
+      DeviceFlowAction::RETRY);
+  flow.OnRetryAfter("30");
+  ok1(flow.wait_seconds == 30);
+
+  /* never shorter than the poll interval */
+  flow.OnRetryAfter("1");
+  ok1(flow.wait_seconds == 30);
+  flow.OnRetryAfter("Wed, 21 Oct 2026 07:28:00 GMT");
+  ok1(flow.wait_seconds == 30);
+  flow.OnRetryAfter("-5");
+  ok1(flow.wait_seconds == 30);
+  flow.OnRetryAfter("");
+  ok1(flow.wait_seconds == 30);
+  flow.OnRetryAfter("86400");
+  ok1(flow.wait_seconds == Net::Client::Auth::kMaxRetryAfterSeconds);
+}
+
+static void
 TestRefresh()
 {
   DeviceFlow flow;
@@ -148,6 +215,33 @@ TestForms()
     "client_id=xcsoar&grant_type=refresh_token&"
     "refresh_token=refresh+token";
   ok1(refresh == refresh_expected);
+
+  const std::string revoke =
+    Net::Client::Auth::RevokeForm("xcsoar", "refresh/1", "refresh_token");
+  const std::string revoke_expected =
+    "client_id=xcsoar&token=refresh%2F1&"
+    "token_type_hint=refresh_token";
+  ok1(revoke == revoke_expected);
+}
+
+static void
+TestErrorText()
+{
+  using Net::Client::Auth::ErrorText;
+
+  ok1(ErrorText(R"({"error":"invalid_client"})") == "invalid_client");
+  ok1(ErrorText(R"({"error":"invalid_client",)"
+                R"("error_description":"Client authentication failed."})") ==
+      "Client authentication failed.");
+  ok1(ErrorText(R"({"error":"invalid_client","error_description":""})") ==
+      "invalid_client");
+  ok1(ErrorText(R"({"error":"invalid_client","error_description":7})") ==
+      "invalid_client");
+  ok1(ErrorText(R"({"error":{"message":"No such pilot","code":"x"}})") ==
+      "No such pilot");
+  ok1(ErrorText(R"({"error":{"code":"not_found"}})") == "not_found");
+  ok1(ErrorText(R"({"error_description":"orphan"})").empty());
+  ok1(ErrorText("not-json").empty());
 }
 
 static void
@@ -190,11 +284,14 @@ TestAccountSavePolicy()
 int
 main()
 {
-  plan_tests(25 + 9 + 19 + 18);
+  plan_tests(25 + 9 + 12 + 16 + 19 + 19 + 8);
   TestAuthorizeAndPoll();
   TestDeniedAndExpired();
+  TestTerminalPollError();
+  TestPollBackoff();
   TestRefresh();
   TestForms();
+  TestErrorText();
   TestAccountSavePolicy();
   return exit_status();
 }

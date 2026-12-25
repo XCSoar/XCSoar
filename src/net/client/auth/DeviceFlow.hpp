@@ -16,7 +16,10 @@ namespace Net::Client::Auth {
  * in. This type does not open a connection and does not block.
  */
 enum class DeviceFlowAction : uint8_t {
-  /** POST the authorize form. No device code yet. */
+  /**
+   * POST the authorize form. No device code yet, or the server
+   * refused the pending one for good.
+   */
   AUTHORIZE,
   /** Show the user code, wait #DeviceFlow::wait_seconds, then poll. */
   WAIT,
@@ -81,9 +84,29 @@ struct DeviceFlow {
   /**
    * Fold one poll of the token endpoint. A grant replaces #token,
    * including the refresh token, and clears #pending.
+   *
+   * An HTTP 400, 401 or 403 with an OAuth error code other than
+   * `authorization_pending` and `slow_down` ends this attempt:
+   * #pending is cleared and the result is
+   * #DeviceFlowAction::AUTHORIZE, unless the code has its own
+   * action.
    */
   DeviceFlowAction OnPoll(unsigned http_status, std::string_view json,
                           uint32_t now) noexcept;
+
+  /**
+   * The poll got no response. Double #wait_seconds, up to
+   * #kMaxPollBackoffSeconds (RFC 8628 section 3.5). The next
+   * `authorization_pending` restores the poll interval.
+   */
+  void OnPollFailed() noexcept;
+
+  /**
+   * Fold the `Retry-After` header of a poll response, after
+   * #OnPoll(): wait at least that long. Only the delta-seconds form
+   * is understood.
+   */
+  void OnRetryAfter(std::string_view value) noexcept;
 
   /**
    * Fold a refresh response. Success replaces both tokens. HTTP 400
@@ -97,6 +120,12 @@ struct DeviceFlow {
 
 /** Poll spacing when the authorize response omits `interval`. */
 inline constexpr unsigned kDefaultPollIntervalSeconds = 5;
+
+/** The longest wait between two polls that get no response. */
+inline constexpr unsigned kMaxPollBackoffSeconds = 60;
+
+/** The longest `Retry-After` a poll obeys. */
+inline constexpr unsigned kMaxRetryAfterSeconds = 10 * 60;
 
 /** Timeout for one authorize or token request. */
 inline constexpr long kHttpTimeoutSeconds = 30;
@@ -119,8 +148,18 @@ DevicePollForm(std::string_view client_id, std::string_view device_code);
 RefreshForm(std::string_view client_id, std::string_view refresh_token);
 
 /**
- * Text from an error body: a string `error`, or `error.message`,
- * or `error.code`. Empty when the body is not that shape.
+ * An RFC 7009 revocation: `client_id`, `token`, and
+ * `token_type_hint` (`access_token` or `refresh_token`).
+ */
+[[nodiscard]] std::string
+RevokeForm(std::string_view client_id, std::string_view token,
+           std::string_view token_type_hint);
+
+/**
+ * Text from an error body: `error_description` next to a string
+ * `error` (RFC 6749 section 5.2), else that `error`, or
+ * `error.message`, or `error.code`. Empty when the body is not that
+ * shape.
  */
 [[nodiscard]] std::string
 ErrorText(std::string_view json) noexcept;

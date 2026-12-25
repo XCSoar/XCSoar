@@ -22,6 +22,10 @@ TestRequestFailurePolicy()
   ok1(decision.action == SkySight::RequestFailureAction::Terminal);
   policy.Erase("bad-tile");
   ok1(policy.CanQueue("bad-tile", NOW));
+
+  /* an expired tile grant: renew it and try once more */
+  decision = policy.OnHttpFailure("forbidden-tile", 403, NOW);
+  ok1(decision.action == SkySight::RequestFailureAction::Reauthenticate);
   decision = policy.OnHttpFailure("forbidden-tile", 403, NOW);
   ok1(decision.action == SkySight::RequestFailureAction::Terminal);
 
@@ -107,37 +111,34 @@ TestRequestPacing()
   ok1(throttle.OnThrottle(NOW + 120, NOW + 323) == NOW + 323);
   ok1(throttle.OnThrottle(NOW + 323) == NOW + 353);
 
-  SkySight::LiveTileRequestPacer pacer;
-  ok1(pacer.CanStart(NOW));
-  pacer.OnStarted(NOW);
-  ok1(pacer.CanStart(NOW + 1));
-  pacer.OnStarted(NOW + 1);
-  ok1(pacer.CanStart(NOW + 2));
-  pacer.OnStarted(NOW + 2);
-  ok1(pacer.CanStart(NOW + 3));
-  pacer.OnStarted(NOW + 3);
-  ok1(!pacer.CanStart(NOW + 10));
-  ok1(pacer.CanStart(NOW + 11));
-
-  SkySight::LiveTileRequestPacer rearmed_pacer;
-  for (unsigned i = 0; i < 4; ++i)
-    rearmed_pacer.OnStarted(NOW + i);
-  rearmed_pacer.OnQueueState(NOW + 4, false);
-  rearmed_pacer.OnQueueState(NOW + 34, false);
-  rearmed_pacer.OnStarted(NOW + 34);
-  ok1(rearmed_pacer.CanStart(NOW + 34));
-
-  SkySight::LiveTileRequestPacer throttled_pacer;
-  throttled_pacer.OnStarted(NOW);
-  throttled_pacer.OnThrottle();
-  ok1(!throttled_pacer.CanStart(NOW + 1));
-  ok1(throttled_pacer.CanStart(NOW + 8));
-
   SkySight::InteractiveRequestPacer interactive_pacer;
   ok1(interactive_pacer.CanStart(NOW));
   interactive_pacer.OnStarted(NOW);
   ok1(!interactive_pacer.CanStart(NOW));
   ok1(interactive_pacer.CanStart(NOW + 1));
+
+  /* downloads nobody is waiting for pause longer after each failure
+     in a row ... */
+  SkySight::BackgroundDownloadPacer background;
+  ok1(background.CanStart(NOW));
+  background.OnTrouble(NOW);
+  ok1(!background.CanStart(NOW + 9));
+  ok1(background.CanStart(NOW + 10));
+  background.OnTrouble(NOW + 10);
+  ok1(!background.CanStart(NOW + 29));
+  ok1(background.CanStart(NOW + 30));
+
+  /* ... but never longer than about ten minutes */
+  for (unsigned i = 0; i < 40; ++i)
+    background.OnTrouble(NOW);
+  ok1(!background.CanStart(NOW + 639));
+  ok1(background.CanStart(NOW + 640));
+
+  /* and not at all once a download has succeeded */
+  background.Reset();
+  ok1(background.CanStart(NOW));
+  background.OnTrouble(NOW);
+  ok1(background.CanStart(NOW + 10));
 }
 
 static void
@@ -149,11 +150,6 @@ TestResourcePolicies()
   ok1(!SkySight::IsSafeId(".."));
   ok1(!SkySight::IsSafeId("EUROPE/../x"));
   ok1(!SkySight::IsSafeId("rain.jpg"));
-  ok1(SkySight::IsNetCdfGridSizeAllowed(1024, 1024));
-  ok1(!SkySight::IsNetCdfGridSizeAllowed(1, 1024));
-  ok1(!SkySight::IsNetCdfGridSizeAllowed(
-    SkySight::MAX_NETCDF_GRID_AXIS + 1, 2));
-  ok1(!SkySight::IsNetCdfGridSizeAllowed(4096, 4096));
 }
 
 void
