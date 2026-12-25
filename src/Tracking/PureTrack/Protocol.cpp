@@ -17,7 +17,7 @@ namespace PureTrack {
 
 /* Application key issued by PureTrack for XCSoar.
  * See https://github.com/XCSoar/XCSoar/issues/1626 */
-static constexpr char APP_KEY[] = "xcsoar";
+static constexpr char APP_KEY[] = "ptk_JWfMEFag91HXad-CtkE3F7PLpSWA6P7D";
 
 static unsigned
 MapVehicleType(Settings::VehicleType type) noexcept
