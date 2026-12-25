@@ -2,6 +2,7 @@ EVENT_SOURCES = \
 	$(SRC)/ui/event/Globals.cpp \
 	$(SRC)/ui/event/TextInput.cpp \
 	$(SRC)/ui/event/Idle.cpp \
+	$(SRC)/ui/event/KeyRepeat.cpp \
 	$(SRC)/ui/event/DelayedNotify.cpp \
 	$(SRC)/ui/event/Notify.cpp
 

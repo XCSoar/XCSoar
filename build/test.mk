@@ -138,6 +138,7 @@ TEST_NAMES = \
 	TestDisplayDPI \
 	TestDisplayType \
 	TestInputConfig \
+	TestKeyRepeat \
 	TestCRC \
 	TestUnitsFormatter \
 	TestGeoPointFormatter \
@@ -1304,6 +1305,12 @@ TEST_INPUT_CONFIG_SOURCES = \
 TEST_INPUT_CONFIG_CPPFLAGS = $(SCREEN_CPPFLAGS)
 TEST_INPUT_CONFIG_DEPENDS = IO OS UTIL
 $(eval $(call link-program,TestInputConfig,TEST_INPUT_CONFIG))
+
+TEST_KEY_REPEAT_SOURCES = \
+	$(SRC)/ui/event/KeyRepeat.cpp \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestKeyRepeat.cpp
+$(eval $(call link-program,TestKeyRepeat,TEST_KEY_REPEAT))
 
 TEST_INPUT_TRANSFORM_MODE_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \
@@ -3587,6 +3594,7 @@ $(eval $(call link-program,DumpVario,DUMP_VARIO))
 TEST_NOTIFY_SOURCES = \
 	$(SRC)/Hardware/CPU.cpp \
 	$(SRC)/ui/event/Idle.cpp \
+	$(SRC)/ui/event/KeyRepeat.cpp \
 	$(SRC)/Hardware/DisplayDPI.cpp \
 	$(TEST_SRC_DIR)/FakeAsset.cpp \
 	$(TEST_SRC_DIR)/FakeLogFile.cpp \
