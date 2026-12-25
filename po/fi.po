@@ -4473,6 +4473,10 @@ msgstr "Maaston kontrasti"
 msgid "Very low lands"
 msgstr "Alanko"
 
+#, no-c-format
+msgid "Relative to aircraft"
+msgstr ""
+
 msgid "Terrain colors"
 msgstr "Maaston värit"
 

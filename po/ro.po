@@ -4518,6 +4518,10 @@ msgstr "Contrast ridicat pentru pământ plăcut"
 msgid "Very low lands"
 msgstr "Pământ foarte plăcut"
 
+#, no-c-format
+msgid "Relative to aircraft"
+msgstr ""
+
 msgid "Terrain colors"
 msgstr "Culoare teren"
 

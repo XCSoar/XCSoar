@@ -25,6 +25,8 @@ Version 7.48 - not yet released
   - add a "No QNH" warning label to the lower left of the map when a
     pressure sensor is connected but no QNH is set and navigation by
     barometric altitude is enabled
+  - add the "Relative to aircraft" terrain colours: terrain at or above
+    the aircraft GPS altitude is red, terrain up to 100 m below is yellow
   - fix the glider symbol briefly using its old offset when map shift
     resumes
   - fix the fill of a large observation zone disappearing when zoomed

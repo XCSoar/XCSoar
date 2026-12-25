@@ -89,7 +89,7 @@ TEST_NAMES = \
 	TestAngle TestARange \
 	TestGrahamScan \
 	TestUnits TestHorizonReadout TestEarth TestSunEphemeris \
-	TestValidity TestUTM TestSwitchState \
+	TestValidity TestUTM TestSwitchState TestTerrainSettings \
 	TestWaypointReachability TestWaypointElevation TestBackupPaths \
 	TestTarArchive \
 	TestAllocatedGrid \
@@ -1497,6 +1497,12 @@ TEST_UTM_SOURCES = \
 	$(TEST_SRC_DIR)/TestUTM.cpp
 TEST_UTM_DEPENDS = GEO MATH
 $(eval $(call link-program,TestUTM,TEST_UTM))
+
+TEST_TERRAIN_SETTINGS_SOURCES = \
+    $(TEST_SRC_DIR)/tap.c \
+    $(SRC)/Terrain/TerrainSettings.cpp \
+    $(TEST_SRC_DIR)/TestTerrainSettings.cpp
+$(eval $(call link-program,TestTerrainSettings,TEST_TERRAIN_SETTINGS))
 
 TEST_VALIDITY_SOURCES = \
 	$(TEST_SRC_DIR)/tap.c \

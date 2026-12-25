@@ -4421,6 +4421,10 @@ msgstr "지면 선명도"
 msgid "Very low lands"
 msgstr "저지대"
 
+#, no-c-format
+msgid "Relative to aircraft"
+msgstr ""
+
 msgid "Terrain colors"
 msgstr "지형색상"
 

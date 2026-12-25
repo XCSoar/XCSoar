@@ -4473,6 +4473,10 @@ msgstr "Kontrast terénu"
 msgid "Very low lands"
 msgstr "Plochý kraj"
 
+#, no-c-format
+msgid "Relative to aircraft"
+msgstr ""
+
 msgid "Terrain colors"
 msgstr "Farebný profil terénu"
 
