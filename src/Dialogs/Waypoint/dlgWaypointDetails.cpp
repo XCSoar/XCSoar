@@ -504,8 +504,13 @@ WaypointDetailsWidget::Prepare(ContainerWindow &parent,
            not in the archive's pics.zip. */
       }
 
-      if (!images.append().LoadFile(LocalPath(i.c_str())))
+      const auto path = LocalPath(i.c_str());
+      if (!images.append().LoadFile(path)) {
+        LogFormat("Failed to load waypoint image '%s': %s",
+                  (const char *)NarrowPathName(path),
+                  File::Exists(path) ? "load failed" : "file not found");
         images.shrink(images.size() - 1);
+      }
     } catch (const std::exception &e) {
       LogFormat("Failed to load %s: %s",
                 (const char *)NarrowPathName(Path(i.c_str())),
