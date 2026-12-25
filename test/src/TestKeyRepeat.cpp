@@ -21,7 +21,7 @@ Release(unsigned key_code) noexcept
 
 int main()
 {
-  plan_tests(13);
+  plan_tests(24);
 
   constexpr unsigned A = 1, B = 2;
 
@@ -56,6 +56,32 @@ int main()
   /* the release alone is no repeat */
   Release(A);
   ok1(!IsKeyRepeat());
+
+  /* a held key opens a dialog and is ignored there */
+  ok1(!Press(A));
+  DisownHeldKeys();
+  ok1(Press(A));
+  ok1(IsForeignKeyRepeat());
+
+  /* another key pressed in the dialog repeats as usual */
+  ok1(!Press(B));
+  ok1(Press(B));
+  ok1(!IsForeignKeyRepeat());
+  Release(B);
+
+  /* released and pressed again in the dialog, the key closes it and
+     must not act on the dialog below, where it was pressed first */
+  Release(A);
+  ok1(!Press(A));
+  ok1(!IsForeignKeyRepeat());
+  DisownHeldKeys();
+  ok1(Press(A) && IsForeignKeyRepeat());
+
+  /* a new press counts again */
+  Release(A);
+  ok1(!Press(A));
+  ok1(!IsForeignKeyRepeat());
+  Release(A);
 
   return exit_status();
 }
