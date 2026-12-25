@@ -96,8 +96,11 @@ drawButtons(Mode mode, bool full=false) noexcept;
 static void
 ProcessMenuTimer() noexcept;
 
+/**
+ * @param enter_key triggered by the Enter key?
+ */
 static void
-processGo(unsigned event_id) noexcept;
+processGo(unsigned event_id, bool enter_key=false) noexcept;
 
 } // namespace InputEvents
 
@@ -286,7 +289,7 @@ FindMenuItemByEvent(InputEvents::Mode mode, InputEvents::Mode overlay_mode,
 }
 
 void
-InputEvents::ProcessEvent(unsigned event_id) noexcept
+InputEvents::ProcessEvent(unsigned event_id, bool enter_key) noexcept
 {
   assert(event_id != 0);
 
@@ -295,7 +298,7 @@ InputEvents::ProcessEvent(unsigned event_id) noexcept
   int bindex = FindMenuItemByEvent(lastMode, overlay_mode, event_id);
   if (bindex < 0 ||
       CommonInterface::main_window->IsMenuButtonEnabled(bindex))
-    InputEvents::processGo(event_id);
+    InputEvents::processGo(event_id, enter_key);
 
   // experimental: update button text, macro may change the value
   if (lastMode == getModeID() && bindex > 0)
@@ -352,7 +355,7 @@ InputEvents::ProcessKey(Mode mode, unsigned key_code) noexcept
   if (event_id == 0)
     return false;
 
-  ProcessEvent(event_id);
+  ProcessEvent(event_id, key_code == KEY_RETURN);
   return true;
 }
 
@@ -414,7 +417,7 @@ InputEvents::ProcessKeyInMode(Mode mode, unsigned key_code) noexcept
   if (event_id == 0)
     return false;
 
-  ProcessEvent(event_id);
+  ProcessEvent(event_id, key_code == KEY_RETURN);
   return true;
 }
 
@@ -556,13 +559,17 @@ InputEvents::processGlideComputer_real(unsigned gce_id) noexcept
 
 // EXECUTE an Event - lookup event handler and call back - no return
 void
-InputEvents::processGo(unsigned eventid) noexcept
+InputEvents::processGo(unsigned eventid, bool enter_key) noexcept
 {
   /* eventid 0 is special for "noop" */
 
   while (global_running && eventid > 0) {
     const InputConfig::Event &event = input_config.events[eventid];
-    if (event.event != NULL) {
+    /* Enter has many other uses and must not answer warnings the pilot
+       has not read.  The default file had this event on Enter until
+       7.47, and user files still have copies of that. */
+    const bool skip = enter_key && event.event == eventClearAirspaceWarnings;
+    if (event.event != NULL && !skip) {
       event.event(event.misc);
       MenuTimeOut = {};
     }

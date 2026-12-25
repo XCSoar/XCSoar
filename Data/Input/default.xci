@@ -521,7 +521,6 @@ mode=default
 type=key
 data=RETURN
 event=Pan on
-event=ClearAirspaceWarnings
 event=ClearStatusMessages
 
 mode=default

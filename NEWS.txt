@@ -35,6 +35,10 @@ Version 7.48 - not yet released
     dashes stopped about 256 pixels from the start of the line
   - fix the terrain on the OpenVario: it was pixelated, changed
     colour while panning, and turned into one colour zoomed out
+  - fix Enter on the map acknowledging all airspace warnings: it now
+    acknowledges only the warning in the banner, and only after Escape
+    has highlighted ACK; ClearAirspaceWarnings is ignored on the RETURN
+    key
   - fix holding Enter on the map going on to Pan, "What's here?" and
     the dialogs behind it, where it could even set an airspace clearance
 * dialogs
