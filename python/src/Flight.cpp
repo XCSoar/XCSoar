@@ -24,9 +24,9 @@ PyObject* xcsoar_Flight_new(PyTypeObject *type, PyObject *args, PyObject *kwargs
   /* constructor */
   static char *kwlist[] = {"file", "keep", nullptr};
   PyObject *py_input_data = nullptr;
-  bool keep = false;
+  int keep = false;
 
-  if (!PyArg_ParseTupleAndKeywords(args, kwargs, "O|b", kwlist,
+  if (!PyArg_ParseTupleAndKeywords(args, kwargs, "O|p", kwlist,
                                    &py_input_data, &keep)) {
     return 0;
   }
