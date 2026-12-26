@@ -15,11 +15,11 @@ xcsoar_encode([[maybe_unused]] PyObject *self,
   PyObject *py_list,
            *py_method = nullptr;
   double floor_to = 1;
-  bool delta = true;
+  int delta = true;
 
   static char *kwlist[] = {"list", "delta", "floor", "method", nullptr};
 
-  if (!PyArg_ParseTupleAndKeywords(args, kwargs, "O|idO", kwlist,
+  if (!PyArg_ParseTupleAndKeywords(args, kwargs, "O|pdO", kwlist,
                                    &py_list, &delta, &floor_to, &py_method)) {
     return nullptr;
   }
