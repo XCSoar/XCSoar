@@ -709,9 +709,11 @@ where possible, in particular:
 
 - `NASA Colour Usage recommendations and design guidelines <http://colorusage.arc.nasa.gov/>`__
 
-- `DOT/FAA/AR-03/67 Human Factors Considerations in the Design and Evaluation of Electronic Flight Bags (EFBs) <http://www.volpe.dot.gov/hf/aviation/efb/docs/efb_version2.pdf>`__
+- `DOT/FAA/AR-03/67 Human Factors Considerations in the Design and Evaluation of Electronic Flight Bags (EFBs) <https://rosap.ntl.bts.gov/view/dot/8815>`__
 
--  `FAA Human Factors Design Standards <http://hf.tc.faa.gov/hfds/>`__
+-  Volpe Human Factors Considerations in the Design and Evaluation of
+   Flight Deck Displays and Controls (Cardosi and Murphy); NASA-STD-3001
+   Volume 2, Section 9.3.3.4.7; RTCA DO-257A
 
 -  DOT/FAA/AM-01/17 Human Factors Design Guidelines for Multifunction
    Displays
@@ -719,7 +721,7 @@ where possible, in particular:
 Check for performance with respect to colour blindness.  This site has
 a useful tool that can be used to convert screenshots to how they
 would look to a person with common color blindness:
-http://www.etre.com/tools/colourcheck/
+`Coblis colour blindness simulator <https://www.color-blindness.com/coblis-color-blindness-simulator/>`__
 
 **For safety purposes, avoid use of elements that may encourage or
 require the user to stare at the screen continuously.**
