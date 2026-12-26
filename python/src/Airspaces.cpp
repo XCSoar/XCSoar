@@ -2,7 +2,6 @@
 // Copyright The XCSoar Project
 
 #include <Python.h>
-#include <structmember.h> /* required for PyMemberDef */
 
 #include "Airspaces.hpp"
 #include "Flight.hpp"
@@ -269,10 +268,6 @@ PyMethodDef xcsoar_Airspaces_methods[] = {
   {nullptr, nullptr, 0, nullptr}
 };
 
-PyMemberDef xcsoar_Airspaces_members[] = {
-  {nullptr}  /* Sentinel */
-};
-
 PyTypeObject xcsoar_Airspaces_Type = {
   PyVarObject_HEAD_INIT(&PyType_Type, 0 /* obj_size */)
   "xcsoar",         /* char *tp_name; */
@@ -302,7 +297,7 @@ PyTypeObject xcsoar_Airspaces_Type = {
   0,                     /* tp_iter */
   0,                     /* tp_iternext */
   xcsoar_Airspaces_methods,   /* tp_methods */
-  xcsoar_Airspaces_members,   /* tp_members */
+  0,                     /* tp_members */
   0,                     /* tp_getset */
   0,                     /* tp_base */
   0,                     /* tp_dict */
