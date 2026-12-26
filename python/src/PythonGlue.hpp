@@ -18,8 +18,4 @@ ToPyCFunction(PyObject *(*f)(Self *, PyObject *, PyObject *)) noexcept
   return reinterpret_cast<PyCFunction>(reinterpret_cast<void (*)()>(f));
 }
 
-#if PY_MAJOR_VERSION >= 3
-  PyMODINIT_FUNC PyInit_xcsoar();
-#else
-  PyMODINIT_FUNC initxcsoar();
-#endif
+PyMODINIT_FUNC PyInit_xcsoar();

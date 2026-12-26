@@ -8,10 +8,6 @@
 #include "PythonConverters.hpp"
 #include "Tools/GoogleEncode.hpp"
 
-#if PY_MAJOR_VERSION >= 3
-    #define PyInt_AsLong PyLong_AsLong
-#endif
-
 PyObject *
 xcsoar_encode([[maybe_unused]] PyObject *self,
               PyObject *args, PyObject *kwargs)
@@ -50,21 +46,12 @@ xcsoar_encode([[maybe_unused]] PyObject *self,
 
   if (py_method == nullptr)
     method = UNSIGNED;
-#if PY_MAJOR_VERSION >= 3
   else if (PyUnicode_Check(py_method) && strcmp(PyUnicode_AsUTF8(py_method), "unsigned") == 0)
     method = UNSIGNED;
   else if (PyUnicode_Check(py_method) && strcmp(PyUnicode_AsUTF8(py_method), "signed") == 0)
     method = SIGNED;
   else if (PyUnicode_Check(py_method) && strcmp(PyUnicode_AsUTF8(py_method), "double") == 0)
     method = DOUBLE;
-#else
-  else if (PyString_Check(py_method) && strcmp(PyString_AsString(py_method), "unsigned") == 0)
-    method = UNSIGNED;
-  else if (PyString_Check(py_method) && strcmp(PyString_AsString(py_method), "signed") == 0)
-    method = SIGNED;
-  else if (PyString_Check(py_method) && strcmp(PyString_AsString(py_method), "double") == 0)
-    method = DOUBLE;
-#endif
   else {
     PyErr_SetString(PyExc_TypeError, "Can't parse method.");
     return nullptr;
@@ -83,13 +70,13 @@ xcsoar_encode([[maybe_unused]] PyObject *self,
             PyErr_SetString(PyExc_TypeError, "Expected numeric value.");
             return nullptr;
           }
-          encoded.addUnsignedNumber(PyInt_AsLong(PySequence_Fast_GET_ITEM(py_item, j)));
+          encoded.addUnsignedNumber(PyLong_AsLong(PySequence_Fast_GET_ITEM(py_item, j)));
         } else if (method == SIGNED) {
           if (!PyNumber_Check(PySequence_Fast_GET_ITEM(py_item, j))) {
             PyErr_SetString(PyExc_TypeError, "Expected numeric value.");
             return nullptr;
           }
-          encoded.addSignedNumber(PyInt_AsLong(PySequence_Fast_GET_ITEM(py_item, j)));
+          encoded.addSignedNumber(PyLong_AsLong(PySequence_Fast_GET_ITEM(py_item, j)));
         } else if (method == DOUBLE) {
           if (!PyNumber_Check(PySequence_Fast_GET_ITEM(py_item, j))) {
             PyErr_SetString(PyExc_TypeError, "Expected numeric value.");
@@ -106,13 +93,13 @@ xcsoar_encode([[maybe_unused]] PyObject *self,
           PyErr_SetString(PyExc_TypeError, "Expected numeric value.");
           return nullptr;
         }
-        encoded.addUnsignedNumber(PyInt_AsLong(py_item));
+        encoded.addUnsignedNumber(PyLong_AsLong(py_item));
       } else if (method == SIGNED) {
         if (!PyNumber_Check(py_item)) {
           PyErr_SetString(PyExc_TypeError, "Expected numeric value.");
           return nullptr;
         }
-        encoded.addSignedNumber(PyInt_AsLong(py_item));
+        encoded.addSignedNumber(PyLong_AsLong(py_item));
       } else if (method == DOUBLE) {
         if (!PyNumber_Check(py_item)) {
           PyErr_SetString(PyExc_TypeError, "Expected numeric value.");
