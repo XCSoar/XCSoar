@@ -4,7 +4,6 @@
 #pragma once
 
 #include <Python.h>
-#include <structmember.h> /* required for PyMemberDef */
 
 #include "PythonGlue.hpp"
 #include "Flight/Flight.hpp"
@@ -20,7 +19,7 @@ void xcsoar_Flight_dealloc(Pyxcsoar_Flight *self);
 
 PyObject* xcsoar_Flight_setQNH(Pyxcsoar_Flight *self, PyObject *args);
 PyObject* xcsoar_Flight_path(Pyxcsoar_Flight *self, PyObject *args);
-PyObject* xcsoar_Flight_times(Pyxcsoar_Flight *self);
+PyObject* xcsoar_Flight_times(Pyxcsoar_Flight *self, PyObject *args);
 PyObject* xcsoar_Flight_reduce(Pyxcsoar_Flight *self, PyObject *args, PyObject *kwargs);
 PyObject* xcsoar_Flight_analyse(Pyxcsoar_Flight *self, PyObject *args, PyObject *kwargs);
 PyObject* xcsoar_Flight_encode(Pyxcsoar_Flight *self, PyObject *args);

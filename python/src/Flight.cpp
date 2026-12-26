@@ -24,9 +24,9 @@ PyObject* xcsoar_Flight_new(PyTypeObject *type, PyObject *args, PyObject *kwargs
   /* constructor */
   static char *kwlist[] = {"file", "keep", nullptr};
   PyObject *py_input_data = nullptr;
-  bool keep = false;
+  int keep = false;
 
-  if (!PyArg_ParseTupleAndKeywords(args, kwargs, "O|b", kwlist,
+  if (!PyArg_ParseTupleAndKeywords(args, kwargs, "O|p", kwlist,
                                    &py_input_data, &keep)) {
     return 0;
   }
@@ -35,7 +35,6 @@ PyObject* xcsoar_Flight_new(PyTypeObject *type, PyObject *args, PyObject *kwargs
   self = (Pyxcsoar_Flight *)type->tp_alloc(type, 0);
   self->filename = nullptr;
 
-#if PY_MAJOR_VERSION >= 3
   if (PyUnicode_Check(py_input_data)) {
     Py_ssize_t length;
     const char *ptr = PyUnicode_AsUTF8AndSize(py_input_data, &length);
@@ -46,13 +45,6 @@ PyObject* xcsoar_Flight_new(PyTypeObject *type, PyObject *args, PyObject *kwargs
     // add one char for \0
     self->filename = new char[length + 1];
     strncpy(self->filename, ptr, length + 1);
-#else
-  if (PyString_Check(py_input_data) || PyUnicode_Check(py_input_data)) {
-    Py_ssize_t length = PyString_Size(py_input_data);
-    // add one char for \0
-    self->filename = new char[length + 1];
-    strncpy(self->filename, PyString_AsString(py_input_data), length + 1);
-#endif
 
     Py_BEGIN_ALLOW_THREADS
     self->flight = new Flight(self->filename, keep);
@@ -167,7 +159,9 @@ PyObject* xcsoar_Flight_path(Pyxcsoar_Flight *self, PyObject *args) {
   return py_fixes;
 }
 
-PyObject* xcsoar_Flight_times(Pyxcsoar_Flight *self) {
+PyObject *
+xcsoar_Flight_times(Pyxcsoar_Flight *self, [[maybe_unused]] PyObject *args)
+{
   std::vector<FlightTimeResult> results;
 
   Py_BEGIN_ALLOW_THREADS
@@ -453,15 +447,11 @@ PyObject* xcsoar_Flight_encode(Pyxcsoar_Flight *self, PyObject *args) {
 PyMethodDef xcsoar_Flight_methods[] = {
   {"setQNH", (PyCFunction)xcsoar_Flight_setQNH, METH_VARARGS, "Set QNH for the flight (in hPa)."},
   {"path", (PyCFunction)xcsoar_Flight_path, METH_VARARGS, "Get flight as list."},
-  {"times", (PyCFunction)xcsoar_Flight_times, METH_VARARGS, "Get takeoff/release/landing times from flight."},
-  {"reduce", (PyCFunction)xcsoar_Flight_reduce, METH_VARARGS | METH_KEYWORDS, "Reduce flight."},
-  {"analyse", (PyCFunction)xcsoar_Flight_analyse, METH_VARARGS | METH_KEYWORDS, "Analyse flight."},
+  {"times", (PyCFunction)xcsoar_Flight_times, METH_NOARGS, "Get takeoff/release/landing times from flight."},
+  {"reduce", ToPyCFunction(xcsoar_Flight_reduce), METH_VARARGS | METH_KEYWORDS, "Reduce flight."},
+  {"analyse", ToPyCFunction(xcsoar_Flight_analyse), METH_VARARGS | METH_KEYWORDS, "Analyse flight."},
   {"encode", (PyCFunction)xcsoar_Flight_encode, METH_VARARGS, "Return encoded flight."},
   {nullptr, nullptr, 0, nullptr}
-};
-
-PyMemberDef xcsoar_Flight_members[] = {
-  {nullptr}  /* Sentinel */
 };
 
 PyTypeObject xcsoar_Flight_Type = {
@@ -493,7 +483,7 @@ PyTypeObject xcsoar_Flight_Type = {
   0,                     /* tp_iter */
   0,                     /* tp_iternext */
   xcsoar_Flight_methods,   /* tp_methods */
-  xcsoar_Flight_members,   /* tp_members */
+  0,                     /* tp_members */
   0,                     /* tp_getset */
   0,                     /* tp_base */
   0,                     /* tp_dict */

@@ -145,6 +145,9 @@ similar operating systems:
 -  `NetCDF <https://www.unidata.ucar.edu/software/netcdf/>`__
   (native Linux builds)
 
+-  `Python 3 <https://www.python.org/>`__ development files
+   (only for the Python module, which is part of ``make everything``)
+
 -  OpenGL (Mesa)
 
 -  to run XCSoar, you need one of the following fonts (Debian package):

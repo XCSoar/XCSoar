@@ -162,6 +162,8 @@ Version 7.48 - not yet released
   - documentation: add an altitude domain map to doc/architecture.rst:
     which field carries which datum, how values are derived from each
     other, and the known fallback inconsistencies
+  - fix the Python module with Python 3, drop Python 2 support, and
+    build the module with "make everything" on Linux #3206
 
 Version 7.47 - 2026-12-06
 * highlights

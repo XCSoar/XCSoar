@@ -15,11 +15,6 @@
 #include "Engine/Contest/ContestResult.hpp"
 #include "FlightPhaseDetector.hpp"
 
-#if PY_MAJOR_VERSION >= 3
-    #define PyInt_FromLong PyLong_FromLong
-    #define PyInt_AsLong PyLong_AsLong
-#endif
-
 using namespace std::chrono;
 
 PyObject* Python::BrokenDateTimeToPy(const BrokenDateTime &datetime) {
@@ -101,7 +96,7 @@ PyObject* Python::WritePoint(const ContestTracePoint &point,
                              const ContestTracePoint *previous) {
   PyObject *py_point = PyDict_New();
 
-  PyObject *py_time = PyInt_FromLong(duration_cast<duration<long>>(point.GetTime()).count());
+  PyObject *py_time = PyLong_FromLong(duration_cast<duration<long>>(point.GetTime()).count());
   PyObject *py_location = WriteLonLat(point.GetLocation());
 
   PyDict_SetItemString(py_point, "time", py_time);
@@ -248,57 +243,57 @@ PyObject* Python::IGCFixEnhancedToPyTuple(const IGCFixEnhanced &fix) {
            *py_elevation;
 
   if (fix.enl > -1) {
-    py_enl = PyInt_FromLong(fix.enl);
+    py_enl = PyLong_FromLong(fix.enl);
   } else {
     py_enl = Py_None;
     Py_INCREF(Py_None);
   }
 
   if (fix.trt > -1) {
-    py_trt = PyInt_FromLong(fix.trt);
+    py_trt = PyLong_FromLong(fix.trt);
   } else {
     py_trt = Py_None;
     Py_INCREF(Py_None);
   }
 
   if (fix.gsp > -1) {
-    py_gsp = PyInt_FromLong(fix.gsp);
+    py_gsp = PyLong_FromLong(fix.gsp);
   } else {
     py_gsp = Py_None;
     Py_INCREF(Py_None);
   }
 
   if (fix.tas > -1) {
-    py_tas = PyInt_FromLong(fix.tas);
+    py_tas = PyLong_FromLong(fix.tas);
   } else {
     py_tas = Py_None;
     Py_INCREF(Py_None);
   }
 
   if (fix.ias > -1) {
-    py_ias = PyInt_FromLong(fix.ias);
+    py_ias = PyLong_FromLong(fix.ias);
   } else {
     py_ias = Py_None;
     Py_INCREF(Py_None);
   }
 
   if (fix.siu > -1) {
-    py_siu = PyInt_FromLong(fix.siu);
+    py_siu = PyLong_FromLong(fix.siu);
   } else {
     py_siu = Py_None;
     Py_INCREF(Py_None);
   }
 
   if (fix.elevation > -999) {
-    py_elevation = PyInt_FromLong(fix.elevation);
+    py_elevation = PyLong_FromLong(fix.elevation);
   } else {
     py_elevation = Py_None;
     Py_INCREF(Py_None);
   }
 
-  PyObject *py_clock = PyInt_FromLong(duration_cast<seconds>(fix.clock.ToDuration()).count());
+  PyObject *py_clock = PyLong_FromLong(duration_cast<seconds>(fix.clock.ToDuration()).count());
 
-  return Py_BuildValue("(NNNiiNNNNNNii)",
+  return Py_BuildValue("(NNNiiNNNNNNNi)",
     BrokenDateTimeToPy(BrokenDateTime(fix.date, fix.time)),
     py_clock,
     WriteLonLat(fix.location),
@@ -353,7 +348,7 @@ bool Python::PyTupleToIGCFixEnhanced(PyObject *py_fix, IGCFixEnhanced &fix) {
   }
 
   if (PyNumber_Check(py_gps_alt)) {
-    fix.gps_altitude = PyInt_AsLong(py_gps_alt);
+    fix.gps_altitude = PyLong_AsLong(py_gps_alt);
     fix.gps_valid = true;
   } else {
     fix.gps_altitude = 0;
@@ -361,56 +356,44 @@ bool Python::PyTupleToIGCFixEnhanced(PyObject *py_fix, IGCFixEnhanced &fix) {
   }
 
   if (PyNumber_Check(py_pressure_alt))
-    fix.pressure_altitude = PyInt_AsLong(py_pressure_alt);
+    fix.pressure_altitude = PyLong_AsLong(py_pressure_alt);
   else
     /* fall back to GPS altitude - this is the same behaviour as in IGCFix::Apply() */
     fix.pressure_altitude = fix.gps_altitude;
 
 
   if (PyNumber_Check(py_enl))
-    fix.enl = PyInt_AsLong(py_enl);
+    fix.enl = PyLong_AsLong(py_enl);
 
   if (PyNumber_Check(py_trt))
-    fix.trt = PyInt_AsLong(py_trt);
+    fix.trt = PyLong_AsLong(py_trt);
 
   if (PyNumber_Check(py_gsp))
-    fix.gsp = PyInt_AsLong(py_gsp);
+    fix.gsp = PyLong_AsLong(py_gsp);
 
   if (PyNumber_Check(py_tas))
-    fix.tas = PyInt_AsLong(py_tas);
+    fix.tas = PyLong_AsLong(py_tas);
 
   if (PyNumber_Check(py_ias))
-    fix.ias = PyInt_AsLong(py_ias);
+    fix.ias = PyLong_AsLong(py_ias);
 
   if (PyNumber_Check(py_siu))
-    fix.siu = PyInt_AsLong(py_siu);
+    fix.siu = PyLong_AsLong(py_siu);
 
   if (PyNumber_Check(py_elevation))
-    fix.elevation = PyInt_AsLong(py_elevation);
+    fix.elevation = PyLong_AsLong(py_elevation);
 
   if (PyNumber_Check(py_level))
-    fix.level = PyInt_AsLong(py_level);
+    fix.level = PyLong_AsLong(py_level);
 
   return true;
 }
 
 bool Python::PyStringToString(PyObject *py_string, std::string &string) {
-#if PY_MAJOR_VERSION >= 3
   if (PyUnicode_Check(py_string)) {
     string.assign(PyUnicode_AsUTF8(py_string));
     return true;
   }
-#else
-  if (PyUnicode_Check(py_string)) {
-    PyObject *py_string_utf8 = PyUnicode_AsUTF8String(py_string);
-    string.assign(PyString_AsString(py_string_utf8));
-    Py_DECREF(py_string_utf8);
-    return true;
-  } else if (PyString_Check(py_string)) {
-    string.assign(PyString_AsString(py_string));
-    return true;
-  }
-#endif
 
   return false;
 }

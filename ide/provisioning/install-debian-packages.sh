@@ -66,6 +66,7 @@ install_linux() {
     libcurl4-openssl-dev \
     libc-ares-dev \
     liblua5.4-dev \
+    python3-dev \
     libxml-parser-perl \
     libasound2-dev \
     libsdl2-dev \
