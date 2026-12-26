@@ -15,43 +15,28 @@ PyMethodDef xcsoar_methods[] = {
   {nullptr, nullptr, 0, nullptr}
 };
 
-#if PY_MAJOR_VERSION >= 3
-  #define MOD_INIT(name) \
-          PyMODINIT_FUNC \
-          PyInit_##name()
-  #define MOD_DEF(ob, name, doc, methods) \
-          static struct PyModuleDef moduledef = { \
-            PyModuleDef_HEAD_INIT, name, doc, -1, methods, }; \
-          ob = PyModule_Create(&moduledef);
-  #define MOD_ERROR_VAL NULL
-  #define MOD_SUCCESS_VAL(val) val
+static struct PyModuleDef xcsoar_module = {
+  PyModuleDef_HEAD_INIT,
+  "xcsoar",       /* m_name */
+  "XCSoar Tools", /* m_doc */
+  -1,             /* m_size */
+  xcsoar_methods, /* m_methods */
+};
 
-#else
-  #define MOD_INIT(name) \
-          PyMODINIT_FUNC \
-          __attribute__ ((visibility("default"))) \
-          init##name()
-  #define MOD_DEF(ob, name, doc, methods) \
-          ob = Py_InitModule3(name, methods, doc);
-  #define MOD_ERROR_VAL
-  #define MOD_SUCCESS_VAL(val)
-#endif
-
-MOD_INIT(xcsoar) {
-  PyObject *m;
-
-  MOD_DEF(m, "xcsoar", "XCSoar Tools", xcsoar_methods)
-
+PyMODINIT_FUNC
+PyInit_xcsoar()
+{
+  PyObject *m = PyModule_Create(&xcsoar_module);
   if (m == nullptr)
-    return MOD_ERROR_VAL;
+    return nullptr;
 
   PyDateTime_IMPORT;
 
   if (!Flight_init(m))
-    return MOD_ERROR_VAL;
+    return nullptr;
 
   if (!Airspaces_init(m))
-    return MOD_ERROR_VAL;
+    return nullptr;
 
-  return MOD_SUCCESS_VAL(m);
+  return m;
 }
