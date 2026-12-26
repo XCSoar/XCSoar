@@ -95,3 +95,16 @@ for i, fix in enumerate(flight.path()):
   print(fix)
 
 del flight
+
+
+print()
+print("Check the elevation returned by xcsoar.Flight.path()")
+
+for elevation in (0, 1234, None):
+  fixes = [fix[0:11] + (elevation, fix[12]) for fix in flight_sequence]
+  flight = xcsoar.Flight(fixes)
+
+  for fix in flight.path():
+    assert fix[11] == elevation
+
+  del flight
