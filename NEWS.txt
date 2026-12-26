@@ -42,6 +42,16 @@ Version 7.48 - not yet released
   - add icons next to Filter, Export and Choose location
   - start on "No" when asking whether to delete, overwrite, reset or
     discard something, so that pressing Enter twice no longer confirms it
+  - mark the active plane in the Planes dialog with a badge, which stays
+    visible next to a long name
+  - show in a badge whether a NOTAM in the list is active, expired or
+    starts later
+  - show the state of each service in System Services and of each network
+    in the WiFi dialog in a badge, because green text was hard to read on
+    white
+  - show downloads, errors and available updates in the File Manager in a
+    badge
+  - mark the SkySight layer of the current page with a badge
   - fix Enter in list dialogs acting on a different button than the
     one Up or Down had moved the keyboard focus to, after Left or
     Right picked another button
@@ -49,6 +59,8 @@ Version 7.48 - not yet released
     so the charts have the same width on every page
   - shorten the button labels in the Alternates list (Auto, Select,
     Act Freq, Stby Freq) to leave more room for the list
+  - show the IP address in the second row of the WiFi dialog instead of
+    the MAC address, to leave more room for the network name
   - fix an empty line at the top of the Task tab of the Status dialog
     on tasks without assigned task time
   - fix the contest analysis page zooming out to thousands of

@@ -146,7 +146,6 @@ ListControl::DrawItems(Canvas &canvas,
 {
   PixelRect rc = GetItemRect(start);
 
-  canvas.SetBackgroundColor(look.list.background_color);
   canvas.SetBackgroundTransparent();
   canvas.Select(*look.list.font);
 
@@ -165,11 +164,11 @@ ListControl::DrawItems(Canvas &canvas,
     const bool selected = i == cursor;
     const bool pressed = selected && drag_mode == DragMode::CURSOR;
 
-    canvas.DrawFilledRectangle(rc,
-                               look.list.GetBackgroundColor(selected,
-                                                            focused,
-                                                            pressed));
+    const Color background_color =
+      look.list.GetBackgroundColor(selected, focused, pressed);
+    canvas.DrawFilledRectangle(rc, background_color);
 
+    canvas.SetBackgroundColor(background_color);
     canvas.SetTextColor(look.list.GetTextColor(selected, focused, pressed));
 
     if (item_renderer != nullptr)

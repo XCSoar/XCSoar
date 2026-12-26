@@ -2,6 +2,7 @@
 // Copyright The XCSoar Project
 
 #include "AirspaceWarningStatusRenderer.hpp"
+#include "BadgeRenderer.hpp"
 #include "Engine/Airspace/AirspaceWarning.hpp"
 #include "Look/Colors.hpp"
 #include "Language/Language.hpp"
@@ -110,7 +111,7 @@ DrawAirspaceWarningStatus(Canvas &canvas, const Font &font,
   badge_rc.bottom -= padding;
   badge_rc.right -= padding;
 
-  canvas.DrawFilledRectangle(badge_rc, state_color);
+  DrawBadgeBox(canvas, badge_rc, state_color);
   canvas.SetTextColor(COLOR_BLACK);
   canvas.DrawText(badge_rc.CenteredTopLeft(state_text_size), state_text);
 }

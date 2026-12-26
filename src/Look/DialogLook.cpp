@@ -78,6 +78,11 @@ DialogLook::Initialise(bool _dark_mode)
     list.focused.text_color = COLOR_WHITE;
     list.pressed.background_color = DarkColor(COLOR_YELLOW);
     list.pressed.text_color = COLOR_WHITE;
+    list.badge.accent = COLOR_XCSOAR_LIGHT;
+    list.badge.success = COLOR_BADGE_SUCCESS_DARK;
+    list.badge.warning = COLOR_BADGE_WARNING_DARK;
+    list.badge.danger = COLOR_BADGE_DANGER_DARK;
+    list.badge.text_color = COLOR_BLACK;
   } else {
     caption.text_color = COLOR_BLACK;
     caption.background_color = IsDithered() ? COLOR_BLACK : COLOR_XCSOAR_DARK;
@@ -105,6 +110,11 @@ DialogLook::Initialise(bool _dark_mode)
     list.focused.text_color = COLOR_WHITE;
     list.pressed.background_color = COLOR_YELLOW;
     list.pressed.text_color = COLOR_BLACK;
+    list.badge.accent = COLOR_XCSOAR;
+    list.badge.success = COLOR_BADGE_SUCCESS;
+    list.badge.warning = COLOR_BADGE_WARNING;
+    list.badge.danger = COLOR_BADGE_DANGER;
+    list.badge.text_color = COLOR_WHITE;
   }
 
   button.Initialise(bold_font, dark_mode);

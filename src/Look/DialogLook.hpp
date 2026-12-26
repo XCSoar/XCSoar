@@ -70,6 +70,13 @@ struct DialogLook {
       Color background_color, text_color;
     } pressed;
 
+    /**
+     * Colors of the filled badges on a plain row.  See DrawBadge().
+     */
+    struct {
+      Color accent, success, warning, danger, text_color;
+    } badge;
+
     const Font *font, *font_bold;
 
     [[gnu::pure]]

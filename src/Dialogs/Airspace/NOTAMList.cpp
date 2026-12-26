@@ -12,6 +12,7 @@
 #include "Widget/ListWidget.hpp"
 #include "ui/control/List.hpp"
 #include "ui/canvas/Canvas.hpp"
+#include "Renderer/BadgeRenderer.hpp"
 #include "Renderer/TwoTextRowsRenderer.hpp"
 #include "Look/DialogLook.hpp"
 #include "util/Compiler.h"
@@ -461,8 +462,9 @@ NOTAMListWidget::OnPaintItem(Canvas &canvas, const PixelRect rc,
     // Check if this is a metadata header (first HEADER_COUNT items)
     const bool is_header = i < HEADER_COUNT;
 
-    // Build user-friendly first row: "A1234/24 • EDDF • Active" or
-    // "Future: starts in 2h"
+    // Build user-friendly first row: "A1234/24 • EDDF", with the
+    // status in a badge on the right
+    PixelRect first_rc = rc;
     std::string first_row_text =
       SafeString(notam.number.empty() ? notam.id : notam.number);
 
@@ -477,21 +479,26 @@ NOTAMListWidget::OnPaintItem(Canvas &canvas, const PixelRect rc,
         first_row_text += SafeString(notam.location);
       }
 
-      // Add status indicator
+      // Draw the status first; the text gets the remaining space
+      const DialogLook &look = UIGlobals::GetDialogLook();
       const auto now = GetCurrentNOTAMTimeUTC();
       const bool is_perm = notam.end_time_permanent;
       if (now < notam.start_time) {
         const auto starts_in = FormatRelativeNotamTime(notam.start_time - now);
         StaticString<64> status;
         FormatStartsIn(status, starts_in.c_str());
-        first_row_text += " • ";
-        first_row_text += status.c_str();
+        first_rc.right =
+          row_renderer.DrawRightBadge(canvas, look, rc, status.c_str(),
+                                      BadgeStyle::OUTLINE);
       } else if (!is_perm && now > notam.end_time) {
-        first_row_text += " • ";
-        first_row_text += C_("Status", "Expired");
+        first_rc.right =
+          row_renderer.DrawRightBadge(canvas, look, rc,
+                                      C_("Status", "Expired"),
+                                      BadgeStyle::OUTLINE);
       } else {
-        first_row_text += " • ";
-        first_row_text += _("Active");
+        first_rc.right =
+          row_renderer.DrawRightBadge(canvas, look, rc, _("Active"),
+                                      BadgeStyle::ACCENT);
       }
 
       // Add filtered indicator
@@ -513,13 +520,14 @@ NOTAMListWidget::OnPaintItem(Canvas &canvas, const PixelRect rc,
 
     canvas.Select(row_renderer.GetFirstFont());
     first_row_text =
-      EllipsizeText(canvas, first_row_text, GetTextWidth(rc, row_renderer));
+      EllipsizeText(canvas, first_row_text,
+                    GetTextWidth(first_rc, row_renderer));
 
     StaticString<512> first_row;
     CopyTruncateStringUTF8({first_row.buffer(), first_row.capacity()},
                  first_row_text.c_str(),
                  first_row.capacity() - 1);
-    row_renderer.DrawFirstRow(canvas, rc, first_row.c_str());
+    row_renderer.DrawFirstRow(canvas, first_rc, first_row.c_str());
 
     // For headers, skip the second row (text is already shown in first row)
     if (is_header) {

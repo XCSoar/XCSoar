@@ -9,6 +9,7 @@
 #include "UIGlobals.hpp"
 #include "Look/DialogLook.hpp"
 #include "Renderer/TextRowRenderer.hpp"
+#include "Renderer/BadgeRenderer.hpp"
 #include "Renderer/TwoTextRowsRenderer.hpp"
 #include "Widget/ListWidget.hpp"
 #include "Language/Language.hpp"
@@ -491,9 +492,10 @@ ManagedFileListWidget::OnPaintItem(Canvas &canvas, const PixelRect rc,
 
   const FileItem &file = items[i];
 
-  if (file.downloading) {
-    row_renderer.DrawFirstRow(canvas, rc, file.name.c_str());
+  const DialogLook &look = UIGlobals::GetDialogLook();
+  PixelRect name_rc = rc;
 
+  if (file.downloading) {
     StaticString<64> text;
     if (file.download_status.position < 0) {
       text = _("Queued");
@@ -508,40 +510,39 @@ ManagedFileListWidget::OnPaintItem(Canvas &canvas, const PixelRect rc,
       text.Format("%s (%s)", _("Downloading"), size);
     }
 
-    row_renderer.DrawRightFirstRow(canvas, rc, text);
+    name_rc.right = row_renderer.DrawRightBadge(canvas, look, rc, text,
+                                                BadgeStyle::OUTLINE);
   } else if (file.failed) {
-    row_renderer.DrawFirstRow(canvas, rc, file.name.c_str());
-
-    const char *text = _("Error");
-    row_renderer.DrawRightFirstRow(canvas, rc, text);
+    name_rc.right = row_renderer.DrawRightBadge(canvas, look, rc, _("Error"),
+                                                BadgeStyle::DANGER);
   } else if (!file.description.empty()) {
+    /* the empty text resets the overlap check of the renderer */
     row_renderer.DrawFirstRow(canvas, rc, "");
-
-    PixelRect name_rc = rc;
     name_rc.right =
       row_renderer.DrawRightFirstRow(canvas, rc, file.size.c_str());
-    row_renderer.DrawFirstRow(canvas, name_rc, file.name.c_str());
-  } else {
-    row_renderer.DrawFirstRow(canvas, rc, file.name.c_str());
   }
+
+  row_renderer.DrawFirstRow(canvas, name_rc, file.name.c_str());
 
   const bool show_description = !file.description.empty() &&
                                !file.downloading && !file.failed;
   const char *second_row = show_description
     ? file.description.c_str() : file.size.c_str();
-  const char *right_second = file.out_of_date
-    ? _("Update available") : file.last_modified.c_str();
-  if (show_description) {
-    row_renderer.DrawSecondRow(canvas, rc, "");
 
-    PixelRect description_rc = rc;
-    description_rc.right =
-      row_renderer.DrawRightSecondRow(canvas, rc, right_second);
-    row_renderer.DrawSecondRow(canvas, description_rc, second_row);
+  PixelRect second_rc = rc;
+  if (file.out_of_date) {
+    second_rc.right =
+      row_renderer.DrawRightSecondRowBadge(canvas, look, rc,
+                                           _("Update available"),
+                                           BadgeStyle::ACCENT);
   } else {
-    row_renderer.DrawSecondRow(canvas, rc, second_row);
-    row_renderer.DrawRightSecondRow(canvas, rc, right_second);
+    row_renderer.DrawSecondRow(canvas, rc, "");
+    second_rc.right =
+      row_renderer.DrawRightSecondRow(canvas, rc,
+                                      file.last_modified.c_str());
   }
+
+  row_renderer.DrawSecondRow(canvas, second_rc, second_row);
 }
 
 unsigned

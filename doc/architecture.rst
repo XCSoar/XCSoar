@@ -788,6 +788,54 @@ Colour conventions in use are:
 -  Text is greyed out (but still visible) if the item is disabled.
    Disable an action that cannot be done.
 
+Status badges
+^^^^^^^^^^^^^
+
+A list row shows a short state, such as "Active" or "Failed", in a
+badge: a small rounded box at the right end of a row. Draw it with
+``TwoTextRowsRenderer::DrawRightBadge()`` before the name, and give the
+name the remaining width. Do not append the state to the name, and do
+not colour the text instead. Use ``DrawRightSecondRowBadge()`` if the
+state belongs into the second row.
+
+Choose the ``BadgeStyle`` by its meaning, not by its colour:
+
+``ACCENT`` (blue)
+  The entry in use, or something the user may want to act on, such as
+  "Active" or "Update available".  It is not a safety colour.
+
+``SUCCESS`` (green)
+  Something works, such as "Connected".
+
+``WARNING`` (amber)
+  Something needs attention or is changing, such as "Starting...".
+
+``DANGER`` (red)
+  Something is broken, such as "Failed".
+
+``OUTLINE`` (no fill)
+  Everything else: a neutral state, such as "Off", "Saved" or
+  "Expired".  If in doubt, use this one.
+
+-  The text names the state.  The colour only supports it, because
+   Kobo shows all filled badges in the same black and white, and some
+   pilots cannot tell the colours apart.
+
+-  Use one badge per row, with one or two words.  A distance, an
+   altitude, a date or a longer explanation is normal row text.
+
+-  Take the colours from ``DialogLook``.  The text has a contrast of at
+   least 4.5:1 on its box, in light and dark mode (WCAG 2.2 success
+   criterion 1.4.3).  Check that again when changing a colour.
+
+-  On a selected, focused or pressed row, the badge uses the colours of
+   the row instead, so that it stays visible.
+
+Airspace warnings keep their own colours, captions and size
+(``AirspaceWarningStatusRenderer``), because they are operational
+warnings.  They share only the shape of the box.  Labels on the map are
+not badges; see ``DrawRoundedLabel()``.
+
 dialogue types and navigation buttons
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
