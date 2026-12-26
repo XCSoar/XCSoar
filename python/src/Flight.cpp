@@ -167,7 +167,9 @@ PyObject* xcsoar_Flight_path(Pyxcsoar_Flight *self, PyObject *args) {
   return py_fixes;
 }
 
-PyObject* xcsoar_Flight_times(Pyxcsoar_Flight *self) {
+PyObject *
+xcsoar_Flight_times(Pyxcsoar_Flight *self, [[maybe_unused]] PyObject *args)
+{
   std::vector<FlightTimeResult> results;
 
   Py_BEGIN_ALLOW_THREADS
@@ -453,9 +455,9 @@ PyObject* xcsoar_Flight_encode(Pyxcsoar_Flight *self, PyObject *args) {
 PyMethodDef xcsoar_Flight_methods[] = {
   {"setQNH", (PyCFunction)xcsoar_Flight_setQNH, METH_VARARGS, "Set QNH for the flight (in hPa)."},
   {"path", (PyCFunction)xcsoar_Flight_path, METH_VARARGS, "Get flight as list."},
-  {"times", (PyCFunction)xcsoar_Flight_times, METH_VARARGS, "Get takeoff/release/landing times from flight."},
-  {"reduce", (PyCFunction)xcsoar_Flight_reduce, METH_VARARGS | METH_KEYWORDS, "Reduce flight."},
-  {"analyse", (PyCFunction)xcsoar_Flight_analyse, METH_VARARGS | METH_KEYWORDS, "Analyse flight."},
+  {"times", (PyCFunction)xcsoar_Flight_times, METH_NOARGS, "Get takeoff/release/landing times from flight."},
+  {"reduce", ToPyCFunction(xcsoar_Flight_reduce), METH_VARARGS | METH_KEYWORDS, "Reduce flight."},
+  {"analyse", ToPyCFunction(xcsoar_Flight_analyse), METH_VARARGS | METH_KEYWORDS, "Analyse flight."},
   {"encode", (PyCFunction)xcsoar_Flight_encode, METH_VARARGS, "Return encoded flight."},
   {nullptr, nullptr, 0, nullptr}
 };

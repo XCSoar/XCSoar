@@ -11,7 +11,7 @@
 
 
 PyMethodDef xcsoar_methods[] = {
-  {"encode", (PyCFunction)xcsoar_encode, METH_VARARGS | METH_KEYWORDS, "Encode a list of numbers."},
+  {"encode", ToPyCFunction(xcsoar_encode), METH_VARARGS | METH_KEYWORDS, "Encode a list of numbers."},
   {nullptr, nullptr, 0, nullptr}
 };
 

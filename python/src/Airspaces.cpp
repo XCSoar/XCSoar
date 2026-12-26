@@ -183,7 +183,10 @@ PyObject* xcsoar_Airspaces_addPolygon(Pyxcsoar_Airspaces *self, PyObject *args) 
   Py_RETURN_NONE;
 }
 
-PyObject* xcsoar_Airspaces_optimise(Pyxcsoar_Airspaces *self) {
+PyObject *
+xcsoar_Airspaces_optimise(Pyxcsoar_Airspaces *self,
+                          [[maybe_unused]] PyObject *args)
+{
   self->airspace_database->Optimise();
 
   Py_RETURN_NONE;
