@@ -293,7 +293,7 @@ PyObject* Python::IGCFixEnhancedToPyTuple(const IGCFixEnhanced &fix) {
 
   PyObject *py_clock = PyLong_FromLong(duration_cast<seconds>(fix.clock.ToDuration()).count());
 
-  return Py_BuildValue("(NNNiiNNNNNNii)",
+  return Py_BuildValue("(NNNiiNNNNNNNi)",
     BrokenDateTimeToPy(BrokenDateTime(fix.date, fix.time)),
     py_clock,
     WriteLonLat(fix.location),
