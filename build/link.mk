@@ -138,7 +138,7 @@ $$($(2)_OBJS): CPPFLAGS_DEPENDS += $$($(2)_DEPENDS_FLAT)
 
 # Link the unstripped binary
 ifneq ($(TARGET_IS_DARWIN),y)
-$$($(2)_NOSTRIP): LDFLAGS += -shared -Wl,-Bsymbolic
+$$($(2)_NOSTRIP): override LDFLAGS += -shared -Wl,-Bsymbolic
 endif
 
 $$($(2)_NOSTRIP): $$($(2)_OBJS) $$($(2)_LDADD) $$(TARGET_LDADD) | $$(ABI_BIN_DIR)/dirstamp
