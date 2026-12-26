@@ -4,7 +4,6 @@
 #pragma once
 
 #include <Python.h>
-#include <structmember.h> /* required for PyMemberDef */
 
 #include "PythonGlue.hpp"
 #include "Flight/Flight.hpp"

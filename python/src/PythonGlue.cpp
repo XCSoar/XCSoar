@@ -2,7 +2,6 @@
 // Copyright The XCSoar Project
 
 #include <Python.h>
-#include <structmember.h> /* required for PyMemberDef */
 #include <datetime.h>
 
 #include "PythonGlue.hpp"

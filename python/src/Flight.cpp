@@ -460,10 +460,6 @@ PyMethodDef xcsoar_Flight_methods[] = {
   {nullptr, nullptr, 0, nullptr}
 };
 
-PyMemberDef xcsoar_Flight_members[] = {
-  {nullptr}  /* Sentinel */
-};
-
 PyTypeObject xcsoar_Flight_Type = {
   PyVarObject_HEAD_INIT(&PyType_Type, 0 /* obj_size */)
   "xcsoar",         /* char *tp_name; */
@@ -493,7 +489,7 @@ PyTypeObject xcsoar_Flight_Type = {
   0,                     /* tp_iter */
   0,                     /* tp_iternext */
   xcsoar_Flight_methods,   /* tp_methods */
-  xcsoar_Flight_members,   /* tp_members */
+  0,                     /* tp_members */
   0,                     /* tp_getset */
   0,                     /* tp_base */
   0,                     /* tp_dict */
