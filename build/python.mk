@@ -58,4 +58,18 @@ PYTHON_CPPFLAGS = $(shell python3-config --includes) \
 PYTHON_NO_LIB_PREFIX = y
 $(eval $(call link-shared-library,xcsoar,PYTHON))
 
+else ifneq ($(filter UNIX UNIX64 OPT WAYLAND,$(TARGET_FLAVOR)),)
+# Only for native builds, because python3-config describes the build
+# host.
+
+# The module needs position independent code, therefore it cannot share
+# objects with the other programs and is built by a submake in its own
+# output directory.  The shared generated files are prerequisites here,
+# to avoid building them twice at the same time.
+.PHONY: python
+python: generate boost
+	$(Q)$(MAKE) TARGET_OUTPUT_DIR=$(TARGET_OUTPUT_DIR)_PYTHON python
+
+OPTIONAL_OUTPUTS += python
+
 endif
