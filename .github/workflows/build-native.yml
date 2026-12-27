@@ -388,6 +388,8 @@ jobs:
           restore-keys: |
             ${{ matrix.target == 'ANDROID' && 'ANDROIDFAT-ccache' || format('{0}-ccache', matrix.target) }}
           max-size: 3G
+          # Only master and release tags save; PRs remain restore-only.
+          save: ${{ github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v') }}
 
       - name: Configure ccache for cross-compilation
         if: ${{ matrix.target == 'KOBO' || matrix.target == 'ANDROID' }}
