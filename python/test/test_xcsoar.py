@@ -104,7 +104,10 @@ for elevation in (0, 1234, None):
   fixes = [fix[0:11] + (elevation, fix[12]) for fix in flight_sequence]
   flight = xcsoar.Flight(fixes)
 
-  for fix in flight.path():
+  path = flight.path()
+  assert len(path) == len(fixes) > 0
+
+  for fix in path:
     assert fix[11] == elevation
 
   del flight
