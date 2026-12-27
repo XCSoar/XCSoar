@@ -34,10 +34,10 @@
 
 #include <map>
 #include <set>
-#include <vector>
 #endif
 
 #include <cassert>
+#include <vector>
 
 using std::string_view_literals::operator""sv;
 
@@ -191,7 +191,7 @@ class ManagedFileListWidget
   bool repository_failed;
 #endif
 
-  TrivialArray<FileItem, 64u> items;
+  std::vector<FileItem> items;
 
 public:
   void CreateButtons(WidgetDialog &dialog) noexcept;
@@ -402,10 +402,10 @@ ManagedFileListWidget::RefreshList()
 #endif
       }
 
-      items.append().Set(base.c_str(), i->type,
-                         remote_file.GetDescription(),
-                         is_downloading ? &download_status : nullptr,
-                         HasFailed(remote_file), is_out_of_date);
+      items.emplace_back().Set(base.c_str(), i->type,
+                               remote_file.GetDescription(),
+                               is_downloading ? &download_status : nullptr,
+                               HasFailed(remote_file), is_out_of_date);
     }
   }
 
