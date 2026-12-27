@@ -51,6 +51,7 @@ namespace PureTrack {
 Co::Task<void>
 Client::Insert(const Settings &, const Sample &)
 {
+  (void)curl;
   ++inserts;
   co_await Hold{hold_insert};
   ++completions;
