@@ -36,7 +36,8 @@ class TwoTextRowsRenderer {
 
   int DrawRightBadge(Canvas &canvas, const DialogLook &look,
                      const PixelRect &rc, int y, const Font &row_font,
-                     const char *text, BadgeStyle style) const noexcept;
+                     const char *text, BadgeStyle style,
+                     unsigned progress_percent) const noexcept;
 
 public:
   /**
@@ -96,7 +97,8 @@ public:
    */
   int DrawRightBadge(Canvas &canvas, const DialogLook &look,
                      const PixelRect &rc,
-                     const char *text, BadgeStyle style) const noexcept;
+                     const char *text, BadgeStyle style,
+                     unsigned progress_percent=0) const noexcept;
 
   /**
    * Like DrawRightBadge(), but in the second row.  Call this before

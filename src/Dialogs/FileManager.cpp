@@ -497,12 +497,13 @@ ManagedFileListWidget::OnPaintItem(Canvas &canvas, const PixelRect rc,
 
   if (file.downloading) {
     StaticString<64> text;
+    unsigned percent = 0;
     if (file.download_status.position < 0) {
       text = _("Queued");
     } else if (file.download_status.size > 0) {
-      text.Format("%s (%u%%)", _("Downloading"),
-                    unsigned(file.download_status.position * 100
-                             / file.download_status.size));
+      percent = unsigned(file.download_status.position * 100
+                         / file.download_status.size);
+      text.Format("%s (%u%%)", _("Downloading"), percent);
     } else {
       char size[32];
       FormatByteSize(size, ARRAY_SIZE(size),
@@ -511,7 +512,7 @@ ManagedFileListWidget::OnPaintItem(Canvas &canvas, const PixelRect rc,
     }
 
     name_rc.right = row_renderer.DrawRightBadge(canvas, look, rc, text,
-                                                BadgeStyle::NEUTRAL);
+                                                BadgeStyle::NEUTRAL, percent);
   } else if (file.failed) {
     name_rc.right = row_renderer.DrawRightBadge(canvas, look, rc, _("Error"),
                                                 BadgeStyle::DANGER);

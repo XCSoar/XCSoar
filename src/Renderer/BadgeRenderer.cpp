@@ -76,7 +76,8 @@ DrawBadgeBox(Canvas &canvas, const PixelRect &rc, Color color) noexcept
 
 void
 DrawBadge(Canvas &canvas, const DialogLook &look, const Font &font,
-          const PixelRect &rc, const char *text, BadgeStyle style) noexcept
+          const PixelRect &rc, const char *text, BadgeStyle style,
+          unsigned progress_percent) noexcept
 {
   const Color row_text_color = canvas.GetTextColor();
   const bool neutral = style == BadgeStyle::NEUTRAL;
@@ -96,6 +97,16 @@ DrawBadge(Canvas &canvas, const DialogLook &look, const Font &font,
       canvas.SetTextColor(row_color);
   } else if (neutral) {
     DrawBadgeBox(canvas, rc, look.list.badge.neutral);
+
+    if (progress_percent > 0) {
+      /* not narrower than its own rounded corners */
+      PixelRect filled = rc;
+      filled.right = rc.left +
+        std::clamp(rc.GetWidth() * progress_percent / 100,
+                   std::min(GetCorner(rc), rc.GetWidth()), rc.GetWidth());
+      DrawBadgeBox(canvas, filled, look.list.badge.progress);
+    }
+
     canvas.SetTextColor(look.list.badge.neutral_text_color);
   } else if (canvas.GetBackgroundColor() == look.list.background_color) {
     DrawBadgeBox(canvas, rc, GetFillColor(look, style));

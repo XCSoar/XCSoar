@@ -63,7 +63,10 @@ DrawBadgeBox(Canvas &canvas, const PixelRect &rc, Color color) noexcept;
  *
  * @param rc the box, usually as large as GetBadgeSize(); the text is
  * clipped if the box is narrower
+ * @param progress_percent how much of a #NEUTRAL box is filled; ignored
+ * for other styles and on displays without colours
  */
 void
 DrawBadge(Canvas &canvas, const DialogLook &look, const Font &font,
-          const PixelRect &rc, const char *text, BadgeStyle style) noexcept;
+          const PixelRect &rc, const char *text, BadgeStyle style,
+          unsigned progress_percent=0) noexcept;
