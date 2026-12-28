@@ -183,16 +183,12 @@ ShowWeatherDialog(const char *page)
 
   widget.AddTab(CreateWeGlideWeatherTab(), "WeGlide");
 
-  /* this was disabled while the only source was the DWD, whose
-     georeferenced images we lost access to; the radar composite needs
-     no account, so there is something to show again */
-
   if (page != nullptr && StringIsEqual(page, "overlay"))
     start_page = widget.GetSize();
 
-  /* the other tabs are named after their service, which is why they
-     are not translated; this one is a common noun */
-  widget.AddTab(CreateWeatherMapOverlayWidget(), _("Overlay"));
+  /* EUMET is the provider; the tab lists its OPERA radar products and
+     EUMETView satellite layers */
+  widget.AddTab(CreateWeatherMapOverlayWidget(), "EUMET");
 #endif
 
   /* restore previous page */

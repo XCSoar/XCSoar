@@ -19,6 +19,7 @@
 #include "Weather/Features.hpp"
 #ifdef HAVE_WEATHER_OVERLAY
 #include "Weather/EUMETView/Satellite.hpp"
+#include "Weather/OPERA/Radar.hpp"
 #endif
 #include "Weather/Rasp/FieldControls.hpp"
 #include "Weather/Rasp/RaspStore.hpp"
@@ -330,6 +331,24 @@ PageLayoutEditWidget::FillOverlayDetailControl() noexcept
   }
 
 #ifdef HAVE_WEATHER_OVERLAY
+  case PageLayout::Overlay::RADAR: {
+    control.SetCaption(C_("Setting", "OPERA product"));
+    control.SetHelpText(
+      _("Select a weather map overlay to configure its layer or level "
+        "for this page."));
+
+    const auto products = OPERA::GetProducts();
+    for (std::size_t i = 0; i < products.size(); ++i)
+      df.AddChoice(int(i), gettext(products[i].label));
+
+    if (value.radar_product >= 0 &&
+        std::size_t(value.radar_product) < products.size())
+      df.SetValue(unsigned(value.radar_product));
+    else
+      df.SetValue(unsigned(PageLayout::RADAR_PRODUCT_DEFAULT));
+    break;
+  }
+
   case PageLayout::Overlay::SATELLITE: {
     control.SetCaption(C_("Setting", "Satellite layer"));
     control.SetHelpText(
@@ -351,9 +370,9 @@ PageLayoutEditWidget::FillOverlayDetailControl() noexcept
 
   case PageLayout::Overlay::NONE:
   case PageLayout::Overlay::XCTHERM:
-  case PageLayout::Overlay::RADAR:
   case PageLayout::Overlay::WEGLIDE:
 #ifndef HAVE_WEATHER_OVERLAY
+  case PageLayout::Overlay::RADAR:
   case PageLayout::Overlay::SATELLITE:
 #endif
 #ifndef HAVE_EDL
@@ -395,6 +414,7 @@ PageLayoutEditWidget::UpdateOverlayControls() noexcept
       detail_enabled = DataGlobals::GetSkySight() != nullptr;
 #endif
       break;
+    case PageLayout::Overlay::RADAR:
     case PageLayout::Overlay::SATELLITE:
 #ifdef HAVE_WEATHER_OVERLAY
       detail_enabled = true;
@@ -402,7 +422,6 @@ PageLayoutEditWidget::UpdateOverlayControls() noexcept
       break;
     case PageLayout::Overlay::NONE:
     case PageLayout::Overlay::XCTHERM:
-    case PageLayout::Overlay::RADAR:
     case PageLayout::Overlay::WEGLIDE:
 #ifndef HAVE_EDL
     case PageLayout::Overlay::EDL:
@@ -504,7 +523,7 @@ PageLayoutEditWidget::Prepare([[maybe_unused]] ContainerWindow &parent, [[maybe_
     { PageLayout::Overlay::SKYSIGHT, "SkySight" },
 #endif
 #ifdef HAVE_WEATHER_OVERLAY
-    { PageLayout::Overlay::RADAR, N_("Rain radar") },
+    { PageLayout::Overlay::RADAR, N_("Radar") },
     { PageLayout::Overlay::SATELLITE, N_("Satellite") },
     { PageLayout::Overlay::WEGLIDE, "WeGlide" },
 #endif
@@ -651,6 +670,8 @@ PageLayoutEditWidget::OnModified(DataField &df) noexcept
       value.edl_isobar = dfe.GetValue();
 #endif
 #ifdef HAVE_WEATHER_OVERLAY
+    else if (value.overlay == PageLayout::Overlay::RADAR)
+      value.radar_product = dfe.GetValue();
     else if (value.overlay == PageLayout::Overlay::SATELLITE)
       value.satellite_layer = dfe.GetValue();
 #endif

@@ -112,10 +112,12 @@ FormatOverlayLabel(std::span<char> buffer,
     break;
 
   case PageLayout::Overlay::RADAR:
+    builder.Append("EUMET: ");
     builder.Append(_("Radar"));
     break;
 
   case PageLayout::Overlay::SATELLITE:
+    builder.Append("EUMET: ");
     builder.Append(_("Satellite"));
     break;
 
