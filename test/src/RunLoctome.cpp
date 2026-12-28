@@ -123,6 +123,7 @@ TestTracking(int argc, char *argv[], LiveTracking::Client &client)
       (unsigned)std::lround(Units::ToUserUnit(basic.ground_speed,
                                               Unit::KILOMETER_PER_HOUR)),
       (unsigned)std::lround(basic.track.AsBearing().Degrees()) % 360,
+      unsigned(info.category),
     };
 
     co_await client.SendPosition(session, packet_id, fix,

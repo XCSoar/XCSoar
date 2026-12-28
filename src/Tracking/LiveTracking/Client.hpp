@@ -59,6 +59,9 @@ public:
   Co::Task<void> EndTracking(const Session &session, unsigned packet_id,
                              TrackEndStatus status);
 
+  void EndTrackingSync(const Session &session, unsigned packet_id,
+                      TrackEndStatus status);
+
 private:
   /**
    * Sends a request built by the #Service (a path for a GET service,

@@ -12,6 +12,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <optional>
 
 struct MoreData;
 struct DerivedInfo;
@@ -32,13 +33,25 @@ class Glue {
 
   Settings settings;
 
+  /** First valid GPS position after enabling Hike And Fly tracking. */
+  std::optional<GeoPoint> start_location;
+
+  /** Latched once the configured start distance has been reached. */
+  bool start_distance_reached = false;
+
+  /**
+   * Settings waiting for the current tracking session to end.
+   * Used by services which keep tracking sessions open on the ground.
+   */
+  std::optional<Settings> pending_settings;
+
   /**
    * The device id the #Client points to.  Unlike #settings, it is
    * only written after the task has been cancelled.
    */
   decltype(Settings::device_id) device_id;
 
-  /** The current session; undefined while not flying. */
+  /** The current tracking session; may remain open on the ground. */
   Session session;
   unsigned packet_id;
 
@@ -102,13 +115,14 @@ class Glue {
 public:
   Glue(CurlGlobal &curl, const Service &_service) noexcept;
 
+  void EndTrackingOnShutdown() noexcept;
   void BeginShutdown() noexcept;
 
   void SetSettings(const Settings &_settings);
   void OnTimer(const MoreData &basic, const DerivedInfo &calculated);
 
 protected:
-  Co::InvokeTask Tick(Settings settings);
+  Co::InvokeTask Tick(Settings settings, bool force_end = false);
   void OnCompletion(std::exception_ptr error) noexcept;
 
 private:

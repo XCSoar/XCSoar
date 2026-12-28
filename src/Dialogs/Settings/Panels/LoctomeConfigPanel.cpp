@@ -23,13 +23,13 @@ enum ControlIndex {
   LOC_ENABLED,
   LOC_INTERVAL,
   LOC_VEHICLE_TYPE,
+  LOC_START_DISTANCE,
   LOC_VEHICLE_NAME,
   LOC_USERNAME,
   LOC_PASSWORD,
   LOC_PRIVACY,
   LOC_ASK_STATUS,
 };
-
 
 static constexpr StaticEnumChoice privacy_list[] = {
   { Loctome::Settings::Privacy::PUBLIC, N_("Public"),
@@ -56,6 +56,7 @@ public:
   bool Save(bool &changed) noexcept override;
 
 private:
+  void UpdateVisibilities() noexcept;
   void OnModified(DataField &df) noexcept override;
 };
 
@@ -72,11 +73,27 @@ LoctomeConfigPanel::SetEnabled(bool enabled)
 }
 
 void
+LoctomeConfigPanel::UpdateVisibilities() noexcept
+{
+  const bool hike_and_fly =
+    GetValueEnum(LOC_VEHICLE_TYPE) ==
+    unsigned(Loctome::Settings::VehicleType::HIKE_AND_FLY);
+
+  const bool enabled = GetValueBoolean(LOC_ENABLED);
+
+  SetRowAvailable(LOC_START_DISTANCE, hike_and_fly);
+  SetRowEnabled(LOC_START_DISTANCE, hike_and_fly && enabled);
+}
+
+void
 LoctomeConfigPanel::OnModified(DataField &df) noexcept
 {
   if (IsDataField(LOC_ENABLED, df)) {
     const DataFieldBoolean &dfb = (const DataFieldBoolean &)df;
     SetEnabled(dfb.GetValue());
+    UpdateVisibilities();
+  } else if (IsDataField(LOC_VEHICLE_TYPE, df)) {
+    UpdateVisibilities();
   }
 }
 
@@ -94,8 +111,14 @@ LoctomeConfigPanel::Prepare(ContainerWindow &parent,
   AddTrackingIntervalRow(*this, settings.loctome.interval);
 
   AddEnum(_("Vehicle Type"), _("Type of vehicle used."),
-          tracking_vehicle_type_list,
-          (unsigned)settings.loctome.vehicleType);
+          loctome_vehicle_type_list,
+          (unsigned)settings.loctome.vehicleType, this);
+  AddInteger(_("Start tracking after"),
+             _("Minimum straight-line distance from the initial GPS "
+               "position before Loctome tracking starts."),
+             "%u m", "%u", 10, 1000, 10,
+             settings.loctome.start_distance);
+
   AddText(_("Vehicle Name"), _("Name of vehicle used."),
           settings.loctome.vehicle_name);
 
@@ -115,6 +138,7 @@ LoctomeConfigPanel::Prepare(ContainerWindow &parent,
              settings.loctome.ask_status);
 
   SetEnabled(settings.loctome.enabled);
+  UpdateVisibilities();
 }
 
 bool
@@ -135,6 +159,10 @@ LoctomeConfigPanel::Save(bool &_changed) noexcept
   changed |= SaveValueEnum(LOC_VEHICLE_TYPE,
                            ProfileKeys::LoctomeTrackingVehicleType,
                            settings.loctome.vehicleType);
+
+  changed |= SaveValueInteger(LOC_START_DISTANCE,
+                            ProfileKeys::LoctomeStartDistance,
+                            settings.loctome.start_distance);
 
   changed |= SaveValue(LOC_VEHICLE_NAME,
                        ProfileKeys::LoctomeTrackingVehicleName,

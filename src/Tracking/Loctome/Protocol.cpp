@@ -87,9 +87,8 @@ TrackBody(const AppInfo &app, const Session &session, unsigned packet_id,
   form.AddNumber("altitude", fix.altitude);
   form.AddNumber("speed", fix.speed);
   form.AddNumber("course", fix.course);
-
+  form.AddNumber("vehicle_type", fix.vehicle_type);
   if (info != nullptr) {
-    form.AddNumber("vehicle_type", unsigned(info->category));
     form.Add("vehicle_name", info->vehicle_name);
     form.Add("device_model", info->device_model);
   }
@@ -120,7 +119,8 @@ static constexpr Service SERVICE{
   TrackEndBody,
   "ak_live_25ed76a0b2c65f30d6232caed15105ab",
   "sk_live_a586f798f24fb5ff1e7029aa5cd18f283cbc13bae28278324498bbbc11625b58",
-  true,
+  true,  // verify_tls
+  true,  // keep_tracking_on_ground
 };
 
 const Service &

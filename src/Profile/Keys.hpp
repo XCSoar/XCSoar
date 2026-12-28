@@ -306,6 +306,7 @@ constexpr std::string_view LoctomeUsername = "LoctomeUsername";
 constexpr std::string_view LoctomePassword = "LoctomePassword";
 constexpr std::string_view LoctomeTrackingInterval = "LoctomeTrackingInterval";
 constexpr std::string_view LoctomeTrackingVehicleType = "LoctomeTrackingVehicleType";
+constexpr std::string_view LoctomeStartDistance = "LoctomeStartDistance";
 constexpr std::string_view LoctomeTrackingVehicleName = "LoctomeTrackingVehicleName";
 constexpr std::string_view LoctomePrivacy = "LoctomePrivacy";
 constexpr std::string_view LoctomeAskStatus = "LoctomeAskStatus";
