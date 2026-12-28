@@ -12982,3 +12982,20 @@ msgstr ""
 #, no-c-format
 msgid "Paraglider Hiker"
 msgstr ""
+
+#, no-c-format
+msgid "Maximum reflectivity (dBZ)"
+msgstr ""
+
+#, no-c-format
+msgid "Instantaneous rain rate (mm/h)"
+msgstr ""
+
+#, no-c-format
+msgid "1-hour accumulation (mm)"
+msgstr ""
+
+#, no-c-format
+msgctxt "Setting"
+msgid "OPERA product"
+msgstr ""
