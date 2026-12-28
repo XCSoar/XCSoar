@@ -113,8 +113,8 @@ int
 TwoTextRowsRenderer::DrawRightBadge(Canvas &canvas, const DialogLook &look,
                                     const PixelRect &rc,
                                     int y, const Font &row_font,
-                                    const char *text,
-                                    BadgeStyle style) const noexcept
+                                    const char *text, BadgeStyle style,
+                                    unsigned progress_percent) const noexcept
 {
   const PixelSize size = GetBadgeSize(*second_font, text);
 
@@ -125,17 +125,19 @@ TwoTextRowsRenderer::DrawRightBadge(Canvas &canvas, const DialogLook &look,
     ((int)row_font.GetHeight() - (int)size.height) / 2;
   badge_rc.bottom = badge_rc.top + (int)size.height;
 
-  DrawBadge(canvas, look, *second_font, badge_rc, text, style);
+  DrawBadge(canvas, look, *second_font, badge_rc, text, style,
+            progress_percent);
   return badge_rc.left - x;
 }
 
 int
 TwoTextRowsRenderer::DrawRightBadge(Canvas &canvas, const DialogLook &look,
                                     const PixelRect &rc,
-                                    const char *text,
-                                    BadgeStyle style) const noexcept
+                                    const char *text, BadgeStyle style,
+                                    unsigned progress_percent) const noexcept
 {
-  return DrawRightBadge(canvas, look, rc, first_y, *first_font, text, style);
+  return DrawRightBadge(canvas, look, rc, first_y, *first_font, text, style,
+                        progress_percent);
 }
 
 int
@@ -145,5 +147,6 @@ TwoTextRowsRenderer::DrawRightSecondRowBadge(Canvas &canvas,
                                              const char *text,
                                              BadgeStyle style) const noexcept
 {
-  return DrawRightBadge(canvas, look, rc, second_y, *second_font, text, style);
+  return DrawRightBadge(canvas, look, rc, second_y, *second_font, text, style,
+                        0);
 }

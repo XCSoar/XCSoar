@@ -85,6 +85,7 @@ DialogLook::Initialise(bool _dark_mode)
     list.badge.text_color = COLOR_BLACK;
     list.badge.neutral = COLOR_BADGE_NEUTRAL_DARK;
     list.badge.neutral_text_color = COLOR_WHITE;
+    list.badge.progress = COLOR_XCSOAR;
   } else {
     caption.text_color = COLOR_BLACK;
     caption.background_color = IsDithered() ? COLOR_BLACK : COLOR_XCSOAR_DARK;
@@ -119,6 +120,7 @@ DialogLook::Initialise(bool _dark_mode)
     list.badge.text_color = COLOR_WHITE;
     list.badge.neutral = COLOR_BADGE_NEUTRAL;
     list.badge.neutral_text_color = COLOR_BLACK;
+    list.badge.progress = COLOR_XCSOAR_LIGHT;
   }
 
   button.Initialise(bold_font, dark_mode);

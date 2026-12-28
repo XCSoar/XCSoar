@@ -50,7 +50,8 @@ Version 7.48 - not yet released
     in the WiFi dialog in a badge, because green text was hard to read on
     white
   - show downloads, errors and available updates in the File Manager in a
-    badge
+    badge; on colour displays, it fills up during a download if the size
+    of the file is known
   - mark the SkySight layer of the current page with a badge
   - fix a File Manager crash when more than 64 files are listed
   - fix Enter in list dialogs acting on a different button than the

@@ -75,7 +75,7 @@ struct DialogLook {
      */
     struct {
       Color accent, success, warning, danger, text_color;
-      Color neutral, neutral_text_color;
+      Color neutral, neutral_text_color, progress;
     } badge;
 
     const Font *font, *font_bold;
