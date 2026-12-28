@@ -37,6 +37,8 @@ Version 7.48 - not yet released
     colour while panning, and turned into one colour zoomed out
 * dialogs
   - use one button to start or stop replay
+  - combine the "Use" and "Disable" buttons for PCMet and local
+    weather images into one dynamic button
   - use icons for port monitor pause and resume and for refreshing the
     WeGlide and SoaringScoring task lists
   - add icons next to Filter, Export and Choose location
@@ -136,6 +138,11 @@ Version 7.48 - not yet released
     showed no confirmation #3598
 
 * weather
+  - add an EUMET weather tab with OPERA reflectivity, rain-rate and
+    one-hour accumulation products and EUMETView satellite layers
+  - let each map page choose its OPERA product or satellite layer from
+    the weather tab with Apply to page, Add page and Pages setup, or
+    from the bottom weather controls
   - fix the EUMETNET OPERA rain radar overlay showing nothing: the
     old cloud endpoint stopped serving the bucket, so the new
     primary endpoint is used and the backup is tried when it fails
@@ -163,6 +170,8 @@ Version 7.48 - not yet released
   - fix custom tracking intervals being replaced by the nearest preset
     when saving the settings
 * documentation
+  - document the EUMET weather tab, OPERA radar products and per-page
+    layer selection
   - document the "Alt IGC" InfoBox in the InfoBox reference: logger
     pressure altitude only, blank when no connected device provides one;
     document the device-list merge-winner and QNH flags
