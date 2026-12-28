@@ -85,7 +85,7 @@ namespace PageActions {
   static void ApplyEdlOverlay(const PageLayout &layout) noexcept;
   static void ApplyXcthermOverlay(const PageLayout &layout) noexcept;
   static void ApplySkySightOverlay(const PageLayout &layout) noexcept;
-  static void ApplyRadarOverlay() noexcept;
+  static void ApplyRadarOverlay(const PageLayout &layout) noexcept;
   static void ApplySatelliteOverlay(const PageLayout &layout) noexcept;
   static void ApplyWeGlideOverlay(const PageLayout &layout) noexcept;
 
@@ -200,10 +200,11 @@ PageActions::OnMapProjectionModified() noexcept
 }
 
 void
-PageActions::ApplyRadarOverlay() noexcept
+PageActions::ApplyRadarOverlay([[maybe_unused]] const PageLayout &layout)
+  noexcept
 {
 #ifdef HAVE_WEATHER_OVERLAY
-  OPERA::ActivatePageOverlay();
+  OPERA::ActivatePageOverlay(OPERA::GetProduct(layout.radar_product).id);
 #endif
 }
 
@@ -446,7 +447,7 @@ PageActions::ApplyPageOverlay(const PageLayout &layout) noexcept
     break;
 
   case PageLayout::Overlay::RADAR:
-    ApplyRadarOverlay();
+    ApplyRadarOverlay(layout);
     break;
 
   case PageLayout::Overlay::SATELLITE:
@@ -766,7 +767,10 @@ PageActions::LoadLayout(const PageLayout &layout)
   ApplyPageOverlay(active);
   LoadBottom(active);
 
-  if (!active.UsesWeatherOverlay() && InputEvents::IsMode("weather"))
+  /* the layout may request controls which are unavailable in this build */
+  if (dynamic_cast<WeatherMapOverlay::ControlsWidget *>(
+        main_window.GetBottomWidget()) == nullptr &&
+      InputEvents::IsMode("weather"))
     InputEvents::setMode(InputEvents::MODE_DEFAULT);
 
   ActionInterface::UpdateDisplayMode();

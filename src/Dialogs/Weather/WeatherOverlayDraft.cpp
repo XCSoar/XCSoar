@@ -89,7 +89,11 @@ State::IsDirty() const noexcept
       draft.weglide_time != baseline.weglide_time;
 
   case PageLayout::Overlay::RADAR:
+    return draft.radar_product != baseline.radar_product;
+
   case PageLayout::Overlay::SATELLITE:
+    return draft.satellite_layer != baseline.satellite_layer;
+
   case PageLayout::Overlay::NONE:
   case PageLayout::Overlay::MAX:
     return false;

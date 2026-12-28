@@ -676,6 +676,7 @@ XCSOAR_SOURCES += \
 	$(SRC)/Weather/EUMETView/Enhance.cpp \
 	$(SRC)/Weather/EUMETView/SatellitePageOverlay.cpp \
 	$(SRC)/Weather/WeGlide/PageOverlay.cpp \
+	$(SRC)/Weather/MapOverlay/EumetControlsModel.cpp \
 	$(SRC)/Weather/MapOverlay/WeGlideControlsModel.cpp
 endif
 endif

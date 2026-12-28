@@ -196,13 +196,27 @@ TestWeatherPageCursorRoundTrip()
   xctherm.xctherm_time = 15;
   xctherm.Normalise();
 
-  settings.n_pages = 3;
+  settings.n_pages = 5;
   auto &skysight = settings.pages[2];
   skysight = PageLayout::Default();
   skysight.overlay = PageLayout::Overlay::SKYSIGHT;
   skysight.skysight_overlay = "wind_925";
   skysight.skysight_time = 1785542400;
   skysight.Normalise();
+
+  auto &radar = settings.pages[3];
+  radar = PageLayout::Default();
+  radar.overlay = PageLayout::Overlay::RADAR;
+  radar.radar_product = 2;
+  radar.bottom = PageLayout::Bottom::WEATHER_CONTROLS;
+  radar.Normalise();
+
+  auto &satellite = settings.pages[4];
+  satellite = PageLayout::Default();
+  satellite.overlay = PageLayout::Overlay::SATELLITE;
+  satellite.satellite_layer = 4;
+  satellite.bottom = PageLayout::Bottom::WEATHER_CONTROLS;
+  satellite.Normalise();
 
   Profile::Clear();
   Profile::Save(Profile::map, settings);
@@ -217,6 +231,29 @@ TestWeatherPageCursorRoundTrip()
   ok1(loaded.pages[1].xctherm_time == xctherm.xctherm_time);
   ok1(loaded.pages[2].skysight_overlay == skysight.skysight_overlay);
   ok1(loaded.pages[2].skysight_time == skysight.skysight_time);
+  ok1(loaded.pages[3].radar_product == radar.radar_product);
+  ok1(loaded.pages[4].satellite_layer == satellite.satellite_layer);
+  ok1(loaded.pages[3].bottom == PageLayout::Bottom::WEATHER_CONTROLS);
+  ok1(loaded.pages[4].bottom == PageLayout::Bottom::WEATHER_CONTROLS);
+
+  PageLayout clamped = PageLayout::Default();
+  clamped.overlay = PageLayout::Overlay::RADAR;
+  clamped.radar_product = PageLayout::RADAR_PRODUCT_COUNT;
+  clamped.Normalise();
+  ok1(clamped.radar_product == PageLayout::RADAR_PRODUCT_DEFAULT);
+
+  clamped.radar_product = -1;
+  clamped.Normalise();
+  ok1(clamped.radar_product == PageLayout::RADAR_PRODUCT_DEFAULT);
+
+  clamped.overlay = PageLayout::Overlay::SATELLITE;
+  clamped.satellite_layer = PageLayout::SATELLITE_LAYER_COUNT;
+  clamped.Normalise();
+  ok1(clamped.satellite_layer == PageLayout::SATELLITE_LAYER_DEFAULT);
+
+  clamped.satellite_layer = -1;
+  clamped.Normalise();
+  ok1(clamped.satellite_layer == PageLayout::SATELLITE_LAYER_DEFAULT);
 }
 
 static constexpr Path kLifecyclePath{"output/TestProfileLifecycle.prf"};
@@ -662,9 +699,9 @@ TestTrackingProfile()
 
 int main()
 try {
-  plan_tests(50
+  plan_tests(54
              + 5 + 5 + 4
-             + 15
+             + 19
              + 4
 #ifdef HAVE_HTTP
              + 8

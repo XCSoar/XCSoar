@@ -2,6 +2,7 @@
 // Copyright The XCSoar Project
 
 #include "RadarPageOverlay.hpp"
+#include "PageSettings.hpp"
 #include "co/Task.hxx"
 #include "Components.hpp"
 #include "NetComponents.hpp"
@@ -34,6 +35,9 @@
 
 static_assert(OPERA::TILE_COUNT <= MapWindowOverlay::MAX_MAP_OVERLAYS,
               "the radar block must fit in the map's overlay slots");
+static_assert(PageLayout::RADAR_PRODUCT_DEFAULT ==
+              unsigned(OPERA::DEFAULT_PRODUCT));
+static_assert(PageLayout::RADAR_PRODUCT_COUNT == OPERA::PRODUCT_COUNT);
 
 RadarDownloadGlue *
 GetRadarDownloadGlue() noexcept
@@ -67,6 +71,9 @@ struct Slot {
   /** the frame this tile depicts */
   BrokenDateTime frame_time = BrokenDateTime::Invalid();
 
+  /** the product this tile was decoded from */
+  OPERA::Product product = OPERA::DEFAULT_PRODUCT;
+
   /**
    * Held for a download in flight, or for a tile that turned out to
    * hold no echo and so has nothing to install.  Either way the slot
@@ -91,8 +98,9 @@ bool active = false;
  */
 bool suspended_for_pan = false;
 
-/** the frame the block is being filled with */
+/** the frame and product the block is being filled with */
 BrokenDateTime block_frame = BrokenDateTime::Invalid();
+OPERA::Product block_product = OPERA::DEFAULT_PRODUCT;
 
 /** the aircraft's tile the current block is centred on */
 GeoBitmap::TileData block_base{};
@@ -157,7 +165,8 @@ WarnStale() noexcept
   if (ShowMessageBox(_("The radar image could not be refreshed and has "
                        "been removed, so that no outdated echo is shown.\n\n"
                        "Warn again when this happens?"),
-                     _("Radar"), MB_YESNO | MB_ICONWARNING) == IDNO) {
+                     "EUMETNET OPERA",
+                     MB_YESNO | MB_ICONWARNING) == IDNO) {
     Profile::Set(ProfileKeys::HideRadarStaleWarning, true);
     Profile::Save();
   }
@@ -205,6 +214,7 @@ IsShown(const GeoBitmap::TileData &tile,
   for (unsigned i = 0; i < slots.size(); ++i) {
     const auto &slot = slots[i];
     if (!slot.IsUsed() || slot.tile != tile ||
+        slot.product != block_product ||
         !(slot.frame_time == frame_time))
       continue;
 
@@ -241,8 +251,8 @@ IsWanted(const GeoBitmap::TileData &tile) noexcept
  * Nothing is released ahead of time.  A newly published composite
  * changes every tile's frame at once, and a change of map scale moves
  * the whole grid, so releasing what the block no longer wants would
- * empty the map -- every five minutes at the OPERA cadence -- and
- * leave it empty for as long as a full block takes to arrive.
+ * empty the map at each product's publication cadence and leave it
+ * empty for as long as a full block takes to arrive.
  *
  * Give up one echo at a time instead, and preferably the one the
  * incoming tile is about to cover, so the hole is exactly where the
@@ -277,7 +287,8 @@ ClaimSlotFor(const GeoBitmap::TileData &tile) noexcept
 
 void
 InstallTile(unsigned index, Path path, const GeoBitmap::TileData &tile,
-            const BrokenDateTime &frame_time) noexcept
+            const BrokenDateTime &frame_time,
+            OPERA::Product product) noexcept
 {
   auto *map = UIGlobals::GetMap();
   if (map == nullptr || path == nullptr || index >= slots.size())
@@ -294,18 +305,21 @@ InstallTile(unsigned index, Path path, const GeoBitmap::TileData &tile,
 
   /* OPERA is published under CC BY 4.0, so the attribution has to
      travel with the picture; the overlay label carries it, which is
-     what the map shows when the pilot taps it */
-  const auto label = fmt::format("{} — EUMETNET OPERA", gettext(N_("Radar")));
+     what the map shows when the pilot taps it. */
+  const auto &info = OPERA::GetProduct(product);
+  const auto label = fmt::format("EUMETNET OPERA {} — {}", info.code,
+                                 gettext(info.label));
 
-  auto bmp = std::make_unique<MapOverlayBitmap>(std::move(bitmap),
-                                                GeoBitmap::GetGeoQuadrilateral(tile),
-                                                label.c_str());
+  auto bmp = std::make_unique<MapOverlayBitmap>(
+    std::move(bitmap), GeoBitmap::GetGeoQuadrilateral(tile),
+    label.c_str());
   bmp->SetAlpha(0.6);
 
   auto &slot = slots[index];
   slot.overlay = bmp.get();
   slot.tile = tile;
   slot.frame_time = frame_time;
+  slot.product = product;
   slot.reserved = false;
   map->SetOverlay(index, std::move(bmp));
 
@@ -345,7 +359,7 @@ void
 RadarDownloadGlue::Start(BrokenDateTime _now, const GeoBitmap::TileData &_base,
                          const GeoBitmap::TileData &_tile,
                          const BrokenDateTime &_frame_time,
-                         unsigned _slot) noexcept
+                         OPERA::Product _product, unsigned _slot) noexcept
 {
   /* every request parameter is set here, after the guards: an early
      return must not leave the next completion labelled with a request
@@ -354,7 +368,9 @@ RadarDownloadGlue::Start(BrokenDateTime _now, const GeoBitmap::TileData &_base,
     return;
 
   if (!_now.IsPlausible() || !_base.IsValid() || !_tile.IsValid() ||
-      !_frame_time.IsPlausible() || _slot >= slots.size())
+      !_frame_time.IsPlausible() ||
+      unsigned(_product) >= unsigned(OPERA::Product::MAX) ||
+      _slot >= slots.size())
     return;
 
   /* one file per slot, so the cache cannot grow with the flight.
@@ -364,15 +380,17 @@ RadarDownloadGlue::Start(BrokenDateTime _now, const GeoBitmap::TileData &_base,
      would be std::terminate() rather than a lost tile. */
   AllocatedPath new_path{nullptr};
   try {
+    const auto filename = fmt::format("rain-{}-{}.png",
+                                      OPERA::GetProduct(_product).code, _slot);
     new_path = AllocatedPath::Build(MakeCacheDirectory("opera"),
-                                    fmt::format("rain-{}.png",
-                                                _slot).c_str());
+                                    filename.c_str());
   } catch (...) {
     LogError(std::current_exception(), "Radar overlay");
     return;
   }
 
   request_time = _now;
+  request_product = _product;
   base_tile = _base;
   tile = _tile;
   frame_time = _frame_time;
@@ -385,6 +403,7 @@ RadarDownloadGlue::Start(BrokenDateTime _now, const GeoBitmap::TileData &_base,
      while this download is in flight */
   slots[slot].tile = tile;
   slots[slot].frame_time = frame_time;
+  slots[slot].product = request_product;
   slots[slot].reserved = true;
 
   BeginProgress();
@@ -396,7 +415,8 @@ RadarDownloadGlue::RunDownload()
 {
   /* one range request for the directory; a no-op once the frame is
      open, which is every tile after the first */
-  co_await OPERA::OpenComposite(composite, request_time, curl);
+  co_await OPERA::OpenComposite(composite, request_time, curl,
+                                request_product);
 
   const auto bounds = GeoBitmap::GetBounds(tile);
   const auto &index = composite.GetIndex();
@@ -431,6 +451,14 @@ RadarDownloadGlue::OnCompleteNotify() noexcept
 {
   if (task.IsShuttingDown())
     return;
+
+  if (request_product != block_product) {
+    /* the pilot selected another product while this request was in
+       flight: its result and error both belong to the old block */
+    ReleaseSlot(slot);
+    OPERA::ActivatePageOverlay();
+    return;
+  }
 
   if (completion_error) {
     LogError(std::exchange(completion_error, {}), "Radar download");
@@ -467,12 +495,13 @@ RadarDownloadGlue::OnCompleteNotify() noexcept
      misses the second -- the frame is unchanged there, and installing
      would drop a tile from outside the block onto the map and hold a
      slot the block wants for something else. */
-  const bool still_wanted = frame_time == block_frame && IsWanted(tile);
+  const bool still_wanted = request_product == block_product &&
+    frame_time == block_frame && IsWanted(tile);
 
   if (!still_wanted)
     ReleaseSlot(slot);
   else if (drawn)
-    InstallTile(slot, path, tile, frame_time);
+    InstallTile(slot, path, tile, frame_time, request_product);
   else
     /* clear sky here: the slot stays reserved for this tile so the
        block does not ask for it again, but nothing is drawn */
@@ -492,14 +521,14 @@ RadarDownloadGlue::ScheduleAgeCheck() noexcept
        ActivatePageOverlay(), which the map now calls on every
        projection change -- about once a second in flight.  The
        deadline would be pushed out for ever, taking both the jobs it
-       carries with it: retiring an echo older than MAX_AGE_MINUTES,
-       and clearing consecutive_failures so a dropped tile is tried
-       again. */
+       carries with it: retiring an echo older than the selected
+       product's age limit, and clearing consecutive_failures so a
+       dropped tile is tried again. */
     return;
 
-  /* the composite changes every five minutes, so checking once a
-     minute is often enough to catch a new one and cheap enough to run
-     for as long as the page is open */
+  /* even the fastest product changes only every five minutes, so
+     checking once a minute is often enough to catch a new one and
+     cheap enough to run for as long as the page is open */
   age_timer.Schedule(std::chrono::minutes{1});
 }
 
@@ -517,7 +546,8 @@ RadarDownloadGlue::OnAgeTimer() noexcept
 
   const auto age = BlockAge();
   if (age >= std::chrono::system_clock::duration::zero() &&
-      age > std::chrono::minutes{OPERA::MAX_AGE_MINUTES}) {
+      age > std::chrono::minutes{
+        OPERA::GetProduct(block_product).max_age_minutes}) {
     /* down it comes before anything is fetched: an echo this old is
        worse than none, and a refresh that hangs or fails must not be
        able to leave it standing */
@@ -529,6 +559,22 @@ RadarDownloadGlue::OnAgeTimer() noexcept
   consecutive_failures = 0;
 
   OPERA::ActivatePageOverlay();
+}
+
+void
+OPERA::ActivatePageOverlay(Product product) noexcept
+{
+  if (unsigned(product) >= unsigned(Product::MAX))
+    return;
+
+  if (block_product != product) {
+    /* tiles and in-flight completions are product-specific: none of
+       the previous product may survive into this block */
+    ClearMapOverlay();
+    block_product = product;
+  }
+
+  ActivatePageOverlay();
 }
 
 void
@@ -551,7 +597,7 @@ OPERA::ActivatePageOverlay() noexcept
     return;
 
   const auto now = BrokenDateTime::NowUTC();
-  const auto frame_time = CompositeTime(now);
+  const auto frame_time = CompositeTime(now, block_product);
   if (!frame_time.IsPlausible())
     /* without a clock we cannot tell which composite is the current
        one, and guessing would show yesterday's weather */
@@ -609,7 +655,7 @@ OPERA::ActivatePageOverlay() noexcept
   if (slot < 0)
     return;
 
-  glue->Start(now, base, next, frame_time, unsigned(slot));
+  glue->Start(now, base, next, frame_time, block_product, unsigned(slot));
 }
 
 void

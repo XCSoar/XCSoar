@@ -19,7 +19,7 @@ namespace {
 
 constexpr const char *SERVICE_URL = "https://view.eumetsat.int/geoserver/wms";
 
-constexpr std::array<EUMETView::Layer, 6> LAYERS{{
+constexpr std::array<EUMETView::Layer, EUMETView::LAYER_COUNT> LAYERS{{
   /* first, and the default: the closest counterpart to the pc_met
      vis_hrv images, and the one product here that covers Europe at
      the HRV sampling German pilots are used to reading */

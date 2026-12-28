@@ -161,12 +161,23 @@ struct PageLayout
   int xctherm_time;
 
   /**
+   * Selected OPERA product when #overlay is Overlay::RADAR, as an
+   * index into OPERA::GetProducts().  Kept as a plain int so this
+   * header does not pull in the product table.
+   */
+  static constexpr int RADAR_PRODUCT_DEFAULT = 0;
+  static constexpr int RADAR_PRODUCT_COUNT = 3;
+
+  int radar_product;
+
+  /**
    * Selected EUMETView layer when #overlay is Overlay::SATELLITE, as
    * an index into EUMETView::GetLayers().  Kept as a plain int so
    * that this header does not have to pull the layer table in;
    * #SATELLITE_LAYER_DEFAULT mirrors EUMETView::DEFAULT_LAYER.
    */
   static constexpr int SATELLITE_LAYER_DEFAULT = 2;
+  static constexpr int SATELLITE_LAYER_COUNT = 6;
 
   int satellite_layer;
 
@@ -197,6 +208,7 @@ struct PageLayout
      edl_isobar(0),
      xctherm_layer(XCTHERM_LAYER_AUTO),
      xctherm_time(XCTHERM_TIME_AUTO),
+     radar_product(RADAR_PRODUCT_DEFAULT),
      satellite_layer(SATELLITE_LAYER_DEFAULT),
      weglide_layer{},
      weglide_time(WEGLIDE_TIME_AUTO) {}
@@ -214,6 +226,7 @@ struct PageLayout
      edl_isobar(0),
      xctherm_layer(XCTHERM_LAYER_AUTO),
      xctherm_time(XCTHERM_TIME_AUTO),
+     radar_product(RADAR_PRODUCT_DEFAULT),
      satellite_layer(SATELLITE_LAYER_DEFAULT),
      weglide_layer{},
      weglide_time(WEGLIDE_TIME_AUTO) {}
@@ -315,9 +328,13 @@ struct PageLayout
     return IsMapMain() && overlay == Overlay::WEGLIDE;
   }
 
+  /**
+   * Overlays whose placement is exclusive across pages.  EUMET layers
+   * are per-page and deliberately excluded.
+   */
   [[gnu::const]]
   constexpr bool
-  UsesWeatherOverlay() const noexcept
+  UsesExclusiveWeatherOverlay() const noexcept
   {
     return IsMapMain() &&
       (overlay == Overlay::EDL || overlay == Overlay::RASP ||
@@ -325,22 +342,29 @@ struct PageLayout
        overlay == Overlay::WEGLIDE);
   }
 
+  /** Does this page have weather controls and use weather input mode? */
+  [[gnu::const]]
+  constexpr bool
+  UsesWeatherOverlay() const noexcept
+  {
+    return UsesExclusiveWeatherOverlay() || UsesRadarOverlay() ||
+      UsesSatelliteOverlay();
+  }
+
   /**
    * Does this page carry an overlay that has to survive a pan?
    *
    * Panning shows the fullscreen map, whose layout carries no overlay
    * at all, so without this the overlay would be torn down on the way
-   * in and fetched again on the way out.  This is deliberately not
-   * #UsesWeatherOverlay(): that one also gates the weather controls
-   * widget and the "weather" input mode, and an overlay with no
-   * forecast cursors would land the pilot in an empty control bar.
+   * in and fetched again on the way out.  Keep this separate from
+   * #UsesWeatherOverlay(): pan survival and controls are independent
+   * policies, even though the same overlays currently need both.
    */
   [[gnu::const]]
   constexpr bool
   UsesSuspendableOverlay() const noexcept
   {
-    return UsesWeatherOverlay() || UsesRadarOverlay() ||
-      UsesSatelliteOverlay();
+    return UsesWeatherOverlay();
   }
 
   /**
@@ -414,6 +438,19 @@ struct PageLayout
         xctherm_layer = XCTHERM_LAYER_AUTO;
       if (xctherm_time < XCTHERM_TIME_AUTO || xctherm_time >= 24)
         xctherm_time = XCTHERM_TIME_AUTO;
+    }
+
+    if (overlay != Overlay::RADAR) {
+      radar_product = RADAR_PRODUCT_DEFAULT;
+    } else if (radar_product < 0 || radar_product >= RADAR_PRODUCT_COUNT) {
+      radar_product = RADAR_PRODUCT_DEFAULT;
+    }
+
+    if (overlay != Overlay::SATELLITE) {
+      satellite_layer = SATELLITE_LAYER_DEFAULT;
+    } else if (satellite_layer < 0 ||
+               satellite_layer >= SATELLITE_LAYER_COUNT) {
+      satellite_layer = SATELLITE_LAYER_DEFAULT;
     }
 
     if (overlay != Overlay::WEGLIDE || weglide_time < WEGLIDE_TIME_AUTO)

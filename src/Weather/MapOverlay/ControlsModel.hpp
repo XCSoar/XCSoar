@@ -76,8 +76,8 @@ enum class ControlsUpdate : uint8_t {
 /**
  * Overlay-specific behaviour for the shared weather cursor bar.
  *
- * Primary axis is forecast time; secondary is level (EDL), layer
- * (RASP / XCTherm), or another overlay-specific axis.
+ * Primary axis is forecast time or provider status; secondary is level
+ * (EDL), layer (RASP / XCTherm / EUMET), or another overlay-specific axis.
  */
 class ControlsModel {
   std::function<void(ControlsUpdate)> notify;
@@ -120,6 +120,12 @@ public:
 
   [[nodiscard]]
   virtual bool StepSecondary(int delta) noexcept = 0;
+
+  /** When false, primary time-auto input actions are ignored. */
+  [[nodiscard]]
+  virtual bool SupportsPrimaryAutoAdvance() const noexcept {
+    return true;
+  }
 
   [[nodiscard]]
   virtual bool GetPrimaryAutoAdvance() const noexcept = 0;

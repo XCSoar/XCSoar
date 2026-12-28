@@ -7,6 +7,7 @@
 #include "UIGlobals.hpp"
 #include "ui/canvas/Bitmap.hpp"
 #include "ui/canvas/Canvas.hpp"
+#include "Form/Button.hpp"
 #include "Form/ButtonPanel.hpp"
 #include "Widget/ButtonPanelWidget.hpp"
 #include "Widget/TwoWidgets.hpp"
@@ -16,12 +17,14 @@
 #include "MapWindow/GlueMapWindow.hpp"
 #include "Language/Language.hpp"
 #include "Weather/PCMet/Overlays.hpp"
+#include "WeatherOverlayDraft.hpp"
 #include "Weather/OPERA/Radar.hpp"
+#include "Weather/OPERA/RadarPageOverlay.hpp"
 #include "Weather/EUMETView/Satellite.hpp"
 #include "Weather/EUMETView/SatellitePageOverlay.hpp"
-#include "Geo/GeoBounds.hpp"
 #include "Interface.hpp"
 #include "LocalPath.hpp"
+#include "LogFile.hpp"
 #include "Operation/PluggableOperationEnvironment.hpp"
 #include "co/Task.hxx"
 #include "net/http/Init.hpp"
@@ -38,53 +41,36 @@
 class WeatherMapOverlayListWidget final
   : public TextListWidget {
 
-  enum Buttons {
-    USE,
-    DISABLE,
-    UPDATE,
-  };
-
   struct Item {
-    StaticString<80> name;
+    StaticString<96> name;
     AllocatedPath path;
 
     std::unique_ptr<PCMet::OverlayInfo> pc_met;
 
-    /**
-     * Set for the radar composite, which is downloaded on demand for
-     * the currently visible map area.  #radar_bounds is the area the
-     * cached image covers.
-     */
-    bool radar = false;
-    GeoBounds radar_bounds = GeoBounds::Invalid();
+    /** Index into OPERA::GetProducts(), or -1 for other entries. */
+    int radar_product = -1;
 
-    /**
-     * Index into EUMETView::GetLayers() for a satellite entry, or -1.
-     *
-     * The satellite imagery is not a single bitmap like everything
-     * else in this list: it is a block of tiles that fills in around
-     * the aircraft.  Rather than fetch it a second way here, the
-     * entry switches on the very same machinery a satellite page
-     * uses, and the tiles then arrive in the background.
-     */
+    /** Index into EUMETView::GetLayers(), or -1 for other entries. */
     int satellite_layer = -1;
 
     explicit Item(PCMet::OverlayInfo &&_pc_met)
       :name(_pc_met.label.c_str()), path(_pc_met.path.c_str()),
        pc_met(new PCMet::OverlayInfo(std::move(_pc_met))) {}
 
-    struct Radar {};
+    struct Radar { int product; };
 
-    explicit Item(Radar)
-      :name(gettext(N_("Radar (EUMETNET OPERA)"))), radar(true) {}
+    explicit Item(Radar r)
+      :radar_product(r.product) {
+      name.Format("%s: %s", _("Radar"),
+                  gettext(OPERA::GetProduct(unsigned(r.product)).label));
+    }
 
     struct Satellite { int layer; };
 
     explicit Item(Satellite s)
       :satellite_layer(s.layer) {
-      name.Format("%s (%s)",
-                  gettext(EUMETView::GetLayer(s.layer).label),
-                  _("Satellite"));
+      name.Format("%s: %s", _("Satellite"),
+                  gettext(EUMETView::GetLayer(s.layer).label));
     }
 
     Item(const char *_name, Path _path)
@@ -100,11 +86,15 @@ class WeatherMapOverlayListWidget final
 
   ButtonPanelWidget *buttons_widget;
 
-  Button *use_button, *disable_button, *update_button;
+  Button *action_button, *update_button;
+  Button *pages_setup_button;
 
   std::vector<Item> items;
 
   int active_index = -1;
+
+  WeatherOverlayDraft::State overlay;
+  bool draft_active = false;
 
 public:
   void SetPreview(ViewImageWidget &_preview_widget) {
@@ -118,6 +108,18 @@ public:
   void CreateButtons(ButtonPanel &buttons);
 
 private:
+  static bool IsEumetItem(const Item &item) noexcept {
+    return item.radar_product >= 0 || item.satellite_layer >= 0;
+  }
+
+  static PageLayout::Overlay GetItemOverlay(const Item &item) noexcept {
+    if (item.radar_product >= 0)
+      return PageLayout::Overlay::RADAR;
+    if (item.satellite_layer >= 0)
+      return PageLayout::Overlay::SATELLITE;
+    return PageLayout::Overlay::NONE;
+  }
+
   int FindItemByName(const char *name) const {
     unsigned i = 0;
     for (const auto &item : items) {
@@ -130,17 +132,34 @@ private:
   }
 
   int FindActiveIndex() const {
-    if (const int layer = EUMETView::GetActiveLayer(); layer >= 0) {
-      /* the satellite block is many overlays carrying an attribution
-         label, so it cannot be found by matching a bitmap's name */
-      unsigned i = 0;
-      for (const auto &item : items) {
-        if (item.satellite_layer == layer)
-          return int(i);
-        ++i;
+    const auto &settings = CommonInterface::GetUISettings().pages;
+    const unsigned current =
+      CommonInterface::GetUIState().pages.current_index;
+
+    if (current < settings.n_pages) {
+      const auto &page = settings.pages[current];
+      if (page.IsDefined() && page.IsMapMain()) {
+        unsigned i = 0;
+        for (const auto &item : items) {
+          if (page.overlay == PageLayout::Overlay::RADAR &&
+              item.radar_product == page.radar_product)
+            return int(i);
+          if (page.overlay == PageLayout::Overlay::SATELLITE &&
+              item.satellite_layer == page.satellite_layer)
+            return int(i);
+          ++i;
+        }
+
+        if (page.overlay == PageLayout::Overlay::RADAR ||
+            page.overlay == PageLayout::Overlay::SATELLITE)
+          /* do not mark a direct bitmap while an EUMET page is
+             configured; its product/layer owns the active row */
+          return -1;
       }
     }
 
+    /* PCMet and local images have no per-page representation, so
+       retain their existing bitmap-label fallback */
     const auto *map = UIGlobals::GetMap();
     if (map == nullptr)
       return -1;
@@ -149,16 +168,107 @@ private:
     if (o == nullptr)
       return -1;
 
-    const MapOverlayBitmap *ob = dynamic_cast<const MapOverlayBitmap *>(o);
+    const auto *ob = dynamic_cast<const MapOverlayBitmap *>(o);
     if (ob == nullptr)
       return -1;
 
-    return FindItemByName(ob->GetLabel());
+    const int index = FindItemByName(ob->GetLabel());
+    return index >= 0 && !IsEumetItem(items[index]) ? index : -1;
+  }
+
+  void LoadDraftForCurrentPage() noexcept {
+    auto provider = PageLayout::Overlay::RADAR;
+    const auto &settings = CommonInterface::GetUISettings().pages;
+    const unsigned current =
+      CommonInterface::GetUIState().pages.current_index;
+
+    if (current < settings.n_pages) {
+      const auto &page = settings.pages[current];
+      if (page.IsDefined() && page.IsMapMain() &&
+          (page.overlay == PageLayout::Overlay::RADAR ||
+           page.overlay == PageLayout::Overlay::SATELLITE))
+        provider = page.overlay;
+    }
+
+    overlay.Load(provider);
+    draft_active = true;
+  }
+
+  void SelectDraftItem() noexcept {
+    if (!draft_active)
+      return;
+
+    unsigned i = 0;
+    for (const auto &item : items) {
+      if ((overlay.draft.overlay == PageLayout::Overlay::RADAR &&
+           item.radar_product == overlay.draft.radar_product) ||
+          (overlay.draft.overlay == PageLayout::Overlay::SATELLITE &&
+           item.satellite_layer == overlay.draft.satellite_layer)) {
+        GetList().SetCursorIndex(i);
+        return;
+      }
+      ++i;
+    }
+  }
+
+  void SelectItemDraft(unsigned i) {
+    if (i >= items.size() || !IsEumetItem(items[i]))
+      return;
+
+    const auto &item = items[i];
+    const auto provider = GetItemOverlay(item);
+    if (!draft_active || overlay.draft.overlay != provider) {
+      overlay.Load(provider);
+      draft_active = true;
+    }
+
+    if (provider == PageLayout::Overlay::RADAR)
+      overlay.draft.radar_product = item.radar_product;
+    else
+      overlay.draft.satellite_layer = item.satellite_layer;
+
+    overlay.draft.Normalise();
+  }
+
+  void UpdateButtons(unsigned i) {
+    pages_setup_button->SetEnabled(true);
+
+    if (i >= items.size()) {
+      action_button->SetEnabled(false);
+      update_button->SetEnabled(false);
+      return;
+    }
+
+    const auto &item = items[i];
+
+    if (!IsEumetItem(item)) {
+      action_button->SetCaption(int(i) == active_index
+                                ? _("Disable") : _("Use"));
+      action_button->SetEnabled(true);
+
+      update_button->SetCaption(_("Update"));
+      const auto &settings =
+        CommonInterface::GetComputerSettings().weather.pcmet;
+      update_button->SetEnabled(item.pc_met != nullptr &&
+                                settings.ftp_credentials.IsDefined());
+      return;
+    }
+
+    action_button->SetCaption(C_("Button", "Apply to page"));
+    update_button->SetCaption(C_("Button", "Add page"));
+
+    if (!draft_active) {
+      action_button->SetEnabled(false);
+      update_button->SetEnabled(false);
+      return;
+    }
+
+    overlay.SyncButtons(action_button, update_button);
   }
 
   void UpdateActiveIndex() {
     active_index = FindActiveIndex();
-    disable_button->SetEnabled(active_index >= 0);
+    UpdateButtons(GetList().GetCursorIndex());
     GetList().Invalidate();
   }
 
@@ -179,29 +289,31 @@ private:
   }
 
   void UpdatePreview() {
-    if (items.empty()) {
+    const unsigned i = GetList().GetCursorIndex();
+    if (i >= items.size()) {
       preview_widget->SetBitmap(nullptr);
       return;
     }
 
-    UpdatePreview(items[GetList().GetCursorIndex()].path);
+    UpdatePreview(items[i].path);
   }
 
 protected:
   /* virtual methods from Widget */
-  void Prepare(ContainerWindow &parent, const PixelRect &rc) noexcept override {
+  void Prepare(ContainerWindow &parent,
+               const PixelRect &rc) noexcept override {
     CreateButtons(buttons_widget->GetButtonPanel());
     TextListWidget::Prepare(parent, rc);
     UpdateList();
-
-    if (active_index >= 0)
-      /* move cursor to active item */
-      GetList().SetCursorIndex(active_index);
+    LoadDraftForCurrentPage();
+    SelectDraftItem();
+    UpdateButtons(GetList().GetCursorIndex());
   }
 
   void Show(const PixelRect &rc) noexcept override {
     TextListWidget::Show(rc);
     UpdatePreview();
+    UpdateButtons(GetList().GetCursorIndex());
   }
 
   /* virtual methods from TextListWidget */
@@ -229,7 +341,12 @@ protected:
 
   /* virtual methods from ListCursorHandler */
   void OnCursorMoved(unsigned i) noexcept override {
+    if (i >= items.size())
+      return;
+
+    SelectItemDraft(i);
     UpdatePreview(items[i].path);
+    UpdateButtons(i);
   }
 
   bool CanActivateItem([[maybe_unused]] unsigned i) const noexcept override {
@@ -237,46 +354,73 @@ protected:
   }
 
   void OnActivateItem(unsigned i) noexcept override {
-    UseClicked(i);
+    PrimaryClicked(i);
   }
 
 private:
   void SetOverlay(Path path, const char *label=nullptr);
-  void SetOverlay(Path path, const GeoBounds &bounds,
-                  const char *label);
-
-  /**
-   * Download the radar composite for the area the map currently shows.
-   *
-   * @return false if the download failed or was cancelled
-   */
-  bool DownloadRadar(Item &item);
 
   void UseClicked(unsigned i);
+  void UpdateClicked();
+
+  void PrimaryClicked(unsigned i) {
+    if (i >= items.size())
+      return;
+
+    if (IsEumetItem(items[i])) {
+      if (draft_active && overlay.ApplyIfDirty()) {
+        UpdateActiveIndex();
+        UpdatePreview();
+      }
+    } else {
+      UseClicked(i);
+    }
+  }
+
+  void SecondaryClicked() {
+    const unsigned i = GetList().GetCursorIndex();
+    if (i >= items.size())
+      return;
+
+    if (IsEumetItem(items[i])) {
+      if (draft_active) {
+        overlay.AddPage(action_button, update_button);
+        UpdateButtons(i);
+      }
+    } else {
+      UpdateClicked();
+    }
+  }
+
+  void PagesSetupClicked() {
+    WeatherOverlayDraft::OpenPagesConfig();
+    LoadDraftForCurrentPage();
+    SelectDraftItem();
+    UpdateActiveIndex();
+    UpdatePreview();
+  }
 
   void DisableClicked() {
-    if (EUMETView::GetActiveLayer() >= 0)
-      EUMETView::DeactivatePageOverlay();
-
     auto *map = UIGlobals::GetMap();
     if (map != nullptr)
       map->SetOverlay(nullptr);
 
     UpdateActiveIndex();
   }
-
-  void UpdateClicked();
 };
 
 void
 WeatherMapOverlayListWidget::CreateButtons(ButtonPanel &buttons)
 {
-  use_button = buttons.Add(_("Use"), [this](){
-    UseClicked(GetList().GetCursorIndex());
+  action_button = buttons.Add(_("Use"), [this](){
+    PrimaryClicked(GetList().GetCursorIndex());
   });
-
-  disable_button = buttons.Add(_("Disable"), [this](){ DisableClicked(); });
-  update_button = buttons.Add(_("Update"), [this](){ UpdateClicked(); });
+  update_button = buttons.Add(_("Update"), [this](){
+    SecondaryClicked();
+  });
+  pages_setup_button = buttons.Add(C_("Button", "Pages setup"), [this](){
+    PagesSetupClicked();
+  });
 }
 
 void
@@ -284,16 +428,17 @@ WeatherMapOverlayListWidget::UpdateList()
 {
   items.clear();
 
-  const auto &pc_met_settings = CommonInterface::GetComputerSettings().weather.pcmet;
+  const auto &pc_met_settings =
+    CommonInterface::GetComputerSettings().weather.pcmet;
   if (pc_met_settings.ftp_credentials.IsDefined())
     for (auto &i : PCMet::CollectOverlays())
       items.emplace_back(std::move(i));
 
-  /* the radar composite is open data and needs no account, so it is
-     always offered */
-  items.emplace_back(Item::Radar{});
+  /* OPERA radar products and EUMETView satellite layers share the
+     same per-page draft model as the other weather providers */
+  for (unsigned i = 0; i < OPERA::GetProducts().size(); ++i)
+    items.emplace_back(Item::Radar{int(i)});
 
-  /* so is the satellite imagery, one entry per product */
   for (std::size_t i = 0; i < EUMETView::GetLayers().size(); ++i)
     items.emplace_back(Item::Satellite{int(i)});
 
@@ -320,17 +465,6 @@ WeatherMapOverlayListWidget::UpdateList()
   ListControl &list_control = GetList();
   list_control.SetLength(n);
   list_control.Invalidate();
-
-  const bool empty = items.empty();
-  use_button->SetEnabled(!empty);
-
-  /* "Update" re-downloads; that is possible for the pc_met overlays
-     only with credentials, but always for the radar composite */
-  const bool can_update = pc_met_settings.ftp_credentials.IsDefined() ||
-    std::any_of(items.begin(), items.end(), [](const Item &i){
-      return i.radar;
-    });
-  update_button->SetEnabled(can_update);
 
   UpdateActiveIndex();
 }
@@ -414,82 +548,12 @@ WeatherMapOverlayListWidget::SetOverlay(Path path, const char *label)
   UpdateActiveIndex();
 }
 
-bool
-WeatherMapOverlayListWidget::DownloadRadar(Item &item)
-{
-  const auto *map = UIGlobals::GetMap();
-  if (map == nullptr)
-    return false;
-
-  const auto &projection = map->VisibleProjection();
-  const auto bounds = projection.GetScreenBounds();
-  if (!bounds.IsValid())
-    return false;
-
-  const auto size = projection.GetScreenSize();
-
-  try {
-    PluggableOperationEnvironment env;
-
-    auto path = ShowCoFunctionDialog(UIGlobals::GetMainWindow(),
-                                     UIGlobals::GetDialogLook(),
-                                     _("Download"),
-                                     OPERA::DownloadArea(bounds,
-                                                         size.width,
-                                                         size.height,
-                                                         *Net::curl, env),
-                                     &env);
-    if (!path)
-      return false;
-
-    item.path = std::move(*path);
-    item.radar_bounds = bounds;
-    UpdatePreview(item.path);
-    return true;
-  } catch (...) {
-    ShowError(std::current_exception(), _("Weather"));
-    return false;
-  }
-}
-
-/**
- * Install an image whose extent is known from the request rather
- * than from the file, which is how the radar composite arrives.
- */
-void
-WeatherMapOverlayListWidget::SetOverlay(Path path, const GeoBounds &bounds,
-                                        const char *label)
-{
-  auto *map = UIGlobals::GetMap();
-  if (map == nullptr || !bounds.IsValid())
-    return;
-
-  Bitmap bitmap;
-  try {
-    if (!bitmap.LoadFile(path))
-      return;
-  } catch (...) {
-    ShowError(std::current_exception(), _("Weather"));
-    return;
-  }
-
-  auto bmp = std::make_unique<MapOverlayBitmap>(std::move(bitmap),
-                                                GeoQuadrilateral{
-                                                  bounds.GetNorthWest(),
-                                                  bounds.GetNorthEast(),
-                                                  bounds.GetSouthWest(),
-                                                  bounds.GetSouthEast(),
-                                                },
-                                                label);
-  bmp->SetAlpha(0.6);
-  map->SetOverlay(std::move(bmp));
-
-  UpdateActiveIndex();
-}
-
 void
 WeatherMapOverlayListWidget::UseClicked(unsigned i)
 {
+  if (i >= items.size() || IsEumetItem(items[i]))
+    return;
+
   if (int(i) == active_index) {
     DisableClicked();
     return;
@@ -498,91 +562,82 @@ WeatherMapOverlayListWidget::UseClicked(unsigned i)
   const char *label = nullptr;
   auto &item = items[i];
 
-  if (EUMETView::GetActiveLayer() >= 0 && item.satellite_layer < 0)
-    /* every other entry installs a single bitmap into the first
-       overlay slot, which would leave the other twenty-four tiles of
-       a satellite block standing underneath it */
-    EUMETView::DeactivatePageOverlay();
-
-  if (item.satellite_layer >= 0) {
-    /* no modal download: the block fills in around the aircraft in
-       the background, nearest tile first, exactly as on a page */
-    EUMETView::ActivatePageOverlay(item.satellite_layer);
-    UpdateActiveIndex();
-    return;
-  } else if (item.radar) {
-    /* unlike the other entries this is fetched for the visible area,
-       so it is downloaded again even if we already have a file */
-    if (!DownloadRadar(item))
-      return;
-
-    SetOverlay(item.path, item.radar_bounds, item.name.c_str());
-    return;
-  } else if (item.pc_met) {
+  if (item.pc_met) {
     const auto &info = *item.pc_met;
     label = info.label.c_str();
     if (item.path == nullptr) {
-      const auto &settings = CommonInterface::GetComputerSettings().weather.pcmet;
+      const auto &settings =
+        CommonInterface::GetComputerSettings().weather.pcmet;
 
       try {
         PluggableOperationEnvironment env;
 
-        auto overlay = ShowCoFunctionDialog(UIGlobals::GetMainWindow(),
-                                            UIGlobals::GetDialogLook(),
-                                            _("Download"),
-                                            PCMet::DownloadOverlay(info,
-                                                                   BrokenDateTime::NowUTC(),
-                                                                   settings, *Net::curl,
-                                                                   env),
-                                            &env);
+        auto overlay = ShowCoFunctionDialog(
+          UIGlobals::GetMainWindow(), UIGlobals::GetDialogLook(),
+          _("Download"),
+          PCMet::DownloadOverlay(info, BrokenDateTime::NowUTC(),
+                                 settings, *Net::curl, env),
+          &env);
         if (!overlay)
           return;
 
         item.path = std::move(overlay->path);
         UpdatePreview(item.path);
       } catch (...) {
+        LogError(std::current_exception(), "pc_met download");
         ShowError(std::current_exception(), "Flugwetter");
+        return;
       }
     }
   }
 
+  if (item.path == nullptr)
+    return;
+
+  /* a direct bitmap occupies the first slot; do not leave a tile
+     block holding the other slots underneath it */
+  if (EUMETView::GetActiveLayer() >= 0)
+    EUMETView::DeactivatePageOverlay();
+  OPERA::DeactivatePageOverlay();
+
   SetOverlay(item.path, label);
+  UpdateButtons(i);
 }
 
 void
 WeatherMapOverlayListWidget::UpdateClicked()
 {
-  const auto &settings = CommonInterface::GetComputerSettings().weather.pcmet;
-  BrokenDateTime now = BrokenDateTime::NowUTC();
+  const auto &settings =
+    CommonInterface::GetComputerSettings().weather.pcmet;
+  if (!settings.ftp_credentials.IsDefined())
+    return;
+
+  const BrokenDateTime now = BrokenDateTime::NowUTC();
   int i = 0;
   for (auto &item : items) {
-    if (item.satellite_layer >= 0) {
-      if (i == active_index)
-        /* a no-op unless a newer frame is due or a tile is missing */
-        EUMETView::ActivatePageOverlay(item.satellite_layer);
-    } else if (item.radar) {
-      if (i == active_index && DownloadRadar(item))
-        SetOverlay(item.path, item.radar_bounds, item.name.c_str());
-    } else if (item.pc_met) {
+    if (item.pc_met) {
       try {
         const auto &info = *item.pc_met;
 
         PluggableOperationEnvironment env;
 
-        auto overlay = ShowCoFunctionDialog(UIGlobals::GetMainWindow(),
-                                            UIGlobals::GetDialogLook(),
-                                            _("Download"),
-                                            PCMet::DownloadOverlay(info, now,
-                                                                   settings, *Net::curl,
-                                                                   env),
-                                            &env);
+        auto overlay = ShowCoFunctionDialog(
+          UIGlobals::GetMainWindow(), UIGlobals::GetDialogLook(),
+          _("Download"),
+          PCMet::DownloadOverlay(info, now, settings, *Net::curl, env),
+          &env);
         if (!overlay)
           return;
 
-        if (i == active_index)
+        if (i == active_index) {
+          if (EUMETView::GetActiveLayer() >= 0)
+            EUMETView::DeactivatePageOverlay();
+          OPERA::DeactivatePageOverlay();
           SetOverlay(overlay->path, info.label.c_str());
+        }
         item.path = std::move(overlay->path);
       } catch (...) {
+        LogError(std::current_exception(), "pc_met download");
         ShowError(std::current_exception(), "Flugwetter");
         break;
       }
@@ -590,14 +645,15 @@ WeatherMapOverlayListWidget::UpdateClicked()
     ++i;
   }
   UpdatePreview();
+  UpdateButtons(GetList().GetCursorIndex());
 }
 
 std::unique_ptr<Widget>
 CreateWeatherMapOverlayWidget()
 {
-  auto two = std::make_unique<TwoWidgets>(std::make_unique<WeatherMapOverlayListWidget>(),
-                                          std::make_unique<ViewImageWidget>(),
-                                          false);
+  auto two = std::make_unique<TwoWidgets>(
+    std::make_unique<WeatherMapOverlayListWidget>(),
+    std::make_unique<ViewImageWidget>(), false);
   auto &list = (WeatherMapOverlayListWidget &)two->GetFirst();
   auto &view = (ViewImageWidget &)two->GetSecond();
 

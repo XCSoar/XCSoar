@@ -223,6 +223,8 @@ ControlsWidget::HandleWeatherOverlayInput(const char *misc) noexcept
     return;
 
   case OverlayInputAction::TIME_AUTO_TOGGLE:
+    if (!model->SupportsPrimaryAutoAdvance())
+      break;
     if (model->GetPrimaryAutoAdvance()) {
       model->SetPrimaryAutoAdvance(false);
       UpdateLabels();
@@ -232,20 +234,26 @@ ControlsWidget::HandleWeatherOverlayInput(const char *misc) noexcept
     break;
 
   case OverlayInputAction::TIME_AUTO_ON:
-    model->EnablePrimaryAutoFromInput();
+    if (model->SupportsPrimaryAutoAdvance())
+      model->EnablePrimaryAutoFromInput();
     break;
 
   case OverlayInputAction::TIME_AUTO_OFF:
-    model->SetPrimaryAutoAdvance(false);
-    UpdateLabels();
+    if (model->SupportsPrimaryAutoAdvance()) {
+      model->SetPrimaryAutoAdvance(false);
+      UpdateLabels();
+    }
     break;
 
   case OverlayInputAction::TIME_AUTO_SHOW:
-    ShowAutoTimeStatusMessage(model->GetPrimaryAutoAdvance());
+    if (model->SupportsPrimaryAutoAdvance())
+      ShowAutoTimeStatusMessage(model->GetPrimaryAutoAdvance());
     break;
 
   case OverlayInputAction::ALTITUDE_AUTO_TOGGLE:
     if (!model->SupportsSecondaryAutoAdvance()) {
+      if (!model->SupportsPrimaryAutoAdvance())
+        break;
       if (model->GetPrimaryAutoAdvance()) {
         model->SetPrimaryAutoAdvance(false);
         UpdateLabels();

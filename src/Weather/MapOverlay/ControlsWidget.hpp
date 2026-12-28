@@ -28,8 +28,8 @@ void
 NotifyLiveCursorChange() noexcept;
 
 /**
- * Map-bottom weather cursor bar for all weather overlays (EDL, RASP,
- * XCTherm). Overlay-specific behaviour lives in #ControlsModel.
+ * Map-bottom weather cursor bar for weather overlays. Overlay-specific
+ * behaviour lives in #ControlsModel.
  */
 class ControlsWidget final : public CursorBarWidget,
                              public NullBlackboardListener {

@@ -214,7 +214,7 @@ RunToCompletion(Co::Task<void> task)
 
 int main()
 {
-  plan_tests(101);
+  plan_tests(135);
 
   /* 12:07:30 minus the seven minute dissemination margin is 12:00:30,
      which rounds down to the 12:00 composite */
@@ -594,6 +594,67 @@ int main()
   error = RunToCompletion(OPERA::OpenCompositeWith(BrokenDateTime::Invalid(),
                                                     "", nothing_answers));
   ok1(error != nullptr);
+  ok1(attempted.empty());
+
+  /* --- product metadata and timing ------------------------------- */
+
+  const auto products = OPERA::GetProducts();
+  ok1(products.size() == 3);
+  ok1(products[0].id == OPERA::Product::DBZH);
+  ok1(products[1].id == OPERA::Product::RATE);
+  ok1(products[2].id == OPERA::Product::ACRR);
+  ok1(strcmp(products[1].code, "RATE") == 0);
+  ok1(strcmp(products[2].code, "ACRR") == 0);
+  ok1(products[0].cadence_minutes == 5);
+  ok1(products[1].cadence_minutes == 15);
+  ok1(products[2].cadence_minutes == 15);
+  ok1(products[1].latency_minutes == 15);
+  ok1(products[1].max_age_minutes == 45);
+  ok1(OPERA::GetProduct(999).id == OPERA::Product::DBZH);
+
+  const auto rate_time = OPERA::CompositeTime(noon, OPERA::Product::RATE);
+  ok1(rate_time.hour == 11 && rate_time.minute == 45);
+  const auto rate_url = OPERA::MakeCompositeURL(noon, 0,
+                                                OPERA::Product::RATE);
+  ok1(Contains(rate_url, "OPERA@20260828T1145@0@RATE.tiff"));
+  const auto acrr_url = OPERA::MakeCompositeURL(noon, 0,
+                                                OPERA::Product::ACRR);
+  ok1(Contains(acrr_url, "OPERA@20260828T1145@0@ACRR.tiff"));
+  ok1(OPERA::MakeCompositeURL(noon, 0, OPERA::Product::MAX).empty());
+  ok1(!OPERA::CompositeTime(noon, OPERA::Product::MAX).IsPlausible());
+
+  const auto rate_age = noon - rate_time;
+  ok1(rate_age >= std::chrono::minutes{15});
+  ok1(rate_age < std::chrono::minutes{30});
+  ok1(rate_age < std::chrono::minutes{products[1].max_age_minutes});
+
+  /* --- product classification ------------------------------------ */
+
+  ok1(OPERA::Classify(OPERA::Product::RATE, 0) < 0);
+  ok1(OPERA::Classify(OPERA::Product::RATE, -9999000) < 0);
+  ok1(OPERA::Classify(OPERA::Product::RATE, quiet_nan) < 0);
+  ok1(OPERA::Classify(OPERA::Product::RATE, 1.0) == 1);
+  ok1(OPERA::Classify(OPERA::Product::RATE, 10.0) == 6);
+  ok1(OPERA::Classify(OPERA::Product::RATE, 20.0) == 7);
+  ok1(OPERA::Classify(OPERA::Product::ACRR, 1.0) == 1);
+  ok1(OPERA::Classify(OPERA::Product::ACRR, 10.0) == 6);
+  ok1(OPERA::Classify(OPERA::Product::MAX, 1.0) < 0);
+  ok1(OPERA::Classify(OPERA::Product::RATE, 20.0) >
+      OPERA::Classify(OPERA::Product::RATE, 10.0));
+
+  /* a held URL is reused only for the same product */
+  attempted.clear();
+  error = RunToCompletion(OPERA::OpenCompositeWith(noon, backup_url,
+                                                   nothing_answers,
+                                                   OPERA::Product::RATE));
+  ok1(error != nullptr);
+  ok1(attempted.size() == 2);
+
+  attempted.clear();
+  error = RunToCompletion(OPERA::OpenCompositeWith(noon, rate_url,
+                                                   nothing_answers,
+                                                   OPERA::Product::RATE));
+  ok1(!error);
   ok1(attempted.empty());
 
   return exit_status();

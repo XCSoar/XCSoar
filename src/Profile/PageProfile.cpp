@@ -92,6 +92,11 @@ Load(const ProfileMap &map, PageLayout &_pl, const unsigned page)
   if (!map.Get(profileKey, pl.xctherm_time))
     pl.xctherm_time = PageLayout::XCTHERM_TIME_AUTO;
 
+  strcpy(profileKey + prefixLen, "RadarProduct");
+  if (!map.Get(profileKey, pl.radar_product) || pl.radar_product < 0 ||
+      pl.radar_product >= PageLayout::RADAR_PRODUCT_COUNT)
+    pl.radar_product = PageLayout::RADAR_PRODUCT_DEFAULT;
+
   strcpy(profileKey + prefixLen, "SatelliteLayer");
   if (!map.Get(profileKey, pl.satellite_layer) || pl.satellite_layer < 0)
     pl.satellite_layer = PageLayout::SATELLITE_LAYER_DEFAULT;
@@ -194,6 +199,9 @@ Profile::Save(ProfileMap &map, const PageLayout &page, const unsigned i)
 
   strcpy(profileKey + prefixLen, "XCThermTime");
   map.Set(profileKey, page.xctherm_time);
+
+  strcpy(profileKey + prefixLen, "RadarProduct");
+  map.Set(profileKey, page.radar_product);
 
   strcpy(profileKey + prefixLen, "SatelliteLayer");
   map.Set(profileKey, page.satellite_layer);

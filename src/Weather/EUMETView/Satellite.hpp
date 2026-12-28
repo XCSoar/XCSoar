@@ -74,6 +74,8 @@ struct Layer {
   unsigned max_age_minutes;
 };
 
+static constexpr unsigned LAYER_COUNT = 6;
+
 /** Every layer we offer, in the order the configuration lists them. */
 [[gnu::const]]
 std::span<const Layer> GetLayers() noexcept;
