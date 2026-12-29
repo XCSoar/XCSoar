@@ -855,10 +855,11 @@ The radar layers are:
 Select a layer and press \bmenuw{Apply to page} to commit it to the
 current map page, \bmenuw{Add page} to create a page with that overlay,
 or \bmenuw{Pages setup} to open the page configuration
-(Section~\ref{conf:screenpages}).  Arrows mark the product or satellite
-layer configured on the current page.  Each page keeps its own choice.
-Apply and Add page also select \emph{Weather controls} as the bottom
-area.
+(Section~\ref{conf:screenpages}).  A \emph{Current page} badge marks the
+product or satellite layer configured on the current page.  Each page keeps
+its own choice.  Apply and Add page also select \emph{Weather controls} as
+the bottom area.  A \emph{no data} badge marks a satellite layer when all
+requested tiles are blank.
 
 On that bottom bar, the primary row shows \emph{Auto}: these products
 always follow the newest published frame and have no manual forecast
@@ -868,12 +869,12 @@ and tapping the label opens the same choice in a picker.  Changes apply
 to the current page immediately and are saved; other pages keep their
 own layer selections.
 
-The tab also lists \emph{pc\_met} and local GeoTIFF images.  The
-right-hand pane remains available for these direct images.  They are
-not EUMET layers and have no per-page setting: \bmenuw{Use} installs
-the selected image immediately, the same button becomes
-\bmenuw{Disable} while it is active, and \bmenuw{Update} refreshes a
-\emph{pc\_met} image.
+The tab also lists \emph{pc\_met} and local GeoTIFF images in the
+full-width list, without an image preview.  They are not EUMET layers and
+have no per-page setting: an \emph{Active} badge marks the direct image
+currently on the map.  \bmenuw{Use} installs the selected image immediately,
+the same button becomes \bmenuw{Disable} while it is active, and
+\bmenuw{Update} refreshes a \emph{pc\_met} image.
 
 On a map page, the selected radar product is fetched in the background
 whenever the page is shown, without a progress dialog interrupting the

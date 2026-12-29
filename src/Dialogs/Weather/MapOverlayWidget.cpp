@@ -5,14 +5,16 @@
 #include "Dialogs/CoFunctionDialog.hpp"
 #include "Dialogs/Error.hpp"
 #include "UIGlobals.hpp"
-#include "ui/canvas/Bitmap.hpp"
+#include "Look/DialogLook.hpp"
+#include "Renderer/BadgeRenderer.hpp"
+#include "Renderer/TextRowRenderer.hpp"
+#include "Screen/Layout.hpp"
 #include "ui/canvas/Canvas.hpp"
+#include "ui/dim/Rect.hpp"
 #include "Form/Button.hpp"
 #include "Form/ButtonPanel.hpp"
 #include "Widget/ButtonPanelWidget.hpp"
-#include "Widget/TwoWidgets.hpp"
-#include "Widget/TextListWidget.hpp"
-#include "Widget/ViewImageWidget.hpp"
+#include "Widget/ListWidget.hpp"
 #include "MapWindow/OverlayBitmap.hpp"
 #include "MapWindow/GlueMapWindow.hpp"
 #include "Language/Language.hpp"
@@ -39,7 +41,7 @@
 #include <vector>
 
 class WeatherMapOverlayListWidget final
-  : public TextListWidget {
+  : public ListWidget {
 
   struct Item {
     StaticString<96> name;
@@ -81,9 +83,7 @@ class WeatherMapOverlayListWidget final
     }
   };
 
-  ViewImageWidget *preview_widget;
-  Bitmap preview_bitmap;
-
+  TextRowRenderer row_renderer;
   ButtonPanelWidget *buttons_widget;
 
   Button *action_button, *update_button;
@@ -97,10 +97,6 @@ class WeatherMapOverlayListWidget final
   bool draft_active = false;
 
 public:
-  void SetPreview(ViewImageWidget &_preview_widget) {
-    preview_widget = &_preview_widget;
-  }
-
   void SetButtonPanel(ButtonPanelWidget &_buttons) {
     buttons_widget = &_buttons;
   }
@@ -108,6 +104,27 @@ public:
   void CreateButtons(ButtonPanel &buttons);
 
 private:
+  int DrawStatusBadge(Canvas &canvas, const PixelRect &rc,
+                      const char *text, BadgeStyle style) noexcept {
+    const auto &look = UIGlobals::GetDialogLook();
+    const auto &font = *look.list.font;
+    const PixelSize size = GetBadgeSize(font, text);
+    const int padding = Layout::GetTextPadding();
+    if (rc.right - padding <= rc.left + padding)
+      return rc.right;
+
+    PixelRect badge_rc;
+    badge_rc.right = rc.right - padding;
+    badge_rc.left = std::max(rc.left + padding,
+                             badge_rc.right - int(size.width));
+    badge_rc.top = rc.top +
+      (int(rc.GetHeight()) - int(size.height)) / 2;
+    badge_rc.bottom = badge_rc.top + int(size.height);
+
+    DrawBadge(canvas, look, font, badge_rc, text, style);
+    return badge_rc.left - padding;
+  }
+
   static bool IsEumetItem(const Item &item) noexcept {
     return item.radar_product >= 0 || item.satellite_layer >= 0;
   }
@@ -274,59 +291,44 @@ private:
 
   void UpdateList();
 
-  void UpdatePreview(Path path) {
-    preview_widget->SetBitmap(nullptr);
-
-    preview_bitmap.Reset();
-    try {
-      if (path == nullptr || !preview_bitmap.LoadFile(path))
-        return;
-    } catch (const std::exception &e) {
-      return;
-    }
-
-    preview_widget->SetBitmap(preview_bitmap);
-  }
-
-  void UpdatePreview() {
-    const unsigned i = GetList().GetCursorIndex();
-    if (i >= items.size()) {
-      preview_widget->SetBitmap(nullptr);
-      return;
-    }
-
-    UpdatePreview(items[i].path);
-  }
-
 protected:
   /* virtual methods from Widget */
   void Prepare(ContainerWindow &parent,
                const PixelRect &rc) noexcept override {
     CreateButtons(buttons_widget->GetButtonPanel());
-    TextListWidget::Prepare(parent, rc);
+    ListWidget::Prepare(parent, rc);
+    const DialogLook &look = UIGlobals::GetDialogLook();
+    CreateList(parent, look, rc,
+               row_renderer.CalculateLayout(*look.list.font));
     UpdateList();
     LoadDraftForCurrentPage();
     SelectDraftItem();
     UpdateButtons(GetList().GetCursorIndex());
   }
 
+  void Unprepare() noexcept override {
+    DeleteWindow();
+  }
+
   void Show(const PixelRect &rc) noexcept override {
-    TextListWidget::Show(rc);
-    UpdatePreview();
+    ListWidget::Show(rc);
     UpdateButtons(GetList().GetCursorIndex());
   }
 
-  /* virtual methods from TextListWidget */
-  const char *GetRowText(unsigned i) const noexcept override {
-    return items[i].name.c_str();
+  /* virtual methods from ListItemRenderer */
+  unsigned OnListResized() noexcept override {
+    const Font *font = UIGlobals::GetDialogLook().list.font;
+    return font ? row_renderer.CalculateLayout(*font) : 0;
   }
 
-  /* virtual methods from ListItemRenderer */
-  void OnPaintItem(Canvas &canvas, PixelRect rc,
+  void OnPaintItem(Canvas &canvas, const PixelRect rc,
                    unsigned i) noexcept override {
+    PixelRect name_rc = rc;
     if (int(i) == active_index) {
-      rc.left = row_renderer.DrawColumn(canvas, rc, " > ");
-      rc.right = row_renderer.DrawRightColumn(canvas, rc, " < ");
+      const char *label = IsEumetItem(items[i])
+        ? C_("Status", "Current page") : _("Active");
+      name_rc.right = DrawStatusBadge(canvas, rc, label,
+                                      BadgeStyle::ACCENT);
     }
 
     if (const int layer = items[i].satellite_layer;
@@ -334,9 +336,10 @@ protected:
       /* the server answered but the product had nothing to draw here:
          say so, rather than leaving an empty map to be read as a slow
          download */
-      rc.right = row_renderer.DrawRightColumn(canvas, rc, _("no data"));
+      name_rc.right = DrawStatusBadge(canvas, name_rc, _("no data"),
+                                      BadgeStyle::NEUTRAL);
 
-    TextListWidget::OnPaintItem(canvas, rc, i);
+    row_renderer.DrawTextRow(canvas, name_rc, items[i].name.c_str());
   }
 
   /* virtual methods from ListCursorHandler */
@@ -345,7 +348,6 @@ protected:
       return;
 
     SelectItemDraft(i);
-    UpdatePreview(items[i].path);
     UpdateButtons(i);
   }
 
@@ -370,7 +372,6 @@ private:
     if (IsEumetItem(items[i])) {
       if (draft_active && overlay.ApplyIfDirty()) {
         UpdateActiveIndex();
-        UpdatePreview();
       }
     } else {
       UseClicked(i);
@@ -397,7 +398,6 @@ private:
     LoadDraftForCurrentPage();
     SelectDraftItem();
     UpdateActiveIndex();
-    UpdatePreview();
   }
 
   void DisableClicked() {
@@ -582,7 +582,6 @@ WeatherMapOverlayListWidget::UseClicked(unsigned i)
           return;
 
         item.path = std::move(overlay->path);
-        UpdatePreview(item.path);
       } catch (...) {
         LogError(std::current_exception(), "pc_met download");
         ShowError(std::current_exception(), "Flugwetter");
@@ -644,23 +643,16 @@ WeatherMapOverlayListWidget::UpdateClicked()
     }
     ++i;
   }
-  UpdatePreview();
   UpdateButtons(GetList().GetCursorIndex());
 }
 
 std::unique_ptr<Widget>
 CreateWeatherMapOverlayWidget()
 {
-  auto two = std::make_unique<TwoWidgets>(
-    std::make_unique<WeatherMapOverlayListWidget>(),
-    std::make_unique<ViewImageWidget>(), false);
-  auto &list = (WeatherMapOverlayListWidget &)two->GetFirst();
-  auto &view = (ViewImageWidget &)two->GetSecond();
-
-  auto buttons =
-    std::make_unique<ButtonPanelWidget>(std::move(two),
-                                        ButtonPanelWidget::Alignment::BOTTOM);
-  list.SetPreview(view);
-  list.SetButtonPanel(*buttons);
+  auto list = std::make_unique<WeatherMapOverlayListWidget>();
+  auto *list_ptr = list.get();
+  auto buttons = std::make_unique<ButtonPanelWidget>(
+    std::move(list), ButtonPanelWidget::Alignment::BOTTOM);
+  list_ptr->SetButtonPanel(*buttons);
   return buttons;
 }
