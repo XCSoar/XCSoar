@@ -147,6 +147,7 @@ Version 7.48 - not yet released
     the weather tab with Apply to page, Add page and Pages setup, or
     from the bottom weather controls
   - add a Setup button to the EUMET bottom weather layer picker
+  - hide the unused forecast-time Auto row from the EUMET weather controls
   - fix the EUMETNET OPERA rain radar overlay showing nothing: the
     old cloud endpoint stopped serving the bucket, so the new
     primary endpoint is used and the backup is tried when it fails

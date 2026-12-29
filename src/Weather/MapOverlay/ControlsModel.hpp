@@ -95,6 +95,12 @@ public:
   virtual void FormatPrimaryLabel(StaticString<64> &text) const noexcept = 0;
   virtual void FormatSecondaryLabel(StaticString<64> &text) const noexcept = 0;
 
+  /** May this overlay have a primary forecast-time axis? */
+  [[nodiscard]]
+  virtual bool SupportsPrimaryAxis() const noexcept {
+    return true;
+  }
+
   [[nodiscard]]
   virtual bool HasPrimaryData() const noexcept = 0;
 

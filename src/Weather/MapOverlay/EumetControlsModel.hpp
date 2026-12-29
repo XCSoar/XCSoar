@@ -46,6 +46,11 @@ public:
   [[nodiscard]] bool StepSecondary(int delta) noexcept override;
 
   [[nodiscard]]
+  bool SupportsPrimaryAxis() const noexcept override {
+    return false;
+  }
+
+  [[nodiscard]]
   bool SupportsPrimaryAutoAdvance() const noexcept override {
     return false;
   }
