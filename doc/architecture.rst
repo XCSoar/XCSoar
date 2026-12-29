@@ -836,8 +836,10 @@ Choose the ``BadgeStyle`` by its meaning, not by its colour:
    criterion 1.4.3).  Check that again when changing a colour.
 
 -  On a selected, focused or pressed row, the badge uses the colours of
-   the row instead, so that it stays visible.  Only ``NEUTRAL`` keeps
-   its colours.
+   the row instead, so that it stays visible.  By default, only
+   ``NEUTRAL`` keeps its colours.  A caller may explicitly keep a
+   non-neutral style fill, framed by a border in the row text colour,
+   when the state must remain distinct on the selected row.
 
 Airspace warnings keep their own colours, captions and size
 (``AirspaceWarningStatusRenderer``), because they are operational

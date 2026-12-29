@@ -121,7 +121,8 @@ private:
       (int(rc.GetHeight()) - int(size.height)) / 2;
     badge_rc.bottom = badge_rc.top + int(size.height);
 
-    DrawBadge(canvas, look, font, badge_rc, text, style);
+    DrawBadge(canvas, look, font, badge_rc, text, style, 0,
+              style != BadgeStyle::NEUTRAL);
     return badge_rc.left - padding;
   }
 

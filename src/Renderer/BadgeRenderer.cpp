@@ -77,7 +77,7 @@ DrawBadgeBox(Canvas &canvas, const PixelRect &rc, Color color) noexcept
 void
 DrawBadge(Canvas &canvas, const DialogLook &look, const Font &font,
           const PixelRect &rc, const char *text, BadgeStyle style,
-          unsigned progress_percent) noexcept
+          unsigned progress_percent, bool keep_style) noexcept
 {
   const Color row_text_color = canvas.GetTextColor();
   const bool neutral = style == BadgeStyle::NEUTRAL;
@@ -110,6 +110,13 @@ DrawBadge(Canvas &canvas, const DialogLook &look, const Font &font,
     canvas.SetTextColor(look.list.badge.neutral_text_color);
   } else if (canvas.GetBackgroundColor() == look.list.background_color) {
     DrawBadgeBox(canvas, rc, GetFillColor(look, style));
+    canvas.SetTextColor(look.list.badge.text_color);
+  } else if (keep_style) {
+    /* the fill can match the selection; keep a contrasting outline */
+    const unsigned thickness = Layout::ScalePenWidth(1);
+    DrawBadgeBox(canvas, rc, row_text_color);
+    DrawBadgeBox(canvas, rc.WithPadding(thickness),
+                 GetFillColor(look, style));
     canvas.SetTextColor(look.list.badge.text_color);
   } else {
     DrawBadgeBox(canvas, rc, row_text_color);
