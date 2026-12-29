@@ -658,6 +658,34 @@ OPERA::ActivatePageOverlay() noexcept
   glue->Start(now, base, next, frame_time, block_product, unsigned(slot));
 }
 
+BrokenDateTime
+OPERA::GetDisplayedFrameTime() noexcept
+{
+  if (!active)
+    return BrokenDateTime::Invalid();
+
+  const auto *map = UIGlobals::GetMap();
+  if (map == nullptr)
+    return BrokenDateTime::Invalid();
+
+  BrokenDateTime result = BrokenDateTime::Invalid();
+  for (unsigned i = 0; i < slots.size(); ++i) {
+    const auto &slot = slots[i];
+    if (slot.overlay == nullptr || map->GetOverlay(i) != slot.overlay)
+      continue;
+
+    if (!slot.frame_time.IsPlausible() || slot.product != block_product)
+      return BrokenDateTime::Invalid();
+
+    if (!result.IsPlausible())
+      result = slot.frame_time;
+    else if (!(result == slot.frame_time))
+      return BrokenDateTime::Invalid();
+  }
+
+  return result;
+}
+
 void
 OPERA::ClearMapOverlay() noexcept
 {

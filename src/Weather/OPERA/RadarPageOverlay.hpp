@@ -133,6 +133,13 @@ void ActivatePageOverlay() noexcept;
 void ActivatePageOverlay(Product product) noexcept;
 
 /**
+ * The common frame of all visible tiles, or an invalid time when no
+ * tiles are visible or they belong to different products or frames.
+ */
+[[nodiscard]]
+BrokenDateTime GetDisplayedFrameTime() noexcept;
+
+/**
  * The map's projection has been edited: the pilot zoomed, panned or
  * rotated, or the map followed the aircraft.
  *

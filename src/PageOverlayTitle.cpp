@@ -4,8 +4,10 @@
 #include "PageOverlayTitle.hpp"
 
 #include "Language/Language.hpp"
+#include "Formatter/TimeFormatter.hpp"
 #include "Weather/Features.hpp"
 #include "Weather/Rasp/RaspStore.hpp"
+#include "time/BrokenDateTime.hpp"
 #include "util/StaticString.hxx"
 #include "util/StringBuilder.hxx"
 #include "util/UTF8.hpp"
@@ -23,10 +25,24 @@
 #include "Weather/xctherm/XCThermCatalog.hpp"
 #endif
 
+static void
+AppendFrameTime(BasicStringBuilder<char> &builder,
+                const BrokenDateTime *frame_time)
+{
+  if (frame_time == nullptr || !frame_time->IsPlausible())
+    return;
+
+  char time[18];
+  FormatUTCTime(time, *frame_time, BrokenDateTime::NowUTC().GetDate());
+  builder.Append(' ');
+  builder.Append(time);
+}
+
 bool
 FormatOverlayLabel(std::span<char> buffer,
                    const PageLayout &layout,
-                   const RaspStore *rasp) noexcept
+                   const RaspStore *rasp,
+                   const BrokenDateTime *frame_time) noexcept
 {
   if (buffer.empty() || layout.overlay == PageLayout::Overlay::NONE)
     return false;
@@ -114,11 +130,13 @@ FormatOverlayLabel(std::span<char> buffer,
   case PageLayout::Overlay::RADAR:
     builder.Append("EUMET: ");
     builder.Append(_("Radar"));
+    AppendFrameTime(builder, frame_time);
     break;
 
   case PageLayout::Overlay::SATELLITE:
     builder.Append("EUMET: ");
     builder.Append(_("Satellite"));
+    AppendFrameTime(builder, frame_time);
     break;
 
   case PageLayout::Overlay::WEGLIDE:

@@ -925,6 +925,34 @@ EUMETView::GetActiveLayer() noexcept
   return active_layer;
 }
 
+BrokenDateTime
+EUMETView::GetDisplayedFrameTime() noexcept
+{
+  if (active_layer < 0)
+    return BrokenDateTime::Invalid();
+
+  const auto *map = UIGlobals::GetMap();
+  if (map == nullptr)
+    return BrokenDateTime::Invalid();
+
+  BrokenDateTime result = BrokenDateTime::Invalid();
+  for (unsigned i = 0; i < slots.size(); ++i) {
+    const auto &slot = slots[i];
+    if (slot.overlay == nullptr || map->GetOverlay(i) != slot.overlay)
+      continue;
+
+    if (!slot.frame_time.IsPlausible() || slot.layer != active_layer)
+      return BrokenDateTime::Invalid();
+
+    if (!result.IsPlausible())
+      result = slot.frame_time;
+    else if (!(result == slot.frame_time))
+      return BrokenDateTime::Invalid();
+  }
+
+  return result;
+}
+
 void
 EUMETView::ClearMapOverlay() noexcept
 {
