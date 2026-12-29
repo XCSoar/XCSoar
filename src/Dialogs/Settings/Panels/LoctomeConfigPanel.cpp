@@ -116,7 +116,8 @@ LoctomeConfigPanel::Prepare(ContainerWindow &parent,
   AddInteger(_("Start tracking after"),
              _("Minimum straight-line distance from the initial GPS "
                "position before Loctome tracking starts."),
-             "%u m", "%u", 10, 1000, 10,
+             "%u m", "%u", LiveTracking::START_DISTANCE_MIN,
+             LiveTracking::START_DISTANCE_MAX, 10,
              settings.loctome.start_distance);
 
   AddText(_("Vehicle Name"), _("Name of vehicle used."),

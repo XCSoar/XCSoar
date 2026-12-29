@@ -55,6 +55,9 @@ class Glue {
   Session session;
   unsigned packet_id;
 
+  /** Number of failed forced track_end attempts for the current session. */
+  unsigned forced_end_attempts = 0;
+
   Client client;
 
   /**
@@ -65,6 +68,10 @@ class Glue {
 
   BrokenDateTime date_time;
   GeoPoint location;
+  double horizontal_accuracy = -1;
+
+  /** Last position successfully sent to the tracking server. */
+  std::optional<GeoPoint> last_sent_location;
   int altitude;
   unsigned ground_speed;
   unsigned course;

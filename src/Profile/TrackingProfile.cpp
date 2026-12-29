@@ -111,8 +111,9 @@ LoadLoctome(const ProfileMap &map, Loctome::Settings &settings)
   map.Get(ProfileKeys::LoctomePassword, settings.password);
   map.Get(ProfileKeys::LoctomeTrackingInterval, settings.interval);
   map.Get(ProfileKeys::LoctomeStartDistance, settings.start_distance);
-  if (settings.start_distance < 10 || settings.start_distance > 1000)
-    settings.start_distance = 50;
+  if (settings.start_distance < LiveTracking::START_DISTANCE_MIN ||
+      settings.start_distance > LiveTracking::START_DISTANCE_MAX)
+    settings.start_distance = LiveTracking::START_DISTANCE_DEFAULT;
   if (!map.GetEnum(ProfileKeys::LoctomeTrackingVehicleType,
                    settings.vehicleType) ||
       unsigned(settings.vehicleType) >=

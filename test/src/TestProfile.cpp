@@ -474,6 +474,7 @@ TestTrackingProfile()
   map.Set(ProfileKeys::LoctomeUsername, "loctome-user");
   map.Set(ProfileKeys::LoctomePassword, "loctome-password");
   map.Set(ProfileKeys::LoctomeTrackingInterval, 75u);
+  map.Set(ProfileKeys::LoctomeStartDistance, 125u);
   map.Set(ProfileKeys::LoctomeTrackingVehicleType,
           unsigned(Loctome::Settings::VehicleType::PARAGLIDER));
   map.Set(ProfileKeys::LoctomeTrackingVehicleName, "Loctome glider");
@@ -509,6 +510,7 @@ TestTrackingProfile()
   ok1(settings.loctome.username == "loctome-user");
   ok1(settings.loctome.password == "loctome-password");
   ok1(settings.loctome.interval == 75);
+  ok1(settings.loctome.start_distance == 125);
   ok1(settings.loctome.vehicleType ==
       Loctome::Settings::VehicleType::PARAGLIDER);
   ok1(settings.loctome.vehicle_name == "Loctome glider");
@@ -533,6 +535,8 @@ TestTrackingProfile()
 
   ok1(!defaults.livetrack24.enabled);
   ok1(defaults.livetrack24.interval == 60);
+  ok1(defaults.loctome.start_distance ==
+      LiveTracking::START_DISTANCE_DEFAULT);
   ok1(defaults.livetrack24.vehicleType ==
       LiveTracking::Settings::VehicleType::GLIDER);
   ok1(defaults.livetrack24.privacy == LiveTracking::Settings::Privacy::PUBLIC);
@@ -604,9 +608,34 @@ TestTrackingProfile()
       !puretrack_id_regenerated.empty() &&
       puretrack_id_regenerated != puretrack_id);
 
+  /* The Hike and Fly vehicle type is a valid profile value. */
+  ProfileMap hike_and_fly;
+  hike_and_fly.Set(ProfileKeys::LoctomeTrackingVehicleType,
+                 unsigned(Loctome::Settings::VehicleType::HIKE_AND_FLY));
+  TrackingSettings hike_and_fly_settings;
+  hike_and_fly_settings.SetDefaults();
+  Profile::Load(hike_and_fly, hike_and_fly_settings);
+  ok1(hike_and_fly_settings.loctome.vehicleType ==
+      Loctome::Settings::VehicleType::HIKE_AND_FLY);
+
+  /* Start distance is loaded and validated from the profile. */
+  ProfileMap distance_map;
+  TrackingSettings distance_settings;
+  const unsigned distances[] = {10, 1000, 9, 1001};
+  for (unsigned distance : distances) {
+    distance_map.Set(ProfileKeys::LoctomeStartDistance, distance);
+    distance_settings.SetDefaults();
+    Profile::Load(distance_map, distance_settings);
+    const unsigned expected = distance >= LiveTracking::START_DISTANCE_MIN &&
+      distance <= LiveTracking::START_DISTANCE_MAX
+      ? distance : LiveTracking::START_DISTANCE_DEFAULT;
+    ok1(distance_settings.loctome.start_distance == expected);
+  }
+
   /* Invalid Loctome enum values must fall back to their defaults. */
   ProfileMap invalid_enums;
-  invalid_enums.Set(ProfileKeys::LoctomeTrackingVehicleType, 6);
+  invalid_enums.Set(ProfileKeys::LoctomeTrackingVehicleType,
+                    unsigned(Loctome::Settings::VehicleType::COUNT));
   invalid_enums.Set(ProfileKeys::LoctomePrivacy, 3);
 
   TrackingSettings invalid_settings;
@@ -670,7 +699,7 @@ try {
              + 8
 #endif
 #ifdef HAVE_TRACKING
-             + 56
+             + 63
 #endif
              );
 

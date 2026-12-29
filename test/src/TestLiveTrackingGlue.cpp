@@ -18,19 +18,25 @@
 #include "event/Loop.hxx"
 #include "co/Task.hxx"
 #include "TestUtil.hpp"
+#include "Tracking/LiveTracking/Client.hpp"
 
 #include <cassert>
 #include <chrono>
 #include <coroutine>
 #include <thread>
 #include <utility>
+#include <stdexcept>
+#include <string>
 
+static bool hold_login, hold_position, hold_end;
+static bool fail_end;
+static bool reject_end;
+static std::string last_username, last_password;
 static unsigned logins, positions, ends;
 static unsigned last_vehicle_type;
+static std::coroutine_handle<> pending;
 
 /** Suspend the next login or position until the test resumes it. */
-static bool hold_login, hold_position;
-static std::coroutine_handle<> pending;
 
 struct Hold {
   bool hold;
@@ -57,9 +63,11 @@ ResumePending()
 namespace LiveTracking {
 
 Co::Task<UserID>
-Client::GetUserID(const char *, const char *)
+Client::GetUserID(const char *username, const char *password)
 {
   ++logins;
+  last_username = username;
+  last_password = password;
   co_await Hold{hold_login};
   co_return UserID(1);
 }
@@ -77,13 +85,25 @@ Co::Task<void>
 Client::EndTracking(const Session &, unsigned, TrackEndStatus)
 {
   ++ends;
-  co_return;
+  co_await Hold{hold_end};
+
+  if (reject_end)
+    throw ServerError("Simulated terminal track_end rejection");
+
+  if (fail_end)
+    throw MalformedReplyError("Simulated malformed track_end reply");
 }
 
 void
 Client::EndTrackingSync(const Session &, unsigned, TrackEndStatus)
 {
   ++ends;
+
+  if (reject_end)
+    throw ServerError("Simulated terminal track_end rejection");
+
+  if (fail_end)
+    throw std::runtime_error("Simulated track_end failure");
 }
 
 } // namespace LiveTracking
@@ -120,7 +140,7 @@ Step(EventLoop &loop, LiveTracking::Glue &glue, bool flying)
 int
 main()
 {
-  plan_tests(33);
+  plan_tests(50);
 
   EventLoop loop;
   CurlGlobal curl(loop);
@@ -281,6 +301,43 @@ main()
       last_vehicle_type == 100 &&
       ends == loctome_previous_ends);
 
+  /*
+   * On the ground, ignore GPS drift below twice the horizontal accuracy.
+   */
+  basic.gps.horizontal_accuracy = 10;
+
+  const unsigned positions_before_filter = positions;
+
+  /* Small GPS drift below the threshold must be filtered. */
+  basic.location = GeoPoint(Angle::Degrees(-3.99999),
+                            Angle::Degrees(40));
+  Step(loop, loctome_glue, false);
+  ok1(positions == positions_before_filter);
+
+  /* Movement beyond twice the accuracy must be sent. */
+  basic.location = GeoPoint(Angle::Degrees(-3.9997),
+                            Angle::Degrees(40));
+  Step(loop, loctome_glue, false);
+  ok1(positions == positions_before_filter + 1);
+
+  /* The filter must be bypassed while airborne. */
+  basic.location = GeoPoint(Angle::Degrees(-3.99969),
+                            Angle::Degrees(40));
+  Step(loop, loctome_glue, true);
+  ok1(positions == positions_before_filter + 2 &&
+      last_vehicle_type == 101);
+
+  /* After landing, small movements must be filtered again. */
+  basic.location = GeoPoint(Angle::Degrees(-3.99968),
+                            Angle::Degrees(40));
+  Step(loop, loctome_glue, false);
+  ok1(positions == positions_before_filter + 2);
+
+  /* Unknown horizontal accuracy must preserve the previous behaviour. */
+  basic.gps.horizontal_accuracy = -1;
+  Step(loop, loctome_glue, false);
+  ok1(positions == positions_before_filter + 3);
+
   /* Changing credentials must close the old session first. */
   auto loctome_updated = loctome_enabled;
   loctome_updated.username = "new-user";
@@ -309,8 +366,99 @@ main()
       last_vehicle_type == 100);
   ok1(logins == previous_logins_after_update + 1);
 
+  /*
+   * A transient track_end failure must retain the session and retry.
+   */
+  auto recovered_settings = loctome_updated;
+  recovered_settings.username = "recovered-user";
+  recovered_settings.password = "recovered-password";
+
+  const unsigned recovery_logins = logins;
+  const unsigned recovery_ends = ends;
+
+  fail_end = true;
+  loctome_glue.SetSettings(recovered_settings);
+  Step(loop, loctome_glue, false);
+
+  ok1(ends == recovery_ends + 1 &&
+      logins == recovery_logins);
+
+  fail_end = false;
+  Step(loop, loctome_glue, false);
+
+  ok1(ends == recovery_ends + 2 &&
+      logins == recovery_logins);
+
+  /* Apply the corrected settings and start a new login. */
+  Step(loop, loctome_glue, false);
+  Step(loop, loctome_glue, false);
+
+  ok1(logins == recovery_logins + 1 &&
+      last_username == "recovered-user" &&
+      last_password == "recovered-password");
+
+  /*
+   * Three consecutive failures must exhaust the forced-end retries.
+   */
+  Step(loop, loctome_glue, false);
+
+  auto final_settings = recovered_settings;
+  final_settings.username = "final-user";
+  final_settings.password = "final-password";
+
+  const unsigned final_logins = logins;
+  const unsigned final_ends = ends;
+
+  fail_end = true;
+  loctome_glue.SetSettings(final_settings);
+
+  Step(loop, loctome_glue, false);
+  Step(loop, loctome_glue, false);
+  Step(loop, loctome_glue, false);
+
+  ok1(ends == final_ends + 3 &&
+      logins == final_logins);
+
+  fail_end = false;
+
+  /* The exhausted session must not block corrected credentials. */
+  Step(loop, loctome_glue, false);
+  Step(loop, loctome_glue, false);
+
+  ok1(logins == final_logins + 1 &&
+      last_username == "final-user" &&
+      last_password == "final-password");
+
+  /*
+   * A terminal server rejection must discard the old session
+   * immediately, allowing corrected credentials to be applied.
+   */
+  auto terminal_settings = final_settings;
+  terminal_settings.username = "terminal-user";
+  terminal_settings.password = "terminal-password";
+
+  const unsigned terminal_logins = logins;
+  const unsigned terminal_ends = ends;
+
+  reject_end = true;
+  loctome_glue.SetSettings(terminal_settings);
+  Step(loop, loctome_glue, false);
+
+  ok1(ends == terminal_ends + 1 &&
+      logins == terminal_logins);
+
+  reject_end = false;
+
+  /* Apply the new settings and start a new session. */
+  Step(loop, loctome_glue, false);
+  Step(loop, loctome_glue, false);
+
+  ok1(logins == terminal_logins + 1 &&
+      last_username == "terminal-user" &&
+      last_password == "terminal-password");
+
   /* Disable Loctome and close the new session. */
-  auto loctome_disabled = loctome_updated;
+  auto loctome_disabled = recovered_settings;
   loctome_disabled.enabled = false;
 
   const unsigned previous_ends_before_disable = ends;
@@ -408,6 +556,75 @@ main()
   reset_glue.BeginShutdown();
 
   /*
+   * The first fix during a pending termination must establish
+   * the new Hike And Fly origin.
+   */
+  Loctome::Glue pending_origin_glue(curl);
+
+  auto pending_origin_settings = threshold_settings;
+  pending_origin_glue.SetSettings(pending_origin_settings);
+
+  /* Establish an initial origin and start a session. */
+  basic.location = GeoPoint(Angle::Degrees(-4), Angle::Degrees(40));
+  Step(loop, pending_origin_glue, false);
+
+  basic.location = GeoPoint(Angle::Degrees(-3.9993),
+                            Angle::Degrees(40));
+  Step(loop, pending_origin_glue, false);
+  Step(loop, pending_origin_glue, false);
+
+  /* Disable and re-enable while the old session is active. */
+  auto pending_origin_disabled = pending_origin_settings;
+  pending_origin_disabled.enabled = false;
+
+  pending_origin_glue.SetSettings(pending_origin_disabled);
+  pending_origin_glue.SetSettings(pending_origin_settings);
+
+  hold_end = true;
+
+  const unsigned pending_origin_logins = logins;
+  const unsigned pending_origin_positions = positions;
+
+  /* Start termination and leave EndTracking suspended. */
+  Step(loop, pending_origin_glue, false);
+  ok1(pending && logins == pending_origin_logins);
+
+  /*
+   * This fix must become the new origin even though termination
+   * is still running. It must not be sent.
+   */
+  basic.location = GeoPoint(Angle::Degrees(-3.997),
+                            Angle::Degrees(40));
+  Step(loop, pending_origin_glue, false);
+
+  ok1(logins == pending_origin_logins &&
+      positions == pending_origin_positions);
+
+  hold_end = false;
+  ResumePending();
+  Run(loop);
+
+  /*
+   * Apply the pending settings. The current fix at -3.997 is
+   * about 196 m from the captured origin at -3.9993 and must
+   * start tracking.
+   */
+  Step(loop, pending_origin_glue, false);
+
+  ok1(logins == pending_origin_logins + 1 &&
+      positions == pending_origin_positions);
+
+  /*
+   * Tracking has started. The next fix must be sent.
+   */
+  basic.location = GeoPoint(Angle::Degrees(-3.9969),
+                            Angle::Degrees(40));
+  Step(loop, pending_origin_glue, false);
+
+  ok1(logins == pending_origin_logins + 1 &&
+      positions == pending_origin_positions + 1);
+
+  /*
    * Application shutdown must end an active Loctome session.
    */
   Loctome::Glue shutdown_glue(curl);
@@ -422,9 +639,17 @@ main()
 
   const unsigned shutdown_previous_ends = ends;
 
+  /* A synchronous track_end failure must preserve the session. */
+  fail_end = true;
   shutdown_glue.EndTrackingOnShutdown();
 
   ok1(ends == shutdown_previous_ends + 1);
+
+  /* A subsequent attempt must retry the same session. */
+  fail_end = false;
+  shutdown_glue.EndTrackingOnShutdown();
+
+  ok1(ends == shutdown_previous_ends + 2);
 
   shutdown_glue.BeginShutdown();
 

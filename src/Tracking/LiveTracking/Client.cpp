@@ -53,9 +53,12 @@ Client::Request(std::string request)
 
   CurlEasy easy{url.c_str()};
   Curl::Setup(easy);
+  easy.SetTimeout(30);
+
   if (service.keep_tracking_on_ground &&
       request.find("action=track_end") != std::string::npos)
     easy.SetTimeout(10);
+
   easy.SetFailOnError();
 
   /* libcurl does not copy the body and the headers; both stay in this
@@ -76,16 +79,18 @@ Client::Request(std::string request)
                              : nullptr);
 
   const auto reply = ParseReply(response.body);
+
   if (!reply)
-    throw FmtRuntimeError("Unexpected reply from {}", service.name);
+    throw MalformedReplyError(
+      fmt::format("Unexpected reply from {}", service.name));
 
   if (reply->IsRateLimited())
     throw RateLimitError(fmt::format("{}: {} ({})", service.name,
                                      reply->message, reply->code));
 
   if (!reply->IsOK())
-    throw FmtRuntimeError("{}: {} ({})", service.name, reply->message,
-                          reply->code);
+    throw ServerError(fmt::format("{}: {} ({})", service.name,
+                                  reply->message, reply->code));
 
   co_return std::string{reply->data};
 }

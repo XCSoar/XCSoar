@@ -22,8 +22,9 @@
  *                  altitude, speed, course, vehicle_type,
  *                  vehicle_name, device_model
  *
- *   track          like track_start, including vehicle_type,
- *   (next points)  vehicle_name and device_model; packet_id counts up
+ *   track          session_id, username, token, privacy, profile (99),
+ *   (next points)  packet_id, timestamp, latitude, longitude,
+ *                  altitude, speed, course, vehicle_type
  *
  *   track_end      session_id, username, token, privacy, profile (99),
  *                  packet_id, status (see TrackEndStatus), submit (1)

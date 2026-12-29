@@ -19,6 +19,18 @@ public:
   using std::runtime_error::runtime_error;
 };
 
+/** The server rejected a request for a non-transient reason. */
+class ServerError : public std::runtime_error {
+public:
+  using std::runtime_error::runtime_error;
+};
+
+/** The server returned a response that could not be parsed. */
+class MalformedReplyError : public std::runtime_error {
+public:
+  using std::runtime_error::runtime_error;
+};
+
 /**
  * A client for the tracking API of one #Service.  Every method throws
  * with the server's message when a request fails.
