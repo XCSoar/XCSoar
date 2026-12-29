@@ -338,7 +338,6 @@ ReleaseUnwantedSlots() noexcept
  * second overlay on top and exhausting the slots; otherwise any free
  * one.
  */
-[[gnu::pure]]
 int
 FindSlotFor(const GeoBitmap::TileData &tile) noexcept
 {
