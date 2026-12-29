@@ -859,21 +859,32 @@ or \bmenuw{Pages setup} to open the page configuration
 product or satellite layer configured on the current page.  Each page keeps
 its own choice.  Apply and Add page also select \emph{Weather controls} as
 the bottom area.  A \emph{no data} badge marks a satellite layer when all
-requested tiles are blank.
+requested tiles are blank.  Radar products and satellite layers use
+their source icons instead of \emph{Radar:} and \emph{Satellite:} text
+prefixes.
 
 These products always follow the newest published frame and have no
 manual forecast time cursor, so the bottom bar shows only the layer row.
 Its stepper cycles through all three OPERA products and all six satellite
-layers, and tapping the label opens the same choice in a picker.  The
-picker's \bmenuw{Setup} button opens
+layers, and tapping the label opens a picker with the same source icons
+and \emph{Current page} and \emph{no data} badges.  The picker's
+\bmenuw{Setup} button opens
 \menulabelr{\bmenug{Info}\blink\bmenug{Weather Setup}}.  Changes apply
 to the current page immediately and are saved; other pages keep their
 own layer selections.
 
+On radar and satellite map pages, the title includes the displayed
+frame's UTC time, for example \emph{EUMET: Satellite 17:45Z}.  The time
+appears only while all visible tiles belong to the same product or layer
+and frame; it is omitted during mixed-frame transitions.
+
 The tab also lists \emph{pc\_met} and local GeoTIFF images in the
 full-width list, without an image preview.  They are not EUMET layers and
 have no per-page setting: an \emph{Active} badge marks the direct image
-currently on the map.  \bmenuw{Use} installs the selected image immediately,
+currently on the map.  On colour displays, the \emph{Current page} and
+\emph{Active} badges keep their accent colour, with a contrasting
+outline, on selected rows.
+\bmenuw{Use} installs the selected image immediately,
 the same button becomes \bmenuw{Disable} while it is active, and
 \bmenuw{Update} refreshes a \emph{pc\_met} image.
 
@@ -947,11 +958,11 @@ one step earlier in the chain, and for the Meteosat Third Generation
 layers at a finer sampling than \emph{pc\_met} carries at all.
 
 Choose a satellite layer on the \emph{EUMET} tab and press
-\bmenuw{Apply to page} or \bmenuw{Add page}.  Alternatively, set
-\emph{Map overlay} to \emph{Satellite} in
-\config{screenpages} and choose a product under \emph{Satellite
-layer}.  Each page keeps its own choice, so one page can carry visible
-light and another infrared.
+\bmenuw{Apply to page} or \bmenuw{Add page}.  In \config{screenpages},
+select \emph{EUMET} as the \emph{Map overlay}; choose the actual radar
+product or satellite layer in the EUMET Weather tab or the bottom
+weather controls, not in Pages setup.  Each page keeps its own choice,
+so one page can carry visible light and another infrared.
 
 The products offered are:
 
@@ -992,7 +1003,9 @@ The tiles sit on the standard map tile grid, so flying on does not
 throw the picture away: when the aircraft crosses into the next tile,
 the tiles the new block shares with the old one stay exactly where
 they are and only the ones that have come into range are fetched.
-Panning fetches nothing at all.
+Panning fetches nothing at all.  During the same session, turning
+between map pages also reuses downloaded tiles when the layer, frame
+and tile still match.
 
 Zooming the map \emph{in} fetches nothing either --- the satellite has
 no finer detail to give, so a closer look would only spend data

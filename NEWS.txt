@@ -143,11 +143,21 @@ Version 7.48 - not yet released
 * weather
   - add an EUMET weather tab with OPERA reflectivity, rain-rate and
     one-hour accumulation products and EUMETView satellite layers
+  - unify OPERA radar and EUMETView satellite layers under one EUMET
+    provider in Pages setup, migrating existing page choices
   - let each map page choose its OPERA product or satellite layer from
     the weather tab with Apply to page, Add page and Pages setup, or
     from the bottom weather controls
   - add a Setup button to the EUMET bottom weather layer picker
   - hide the unused forecast-time Auto row from the EUMET weather controls
+  - keep the EUMET Current page and Active badges accent-coloured on
+    selected rows on colour displays
+  - reuse EUMETView tiles across map-page turns instead of downloading
+    them again
+  - show the displayed UTC frame time in EUMET radar and satellite map
+    titles
+  - show EUMET source icons and status badges in the weather list and
+    bottom layer picker, without redundant Radar/Satellite row prefixes
   - fix the EUMETNET OPERA rain radar overlay showing nothing: the
     old cloud endpoint stopped serving the bucket, so the new
     primary endpoint is used and the backup is tried when it fails
