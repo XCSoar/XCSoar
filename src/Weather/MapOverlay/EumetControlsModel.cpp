@@ -190,8 +190,11 @@ EumetControlsModel::OpenSecondaryPicker() noexcept
   picker.SetValue(unsigned(current >= 0 && current < EUMET_LAYER_COUNT
                            ? current : 0));
 
-  if (!ComboPicker("EUMET", picker, nullptr))
-    return SecondaryPickerResult::NONE;
+  bool setup = false;
+  if (!ComboPicker("EUMET", picker, nullptr, C_("Button", "Setup"),
+                   &setup))
+    return setup ? SecondaryPickerResult::OPEN_SETUP
+                 : SecondaryPickerResult::NONE;
 
   /* ControlsWidget refreshes after the picker closes, even when the
      selection did not change */
