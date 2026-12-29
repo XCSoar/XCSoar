@@ -8,8 +8,7 @@
 
 namespace WeatherMapOverlay {
 
-static constexpr int EUMET_LAYER_COUNT =
-  PageLayout::RADAR_PRODUCT_COUNT + PageLayout::SATELLITE_LAYER_COUNT;
+static constexpr int EUMET_LAYER_COUNT = PageLayout::EUMET_LAYER_COUNT;
 
 /** Step through OPERA products followed by EUMETView layers, wrapping. */
 constexpr int
@@ -26,14 +25,14 @@ StepEumetLayerIndex(int current, int delta) noexcept
 
 /** Bottom weather controls for the per-page EUMET layer selection. */
 class EumetControlsModel final : public ControlsModel {
-  PageLayout::Overlay overlay;
+  int layer;
 
   bool SelectLayer(int value) noexcept;
   void ActivateLayer(const PageLayout &page) noexcept;
 
 public:
-  explicit EumetControlsModel(PageLayout::Overlay _overlay) noexcept
-    :overlay(_overlay) {}
+  explicit EumetControlsModel(int _layer) noexcept
+    :layer(_layer) {}
 
   void FormatPrimaryLabel(StaticString<64> &text) const noexcept override;
   void FormatSecondaryLabel(StaticString<64> &text) const noexcept override;

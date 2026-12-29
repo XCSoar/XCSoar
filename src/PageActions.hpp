@@ -85,6 +85,12 @@ namespace PageActions
   void OnMapProjectionModified() noexcept;
 
   /**
+   * Leave EUMET page ownership without changing the saved page layout.
+   * Used when a direct image takes over the map overlay slot.
+   */
+  void LeaveEumetOverlay() noexcept;
+
+  /**
    * Schedule a call to Restore().  The function returns immediately,
    * and there is no guarantee that it succeeds.
    */

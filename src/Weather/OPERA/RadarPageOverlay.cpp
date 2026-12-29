@@ -658,6 +658,12 @@ OPERA::ActivatePageOverlay() noexcept
   glue->Start(now, base, next, frame_time, block_product, unsigned(slot));
 }
 
+int
+OPERA::GetActiveProduct() noexcept
+{
+  return active ? int(block_product) : -1;
+}
+
 BrokenDateTime
 OPERA::GetDisplayedFrameTime() noexcept
 {

@@ -49,17 +49,13 @@ CopyWeatherOverlayCursors(PageLayout &dest,
     dest.skysight_time = src.skysight_time;
     break;
 
-  case PageLayout::Overlay::SATELLITE:
-    dest.satellite_layer = src.satellite_layer;
+  case PageLayout::Overlay::EUMET:
+    dest.eumet_layer = src.eumet_layer;
     break;
 
   case PageLayout::Overlay::WEGLIDE:
     dest.weglide_layer = src.weglide_layer;
     dest.weglide_time = src.weglide_time;
-    break;
-
-  case PageLayout::Overlay::RADAR:
-    dest.radar_product = src.radar_product;
     break;
 
   case PageLayout::Overlay::NONE:

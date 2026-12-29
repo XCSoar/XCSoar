@@ -19,11 +19,12 @@
 #include "Widget/ListWidget.hpp"
 #include "MapWindow/OverlayBitmap.hpp"
 #include "MapWindow/GlueMapWindow.hpp"
+#include "PageActions.hpp"
 #include "Language/Language.hpp"
 #include "Weather/PCMet/Overlays.hpp"
 #include "WeatherOverlayDraft.hpp"
+#include "Weather/EUMET/Provider.hpp"
 #include "Weather/OPERA/Radar.hpp"
-#include "Weather/OPERA/RadarPageOverlay.hpp"
 #include "Weather/EUMETView/Satellite.hpp"
 #include "Weather/EUMETView/SatellitePageOverlay.hpp"
 #include "Interface.hpp"
@@ -51,11 +52,8 @@ class WeatherMapOverlayListWidget final
 
     std::unique_ptr<PCMet::OverlayInfo> pc_met;
 
-    /** Index into OPERA::GetProducts(), or -1 for other entries. */
-    int radar_product = -1;
-
-    /** Index into EUMETView::GetLayers(), or -1 for other entries. */
-    int satellite_layer = -1;
+    /** Combined EUMET layer index, or -1 for other entries. */
+    int eumet_layer = -1;
 
     explicit Item(PCMet::OverlayInfo &&_pc_met)
       :name(_pc_met.label.c_str()), path(_pc_met.path.c_str()),
@@ -64,7 +62,7 @@ class WeatherMapOverlayListWidget final
     struct Radar { int product; };
 
     explicit Item(Radar r)
-      :radar_product(r.product) {
+      :eumet_layer(r.product) {
       name.Format("%s: %s", _("Radar"),
                   gettext(OPERA::GetProduct(unsigned(r.product)).label));
     }
@@ -72,7 +70,7 @@ class WeatherMapOverlayListWidget final
     struct Satellite { int layer; };
 
     explicit Item(Satellite s)
-      :satellite_layer(s.layer) {
+      :eumet_layer(PageLayout::RADAR_PRODUCT_COUNT + s.layer) {
       name.Format("%s: %s", _("Satellite"),
                   gettext(EUMETView::GetLayer(s.layer).label));
     }
@@ -131,15 +129,7 @@ private:
   }
 
   static bool IsEumetItem(const Item &item) noexcept {
-    return item.radar_product >= 0 || item.satellite_layer >= 0;
-  }
-
-  static PageLayout::Overlay GetItemOverlay(const Item &item) noexcept {
-    if (item.radar_product >= 0)
-      return PageLayout::Overlay::RADAR;
-    if (item.satellite_layer >= 0)
-      return PageLayout::Overlay::SATELLITE;
-    return PageLayout::Overlay::NONE;
+    return item.eumet_layer >= 0;
   }
 
   int FindItemByName(const char *name) const {
@@ -163,17 +153,13 @@ private:
       if (page.IsDefined() && page.IsMapMain()) {
         unsigned i = 0;
         for (const auto &item : items) {
-          if (page.overlay == PageLayout::Overlay::RADAR &&
-              item.radar_product == page.radar_product)
-            return int(i);
-          if (page.overlay == PageLayout::Overlay::SATELLITE &&
-              item.satellite_layer == page.satellite_layer)
+          if (page.UsesEumetOverlay() &&
+              item.eumet_layer == page.eumet_layer)
             return int(i);
           ++i;
         }
 
-        if (page.overlay == PageLayout::Overlay::RADAR ||
-            page.overlay == PageLayout::Overlay::SATELLITE)
+        if (page.UsesEumetOverlay())
           /* do not mark a direct bitmap while an EUMET page is
              configured; its product/layer owns the active row */
           return -1;
@@ -199,20 +185,7 @@ private:
   }
 
   void LoadDraftForCurrentPage() noexcept {
-    auto provider = PageLayout::Overlay::RADAR;
-    const auto &settings = CommonInterface::GetUISettings().pages;
-    const unsigned current =
-      CommonInterface::GetUIState().pages.current_index;
-
-    if (current < settings.n_pages) {
-      const auto &page = settings.pages[current];
-      if (page.IsDefined() && page.IsMapMain() &&
-          (page.overlay == PageLayout::Overlay::RADAR ||
-           page.overlay == PageLayout::Overlay::SATELLITE))
-        provider = page.overlay;
-    }
-
-    overlay.Load(provider);
+    overlay.Load(PageLayout::Overlay::EUMET);
     draft_active = true;
   }
 
@@ -222,10 +195,8 @@ private:
 
     unsigned i = 0;
     for (const auto &item : items) {
-      if ((overlay.draft.overlay == PageLayout::Overlay::RADAR &&
-           item.radar_product == overlay.draft.radar_product) ||
-          (overlay.draft.overlay == PageLayout::Overlay::SATELLITE &&
-           item.satellite_layer == overlay.draft.satellite_layer)) {
+      if (overlay.draft.overlay == PageLayout::Overlay::EUMET &&
+          item.eumet_layer == overlay.draft.eumet_layer) {
         GetList().SetCursorIndex(i);
         return;
       }
@@ -238,17 +209,13 @@ private:
       return;
 
     const auto &item = items[i];
-    const auto provider = GetItemOverlay(item);
-    if (!draft_active || overlay.draft.overlay != provider) {
-      overlay.Load(provider);
+    if (!draft_active ||
+        overlay.draft.overlay != PageLayout::Overlay::EUMET) {
+      overlay.Load(PageLayout::Overlay::EUMET);
       draft_active = true;
     }
 
-    if (provider == PageLayout::Overlay::RADAR)
-      overlay.draft.radar_product = item.radar_product;
-    else
-      overlay.draft.satellite_layer = item.satellite_layer;
-
+    overlay.draft.eumet_layer = item.eumet_layer;
     overlay.draft.Normalise();
   }
 
@@ -338,8 +305,9 @@ protected:
                                       BadgeStyle::ACCENT);
     }
 
-    if (const int layer = items[i].satellite_layer;
-        layer >= 0 && EUMETView::IsLayerEmpty(layer))
+    const int layer = items[i].eumet_layer;
+    if (EUMET::IsSatelliteLayer(layer) &&
+        EUMETView::IsLayerEmpty(EUMET::GetSatelliteLayer(layer)))
       /* the server answered but the product had nothing to draw here:
          say so, rather than leaving an empty map to be read as a slow
          download */
@@ -351,9 +319,11 @@ protected:
       ? rc.GetHeight() - 2 * padding : 0;
     if (icon_size > 0 && radar_icon.IsDefined() &&
         satellite_icon.IsDefined()) {
-      const MaskedIcon *icon = items[i].radar_product >= 0
-        ? &radar_icon
-        : items[i].satellite_layer >= 0 ? &satellite_icon : nullptr;
+      const MaskedIcon *icon = nullptr;
+      if (EUMET::IsRadarLayer(layer))
+        icon = &radar_icon;
+      else if (EUMET::IsSatelliteLayer(layer))
+        icon = &satellite_icon;
       if (icon != nullptr) {
         const PixelPoint center{
           rc.left + int(padding + icon_size / 2),
@@ -622,9 +592,7 @@ WeatherMapOverlayListWidget::UseClicked(unsigned i)
 
   /* a direct bitmap occupies the first slot; do not leave a tile
      block holding the other slots underneath it */
-  if (EUMETView::GetActiveLayer() >= 0)
-    EUMETView::DeactivatePageOverlay();
-  OPERA::DeactivatePageOverlay();
+  PageActions::LeaveEumetOverlay();
 
   SetOverlay(item.path, label);
   UpdateButtons(i);
@@ -656,9 +624,7 @@ WeatherMapOverlayListWidget::UpdateClicked()
           return;
 
         if (i == active_index) {
-          if (EUMETView::GetActiveLayer() >= 0)
-            EUMETView::DeactivatePageOverlay();
-          OPERA::DeactivatePageOverlay();
+          PageActions::LeaveEumetOverlay();
           SetOverlay(overlay->path, info.label.c_str());
         }
         item.path = std::move(overlay->path);

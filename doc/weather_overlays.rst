@@ -155,6 +155,17 @@ schema for new providers.
     Auto follows the live frame. The cursor steps 15 minutes, snapped
     to the layer interval, and does not pass the live frame.
 
+- EUMET:
+
+  - :cpp:`PageLayout::eumet_layer` stores one combined layer index:
+    OPERA products first, then EUMETView satellite layers. Legacy
+    RADAR/SATELLITE profile values and keys are migrated on load.
+  - :cpp:`WeatherUIState::eumet` tracks page and pan ownership.
+    :cpp:`EUMET::ActivatePageOverlay()` dispatches to the selected
+    source and retires the other source when the family changes.
+  - Pages setup selects EUMET; the EUMET Weather widget and bottom
+    cursor select the OPERA product or satellite layer for each page.
+
 .. note::
    The following SkySight sections are provider-specific reference
    material.  They describe one existing implementation and are not

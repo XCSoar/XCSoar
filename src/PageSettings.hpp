@@ -107,17 +107,18 @@ struct PageLayout
    * Optional weather overlay drawn on map pages.
    */
   enum class Overlay : uint8_t {
-    NONE,
-    RASP,
-    EDL,
-    XCTHERM,
-    SKYSIGHT,
-    RADAR,
-    SATELLITE,
-    WEGLIDE,
-
-    MAX
+    NONE = 0,
+    RASP = 1,
+    EDL = 2,
+    XCTHERM = 3,
+    SKYSIGHT = 4,
+    /* Profile values 5 and 6 were the legacy RADAR/SATELLITE providers. */
+    EUMET = 5,
+    WEGLIDE = 7,
+    MAX = 8
   } overlay;
+
+  static constexpr unsigned LEGACY_SATELLITE_OVERLAY = 6;
 
   /**
    * Selected RASP field when #overlay is Overlay::RASP.
@@ -161,25 +162,20 @@ struct PageLayout
   int xctherm_time;
 
   /**
-   * Selected OPERA product when #overlay is Overlay::RADAR, as an
-   * index into OPERA::GetProducts().  Kept as a plain int so this
-   * header does not pull in the product table.
+   * Selected layer when #overlay is Overlay::EUMET.  OPERA products
+   * occupy [0, #RADAR_PRODUCT_COUNT), followed by EUMETView layers.
+   * Kept as a plain int so this header does not pull in either table.
    */
   static constexpr int RADAR_PRODUCT_DEFAULT = 0;
   static constexpr int RADAR_PRODUCT_COUNT = 3;
-
-  int radar_product;
-
-  /**
-   * Selected EUMETView layer when #overlay is Overlay::SATELLITE, as
-   * an index into EUMETView::GetLayers().  Kept as a plain int so
-   * that this header does not have to pull the layer table in;
-   * #SATELLITE_LAYER_DEFAULT mirrors EUMETView::DEFAULT_LAYER.
-   */
   static constexpr int SATELLITE_LAYER_DEFAULT = 2;
   static constexpr int SATELLITE_LAYER_COUNT = 6;
 
-  int satellite_layer;
+  static constexpr int EUMET_LAYER_DEFAULT = RADAR_PRODUCT_DEFAULT;
+  static constexpr int EUMET_LAYER_COUNT =
+    RADAR_PRODUCT_COUNT + SATELLITE_LAYER_COUNT;
+
+  int eumet_layer;
 
   /**
    * Copilot layer id when #overlay is Overlay::WEGLIDE.
@@ -208,8 +204,7 @@ struct PageLayout
      edl_isobar(0),
      xctherm_layer(XCTHERM_LAYER_AUTO),
      xctherm_time(XCTHERM_TIME_AUTO),
-     radar_product(RADAR_PRODUCT_DEFAULT),
-     satellite_layer(SATELLITE_LAYER_DEFAULT),
+     eumet_layer(EUMET_LAYER_DEFAULT),
      weglide_layer{},
      weglide_time(WEGLIDE_TIME_AUTO) {}
 
@@ -226,8 +221,7 @@ struct PageLayout
      edl_isobar(0),
      xctherm_layer(XCTHERM_LAYER_AUTO),
      xctherm_time(XCTHERM_TIME_AUTO),
-     radar_product(RADAR_PRODUCT_DEFAULT),
-     satellite_layer(SATELLITE_LAYER_DEFAULT),
+     eumet_layer(EUMET_LAYER_DEFAULT),
      weglide_layer{},
      weglide_time(WEGLIDE_TIME_AUTO) {}
 
@@ -309,16 +303,25 @@ struct PageLayout
 
   [[gnu::const]]
   constexpr bool
-  UsesRadarOverlay() const noexcept
+  UsesEumetOverlay() const noexcept
   {
-    return IsMapMain() && overlay == Overlay::RADAR;
+    return IsMapMain() && overlay == Overlay::EUMET;
   }
 
   [[gnu::const]]
   constexpr bool
-  UsesSatelliteOverlay() const noexcept
+  UsesEumetRadar() const noexcept
   {
-    return IsMapMain() && overlay == Overlay::SATELLITE;
+    return UsesEumetOverlay() && eumet_layer >= 0 &&
+      eumet_layer < RADAR_PRODUCT_COUNT;
+  }
+
+  [[gnu::const]]
+  constexpr bool
+  UsesEumetSatellite() const noexcept
+  {
+    return UsesEumetOverlay() && eumet_layer >= RADAR_PRODUCT_COUNT &&
+      eumet_layer < EUMET_LAYER_COUNT;
   }
 
   [[gnu::const]]
@@ -329,8 +332,8 @@ struct PageLayout
   }
 
   /**
-   * Overlays whose placement is exclusive across pages.  EUMET layers
-   * are per-page and deliberately excluded.
+   * Overlays whose placement is exclusive across pages.  EUMET provider
+   * selections are per-page and deliberately excluded.
    */
   [[gnu::const]]
   constexpr bool
@@ -347,8 +350,7 @@ struct PageLayout
   constexpr bool
   UsesWeatherOverlay() const noexcept
   {
-    return UsesExclusiveWeatherOverlay() || UsesRadarOverlay() ||
-      UsesSatelliteOverlay();
+    return UsesExclusiveWeatherOverlay() || UsesEumetOverlay();
   }
 
   /**
@@ -381,7 +383,8 @@ struct PageLayout
         bottom = Bottom::WEATHER_CONTROLS;
     }
 
-    if (unsigned(overlay) >= unsigned(Overlay::MAX))
+    if (unsigned(overlay) == LEGACY_SATELLITE_OVERLAY ||
+        unsigned(overlay) >= unsigned(Overlay::MAX))
       overlay = Overlay::NONE;
 
     if (!IsMapMain()) {
@@ -440,17 +443,10 @@ struct PageLayout
         xctherm_time = XCTHERM_TIME_AUTO;
     }
 
-    if (overlay != Overlay::RADAR) {
-      radar_product = RADAR_PRODUCT_DEFAULT;
-    } else if (radar_product < 0 || radar_product >= RADAR_PRODUCT_COUNT) {
-      radar_product = RADAR_PRODUCT_DEFAULT;
-    }
-
-    if (overlay != Overlay::SATELLITE) {
-      satellite_layer = SATELLITE_LAYER_DEFAULT;
-    } else if (satellite_layer < 0 ||
-               satellite_layer >= SATELLITE_LAYER_COUNT) {
-      satellite_layer = SATELLITE_LAYER_DEFAULT;
+    if (overlay != Overlay::EUMET) {
+      eumet_layer = EUMET_LAYER_DEFAULT;
+    } else if (eumet_layer < 0 || eumet_layer >= EUMET_LAYER_COUNT) {
+      eumet_layer = EUMET_LAYER_DEFAULT;
     }
 
     if (overlay != Overlay::WEGLIDE || weglide_time < WEGLIDE_TIME_AUTO)

@@ -36,8 +36,7 @@
 #include "Weather/xctherm/FieldControls.hpp"
 #include "Weather/xctherm/XCThermMapOverlay.hpp"
 #ifdef HAVE_WEATHER_OVERLAY
-#include "Weather/OPERA/RadarPageOverlay.hpp"
-#include "Weather/EUMETView/SatellitePageOverlay.hpp"
+#include "Weather/EUMET/Provider.hpp"
 #include "Weather/WeGlide/PageOverlay.hpp"
 #endif
 #endif
@@ -75,8 +74,6 @@ namespace PageActions {
   static void LeaveEdlOverlay() noexcept;
   static void LeaveXcthermOverlay() noexcept;
   static void LeaveSkySightOverlay() noexcept;
-  static void LeaveRadarOverlay() noexcept;
-  static void LeaveSatelliteOverlay() noexcept;
   static void LeaveWeGlideOverlay() noexcept;
 
   static void LeaveWeatherOverlayPage(const PageLayout &layout) noexcept;
@@ -85,8 +82,7 @@ namespace PageActions {
   static void ApplyEdlOverlay(const PageLayout &layout) noexcept;
   static void ApplyXcthermOverlay(const PageLayout &layout) noexcept;
   static void ApplySkySightOverlay(const PageLayout &layout) noexcept;
-  static void ApplyRadarOverlay(const PageLayout &layout) noexcept;
-  static void ApplySatelliteOverlay(const PageLayout &layout) noexcept;
+  static void ApplyEumetOverlay(const PageLayout &layout) noexcept;
   static void ApplyWeGlideOverlay(const PageLayout &layout) noexcept;
 
   static void ApplyPageOverlay(const PageLayout &layout) noexcept;
@@ -182,10 +178,15 @@ PageActions::LeaveSkySightOverlay() noexcept
 }
 
 void
-PageActions::LeaveRadarOverlay() noexcept
+PageActions::LeaveEumetOverlay() noexcept
 {
 #ifdef HAVE_WEATHER_OVERLAY
-  OPERA::DeactivatePageOverlay();
+  auto &session = CommonInterface::SetUIState().weather.eumet;
+  if (session.IsSuspendedForPan())
+    return;
+
+  session.LeavePage();
+  EUMET::DeactivatePageOverlay();
 #endif
 }
 
@@ -193,35 +194,20 @@ void
 PageActions::OnMapProjectionModified() noexcept
 {
 #ifdef HAVE_WEATHER_OVERLAY
-  OPERA::OnProjectionModified();
-  EUMETView::OnProjectionModified();
+  EUMET::OnProjectionModified();
   WeGlide::OnProjectionModified();
 #endif
 }
 
 void
-PageActions::ApplyRadarOverlay([[maybe_unused]] const PageLayout &layout)
+PageActions::ApplyEumetOverlay([[maybe_unused]] const PageLayout &layout)
   noexcept
 {
 #ifdef HAVE_WEATHER_OVERLAY
-  OPERA::ActivatePageOverlay(OPERA::GetProduct(layout.radar_product).id);
-#endif
-}
-
-void
-PageActions::LeaveSatelliteOverlay() noexcept
-{
-#ifdef HAVE_WEATHER_OVERLAY
-  EUMETView::DeactivatePageOverlay();
-#endif
-}
-
-void
-PageActions::ApplySatelliteOverlay([[maybe_unused]] const PageLayout &layout)
-  noexcept
-{
-#ifdef HAVE_WEATHER_OVERLAY
-  EUMETView::ActivatePageOverlay(layout.satellite_layer);
+  auto &session = CommonInterface::SetUIState().weather.eumet;
+  session.cursor_initialized = true;
+  session.EnterPage();
+  EUMET::ActivatePageOverlay(layout.eumet_layer);
 #endif
 }
 
@@ -262,10 +248,8 @@ PageActions::LeaveWeatherOverlayPage(const PageLayout &layout) noexcept
     LeaveXcthermOverlay();
   else if (layout.UsesSkySightOverlay())
     LeaveSkySightOverlay();
-  else if (layout.UsesRadarOverlay())
-    LeaveRadarOverlay();
-  else if (layout.UsesSatelliteOverlay())
-    LeaveSatelliteOverlay();
+  else if (layout.UsesEumetOverlay())
+    LeaveEumetOverlay();
   else if (layout.UsesWeGlideOverlay())
     LeaveWeGlideOverlay();
 }
@@ -374,10 +358,11 @@ PageActions::SuspendWeatherOverlaysForPan() noexcept
   if (layout.UsesSkySightOverlay())
     weather.skysight.SuspendForPan();
 #ifdef HAVE_WEATHER_OVERLAY
-  if (layout.UsesRadarOverlay())
-    OPERA::SuspendForPan();
-  if (layout.UsesSatelliteOverlay())
-    EUMETView::SuspendForPan();
+  if (layout.UsesEumetOverlay()) {
+    weather.eumet.SuspendForPan();
+    if (weather.eumet.IsSuspendedForPan())
+      EUMET::SuspendForPan();
+  }
   if (layout.UsesWeGlideOverlay()) {
     CommonInterface::SetUIState().weather.weglide.SuspendForPan();
     WeGlide::SuspendForPan();
@@ -393,10 +378,10 @@ PageActions::ResumeWeatherOverlaysAfterPan() noexcept
   weather.rasp.ResumeAfterPan();
   weather.xctherm.ResumeAfterPan();
   weather.skysight.ResumeAfterPan();
+  weather.eumet.ResumeAfterPan();
   weather.weglide.ResumeAfterPan();
 #ifdef HAVE_WEATHER_OVERLAY
-  OPERA::ResumeAfterPan();
-  EUMETView::ResumeAfterPan();
+  EUMET::ResumeAfterPan();
   WeGlide::ResumeAfterPan();
 #endif
 }
@@ -417,10 +402,8 @@ PageActions::ApplyPageOverlay(const PageLayout &layout) noexcept
     LeaveXcthermOverlay();
   if (!layout.UsesSkySightOverlay())
     LeaveSkySightOverlay();
-  if (!layout.UsesRadarOverlay())
-    LeaveRadarOverlay();
-  if (!layout.UsesSatelliteOverlay())
-    LeaveSatelliteOverlay();
+  if (!layout.UsesEumetOverlay())
+    LeaveEumetOverlay();
   if (!layout.UsesWeGlideOverlay())
     LeaveWeGlideOverlay();
 
@@ -446,12 +429,8 @@ PageActions::ApplyPageOverlay(const PageLayout &layout) noexcept
     ApplySkySightOverlay(layout);
     break;
 
-  case PageLayout::Overlay::RADAR:
-    ApplyRadarOverlay(layout);
-    break;
-
-  case PageLayout::Overlay::SATELLITE:
-    ApplySatelliteOverlay(layout);
+  case PageLayout::Overlay::EUMET:
+    ApplyEumetOverlay(layout);
     break;
 
   case PageLayout::Overlay::WEGLIDE:

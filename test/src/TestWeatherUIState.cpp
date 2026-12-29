@@ -87,6 +87,26 @@ TestWeatherUiStateXcthermCursor()
 }
 
 static void
+TestEumetSession()
+{
+  WeatherUIState weather;
+  weather.Clear();
+  ok1(!weather.eumet.HasPageOwnership());
+  ok1(weather.eumet.EnterPage());
+
+  weather.eumet.cursor_initialized = true;
+  weather.eumet.SuspendForPan();
+  ok1(weather.eumet.IsSuspendedForPan());
+  ok1(weather.eumet.HasPageOwnership());
+
+  weather.eumet.LeavePage();
+  weather.eumet.ResumeAfterPan();
+  ok1(!weather.eumet.HasPageOwnership());
+  weather.Clear();
+  ok1(!weather.eumet.cursor_initialized);
+}
+
+static void
 TestWeGlideSession()
 {
   WeatherUIState weather;
@@ -111,11 +131,12 @@ TestWeGlideSession()
 int
 main()
 {
-  plan_tests(32 + 9);
+  plan_tests(32 + 9 + 6);
 
   TestOverlaySession();
   TestWeatherUiStateRaspReset();
   TestWeatherUiStateXcthermCursor();
+  TestEumetSession();
   TestWeGlideSession();
   return exit_status();
 }

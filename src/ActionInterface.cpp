@@ -25,8 +25,7 @@
 #include "PageOverlayTitle.hpp"
 #include "Weather/Features.hpp"
 #ifdef HAVE_WEATHER_OVERLAY
-#include "Weather/EUMETView/SatellitePageOverlay.hpp"
-#include "Weather/OPERA/RadarPageOverlay.hpp"
+#include "Weather/EUMET/Provider.hpp"
 #endif
 #include "DataComponents.hpp"
 #include "Observation/Publish.hpp"
@@ -457,10 +456,9 @@ UpdateMapScalePageInfo(UIState &state) noexcept
     const BrokenDateTime *frame_time = nullptr;
 #ifdef HAVE_WEATHER_OVERLAY
     BrokenDateTime displayed_frame = BrokenDateTime::Invalid();
-    if (overlay_layout.UsesRadarOverlay())
-      displayed_frame = OPERA::GetDisplayedFrameTime();
-    else if (overlay_layout.UsesSatelliteOverlay())
-      displayed_frame = EUMETView::GetDisplayedFrameTime();
+    if (overlay_layout.UsesEumetOverlay())
+      displayed_frame = EUMET::GetDisplayedFrameTime(
+        overlay_layout.eumet_layer);
     if (displayed_frame.IsPlausible())
       frame_time = &displayed_frame;
 #endif

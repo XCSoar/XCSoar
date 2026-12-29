@@ -48,10 +48,9 @@ CreateControlsModel(const PageLayout &layout) noexcept
     break;
 #endif
 
-  case PageLayout::Overlay::RADAR:
-  case PageLayout::Overlay::SATELLITE:
+  case PageLayout::Overlay::EUMET:
 #ifdef HAVE_WEATHER_OVERLAY
-    return std::make_unique<EumetControlsModel>(layout.overlay);
+    return std::make_unique<EumetControlsModel>(layout.eumet_layer);
 #else
     break;
 #endif

@@ -3,6 +3,7 @@
 
 #include "Weather/MapOverlay/PagePlacement.hpp"
 #include "Weather/MapOverlay/EumetControlsModel.hpp"
+#include "Weather/EUMET/Provider.hpp"
 #include "InfoBoxes/InfoBoxSettings.hpp"
 #include "PageSettings.hpp"
 #include "TestUtil.hpp"
@@ -232,18 +233,19 @@ TestAddPageFromDraftCopiesCursors()
   ok1(settings.pages[new_page_index].skysight_time == 1785542400);
 
   draft = PageLayout::Default();
-  ApplyWeatherOverlayToLayout(draft, PageLayout::Overlay::RADAR);
-  draft.radar_product = 2;
+  ApplyWeatherOverlayToLayout(draft, PageLayout::Overlay::EUMET);
+  draft.eumet_layer = 2;
   ok1(AddWeatherOverlayPageFromDraft(settings, draft, new_page_index) ==
       AddPageResult::SUCCESS);
-  ok1(settings.pages[new_page_index].radar_product == 2);
+  ok1(settings.pages[new_page_index].eumet_layer == 2);
 
   draft = PageLayout::Default();
-  ApplyWeatherOverlayToLayout(draft, PageLayout::Overlay::SATELLITE);
-  draft.satellite_layer = 4;
+  ApplyWeatherOverlayToLayout(draft, PageLayout::Overlay::EUMET);
+  draft.eumet_layer = PageLayout::RADAR_PRODUCT_COUNT + 4;
   ok1(AddWeatherOverlayPageFromDraft(settings, draft, new_page_index) ==
       AddPageResult::SUCCESS);
-  ok1(settings.pages[new_page_index].satellite_layer == 4);
+  ok1(settings.pages[new_page_index].eumet_layer ==
+      PageLayout::RADAR_PRODUCT_COUNT + 4);
 }
 
 static void
@@ -260,10 +262,23 @@ TestEumetLayerStepping()
 }
 
 static void
+TestEumetLayerMetadata()
+{
+  ok1(EUMET::IsRadarLayer(0));
+  ok1(EUMET::IsRadarLayer(PageLayout::RADAR_PRODUCT_COUNT - 1));
+  ok1(!EUMET::IsRadarLayer(PageLayout::RADAR_PRODUCT_COUNT));
+  ok1(EUMET::IsSatelliteLayer(PageLayout::RADAR_PRODUCT_COUNT));
+  ok1(EUMET::GetSatelliteLayer(PageLayout::RADAR_PRODUCT_COUNT + 4) == 4);
+  ok1(EUMET::IsValidLayer(PageLayout::EUMET_LAYER_COUNT - 1));
+  ok1(!EUMET::IsValidLayer(-1));
+  ok1(!EUMET::IsValidLayer(PageLayout::EUMET_LAYER_COUNT));
+}
+
+static void
 TestEumetWeatherControls()
 {
   auto page = PageLayout::Default();
-  page.overlay = PageLayout::Overlay::RADAR;
+  page.overlay = PageLayout::Overlay::EUMET;
   page.bottom = PageLayout::Bottom::WEATHER_CONTROLS;
   page.Normalise();
   ok1(page.UsesWeatherOverlay());
@@ -271,17 +286,16 @@ TestEumetWeatherControls()
   ok1(page.UsesSuspendableOverlay());
   ok1(page.bottom == PageLayout::Bottom::WEATHER_CONTROLS);
 
-  page.overlay = PageLayout::Overlay::SATELLITE;
-  page.satellite_layer = 4;
+  page.eumet_layer = PageLayout::RADAR_PRODUCT_COUNT + 4;
   page.Normalise();
   ok1(page.UsesWeatherOverlay());
   ok1(!page.UsesExclusiveWeatherOverlay());
   ok1(page.bottom == PageLayout::Bottom::WEATHER_CONTROLS);
-  ok1(page.satellite_layer == 4);
+  ok1(page.eumet_layer == PageLayout::RADAR_PRODUCT_COUNT + 4);
 
-  page.satellite_layer = 99;
+  page.eumet_layer = 99;
   page.Normalise();
-  ok1(page.satellite_layer == PageLayout::SATELLITE_LAYER_DEFAULT);
+  ok1(page.eumet_layer == PageLayout::EUMET_LAYER_DEFAULT);
 }
 
 static void
@@ -293,23 +307,24 @@ TestEumetPagesKeepTheirLayers()
   for (unsigned i = 0; i < settings.n_pages; ++i)
     settings.pages[i] = PageLayout::Default();
 
-  settings.pages[1].overlay = PageLayout::Overlay::SATELLITE;
-  settings.pages[1].satellite_layer = 4;
+  settings.pages[1].overlay = PageLayout::Overlay::EUMET;
+  settings.pages[1].eumet_layer = PageLayout::RADAR_PRODUCT_COUNT + 4;
   settings.pages[1].bottom = PageLayout::Bottom::WEATHER_CONTROLS;
-  settings.pages[2].overlay = PageLayout::Overlay::RADAR;
-  settings.pages[2].radar_product = 1;
+  settings.pages[2].overlay = PageLayout::Overlay::EUMET;
+  settings.pages[2].eumet_layer = 1;
   settings.pages[2].bottom = PageLayout::Bottom::WEATHER_CONTROLS;
   settings.pages[3].overlay = PageLayout::Overlay::RASP;
   settings.pages[3].bottom = PageLayout::Bottom::WEATHER_CONTROLS;
   for (unsigned i = 1; i < settings.n_pages; ++i)
     settings.pages[i].Normalise();
 
-  ok1(EnsureWeatherOverlayOnPage(settings, 0, PageLayout::Overlay::RADAR));
+  ok1(EnsureWeatherOverlayOnPage(settings, 0, PageLayout::Overlay::EUMET));
   ok1(settings.pages[0].bottom == PageLayout::Bottom::WEATHER_CONTROLS);
-  ok1(settings.pages[1].overlay == PageLayout::Overlay::SATELLITE);
-  ok1(settings.pages[1].satellite_layer == 4);
-  ok1(settings.pages[2].overlay == PageLayout::Overlay::RADAR);
-  ok1(settings.pages[2].radar_product == 1);
+  ok1(settings.pages[1].overlay == PageLayout::Overlay::EUMET);
+  ok1(settings.pages[1].eumet_layer ==
+      PageLayout::RADAR_PRODUCT_COUNT + 4);
+  ok1(settings.pages[2].overlay == PageLayout::Overlay::EUMET);
+  ok1(settings.pages[2].eumet_layer == 1);
   ok1(settings.pages[3].overlay == PageLayout::Overlay::NONE);
   ok1(settings.pages[3].bottom == PageLayout::Bottom::NOTHING);
 }
@@ -320,10 +335,10 @@ TestEumetApplyKeepsControls()
   PageSettings settings;
   settings.SetDefaults();
 
-  ok1(ApplyWeatherOverlayToPage(settings, 0, PageLayout::Overlay::RADAR));
+  ok1(ApplyWeatherOverlayToPage(settings, 0, PageLayout::Overlay::EUMET));
   ok1(settings.pages[0].bottom == PageLayout::Bottom::WEATHER_CONTROLS);
   ok1(ApplyWeatherOverlayToPage(settings, 0,
-                                PageLayout::Overlay::SATELLITE));
+                                PageLayout::Overlay::EUMET));
   ok1(settings.pages[0].bottom == PageLayout::Bottom::WEATHER_CONTROLS);
 }
 
@@ -350,7 +365,7 @@ TestMakeTitleKeepsPrefixInSmallBuffer()
 int
 main()
 {
-  plan_tests(72 + 8 + 9 + 8 + 4);
+  plan_tests(72 + 8 + 9 + 8 + 4 + 8);
 
   TestApplyToCurrentPage();
   TestAddNewOverlayPageFromNonMapSource();
@@ -362,6 +377,7 @@ main()
   TestXCThermManualCursorDefaultsOnAdd();
   TestAddPageFromDraftCopiesCursors();
   TestEumetLayerStepping();
+  TestEumetLayerMetadata();
   TestEumetWeatherControls();
   TestEumetPagesKeepTheirLayers();
   TestEumetApplyKeepsControls();

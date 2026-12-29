@@ -9,11 +9,10 @@
 #include "Language/Language.hpp"
 #include "PageActions.hpp"
 #include "UIState.hpp"
+#include "Weather/EUMET/Provider.hpp"
 #include "Weather/EUMETView/Satellite.hpp"
-#include "Weather/EUMETView/SatellitePageOverlay.hpp"
 #include "Weather/MapOverlay/PageCursor.hpp"
 #include "Weather/OPERA/Radar.hpp"
-#include "Weather/OPERA/RadarPageOverlay.hpp"
 
 namespace WeatherMapOverlay {
 
@@ -29,11 +28,8 @@ namespace {
 int
 LayerValue(const PageLayout &page) noexcept
 {
-  if (page.UsesRadarOverlay())
-    return page.radar_product;
-  if (page.UsesSatelliteOverlay())
-    return PageLayout::RADAR_PRODUCT_COUNT + page.satellite_layer;
-  return 0;
+  return page.UsesEumetOverlay() ? page.eumet_layer
+                                 : PageLayout::EUMET_LAYER_DEFAULT;
 }
 
 } // namespace
@@ -49,11 +45,13 @@ void
 EumetControlsModel::FormatSecondaryLabel(StaticString<64> &text) const noexcept
 {
   const auto &page = PageActions::GetCurrentLayout();
-  if (page.UsesRadarOverlay()) {
-    const auto &product = OPERA::GetProduct(unsigned(page.radar_product));
+  if (page.UsesEumetRadar()) {
+    const auto &product = OPERA::GetProduct(
+      unsigned(EUMET::GetRadarProduct(page.eumet_layer)));
     text.Format("%s: %s", _("Radar"), gettext(product.label));
-  } else if (page.UsesSatelliteOverlay()) {
-    const auto &layer = EUMETView::GetLayer(page.satellite_layer);
+  } else if (page.UsesEumetSatellite()) {
+    const auto &layer = EUMETView::GetLayer(
+      EUMET::GetSatelliteLayer(page.eumet_layer));
     text.Format("%s: %s", _("Satellite"), gettext(layer.label));
   } else {
     text = "EUMET";
@@ -75,8 +73,7 @@ EumetControlsModel::IsPrimaryEnabled() const noexcept
 bool
 EumetControlsModel::HasSecondaryData() const noexcept
 {
-  const auto &page = PageActions::GetCurrentLayout();
-  return page.UsesRadarOverlay() || page.UsesSatelliteOverlay();
+  return PageActions::GetCurrentLayout().UsesEumetOverlay();
 }
 
 bool
@@ -128,40 +125,22 @@ EumetControlsModel::GetSecondaryLabelAction() const noexcept
 bool
 EumetControlsModel::SelectLayer(int value) noexcept
 {
-  if (value < 0 || value >= EUMET_LAYER_COUNT)
+  if (!EUMET::IsValidLayer(value))
     return false;
 
   const auto &current = PageActions::GetCurrentLayout();
-  const auto current_overlay = current.overlay;
-  if (current_overlay != PageLayout::Overlay::RADAR &&
-      current_overlay != PageLayout::Overlay::SATELLITE)
+  if (!current.UsesEumetOverlay())
     return false;
 
-  const auto new_overlay = value < PageLayout::RADAR_PRODUCT_COUNT
-    ? PageLayout::Overlay::RADAR
-    : PageLayout::Overlay::SATELLITE;
-  const int index = new_overlay == PageLayout::Overlay::RADAR
-    ? value
-    : value - PageLayout::RADAR_PRODUCT_COUNT;
   const unsigned page_index =
     CommonInterface::GetUIState().pages.current_index;
 
-  return MutateOverlayPage(page_index, current_overlay,
-                           [new_overlay, index](PageLayout &page) noexcept {
-    if (page.overlay == new_overlay) {
-      if (new_overlay == PageLayout::Overlay::RADAR &&
-          page.radar_product == index)
-        return false;
-      if (new_overlay == PageLayout::Overlay::SATELLITE &&
-          page.satellite_layer == index)
-        return false;
-    }
+  return MutateOverlayPage(page_index, PageLayout::Overlay::EUMET,
+                           [value](PageLayout &page) noexcept {
+    if (page.eumet_layer == value)
+      return false;
 
-    page.overlay = new_overlay;
-    if (new_overlay == PageLayout::Overlay::RADAR)
-      page.radar_product = index;
-    else
-      page.satellite_layer = index;
+    page.eumet_layer = value;
     return true;
   });
 }
@@ -187,8 +166,8 @@ EumetControlsModel::OpenSecondaryPicker() noexcept
   }
 
   const int current = LayerValue(PageActions::GetCurrentLayout());
-  picker.SetValue(unsigned(current >= 0 && current < EUMET_LAYER_COUNT
-                           ? current : 0));
+  picker.SetValue(unsigned(EUMET::IsValidLayer(current)
+                           ? current : PageLayout::EUMET_LAYER_DEFAULT));
 
   bool setup = false;
   if (!ComboPicker("EUMET", picker, nullptr, C_("Button", "Setup"),
@@ -205,53 +184,26 @@ EumetControlsModel::OpenSecondaryPicker() noexcept
 void
 EumetControlsModel::ActivateLayer(const PageLayout &page) noexcept
 {
-  switch (page.overlay) {
-  case PageLayout::Overlay::RADAR:
-    OPERA::ActivatePageOverlay(
-      OPERA::GetProduct(unsigned(page.radar_product)).id);
-    break;
-
-  case PageLayout::Overlay::SATELLITE:
-    EUMETView::ActivatePageOverlay(page.satellite_layer);
-    break;
-
-  case PageLayout::Overlay::NONE:
-  case PageLayout::Overlay::RASP:
-  case PageLayout::Overlay::EDL:
-  case PageLayout::Overlay::XCTHERM:
-  case PageLayout::Overlay::SKYSIGHT:
-  case PageLayout::Overlay::WEGLIDE:
-  case PageLayout::Overlay::MAX:
-    break;
-  }
+  if (page.UsesEumetOverlay())
+    EUMET::ActivatePageOverlay(page.eumet_layer);
 }
 
 void
 EumetControlsModel::RefreshOverlay() noexcept
 {
   const auto &page = PageActions::GetCurrentLayout();
-  if (page.overlay != overlay) {
-    if (page.overlay != PageLayout::Overlay::RADAR &&
-        page.overlay != PageLayout::Overlay::SATELLITE)
-      return;
+  if (!page.UsesEumetOverlay())
+    return;
 
-    /* Retire the old family before starting the new one: another input
-       event may arrive before the deferred layout replacement. */
-    if (overlay == PageLayout::Overlay::RADAR)
-      OPERA::DeactivatePageOverlay();
-    else if (overlay == PageLayout::Overlay::SATELLITE)
-      EUMETView::DeactivatePageOverlay();
+  const bool changed = page.eumet_layer != layer;
+  layer = page.eumet_layer;
+  ActivateLayer(page);
 
-    overlay = page.overlay;
-    ActivateLayer(page);
-
+  if (changed) {
     /* LoadLayout() replaces this model.  Defer it until the current
        cursor-bar callback has returned. */
     PageActions::ScheduleUpdate();
-    return;
   }
-
-  ActivateLayer(page);
 }
 
 } // namespace WeatherMapOverlay

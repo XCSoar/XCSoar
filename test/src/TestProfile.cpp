@@ -206,15 +206,15 @@ TestWeatherPageCursorRoundTrip()
 
   auto &radar = settings.pages[3];
   radar = PageLayout::Default();
-  radar.overlay = PageLayout::Overlay::RADAR;
-  radar.radar_product = 2;
+  radar.overlay = PageLayout::Overlay::EUMET;
+  radar.eumet_layer = 2;
   radar.bottom = PageLayout::Bottom::WEATHER_CONTROLS;
   radar.Normalise();
 
   auto &satellite = settings.pages[4];
   satellite = PageLayout::Default();
-  satellite.overlay = PageLayout::Overlay::SATELLITE;
-  satellite.satellite_layer = 4;
+  satellite.overlay = PageLayout::Overlay::EUMET;
+  satellite.eumet_layer = PageLayout::RADAR_PRODUCT_COUNT + 4;
   satellite.bottom = PageLayout::Bottom::WEATHER_CONTROLS;
   satellite.Normalise();
 
@@ -231,29 +231,65 @@ TestWeatherPageCursorRoundTrip()
   ok1(loaded.pages[1].xctherm_time == xctherm.xctherm_time);
   ok1(loaded.pages[2].skysight_overlay == skysight.skysight_overlay);
   ok1(loaded.pages[2].skysight_time == skysight.skysight_time);
-  ok1(loaded.pages[3].radar_product == radar.radar_product);
-  ok1(loaded.pages[4].satellite_layer == satellite.satellite_layer);
+  ok1(loaded.pages[3].overlay == PageLayout::Overlay::EUMET);
+  ok1(loaded.pages[3].eumet_layer == radar.eumet_layer);
+  ok1(loaded.pages[4].overlay == PageLayout::Overlay::EUMET);
+  ok1(loaded.pages[4].eumet_layer == satellite.eumet_layer);
   ok1(loaded.pages[3].bottom == PageLayout::Bottom::WEATHER_CONTROLS);
   ok1(loaded.pages[4].bottom == PageLayout::Bottom::WEATHER_CONTROLS);
 
   PageLayout clamped = PageLayout::Default();
-  clamped.overlay = PageLayout::Overlay::RADAR;
-  clamped.radar_product = PageLayout::RADAR_PRODUCT_COUNT;
+  clamped.overlay = PageLayout::Overlay::EUMET;
+  clamped.eumet_layer = PageLayout::EUMET_LAYER_COUNT;
   clamped.Normalise();
-  ok1(clamped.radar_product == PageLayout::RADAR_PRODUCT_DEFAULT);
+  ok1(clamped.eumet_layer == PageLayout::EUMET_LAYER_DEFAULT);
 
-  clamped.radar_product = -1;
+  clamped.eumet_layer = -1;
   clamped.Normalise();
-  ok1(clamped.radar_product == PageLayout::RADAR_PRODUCT_DEFAULT);
+  ok1(clamped.eumet_layer == PageLayout::EUMET_LAYER_DEFAULT);
+}
 
-  clamped.overlay = PageLayout::Overlay::SATELLITE;
-  clamped.satellite_layer = PageLayout::SATELLITE_LAYER_COUNT;
-  clamped.Normalise();
-  ok1(clamped.satellite_layer == PageLayout::SATELLITE_LAYER_DEFAULT);
+static void
+TestLegacyEumetPageMigration()
+{
+  Profile::Clear();
 
-  clamped.satellite_layer = -1;
-  clamped.Normalise();
-  ok1(clamped.satellite_layer == PageLayout::SATELLITE_LAYER_DEFAULT);
+  PageSettings legacy;
+  legacy.SetDefaults();
+  legacy.n_pages = 2;
+  legacy.pages[0].bottom = PageLayout::Bottom::WEATHER_CONTROLS;
+  legacy.pages[1].bottom = PageLayout::Bottom::WEATHER_CONTROLS;
+  Profile::Save(Profile::map, legacy);
+
+  /* Radar used overlay value 5, satellite value 6, with separate keys. */
+  Profile::map.Set("Page0Overlay", 5);
+  Profile::map.Set("Page0RadarProduct", 2);
+  Profile::map.Remove("Page0EumetLayer");
+  Profile::map.Set("Page1Overlay", 6);
+  Profile::map.Set("Page1SatelliteLayer", 4);
+  Profile::map.Remove("Page1EumetLayer");
+
+  PageSettings loaded;
+  loaded.SetDefaults();
+  Profile::Load(Profile::map, loaded);
+
+  ok1(loaded.pages[0].overlay == PageLayout::Overlay::EUMET);
+  ok1(loaded.pages[0].eumet_layer == 2);
+  ok1(loaded.pages[1].overlay == PageLayout::Overlay::EUMET);
+  ok1(loaded.pages[1].eumet_layer == PageLayout::RADAR_PRODUCT_COUNT + 4);
+
+  Profile::Save(Profile::map, loaded);
+  ok1(Profile::map.Exists("Page0EumetLayer"));
+  ok1(!Profile::map.Exists("Page0RadarProduct"));
+  ok1(Profile::map.Exists("Page1EumetLayer"));
+  ok1(!Profile::map.Exists("Page1SatelliteLayer"));
+
+  PageSettings reloaded;
+  reloaded.SetDefaults();
+  Profile::Load(Profile::map, reloaded);
+  ok1(reloaded.pages[0].eumet_layer == 2);
+  ok1(reloaded.pages[1].eumet_layer ==
+      PageLayout::RADAR_PRODUCT_COUNT + 4);
 }
 
 static constexpr Path kLifecyclePath{"output/TestProfileLifecycle.prf"};
@@ -702,6 +738,7 @@ try {
   plan_tests(54
              + 5 + 5 + 4
              + 19
+             + 10
              + 4
 #ifdef HAVE_HTTP
              + 8
@@ -716,6 +753,7 @@ try {
   TestReader();
   TestMigration();
   TestWeatherPageCursorRoundTrip();
+  TestLegacyEumetPageMigration();
   TestInfoBoxCustomText();
   TestMacCreadyLimits();
   TestSaveBeforeLoad();

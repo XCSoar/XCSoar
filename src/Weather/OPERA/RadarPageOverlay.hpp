@@ -132,6 +132,10 @@ void ActivatePageOverlay() noexcept;
 /** Select a product and activate its page overlay. */
 void ActivatePageOverlay(Product product) noexcept;
 
+/** The active product index, or -1 when radar is inactive. */
+[[nodiscard]]
+int GetActiveProduct() noexcept;
+
 /**
  * The common frame of all visible tiles, or an invalid time when no
  * tiles are visible or they belong to different products or frames.

@@ -127,15 +127,10 @@ FormatOverlayLabel(std::span<char> buffer,
     }
     break;
 
-  case PageLayout::Overlay::RADAR:
+  case PageLayout::Overlay::EUMET:
     builder.Append("EUMET: ");
-    builder.Append(_("Radar"));
-    AppendFrameTime(builder, frame_time);
-    break;
-
-  case PageLayout::Overlay::SATELLITE:
-    builder.Append("EUMET: ");
-    builder.Append(_("Satellite"));
+    builder.Append(layout.UsesEumetRadar() ? _("Radar")
+                                           : _("Satellite"));
     AppendFrameTime(builder, frame_time);
     break;
 

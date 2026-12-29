@@ -59,14 +59,10 @@ FormatOverlayLabel(std::span<char> buffer,
       }
       break;
 
-    case PageLayout::Overlay::RADAR:
+    case PageLayout::Overlay::EUMET:
       builder.Append("EUMET: ");
-      builder.Append(_("Radar"));
-      break;
-
-    case PageLayout::Overlay::SATELLITE:
-      builder.Append("EUMET: ");
-      builder.Append(_("Satellite"));
+      builder.Append(layout.UsesEumetRadar() ? _("Radar")
+                                             : _("Satellite"));
       break;
 
     case PageLayout::Overlay::WEGLIDE:

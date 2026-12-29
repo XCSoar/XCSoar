@@ -17,10 +17,6 @@
 #include "Interface.hpp"
 #include "DataGlobals.hpp"
 #include "Weather/Features.hpp"
-#ifdef HAVE_WEATHER_OVERLAY
-#include "Weather/EUMETView/Satellite.hpp"
-#include "Weather/OPERA/Radar.hpp"
-#endif
 #include "Weather/Rasp/FieldControls.hpp"
 #include "Weather/Rasp/RaspStore.hpp"
 #ifdef HAVE_EDL
@@ -330,59 +326,18 @@ PageLayoutEditWidget::FillOverlayDetailControl() noexcept
     break;
   }
 
-#ifdef HAVE_WEATHER_OVERLAY
-  case PageLayout::Overlay::RADAR: {
-    control.SetCaption(C_("Setting", "OPERA product"));
-    control.SetHelpText(
-      _("Select a weather map overlay to configure its layer or level "
-        "for this page."));
-
-    const auto products = OPERA::GetProducts();
-    for (std::size_t i = 0; i < products.size(); ++i)
-      df.AddChoice(int(i), gettext(products[i].label));
-
-    if (value.radar_product >= 0 &&
-        std::size_t(value.radar_product) < products.size())
-      df.SetValue(unsigned(value.radar_product));
-    else
-      df.SetValue(unsigned(PageLayout::RADAR_PRODUCT_DEFAULT));
-    break;
-  }
-
-  case PageLayout::Overlay::SATELLITE: {
-    control.SetCaption(C_("Setting", "Satellite layer"));
-    control.SetHelpText(
-      _("Which EUMETView satellite product this page draws under the "
-        "map."));
-
-    const auto layers = EUMETView::GetLayers();
-    for (std::size_t i = 0; i < layers.size(); ++i)
-      df.AddChoice(int(i), gettext(layers[i].label));
-
-    if (value.satellite_layer >= 0 &&
-        std::size_t(value.satellite_layer) < layers.size())
-      df.SetValue(unsigned(value.satellite_layer));
-    else
-      df.SetValue(unsigned(PageLayout::SATELLITE_LAYER_DEFAULT));
-    break;
-  }
-#endif
-
   case PageLayout::Overlay::NONE:
   case PageLayout::Overlay::XCTHERM:
+  case PageLayout::Overlay::EUMET:
   case PageLayout::Overlay::WEGLIDE:
-#ifndef HAVE_WEATHER_OVERLAY
-  case PageLayout::Overlay::RADAR:
-  case PageLayout::Overlay::SATELLITE:
-#endif
 #ifndef HAVE_EDL
   case PageLayout::Overlay::EDL:
 #endif
   case PageLayout::Overlay::MAX:
     control.SetCaption(C_("Setting", "Layer / Level"));
     control.SetHelpText(
-      _("Select a RASP or EDL map overlay to configure its "
-        "layer or level for this page."));
+      _("Select a weather map overlay to configure its layer or level "
+        "for this page."));
     df.AddChoice(-1, _("N/A"));
     df.SetValue(-1);
     break;
@@ -414,12 +369,7 @@ PageLayoutEditWidget::UpdateOverlayControls() noexcept
       detail_enabled = DataGlobals::GetSkySight() != nullptr;
 #endif
       break;
-    case PageLayout::Overlay::RADAR:
-    case PageLayout::Overlay::SATELLITE:
-#ifdef HAVE_WEATHER_OVERLAY
-      detail_enabled = true;
-#endif
-      break;
+    case PageLayout::Overlay::EUMET:
     case PageLayout::Overlay::NONE:
     case PageLayout::Overlay::XCTHERM:
     case PageLayout::Overlay::WEGLIDE:
@@ -523,8 +473,7 @@ PageLayoutEditWidget::Prepare([[maybe_unused]] ContainerWindow &parent, [[maybe_
     { PageLayout::Overlay::SKYSIGHT, "SkySight" },
 #endif
 #ifdef HAVE_WEATHER_OVERLAY
-    { PageLayout::Overlay::RADAR, N_("Radar") },
-    { PageLayout::Overlay::SATELLITE, N_("Satellite") },
+    { PageLayout::Overlay::EUMET, "EUMET" },
     { PageLayout::Overlay::WEGLIDE, "WeGlide" },
 #endif
     nullptr
@@ -668,12 +617,6 @@ PageLayoutEditWidget::OnModified(DataField &df) noexcept
 #ifdef HAVE_EDL
     else if (value.overlay == PageLayout::Overlay::EDL)
       value.edl_isobar = dfe.GetValue();
-#endif
-#ifdef HAVE_WEATHER_OVERLAY
-    else if (value.overlay == PageLayout::Overlay::RADAR)
-      value.radar_product = dfe.GetValue();
-    else if (value.overlay == PageLayout::Overlay::SATELLITE)
-      value.satellite_layer = dfe.GetValue();
 #endif
     else if (value.overlay == PageLayout::Overlay::SKYSIGHT) {
 #ifdef HAVE_HTTP
