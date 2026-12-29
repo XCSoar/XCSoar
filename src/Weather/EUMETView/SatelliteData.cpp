@@ -79,6 +79,19 @@ EUMETView::GetLayer(int index) noexcept
   return LAYERS[index];
 }
 
+StaticString<64>
+EUMETView::FormatTileCacheFilename(int layer_index,
+                                   const GeoBitmap::TileData &tile) noexcept
+{
+  if (layer_index < 0 || unsigned(layer_index) >= LAYER_COUNT)
+    layer_index = DEFAULT_LAYER;
+
+  StaticString<64> filename;
+  filename.Format("satellite-%d-%u-%u-%u.png", layer_index,
+                  unsigned(tile.zoom), tile.x, tile.y);
+  return filename;
+}
+
 uint16_t
 EUMETView::ChooseZoom(const GeoBounds &screen) noexcept
 {

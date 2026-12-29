@@ -3,7 +3,7 @@
 
 #pragma once
 
-static constexpr unsigned N_EUMETVIEW_SATELLITE = 55;
+static constexpr unsigned N_EUMETVIEW_SATELLITE = 60;
 void TestEumetviewSatellite();
 
 static constexpr unsigned N_EUMETVIEW_ENHANCE = 16;

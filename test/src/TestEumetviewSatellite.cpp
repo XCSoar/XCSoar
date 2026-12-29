@@ -8,6 +8,7 @@
 #include "time/BrokenDateTime.hpp"
 #include "TestUtil.hpp"
 
+#include <cstring>
 #include <span>
 #include <string>
 
@@ -108,6 +109,19 @@ TestEumetviewSatellite()
      point of the ordering: on a link that may die at any moment, the
      ground under the glider has to be the part that arrives. */
   ok1(tiles.front() == base);
+
+  /* cache files are specific to the layer and tile, and use only portable
+     filename characters: reusing another layer's PNG would be worse than
+     downloading it again */
+  const auto cache_name = EUMETView::FormatTileCacheFilename(1, base);
+  ok1(cache_name == EUMETView::FormatTileCacheFilename(1, base));
+  ok1(cache_name != EUMETView::FormatTileCacheFilename(2, base));
+  ok1(cache_name != EUMETView::FormatTileCacheFilename(1, tiles[1]));
+  ok1(EUMETView::FormatTileCacheFilename(-1, base) ==
+      EUMETView::FormatTileCacheFilename(EUMETView::DEFAULT_LAYER, base) &&
+      EUMETView::FormatTileCacheFilename(int(EUMETView::LAYER_COUNT), base) ==
+      EUMETView::FormatTileCacheFilename(EUMETView::DEFAULT_LAYER, base));
+  ok1(std::strchr(cache_name.c_str(), ':') == nullptr);
 
   /* and the rest follow outwards, never getting closer again, so the
      picture grows as rings around the aircraft */
