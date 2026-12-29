@@ -8,8 +8,10 @@
 #include "Look/DialogLook.hpp"
 #include "Renderer/BadgeRenderer.hpp"
 #include "Renderer/TextRowRenderer.hpp"
+#include "Resources.hpp"
 #include "Screen/Layout.hpp"
 #include "ui/canvas/Canvas.hpp"
+#include "ui/canvas/Icon.hpp"
 #include "ui/dim/Rect.hpp"
 #include "Form/Button.hpp"
 #include "Form/ButtonPanel.hpp"
@@ -84,6 +86,8 @@ class WeatherMapOverlayListWidget final
   };
 
   TextRowRenderer row_renderer;
+  MaskedIcon radar_icon;
+  MaskedIcon satellite_icon;
   ButtonPanelWidget *buttons_widget;
 
   Button *action_button, *update_button;
@@ -298,6 +302,8 @@ protected:
                const PixelRect &rc) noexcept override {
     CreateButtons(buttons_widget->GetButtonPanel());
     ListWidget::Prepare(parent, rc);
+    radar_icon.LoadResource(IDB_WEATHER_RADAR_ALL);
+    satellite_icon.LoadResource(IDB_WEATHER_SATELLITE_ALL);
     const DialogLook &look = UIGlobals::GetDialogLook();
     CreateList(parent, look, rc,
                row_renderer.CalculateLayout(*look.list.font));
@@ -339,6 +345,26 @@ protected:
          download */
       name_rc.right = DrawStatusBadge(canvas, name_rc, _("no data"),
                                       BadgeStyle::NEUTRAL);
+
+    const unsigned padding = Layout::GetTextPadding();
+    const unsigned icon_size = rc.GetHeight() > 2 * padding
+      ? rc.GetHeight() - 2 * padding : 0;
+    if (icon_size > 0 && radar_icon.IsDefined() &&
+        satellite_icon.IsDefined()) {
+      const MaskedIcon *icon = items[i].radar_product >= 0
+        ? &radar_icon
+        : items[i].satellite_layer >= 0 ? &satellite_icon : nullptr;
+      if (icon != nullptr) {
+        const PixelPoint center{
+          rc.left + int(padding + icon_size / 2),
+          rc.top + int(rc.GetHeight() / 2),
+        };
+        icon->Draw(canvas, center, icon_size);
+      }
+
+      /* Keep the text column aligned when a direct image has no icon. */
+      name_rc.left += int(icon_size + 2 * padding);
+    }
 
     row_renderer.DrawTextRow(canvas, name_rc, items[i].name.c_str());
   }
