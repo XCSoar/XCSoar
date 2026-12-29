@@ -3,14 +3,17 @@
 
 #include "EumetControlsModel.hpp"
 
-#include "Dialogs/ComboPicker.hpp"
+#include "Dialogs/ListPicker.hpp"
+#include "Form/DataField/ComboList.hpp"
 #include "Form/DataField/Enum.hpp"
 #include "Interface.hpp"
 #include "Language/Language.hpp"
 #include "PageActions.hpp"
 #include "UIState.hpp"
+#include "UIGlobals.hpp"
 #include "Weather/EUMET/Provider.hpp"
 #include "Weather/EUMETView/Satellite.hpp"
+#include "Weather/MapOverlay/EumetLayerRenderer.hpp"
 #include "Weather/MapOverlay/PageCursor.hpp"
 #include "Weather/OPERA/Radar.hpp"
 
@@ -151,29 +154,40 @@ EumetControlsModel::OpenSecondaryPicker() noexcept
   DataFieldEnum picker;
 
   const auto products = OPERA::GetProducts();
-  for (std::size_t i = 0; i < products.size(); ++i) {
-    StaticString<64> label;
-    label.Format("%s: %s", _("Radar"), gettext(products[i].label));
-    picker.addEnumText(label.c_str(), int(i));
-  }
+  for (std::size_t i = 0; i < products.size(); ++i)
+    picker.addEnumText(gettext(products[i].label), int(i));
 
   const auto layers = EUMETView::GetLayers();
-  for (std::size_t i = 0; i < layers.size(); ++i) {
-    StaticString<64> label;
-    label.Format("%s: %s", _("Satellite"), gettext(layers[i].label));
-    picker.addEnumText(label.c_str(),
+  for (std::size_t i = 0; i < layers.size(); ++i)
+    picker.addEnumText(gettext(layers[i].label),
                        PageLayout::RADAR_PRODUCT_COUNT + int(i));
-  }
 
   const int current = LayerValue(PageActions::GetCurrentLayout());
-  picker.SetValue(unsigned(EUMET::IsValidLayer(current)
-                           ? current : PageLayout::EUMET_LAYER_DEFAULT));
+  const int selected = EUMET::IsValidLayer(current)
+    ? current : PageLayout::EUMET_LAYER_DEFAULT;
+  picker.SetValue(unsigned(selected));
 
-  bool setup = false;
-  if (!ComboPicker("EUMET", picker, nullptr, C_("Button", "Setup"),
-                   &setup))
-    return setup ? SecondaryPickerResult::OPEN_SETUP
-                 : SecondaryPickerResult::NONE;
+  const ComboList combo_list = picker.CreateComboList(nullptr);
+  EumetLayerRenderer renderer([&](unsigned i) {
+    const auto &item = combo_list[i];
+    return EumetLayerRenderer::Item{
+      item.display_string.c_str(), item.int_value,
+      item.int_value == selected};
+  });
+  renderer.Prepare();
+
+  const int index = ListPicker(
+    "EUMET", combo_list.size(), unsigned(combo_list.current_index),
+    renderer.CalculateLayout(UIGlobals::GetDialogLook()), renderer, true,
+    nullptr, nullptr, C_("Button", "Setup"));
+
+  if (index == mrExtra)
+    return SecondaryPickerResult::OPEN_SETUP;
+  if (index < 0)
+    return SecondaryPickerResult::NONE;
+
+  const auto &item = combo_list[unsigned(index)];
+  picker.SetFromCombo(item.int_value, item.string_value.c_str());
 
   /* ControlsWidget refreshes after the picker closes, even when the
      selection did not change */

@@ -6,12 +6,7 @@
 #include "Dialogs/Error.hpp"
 #include "UIGlobals.hpp"
 #include "Look/DialogLook.hpp"
-#include "Renderer/BadgeRenderer.hpp"
-#include "Renderer/TextRowRenderer.hpp"
-#include "Resources.hpp"
-#include "Screen/Layout.hpp"
 #include "ui/canvas/Canvas.hpp"
-#include "ui/canvas/Icon.hpp"
 #include "ui/dim/Rect.hpp"
 #include "Form/Button.hpp"
 #include "Form/ButtonPanel.hpp"
@@ -23,10 +18,9 @@
 #include "Language/Language.hpp"
 #include "Weather/PCMet/Overlays.hpp"
 #include "WeatherOverlayDraft.hpp"
-#include "Weather/EUMET/Provider.hpp"
+#include "Weather/MapOverlay/EumetLayerRenderer.hpp"
 #include "Weather/OPERA/Radar.hpp"
 #include "Weather/EUMETView/Satellite.hpp"
-#include "Weather/EUMETView/SatellitePageOverlay.hpp"
 #include "Interface.hpp"
 #include "LocalPath.hpp"
 #include "LogFile.hpp"
@@ -42,6 +36,8 @@
 #include <algorithm>
 #include <optional>
 #include <vector>
+
+using WeatherMapOverlay::EumetLayerRenderer;
 
 class WeatherMapOverlayListWidget final
   : public ListWidget {
@@ -62,18 +58,14 @@ class WeatherMapOverlayListWidget final
     struct Radar { int product; };
 
     explicit Item(Radar r)
-      :eumet_layer(r.product) {
-      name.Format("%s: %s", _("Radar"),
-                  gettext(OPERA::GetProduct(unsigned(r.product)).label));
-    }
+      :name(gettext(OPERA::GetProduct(unsigned(r.product)).label)),
+       eumet_layer(r.product) {}
 
     struct Satellite { int layer; };
 
     explicit Item(Satellite s)
-      :eumet_layer(PageLayout::RADAR_PRODUCT_COUNT + s.layer) {
-      name.Format("%s: %s", _("Satellite"),
-                  gettext(EUMETView::GetLayer(s.layer).label));
-    }
+      :name(gettext(EUMETView::GetLayer(s.layer).label)),
+       eumet_layer(PageLayout::RADAR_PRODUCT_COUNT + s.layer) {}
 
     Item(const char *_name, Path _path)
       :name(_name), path(_path) {}
@@ -83,9 +75,7 @@ class WeatherMapOverlayListWidget final
     }
   };
 
-  TextRowRenderer row_renderer;
-  MaskedIcon radar_icon;
-  MaskedIcon satellite_icon;
+  EumetLayerRenderer row_renderer;
   ButtonPanelWidget *buttons_widget;
 
   Button *action_button, *update_button;
@@ -99,6 +89,13 @@ class WeatherMapOverlayListWidget final
   bool draft_active = false;
 
 public:
+  WeatherMapOverlayListWidget()
+    :row_renderer([this](unsigned i) {
+      const auto &item = items[i];
+      return EumetLayerRenderer::Item{
+        item.name.c_str(), item.eumet_layer, int(i) == active_index};
+    }) {}
+
   void SetButtonPanel(ButtonPanelWidget &_buttons) {
     buttons_widget = &_buttons;
   }
@@ -106,28 +103,6 @@ public:
   void CreateButtons(ButtonPanel &buttons);
 
 private:
-  int DrawStatusBadge(Canvas &canvas, const PixelRect &rc,
-                      const char *text, BadgeStyle style) noexcept {
-    const auto &look = UIGlobals::GetDialogLook();
-    const auto &font = *look.list.font;
-    const PixelSize size = GetBadgeSize(font, text);
-    const int padding = Layout::GetTextPadding();
-    if (rc.right - padding <= rc.left + padding)
-      return rc.right;
-
-    PixelRect badge_rc;
-    badge_rc.right = rc.right - padding;
-    badge_rc.left = std::max(rc.left + padding,
-                             badge_rc.right - int(size.width));
-    badge_rc.top = rc.top +
-      (int(rc.GetHeight()) - int(size.height)) / 2;
-    badge_rc.bottom = badge_rc.top + int(size.height);
-
-    DrawBadge(canvas, look, font, badge_rc, text, style, 0,
-              style != BadgeStyle::NEUTRAL);
-    return badge_rc.left - padding;
-  }
-
   static bool IsEumetItem(const Item &item) noexcept {
     return item.eumet_layer >= 0;
   }
@@ -269,11 +244,9 @@ protected:
                const PixelRect &rc) noexcept override {
     CreateButtons(buttons_widget->GetButtonPanel());
     ListWidget::Prepare(parent, rc);
-    radar_icon.LoadResource(IDB_WEATHER_RADAR_ALL);
-    satellite_icon.LoadResource(IDB_WEATHER_SATELLITE_ALL);
+    row_renderer.Prepare();
     const DialogLook &look = UIGlobals::GetDialogLook();
-    CreateList(parent, look, rc,
-               row_renderer.CalculateLayout(*look.list.font));
+    CreateList(parent, look, rc, row_renderer.CalculateLayout(look));
     UpdateList();
     LoadDraftForCurrentPage();
     SelectDraftItem();
@@ -291,52 +264,12 @@ protected:
 
   /* virtual methods from ListItemRenderer */
   unsigned OnListResized() noexcept override {
-    const Font *font = UIGlobals::GetDialogLook().list.font;
-    return font ? row_renderer.CalculateLayout(*font) : 0;
+    return row_renderer.OnListResized();
   }
 
   void OnPaintItem(Canvas &canvas, const PixelRect rc,
                    unsigned i) noexcept override {
-    PixelRect name_rc = rc;
-    if (int(i) == active_index) {
-      const char *label = IsEumetItem(items[i])
-        ? C_("Status", "Current page") : _("Active");
-      name_rc.right = DrawStatusBadge(canvas, rc, label,
-                                      BadgeStyle::ACCENT);
-    }
-
-    const int layer = items[i].eumet_layer;
-    if (EUMET::IsSatelliteLayer(layer) &&
-        EUMETView::IsLayerEmpty(EUMET::GetSatelliteLayer(layer)))
-      /* the server answered but the product had nothing to draw here:
-         say so, rather than leaving an empty map to be read as a slow
-         download */
-      name_rc.right = DrawStatusBadge(canvas, name_rc, _("no data"),
-                                      BadgeStyle::NEUTRAL);
-
-    const unsigned padding = Layout::GetTextPadding();
-    const unsigned icon_size = rc.GetHeight() > 2 * padding
-      ? rc.GetHeight() - 2 * padding : 0;
-    if (icon_size > 0 && radar_icon.IsDefined() &&
-        satellite_icon.IsDefined()) {
-      const MaskedIcon *icon = nullptr;
-      if (EUMET::IsRadarLayer(layer))
-        icon = &radar_icon;
-      else if (EUMET::IsSatelliteLayer(layer))
-        icon = &satellite_icon;
-      if (icon != nullptr) {
-        const PixelPoint center{
-          rc.left + int(padding + icon_size / 2),
-          rc.top + int(rc.GetHeight() / 2),
-        };
-        icon->Draw(canvas, center, icon_size);
-      }
-
-      /* Keep the text column aligned when a direct image has no icon. */
-      name_rc.left += int(icon_size + 2 * padding);
-    }
-
-    row_renderer.DrawTextRow(canvas, name_rc, items[i].name.c_str());
+    row_renderer.OnPaintItem(canvas, rc, i);
   }
 
   /* virtual methods from ListCursorHandler */
