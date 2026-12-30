@@ -282,6 +282,19 @@ TriangleLegsOk(const ContestTraceVector &path) noexcept
 }
 
 static bool
+TriangleTimesOk(const ContestTraceVector &path) noexcept
+{
+  if (path.size() != 5)
+    return false;
+
+  for (unsigned i = 1; i < path.size(); ++i)
+    if (path[i].IsOlderThan(path[i - 1]))
+      return false;
+
+  return true;
+}
+
+static bool
 test_olc(Contest type, const ContestResult &official,
          const TraceComputer &trace, unsigned handicap)
 {
@@ -486,7 +499,7 @@ try {
   if (!ParseArgs(argc, argv))
     return 0;
 
-  plan_tests(10);
+  plan_tests(11);
 
   unsigned handicap = 0;
   load_scores(handicap);
@@ -524,6 +537,14 @@ try {
 
   ok(test_switch_contest(trace_computer, handicap),
      "switch contest", 0);
+
+  /* SkyLines simple.igc, with pilot and aircraft IDs removed. */
+  replay_file = PathName("test/data/simple.igc");
+  TraceComputer short_trace_computer;
+  ReplayFlight(short_trace_computer, 100);
+  const auto short_plus = Solve(Contest::OLC_PLUS, short_trace_computer, 100);
+  ok(TriangleTimesOk(short_plus.GetSolution(1)),
+     "replay short triangle times", 0);
 
   return exit_status();
 } catch (const std::runtime_error &e) {
