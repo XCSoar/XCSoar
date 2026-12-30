@@ -292,21 +292,43 @@ FileOutputStream::Sync()
 		throw FmtErrno("Failed to sync {}", GetPath());
 }
 
+#ifdef HAVE_O_TMPFILE
+
+inline void
+FileOutputStream::LinkTempFile()
+{
+	const auto directory = path.GetParent();
+
+	/* the name does not depend on the destination's, which may
+	   already have the maximum length */
+	for (unsigned i = 0;; ++i) {
+		const auto name = fmt::format(".xcsoar-commit-{}.tmp", i);
+		auto candidate = AllocatedPath::Build(directory, name.c_str());
+		if (linkat(-1, ProcFdPath(fd),
+			   directory_fd.Get(), candidate.c_str(),
+			   AT_SYMLINK_FOLLOW) == 0) {
+			tmp_path = std::move(candidate);
+			return;
+		}
+
+		/* never touch a file which belongs to somebody else */
+		if (errno != EEXIST)
+			throw FmtErrno("Failed to commit {}", path);
+	}
+}
+
+#endif
+
 void
 FileOutputStream::Commit()
 try {
 	assert(IsDefined());
 
 #ifdef HAVE_O_TMPFILE
-	if (is_tmpfile) {
-		unlinkat(directory_fd.Get(), GetPath().c_str(), 0);
-
-		/* hard-link the temporary file to the final path */
-		if (linkat(-1, ProcFdPath(fd),
-			   directory_fd.Get(), path.c_str(),
-			   AT_SYMLINK_FOLLOW) < 0)
-			throw FmtErrno("Failed to commit {}", path);
-	}
+	if (is_tmpfile)
+		/* linkat() cannot replace an existing file, but the
+		   rename below can */
+		LinkTempFile();
 #endif
 
 	if (!Close()) {
