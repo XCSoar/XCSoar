@@ -35,6 +35,8 @@ Version 7.48 - not yet released
     dashes stopped about 256 pixels from the start of the line
   - fix the terrain on the OpenVario: it was pixelated, changed
     colour while panning, and turned into one colour zoomed out
+  - fix holding Enter on the map going on to Pan, "What's here?" and
+    the dialogs behind it, where it could even set an airspace clearance
 * dialogs
   - use one button to start or stop replay
   - use icons for port monitor pause and resume and for refreshing the
