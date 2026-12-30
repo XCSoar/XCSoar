@@ -60,8 +60,8 @@ class FileOutputStream final : public OutputStream {
 
 #ifdef HAVE_O_TMPFILE
 	/**
-	 * Was O_TMPFILE used?  If yes, then linkat() must be used to
-	 * create a link to this file.
+	 * Was O_TMPFILE used?  If yes, then LinkTempFile() must be
+	 * called before the file can be renamed.
 	 */
 	bool is_tmpfile = false;
 #endif
@@ -159,6 +159,16 @@ private:
 	void OpenCreate(bool visible);
 	void OpenAppend(bool create);
 	void Open();
+
+#ifdef HAVE_O_TMPFILE
+	/**
+	 * Give the anonymous file an unused name in the destination
+	 * directory and store it in #tmp_path.
+	 *
+	 * Throws on error.
+	 */
+	void LinkTempFile();
+#endif
 
 	bool Close() noexcept {
 		assert(IsDefined());

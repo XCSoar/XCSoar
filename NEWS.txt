@@ -106,6 +106,8 @@ Version 7.48 - not yet released
     cancelling an import
   - fix losing the existing file when an import that overwrites it is
     cancelled or fails, e.g. because the USB stick was removed
+  - fix losing the existing file on Linux when replacing it fails at the
+    very end of saving
 
 * ui
   - show only the logger pressure altitude in the "Alt IGC" InfoBox and

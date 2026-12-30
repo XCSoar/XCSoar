@@ -8,11 +8,45 @@
 #include "util/SpanCast.hxx"
 #include "util/StringAPI.hxx"
 
+#include <errno.h>
 #include <fcntl.h>
 #include <stdlib.h>
 #include <string_view>
 #include <sys/stat.h>
 #include <unistd.h>
+
+#ifdef __linux__
+#include <sys/syscall.h>
+
+static bool fail_link, fail_rename;
+
+/* These override the C library functions used by
+   FileOutputStream::Commit(), to let them fail on request. */
+
+extern "C" int
+linkat(int old_fd, const char *old_path, int new_fd, const char *new_path,
+       int flags) noexcept
+{
+  if (fail_link) {
+    errno = EIO;
+    return -1;
+  }
+
+  return syscall(SYS_linkat, old_fd, old_path, new_fd, new_path, flags);
+}
+
+extern "C" int
+renameat(int old_fd, const char *old_path, int new_fd,
+         const char *new_path) noexcept
+{
+  if (fail_rename) {
+    errno = EIO;
+    return -1;
+  }
+
+  return syscall(SYS_renameat2, old_fd, old_path, new_fd, new_path, 0);
+}
+#endif
 
 static bool
 WriteRaw(Path path, std::string_view text) noexcept
@@ -161,20 +195,61 @@ TestUnwritableDirectory(Path dir)
   ok1(ReadEquals(tmp, "stale"));
 }
 
+#ifdef __linux__
+
+static void
+TestFailedCommit(Path dir)
+{
+  const auto path = AllocatedPath::Build(dir, "data.txt");
+  const auto staging = AllocatedPath::Build(dir, ".xcsoar-commit-0.tmp");
+  ok1(WriteRaw(path, "original"));
+
+  /* the anonymous file cannot be linked; without O_TMPFILE support,
+     the named temporary file cannot be renamed */
+  fail_link = fail_rename = true;
+  ok1(!Replace(path, "lost", FileOutputStream::Mode::CREATE));
+  ok1(ReadEquals(path, "original"));
+
+  /* linked, but the destination cannot be replaced */
+  fail_link = false;
+  ok1(!Replace(path, "lost", FileOutputStream::Mode::CREATE));
+  ok1(ReadEquals(path, "original"));
+  ok1(!File::Exists(staging));
+  ok1(!File::Exists(path + ".tmp"));
+  fail_rename = false;
+
+  /* a file which already has the staging name is left alone */
+  ok1(WriteRaw(staging, "other"));
+  ok1(Replace(path, "committed", FileOutputStream::Mode::CREATE));
+  ok1(ReadEquals(path, "committed"));
+  ok1(ReadEquals(staging, "other"));
+  File::Delete(staging);
+}
+
+#endif
+
 int
 main()
 {
-  plan_tests(16);
+#ifdef __linux__
+  constexpr unsigned N_TESTS = 27;
+#else
+  constexpr unsigned N_TESTS = 16;
+#endif
+  plan_tests(N_TESTS);
 
   TempDirectory dir;
   if (!dir.IsDefined()) {
-    skip(16, 0, "mkdtemp failed");
+    skip(N_TESTS, 0, "mkdtemp failed");
     return exit_status();
   }
 
   TestCommit(dir.Get());
   TestCancel(dir.Get());
   TestCreateVisible(dir.Get());
+#ifdef __linux__
+  TestFailedCommit(dir.Get());
+#endif
   TestUnwritableDirectory(dir.Get());
   return exit_status();
 }
