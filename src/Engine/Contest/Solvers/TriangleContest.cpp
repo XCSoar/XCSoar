@@ -205,7 +205,7 @@ TriangleContest::SolveTriangle(bool exhaustive) noexcept
         // solution is better than best_triangle
         // only if triangle is inside a unrelaxed pair...
 
-        auto unrelaxed = closing_pairs.FindRange({triangle.tp1, triangle.tp2});
+        auto unrelaxed = closing_pairs.FindRange({triangle.tp1, triangle.tp3});
         if (unrelaxed.first != 0 || unrelaxed.second != 0) {
           // fortunately it is inside a unrelaxed closing pair :-)
           best_closing_pair = unrelaxed;

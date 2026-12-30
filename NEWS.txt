@@ -1,3 +1,7 @@
+Version 7.47.2 - not yet released
+* glide computer
+  - fix triangle contest traces ending before the third turnpoint #3697
+
 Version 7.47.1 - 2026-12-15
 * dialogs
   - use one button to start or stop replay
