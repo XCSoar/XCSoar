@@ -122,10 +122,12 @@ IGCWriter::GetEPE(const GPSState &gps)
 
   if (gps.hdop < 0) {
     if (std::isfinite(gps.horizontal_accuracy) &&
-        gps.horizontal_accuracy >= 0)
+        gps.horizontal_accuracy >= 0) {
       /* Convert the 68% horizontal accuracy radius to an estimated
          2DRMS value, assuming isotropic Gaussian horizontal errors. */
-      return gps.horizontal_accuracy * 1.873;
+      const double epe = gps.horizontal_accuracy * 1.873;
+      return epe > 999 ? 999 : epe;
+    }
 
     return 0;
   }

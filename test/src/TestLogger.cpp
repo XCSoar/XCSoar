@@ -69,7 +69,8 @@ static const char *const expect[] = {
   "B1123035103117S00742367WA004900048700000",
   "B1123085103117S00742367WA004900048703600",
   "B1123135103117S00742367WA004900048701800",
-  "B1123185103117S00742367WA004900048700000",
+  "B1123185103117S00742367WA004900048799900",
+  "B1123235103117S00742367WA004900048700000",
   NULL
 };
 
@@ -165,6 +166,12 @@ Run(IGCWriter &writer)
   i.gps.horizontal_accuracy = 10;
   writer.LogPoint(i);
 
+  /* Large horizontal accuracy must be clamped to the three-digit FXA
+     field maximum. */
+  i.date_time_utc.second += 5;
+  i.gps.horizontal_accuracy = 600;
+  writer.LogPoint(i);
+
   /* Unknown HDOP and horizontal accuracy must produce FXA zero. */
   i.date_time_utc.second += 5;
   i.gps.horizontal_accuracy = -1;
@@ -217,7 +224,7 @@ TestIGCFixApplyEllipsoid()
 
 int main()
 try {
-  plan_tests(53 + 2 + 4 + 7 + 6);
+  plan_tests(53 + 2 + 4 + 7 + 8);
 
   const Path path("output/test/test.igc");
   File::Delete(path);
