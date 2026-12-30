@@ -130,6 +130,14 @@ public:
    */
   bool UpdateList();
 
+  /**
+   * If the pilot has just answered the selected warning, select the
+   * most urgent one which is still open.  ACK is not highlighted: the
+   * next KEY_RETURN must not acknowledge a warning the pilot has not
+   * read.
+   */
+  void SelectOpenWarning() noexcept;
+
   void UpdateButtons();
 
   /**
@@ -389,6 +397,7 @@ AirspaceWarningListWidget::Ack()
   if (airspace != NULL) {
     airspace_warnings.Acknowledge(airspace);
     UpdateList();
+    SelectOpenWarning();
     AutoHide();
   }
 }
@@ -416,6 +425,7 @@ AirspaceWarningListWidget::AckDay()
     }
 
     UpdateList();
+    SelectOpenWarning();
     AutoHide();
   }
 }
@@ -429,6 +439,7 @@ AirspaceWarningListWidget::ChangeClearance(bool set)
     return;
 
   UpdateList();
+  SelectOpenWarning();
 }
 
 void
@@ -635,6 +646,22 @@ AirspaceWarningListWidget::UpdateList()
   GetList().Invalidate();
   AutoHide();
   return !changed;
+}
+
+void
+AirspaceWarningListWidget::SelectOpenWarning() noexcept
+{
+  const unsigned i = GetList().GetCursorIndex();
+  if (i < warning_list.size() && warning_list[i].IsActive())
+    return;
+
+  const auto it = std::find_if(warning_list.begin(), warning_list.end(),
+                               [](const auto &w){ return w.IsActive(); });
+  if (it == warning_list.end())
+    return;
+
+  GetList().SetCursorIndex(std::distance(warning_list.begin(), it));
+  ResetAction(false);
 }
 
 bool
