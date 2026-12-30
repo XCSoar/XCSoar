@@ -31,7 +31,7 @@ public:
     return std::make_unique<MemoryReader>(AsBytes(new_contents));
   }
 
-  std::unique_ptr<OutputStream> OpenWrite(Path, bool) override {
+  [[noreturn]] std::unique_ptr<OutputStream> OpenWrite(Path, bool) override {
     throw std::runtime_error{"not implemented"};
   }
 };
