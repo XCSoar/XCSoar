@@ -48,6 +48,7 @@ https://xcsoar.readthedocs.io/en/latest/input_events.html
 #include "util/StringAPI.hxx"
 
 #include "ui/event/KeyCode.hpp"
+#include "ui/event/KeyRepeat.hpp"
 
 #include "lua/InputEvent.hpp"
 
@@ -364,6 +365,11 @@ InputEvents::ProcessKey(Mode mode, unsigned key_code) noexcept
 bool
 InputEvents::processKey(unsigned key_code) noexcept
 {
+  if (key_code == KEY_RETURN && UI::IsKeyRepeat())
+    /* the first press may have closed a warning or changed the mode;
+       a held Enter must not go on with whatever comes next */
+    return true;
+
   const Mode mode = getModeID();
 
   /* the airspace warning banner and the task questions never get the
