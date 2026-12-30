@@ -53,6 +53,8 @@ public:
     bool satellites_used_available;
     /** GPS Horizontal Dilution of precision */
     double hdop;
+    /** GPS horizontal accuracy (m) */
+    double horizontal_accuracy;
 
     /**
      * Is the fix real? (no replay, no simulator)

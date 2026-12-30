@@ -454,6 +454,8 @@ Glue::Tick(Settings settings, bool force_end)
     new_session.token = MakeToken(settings.password.c_str(),
                                   new_session.id, service.app_secret);
     last_sent_location.reset();
+    last_sent_vehicle_type.reset();
+    last_sent_privacy.reset();
     session = std::move(new_session);
     packet_id = 1;
     forced_end_attempts = 0;
@@ -477,7 +479,19 @@ Glue::Tick(Settings settings, bool force_end)
     settings.vehicleType == Settings::VehicleType::HIKE_AND_FLY &&
     !airborne;
 
+  const unsigned privacy = unsigned(settings.privacy);
+
+  const bool vehicle_type_changed =
+    !last_sent_vehicle_type ||
+    *last_sent_vehicle_type != vehicle_type;
+
+  const bool privacy_changed =
+    !last_sent_privacy ||
+    *last_sent_privacy != privacy;
+
   if (filter_ground_hike_and_fly &&
+      !vehicle_type_changed &&
+      !privacy_changed &&
       last_sent_location &&
       std::isfinite(horizontal_accuracy) &&
       horizontal_accuracy >= 0 &&
@@ -521,6 +535,8 @@ Glue::Tick(Settings settings, bool force_end)
     co_await client.SendPosition(session, id, fix, nullptr);
 
   last_sent_location = location;
+  last_sent_vehicle_type = vehicle_type;
+  last_sent_privacy = privacy;
 }
 
 void

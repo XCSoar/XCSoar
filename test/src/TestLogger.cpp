@@ -67,6 +67,9 @@ static const char *const expect[] = {
   "B1122535103117S00742367WA004900048700000",
   "B1122585103117S00742367WA004900000000000",
   "B1123035103117S00742367WA004900048700000",
+  "B1123085103117S00742367WA004900048703600",
+  "B1123135103117S00742367WA004900048701800",
+  "B1123185103117S00742367WA004900048700000",
   NULL
 };
 
@@ -147,6 +150,26 @@ Run(IGCWriter &writer)
   i.gps_ellipsoid_altitude_available.Clear();
   writer.LogPoint(i);
 
+  /* Known HDOP must preserve the traditional EPE calculation. */
+  i.date_time_utc.second += 5;
+  i.gps.fix_quality = FixQuality::GPS;
+  i.gps.hdop = 2;
+  i.gps.horizontal_accuracy = -1;
+  writer.LogPoint(i);
+
+  /* Fall back to horizontal accuracy even without a GPS fix quality.
+     This also covers the iOS internal GPS sensor. */
+  i.date_time_utc.second += 5;
+  i.gps.fix_quality = FixQuality::NO_FIX;
+  i.gps.hdop = -1;
+  i.gps.horizontal_accuracy = 10;
+  writer.LogPoint(i);
+
+  /* Unknown HDOP and horizontal accuracy must produce FXA zero. */
+  i.date_time_utc.second += 5;
+  i.gps.horizontal_accuracy = -1;
+  writer.LogPoint(i);
+
   writer.Flush();
   writer.Sign();
   writer.Flush();
@@ -194,7 +217,7 @@ TestIGCFixApplyEllipsoid()
 
 int main()
 try {
-  plan_tests(53 + 2 + 4 + 7);
+  plan_tests(53 + 2 + 4 + 7 + 6);
 
   const Path path("output/test/test.igc");
   File::Delete(path);

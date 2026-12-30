@@ -34,6 +34,7 @@ static bool reject_end;
 static std::string last_username, last_password;
 static unsigned logins, positions, ends;
 static unsigned last_vehicle_type;
+static unsigned last_privacy;
 static std::coroutine_handle<> pending;
 
 /** Suspend the next login or position until the test resumes it. */
@@ -73,11 +74,12 @@ Client::GetUserID(const char *username, const char *password)
 }
 
 Co::Task<void>
-Client::SendPosition(const Session &, unsigned, const Fix &fix,
+Client::SendPosition(const Session &session, unsigned, const Fix &fix,
                      const TrackInfo *)
 {
   ++positions;
   last_vehicle_type = fix.vehicle_type;
+  last_privacy = session.privacy;
   co_await Hold{hold_position};
 }
 
@@ -131,7 +133,7 @@ Step(EventLoop &loop, LiveTracking::Glue &glue, bool flying)
 {
   std::this_thread::sleep_for(std::chrono::milliseconds(5100));
 
-  ++basic.date_time_utc.second;
+  basic.date_time_utc = basic.date_time_utc + std::chrono::seconds(1);
   calculated.flight.flying = flying;
   glue.OnTimer(basic, calculated);
   Run(loop);
@@ -140,7 +142,7 @@ Step(EventLoop &loop, LiveTracking::Glue &glue, bool flying)
 int
 main()
 {
-  plan_tests(50);
+  plan_tests(53);
 
   EventLoop loop;
   CurlGlobal curl(loop);
@@ -327,16 +329,35 @@ main()
   ok1(positions == positions_before_filter + 2 &&
       last_vehicle_type == 101);
 
-  /* After landing, small movements must be filtered again. */
+  /* Landing must send vehicle_type 100 despite the distance filter. */
   basic.location = GeoPoint(Angle::Degrees(-3.99968),
                             Angle::Degrees(40));
   Step(loop, loctome_glue, false);
-  ok1(positions == positions_before_filter + 2);
+  ok1(positions == positions_before_filter + 3 &&
+      last_vehicle_type == 100);
+
+  /* Subsequent stationary ground positions must be filtered again. */
+  Step(loop, loctome_glue, false);
+  ok1(positions == positions_before_filter + 3);
+
+  /* A privacy change must bypass the distance filter. */
+  auto loctome_private = loctome_enabled;
+  loctome_private.privacy =
+    LiveTracking::Settings::Privacy::PRIVATE;
+  loctome_glue.SetSettings(loctome_private);
+
+  Step(loop, loctome_glue, false);
+  ok1(positions == positions_before_filter + 4 &&
+      last_privacy == 1);
+
+  /* Once privacy has been delivered, stationary positions are filtered. */
+  Step(loop, loctome_glue, false);
+  ok1(positions == positions_before_filter + 4);
 
   /* Unknown horizontal accuracy must preserve the previous behaviour. */
   basic.gps.horizontal_accuracy = -1;
   Step(loop, loctome_glue, false);
-  ok1(positions == positions_before_filter + 3);
+  ok1(positions == positions_before_filter + 5);
 
   /* Changing credentials must close the old session first. */
   auto loctome_updated = loctome_enabled;

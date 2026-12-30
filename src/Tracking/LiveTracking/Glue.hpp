@@ -72,6 +72,8 @@ class Glue {
 
   /** Last position successfully sent to the tracking server. */
   std::optional<GeoPoint> last_sent_location;
+  std::optional<unsigned> last_sent_vehicle_type;
+  std::optional<unsigned> last_sent_privacy;
   int altitude;
   unsigned ground_speed;
   unsigned course;

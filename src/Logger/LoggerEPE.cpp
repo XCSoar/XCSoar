@@ -3,6 +3,7 @@
 
 #include "IGC/IGCWriter.hpp"
 #include "NMEA/GPSState.hpp"
+#include <cmath>
 
 /*
  * From FAI_Tech_Spec_Gnss.pdf
@@ -119,10 +120,15 @@ IGCWriter::GetEPE(const GPSState &gps)
    * 8 = Simulation mode
    */
 
-  if (gps.hdop < 0)
-    /* negative GPSState::hdop value means unknown, but this method
-       returns 0 if the value is unknown */
+  if (gps.hdop < 0) {
+    if (std::isfinite(gps.horizontal_accuracy) &&
+        gps.horizontal_accuracy >= 0)
+      /* Convert the 68% horizontal accuracy radius to an estimated
+         2DRMS value, assuming isotropic Gaussian horizontal errors. */
+      return gps.horizontal_accuracy * 1.873;
+
     return 0;
+  }
 
   switch (gps.fix_quality) {
   case FixQuality::GPS:

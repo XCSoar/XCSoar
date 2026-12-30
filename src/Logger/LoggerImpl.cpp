@@ -47,6 +47,7 @@ LoggerImpl::PreTakeoffBuffer::operator=(const NMEAInfo &src)
     satellites_used = src.gps.satellites_used;
 
   hdop = src.gps.hdop;
+  horizontal_accuracy = src.gps.horizontal_accuracy;
   real = src.gps.real;
 
   satellite_ids_available = src.gps.satellite_ids_available;
@@ -161,6 +162,8 @@ LoggerImpl::LogPoint(const NMEAInfo &gps_info)
     }
 
     tmp_info.gps.hdop = src.location.IsValid() ? src.hdop : -1;
+    tmp_info.gps.horizontal_accuracy =
+      src.location.IsValid() ? src.horizontal_accuracy : -1;
     tmp_info.gps.real = src.real;
 
     if (src.satellite_ids_available) {
