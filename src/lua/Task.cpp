@@ -10,11 +10,143 @@
 #include "Interface.hpp"
 #include "Task/ProtectedTaskManager.hpp"
 #include "Engine/Waypoint/Waypoint.hpp"
+#include "Engine/Task/TaskManager.hpp"
+#include "Engine/Task/Ordered/OrderedTask.hpp"
+#include "Engine/Task/Ordered/Points/OrderedTaskPoint.hpp"
+#include "Engine/Task/ObservationZones/CylinderZone.hpp"
 #include "Engine/Util/Gradient.hpp"
 #include "Components.hpp"
 #include "BackendComponents.hpp"
 
+#include <string>
+#include <vector>
+
 using namespace std::chrono;
+
+namespace {
+
+struct TaskPointInfo {
+  std::string name;
+  GeoPoint location;
+  double elevation, radius;
+  bool has_elevation;
+  TaskPointType type;
+};
+
+} // namespace
+
+static const char *
+ToString(TaskPointType type) noexcept
+{
+  switch (type) {
+  case TaskPointType::UNORDERED:
+    break;
+
+  case TaskPointType::START:
+    return "start";
+
+  case TaskPointType::AST:
+    return "turnpoint";
+
+  case TaskPointType::AAT:
+    return "aat";
+
+  case TaskPointType::FINISH:
+    return "finish";
+  }
+
+  return "unordered";
+}
+
+/**
+ * Push an array describing the points of the ordered task.  The data
+ * is copied first, so the task manager is not locked while the Lua
+ * tables are built.
+ */
+static int
+PushTaskPoints(lua_State *L)
+{
+  if (!backend_components->protected_task_manager)
+    return 0;
+
+  std::vector<TaskPointInfo> points;
+
+  {
+    const ProtectedTaskManager::Lease lease{
+      *backend_components->protected_task_manager};
+    const OrderedTask &task = lease->GetOrderedTask();
+
+    for (unsigned i = 0, n = task.TaskSize(); i < n; ++i) {
+      const OrderedTaskPoint &point = task.GetTaskPoint(i);
+      const Waypoint &waypoint = point.GetWaypoint();
+      const auto *cylinder =
+        dynamic_cast<const CylinderZone *>(&point.GetObservationZone());
+
+      points.push_back({
+        waypoint.name,
+        point.GetLocation(),
+        waypoint.GetElevationOrZero(),
+        cylinder != nullptr ? cylinder->GetRadius() : 0,
+        waypoint.HasElevation(),
+        point.GetType(),
+      });
+    }
+  }
+
+  if (points.empty())
+    return 0;
+
+  lua_createtable(L, points.size(), 0);
+
+  int i = 0;
+  for (const auto &point : points) {
+    lua_createtable(L, 0, 6);
+    Lua::SetField(L, Lua::RelativeStackIndex{-1}, "name", point.name.c_str());
+    Lua::SetField(L, Lua::RelativeStackIndex{-1},
+                  "type", ToString(point.type));
+    Lua::SetField(L, Lua::RelativeStackIndex{-1}, "latitude",
+                  point.location.latitude.Degrees());
+    Lua::SetField(L, Lua::RelativeStackIndex{-1}, "longitude",
+                  point.location.longitude.Degrees());
+
+    if (point.has_elevation)
+      Lua::SetField(L, Lua::RelativeStackIndex{-1},
+                    "elevation", point.elevation);
+
+    if (point.radius > 0)
+      Lua::SetField(L, Lua::RelativeStackIndex{-1}, "radius", point.radius);
+
+    lua_rawseti(L, -2, ++i);
+  }
+
+  return 1;
+}
+
+/**
+ * Push the 1-based index of the active point, or nothing while the
+ * ordered task is not the one being navigated.
+ */
+static int
+PushActiveIndex(lua_State *L)
+{
+  if (!backend_components->protected_task_manager)
+    return 0;
+
+  unsigned index;
+
+  {
+    const ProtectedTaskManager::Lease lease{
+      *backend_components->protected_task_manager};
+    const OrderedTask &task = lease->GetOrderedTask();
+    if (lease->GetMode() != TaskType::ORDERED || task.IsEmpty())
+      return 0;
+
+    index = task.GetActiveIndex();
+  }
+
+  lua_pushinteger(L, index + 1);
+  return 1;
+}
 
 static int
 l_task_index(lua_State *L)
@@ -22,7 +154,11 @@ l_task_index(lua_State *L)
   const char *name = lua_tostring(L, 2);
   if (name == nullptr)
     return 0;
-  else if (StringIsEqual(name, "bearing")) {
+  else if (StringIsEqual(name, "points")) {
+    return PushTaskPoints(L);
+  } else if (StringIsEqual(name, "active_index")) {
+    return PushActiveIndex(L);
+  } else if (StringIsEqual(name, "bearing")) {
     const TaskStats &task_stats = CommonInterface::Calculated().task_stats;
     const GeoVector &vector_remaining = task_stats.current_leg.vector_remaining;
     if (!task_stats.task_valid || !vector_remaining.IsValid() ||

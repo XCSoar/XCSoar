@@ -222,6 +222,7 @@ Version 7.48 - not yet released
     other, and the known fallback inconsistencies
   - fix the Python module with Python 3, drop Python 2 support, and
     build the module with "make everything" on Linux #3206
+  - lua: add xcsoar.task.points and xcsoar.task.active_index #3700
 
 Version 7.47 - 2026-12-06
 * highlights
