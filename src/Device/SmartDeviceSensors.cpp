@@ -148,7 +148,9 @@ DeviceDescriptor::OnLocationSensor(std::chrono::system_clock::time_point time,
   } else
     basic.ground_speed_available.Clear();
 
-  basic.gps.hdop = hasAccuracy ? accuracy : -1;
+  basic.gps.hdop = -1;
+  basic.gps.horizontal_accuracy =
+    hasAccuracy && accuracy >= 0 ? accuracy : -1;
 
   const bool log_nmea =
     nmea_logger != nullptr &&

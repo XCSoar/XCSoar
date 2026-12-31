@@ -71,7 +71,7 @@ TestBodies()
   const GeoPoint munich{Angle::Degrees(11.5), Angle::Degrees(48.25)};
   const Fix fix{
     std::chrono::system_clock::from_time_t(1700000000),
-    munich, 500, 90, 270,
+    munich, 500, 90, 270, 100,
   };
 
   /* the first point is a track_start and describes the vehicle */
@@ -82,7 +82,7 @@ TestBodies()
     "&session_id=123&username=a%20b%3Ac&token=T-_&privacy=0&profile=99"
     "&packet_id=1&timestamp=1700000000&latitude=48.250000"
     "&longitude=11.500000&altitude=500&speed=90&course=270"
-    "&vehicle_type=8&vehicle_name=ASW%2020&device_model=XCSoar";
+    "&vehicle_type=100&vehicle_name=ASW%2020&device_model=XCSoar";
   ok1(first == first_expected);
 
   /* the next points are plain track requests */
@@ -91,20 +91,22 @@ TestBodies()
     "action=track&app_key=KEY&app_version=7.47&device_id=xcsoar"
     "&session_id=123&username=a%20b%3Ac&token=T-_&privacy=0&profile=99"
     "&packet_id=2&timestamp=1700000000&latitude=48.250000"
-    "&longitude=11.500000&altitude=500&speed=90&course=270";
+    "&longitude=11.500000&altitude=500&speed=90&course=270"
+    "&vehicle_type=100";
   ok1(second == second_expected);
 
   const GeoPoint santiago{Angle::Degrees(-70.25), Angle::Degrees(-33.5)};
   const Fix south{
     std::chrono::system_clock::from_time_t(1700000000),
-    santiago, -3, 0, 0,
+    santiago, -3, 0, 0, 101,
   };
   const std::string third = TrackBody(app, session, 3, south, nullptr);
   const char *const third_expected =
     "action=track&app_key=KEY&app_version=7.47&device_id=xcsoar"
     "&session_id=123&username=a%20b%3Ac&token=T-_&privacy=0&profile=99"
     "&packet_id=3&timestamp=1700000000&latitude=-33.500000"
-    "&longitude=-70.250000&altitude=-3&speed=0&course=0";
+    "&longitude=-70.250000&altitude=-3&speed=0&course=0"
+    "&vehicle_type=101";
   ok1(third == third_expected);
 
   const std::string end =

@@ -9015,6 +9015,15 @@ msgstr ""
 msgid "Type of vehicle used."
 msgstr ""
 
+msgid "Hike And Fly"
+msgstr ""
+
+msgid "Start tracking after"
+msgstr ""
+
+msgid "Minimum straight-line distance from the initial GPS position before Loctome tracking starts."
+msgstr ""
+
 msgid "Vehicle Name"
 msgstr ""
 

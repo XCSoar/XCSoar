@@ -10,6 +10,10 @@
 
 namespace LiveTracking {
 
+inline constexpr unsigned START_DISTANCE_MIN = 10;
+inline constexpr unsigned START_DISTANCE_MAX = 1000;
+inline constexpr unsigned START_DISTANCE_DEFAULT = 50;
+
 struct Settings {
   enum class VehicleType : uint8_t {
     GLIDER = 0,
@@ -18,7 +22,8 @@ struct Settings {
     HOT_AIR_BALLOON = 3,
     HANGGLIDER_FLEX = 4,
     HANGGLIDER_RIGID = 5,
-    COUNT = 6,
+    HIKE_AND_FLY = 6,
+    COUNT = 7,
   };
 
   /** Who may see the track; the values are the protocol's. */
@@ -39,6 +44,12 @@ struct Settings {
   unsigned interval;
 
   VehicleType vehicleType;
+  /**
+   * Minimum straight-line distance in meters before starting
+   * Hike and Fly tracking.
+   */
+  unsigned start_distance;
+
   StaticString<64> vehicle_name;
 
   Privacy privacy;
@@ -76,6 +87,7 @@ struct Settings {
     interval = 60;
 
     vehicleType = VehicleType::GLIDER;
+    start_distance = START_DISTANCE_DEFAULT;
     vehicle_name.clear();
 
     privacy = Privacy::PUBLIC;

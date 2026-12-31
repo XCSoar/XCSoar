@@ -1047,9 +1047,16 @@ generated once; it is not derived from any hardware number.
 
 XCSoar sends your position to the tracking portal
 \url{https://loctome.com}.  You need a Loctome account;
-without one, no position is sent.  Positions are only sent while
-XCSoar detects a flight and has a fix from a real GPS, not in the
-simulator or during a replay.  If the server reports that too many
+without one, no position is sent.  Positions are only sent when
+XCSoar has a fix from a real GPS, not in the simulator or during
+a replay.  For vehicle types other than `{\em Hike And Fly}',
+positions are only sent while XCSoar detects a flight.  For
+`{\em Hike And Fly}', tracking can also take
+place on the ground: the first valid GPS position after enabling
+Loctome establishes the origin, and tracking starts when the
+straight-line distance from that origin reaches the configured
+threshold.  Once started, tracking continues both on the ground
+and during flight.  If the server reports that too many
 positions were sent, XCSoar pauses for 20 minutes.  XCSoar
 identifies this profile to Loctome with a random number that is
 generated once; it is not derived from any hardware number.
@@ -1062,6 +1069,10 @@ generated once; it is not derived from any hardware number.
   5 seconds; a shorter interval sends every 5 seconds.  A custom value
   already stored in the profile is preserved when this page is saved.
 \item[Vehicle Type]  Type of vehicle used.
+\item[Start tracking after]  For `{\em Hike And Fly}' only, the
+  minimum straight-line distance in metres from the initial GPS
+  position before tracking starts.  The value can be set from
+  10 to 1000 metres.
 \item[Vehicle Name]  Name of the vehicle, shown with your track.  If it
   is empty, XCSoar sends the registration from the plane setup, or
   the glider type if there is no registration.

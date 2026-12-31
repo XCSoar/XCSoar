@@ -115,6 +115,7 @@ struct Fix {
 
   /** whole degrees from north, 0 if unknown */
   unsigned course;
+  unsigned vehicle_type;
 };
 
 /** A server reply: `<code>;<message>`, then optional data lines. */
@@ -196,6 +197,11 @@ struct Service {
    * be verified.
    */
   bool verify_tls = false;
+  /**
+   * Keep the tracking session open while on the ground.
+   * Used by services which support continuous Hike And Fly tracking.
+   */
+  bool keep_tracking_on_ground = false;
 };
 
 } // namespace LiveTracking

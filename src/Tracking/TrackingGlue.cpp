@@ -127,6 +127,7 @@ TrackingGlue::BeginShutdown() noexcept
   }
   skylines.BeginShutdown();
   livetrack24.BeginShutdown();
+  loctome.EndTrackingOnShutdown();
   loctome.BeginShutdown();
   puretrack.BeginShutdown();
 }

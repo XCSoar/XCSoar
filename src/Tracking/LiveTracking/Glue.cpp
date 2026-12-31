@@ -38,6 +38,9 @@ static constexpr std::chrono::seconds MIN_INTERVAL{5};
 /** How long the server blocks a pilot who sent too many requests. */
 static constexpr std::chrono::minutes RATE_LIMIT_PAUSE{20};
 
+/** Maximum attempts to end a session after settings have changed. */
+static constexpr unsigned FORCED_END_MAX_ATTEMPTS = 3;
+
 /**
  * How long Tick() waits for the pilot's answer of the end-of-flight
  * status dialog before it closes the session with "Everything OK".
@@ -56,12 +59,12 @@ MapVehicleType(Settings::VehicleType vt)
     VehicleType::RIGID_WING_FAI5,
   };
 
-  static_assert(ARRAY_SIZE(vehicleTypeMap) ==
+  static_assert(ARRAY_SIZE(vehicleTypeMap) + 1 ==
                 unsigned(Settings::VehicleType::COUNT));
 
-  unsigned vti = (unsigned) vt;
+  const unsigned vti = unsigned(vt);
   if (vti >= ARRAY_SIZE(vehicleTypeMap))
-    vti = 0;
+    return VehicleType::GLIDER;
 
   return vehicleTypeMap[vti];
 }
@@ -76,6 +79,33 @@ Glue::Glue(CurlGlobal &curl, const Service &_service) noexcept
 }
 
 void
+Glue::EndTrackingOnShutdown() noexcept
+{
+  task.Cancel();
+
+  if (!session.IsDefined())
+    return;
+
+  if (packet_id <= 1) {
+    session = {};
+    return;
+  }
+
+  session.privacy = unsigned(settings.privacy);
+  const TrackEndStatus status =
+    settings.ask_status && settings.status_serial != status_serial_seen
+    ? settings.status
+    : TrackEndStatus::EVERYTHING_OK;
+
+  try {
+    client.EndTrackingSync(session, packet_id, status);
+    session = {};
+  } catch (...) {
+    LogError(std::current_exception(), "Loctome shutdown track_end error");
+  }
+}
+
+void
 Glue::BeginShutdown() noexcept
 {
   task.BeginShutdown();
@@ -84,9 +114,38 @@ Glue::BeginShutdown() noexcept
 void
 Glue::SetSettings(const Settings &_settings)
 {
-  if (_settings.username != settings.username ||
-      _settings.password != settings.password ||
-      _settings.device_id != settings.device_id) {
+  const bool was_hike_and_fly =
+    service.keep_tracking_on_ground &&
+    settings.enabled &&
+    settings.vehicleType == Settings::VehicleType::HIKE_AND_FLY;
+
+  const bool is_hike_and_fly =
+    service.keep_tracking_on_ground &&
+    _settings.enabled &&
+    _settings.vehicleType == Settings::VehicleType::HIKE_AND_FLY;
+
+  if (!was_hike_and_fly || !is_hike_and_fly) {
+    start_location.reset();
+    start_distance_reached = false;
+  }
+
+  if (pending_settings) {
+    pending_settings = _settings;
+    return;
+  }
+
+  const bool credentials_changed =
+    _settings.username != settings.username ||
+    _settings.password != settings.password ||
+    _settings.device_id != settings.device_id;
+
+  if (service.keep_tracking_on_ground &&
+      (credentials_changed || (!_settings.enabled && settings.enabled))) {
+    pending_settings = _settings;
+    return;
+  }
+
+  if (credentials_changed) {
     /* wait for the current job to finish */
     task.Cancel();
 
@@ -94,19 +153,17 @@ Glue::SetSettings(const Settings &_settings)
     PostponeNextRequest(std::chrono::steady_clock::now() + MIN_INTERVAL);
 
     /* now it's safe to access these variables */
-    settings = _settings;
     session = {};
     waiting_status = false;
     landed.store(false);
 
-    device_id = settings.device_id;
+    device_id = _settings.device_id;
     client.SetDeviceID(device_id.empty()
                        ? std::string_view{FALLBACK_DEVICE_ID}
                        : std::string_view{device_id.c_str()});
-  } else {
-    /* no fundamental setting changes */
-    settings = _settings;
   }
+
+  settings = _settings;
 }
 
 void
@@ -114,6 +171,53 @@ Glue::OnTimer(const MoreData &basic, const DerivedInfo &calculated)
 {
   if (task.IsShuttingDown())
     return;
+
+  if (pending_settings) {
+    const auto &new_settings = *pending_settings;
+
+    if (service.keep_tracking_on_ground &&
+        new_settings.enabled &&
+        new_settings.vehicleType == Settings::VehicleType::HIKE_AND_FLY &&
+        new_settings.start_distance > 0 &&
+        !start_location &&
+        basic.time_available &&
+        basic.gps.real &&
+        basic.location_available)
+      start_location = basic.location;
+
+    if (task.IsRunning()) {
+      return;
+    }
+
+    if (!session.IsDefined()) {
+      const bool credentials_changed =
+        pending_settings->username != settings.username ||
+        pending_settings->password != settings.password ||
+        pending_settings->device_id != settings.device_id;
+
+      settings = std::move(*pending_settings);
+      pending_settings.reset();
+
+      if (credentials_changed) {
+        device_id = settings.device_id;
+        client.SetDeviceID(device_id.empty()
+                           ? std::string_view{FALLBACK_DEVICE_ID}
+                           : std::string_view{device_id.c_str()});
+      }
+
+      waiting_status = false;
+      landed.store(false);
+    } else {
+      if (std::chrono::steady_clock::now() < next_request.load())
+        return;
+
+      if (GetNetState() == NetState::DISCONNECTED)
+        return;
+
+      task.Start(Tick(settings, true), BIND_THIS_METHOD(OnCompletion));
+      return;
+    }
+  }
 
   if (!calculated.flight.flying)
     /* remember a landing even while tracking is disabled */
@@ -125,6 +229,27 @@ Glue::OnTimer(const MoreData &basic, const DerivedInfo &calculated)
        mutex, because the background thread never writes to this
        attribute */
     return;
+
+  if (!basic.time_available || !basic.gps.real || !basic.location_available)
+    /* can't track without a valid GPS fix */
+    return;
+
+  if (service.keep_tracking_on_ground &&
+      settings.vehicleType == Settings::VehicleType::HIKE_AND_FLY &&
+      settings.start_distance > 0) {
+    if (!start_distance_reached) {
+      if (!start_location) {
+        start_location = basic.location;
+        return;
+      }
+
+      if (start_location->Distance(basic.location) <
+          settings.start_distance)
+        return;
+
+      start_distance_reached = true;
+    }
+  }
 
   if (settings.username.empty() || settings.password.empty())
     /* the server only takes tracks of a logged-in pilot */
@@ -138,10 +263,6 @@ Glue::OnTimer(const MoreData &basic, const DerivedInfo &calculated)
 
   if (GetNetState() == NetState::DISCONNECTED)
     /* no link; do not start HTTP to the server (see SkyLines Glue) */
-    return;
-
-  if (!basic.time_available || !basic.gps.real || !basic.location_available)
-    /* can't track without a valid GPS fix */
     return;
 
   if (!clock.CheckUpdate(std::max(std::chrono::seconds(settings.interval),
@@ -163,6 +284,7 @@ Glue::OnTimer(const MoreData &basic, const DerivedInfo &calculated)
     return;
 
   location = basic.location;
+  horizontal_accuracy = basic.gps.horizontal_accuracy;
   altitude = basic.NavAltitudeAvailable()
     ? (int)std::lround(basic.nav_altitude)
     : 0;
@@ -176,20 +298,65 @@ Glue::OnTimer(const MoreData &basic, const DerivedInfo &calculated)
 
   /* a landing that has not been handled yet ends the session first */
   airborne = calculated.flight.flying;
-  flying = airborne && !landed.load();
+
+  const bool keep_tracking =
+    service.keep_tracking_on_ground &&
+    settings.vehicleType == Settings::VehicleType::HIKE_AND_FLY;
+
+  flying = keep_tracking || (airborne && !landed.load());
 
   task.Start(Tick(settings), BIND_THIS_METHOD(OnCompletion));
 }
 
 Co::InvokeTask
-Glue::Tick(Settings settings)
+Glue::Tick(Settings settings, bool force_end)
 {
-  assert(settings.enabled);
-
   if (std::chrono::steady_clock::now() < next_request.load())
     /* OnTimer() may have seen the previous task finish before
        OnCompletion() stored the new time */
     co_return;
+
+  if (force_end) {
+    if (session.IsDefined()) {
+      if (packet_id > 1) {
+        /* Keep the old session until trackEnd succeeds or retries
+           are exhausted. */
+        session.privacy = unsigned(settings.privacy);
+        const TrackEndStatus status =
+          settings.ask_status &&
+          settings.status_serial != status_serial_seen
+          ? settings.status
+          : TrackEndStatus::EVERYTHING_OK;
+
+        try {
+          co_await client.EndTracking(session, packet_id, status);
+        } catch (const ServerError &) {
+          /* The server rejected the old session: do not retry it. */
+          session = {};
+          forced_end_attempts = 0;
+          throw;
+        } catch (...) {
+          ++forced_end_attempts;
+
+          if (forced_end_attempts >= FORCED_END_MAX_ATTEMPTS) {
+            session = {};
+            forced_end_attempts = 0;
+          }
+
+          throw;
+        }
+      }
+
+      session = {};
+      forced_end_attempts = 0;
+    }
+
+    waiting_status = false;
+    landed.store(false);
+    co_return;
+  }
+
+  assert(settings.enabled);
 
   /* A new flight may start before a session exists.  In that case
      there is no previous track to end, so resume tracking now. */
@@ -286,8 +453,12 @@ Glue::Tick(Settings settings)
     new_session.id = GenerateSessionID();
     new_session.token = MakeToken(settings.password.c_str(),
                                   new_session.id, service.app_secret);
+    last_sent_location.reset();
+    last_sent_vehicle_type.reset();
+    last_sent_privacy.reset();
     session = std::move(new_session);
     packet_id = 1;
+    forced_end_attempts = 0;
 
     /* the login was this interval's request; the first fix follows
        with the next one */
@@ -298,7 +469,43 @@ Glue::Tick(Settings settings)
      flight goes out with the next fix */
   session.privacy = unsigned(settings.privacy);
 
-  const Fix fix{current_timestamp, location, altitude, ground_speed, course};
+  const unsigned vehicle_type =
+    settings.vehicleType == Settings::VehicleType::HIKE_AND_FLY
+      ? (airborne ? 101u : 100u)
+      : unsigned(MapVehicleType(settings.vehicleType));
+
+  const bool filter_ground_hike_and_fly =
+    service.keep_tracking_on_ground &&
+    settings.vehicleType == Settings::VehicleType::HIKE_AND_FLY &&
+    !airborne;
+
+  const unsigned privacy = unsigned(settings.privacy);
+
+  const bool vehicle_type_changed =
+    !last_sent_vehicle_type ||
+    *last_sent_vehicle_type != vehicle_type;
+
+  const bool privacy_changed =
+    !last_sent_privacy ||
+    *last_sent_privacy != privacy;
+
+  if (filter_ground_hike_and_fly &&
+      !vehicle_type_changed &&
+      !privacy_changed &&
+      last_sent_location &&
+      std::isfinite(horizontal_accuracy) &&
+      horizontal_accuracy >= 0 &&
+      last_sent_location->Distance(location) < 2 * horizontal_accuracy)
+    co_return;
+
+  const Fix fix{
+    current_timestamp,
+    location,
+    altitude,
+    ground_speed,
+    course,
+    vehicle_type,
+  };
 
   /* advance before the request: a request that fails may still have
      reached the server, and a packet number must not repeat */
@@ -306,8 +513,13 @@ Glue::Tick(Settings settings)
 
   if (id == 1) {
     /* only the first packet describes the track */
+    const auto category =
+      settings.vehicleType == Settings::VehicleType::HIKE_AND_FLY
+        ? VehicleType::GLIDER
+        : MapVehicleType(settings.vehicleType);
+
     const TrackInfo info{
-      MapVehicleType(settings.vehicleType),
+      category,
       settings.vehicle_name.c_str(),
       "XCSoar",
     };
@@ -321,6 +533,10 @@ Glue::Tick(Settings settings)
     }
   } else
     co_await client.SendPosition(session, id, fix, nullptr);
+
+  last_sent_location = location;
+  last_sent_vehicle_type = vehicle_type;
+  last_sent_privacy = privacy;
 }
 
 void

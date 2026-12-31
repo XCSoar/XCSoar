@@ -408,6 +408,7 @@ TEST_LIVE_TRACKING_GLUE_SOURCES = \
 	$(SRC)/Tracking/LiveTracking/SessionID.cpp \
 	$(SRC)/Tracking/LiveTracking/Protocol.cpp \
 	$(SRC)/Tracking/LiveTrack24/Protocol.cpp \
+	$(SRC)/Tracking/Loctome/Protocol.cpp \
 	$(SRC)/util/MD5.cpp \
 	$(SRC)/Version.cpp \
 	$(SRC)/Units/Units.cpp \

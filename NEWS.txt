@@ -167,6 +167,9 @@ Version 7.48 - not yet released
     its own settings page (Config / Services / Loctome), profile
     keys, device id and end-of-flight status; enable it from Lua
     with xcsoar.tracking.enable_loctome()
+  - add configurable start distance for Loctome Hike and Fly tracking;
+    tracking starts after moving the configured straight-line distance
+    from the initial GPS position
   - add PureTrack live tracking via its Insert API: settings page
     (Config / Services / PureTrack), profile keys, device id and all
     air vehicle types #1626

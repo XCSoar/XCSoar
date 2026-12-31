@@ -9,10 +9,30 @@
 #include "lib/fmt/RuntimeError.hxx"
 #include "util/NumberParser.hxx"
 #include "co/Task.hxx"
-
+#include "co/InjectTask.hxx"
+#include <condition_variable>
+#include <mutex>
 #include <fmt/format.h>
-
 #include <stdexcept>
+#include "lib/curl/Global.hxx"
+
+namespace {
+
+struct SyncCompletion {
+  std::mutex mutex;
+  std::condition_variable cv;
+  std::exception_ptr error;
+  bool done = false;
+
+  void OnDone(std::exception_ptr e) noexcept {
+    const std::lock_guard lock{mutex};
+    error = std::move(e);
+    done = true;
+    cv.notify_one();
+  }
+};
+
+}
 
 namespace LiveTracking {
 
@@ -33,6 +53,12 @@ Client::Request(std::string request)
 
   CurlEasy easy{url.c_str()};
   Curl::Setup(easy);
+  easy.SetTimeout(30);
+
+  if (service.keep_tracking_on_ground &&
+      request.find("action=track_end") != std::string::npos)
+    easy.SetTimeout(10);
+
   easy.SetFailOnError();
 
   /* libcurl does not copy the body and the headers; both stay in this
@@ -53,16 +79,18 @@ Client::Request(std::string request)
                              : nullptr);
 
   const auto reply = ParseReply(response.body);
+
   if (!reply)
-    throw FmtRuntimeError("Unexpected reply from {}", service.name);
+    throw MalformedReplyError(
+      fmt::format("Unexpected reply from {}", service.name));
 
   if (reply->IsRateLimited())
     throw RateLimitError(fmt::format("{}: {} ({})", service.name,
                                      reply->message, reply->code));
 
   if (!reply->IsOK())
-    throw FmtRuntimeError("{}: {} ({})", service.name, reply->message,
-                          reply->code);
+    throw ServerError(fmt::format("{}: {} ({})", service.name,
+                                  reply->message, reply->code));
 
   co_return std::string{reply->data};
 }
@@ -102,6 +130,30 @@ Client::EndTracking(const Session &session, unsigned packet_id,
   return [](Client &client, std::string request) -> Co::Task<void> {
     co_await client.Request(std::move(request));
   }(*this, service.track_end(app, session, packet_id, status));
+}
+
+void
+Client::EndTrackingSync(const Session &session, unsigned packet_id,
+                       TrackEndStatus status)
+{
+  SyncCompletion completion;
+  Co::InjectTask inject{curl.GetEventLoop()};
+
+  auto task = [](Client &client, Session session, unsigned packet_id,
+                 TrackEndStatus status) -> Co::InvokeTask {
+    co_await client.EndTracking(session, packet_id, status);
+  }(*this, session, packet_id, status);
+
+  inject.Start(std::move(task),
+               BIND_METHOD(completion, &SyncCompletion::OnDone));
+
+  std::unique_lock lock{completion.mutex};
+  completion.cv.wait(lock, [&]() {
+    return completion.done;
+  });
+
+  if (completion.error)
+    std::rethrow_exception(std::move(completion.error));
 }
 
 } // namespace LiveTracking

@@ -17,6 +17,7 @@ GPSState::Reset() noexcept
   pdop = -1;
   vdop = -1;
   replay = false;
+  horizontal_accuracy = -1;
 }
 
 void

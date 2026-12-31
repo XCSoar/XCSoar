@@ -6,3 +6,4 @@
 #include "Form/DataField/Enum.hpp"
 
 extern const StaticEnumChoice tracking_vehicle_type_list[];
+extern const StaticEnumChoice loctome_vehicle_type_list[];

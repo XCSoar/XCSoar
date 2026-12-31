@@ -55,13 +55,20 @@ struct GPSState
   double hdop;
 
   /**
+   * Estimated horizontal accuracy in meters.
+   *
+   * A negative value means "unknown".
+   */
+  double horizontal_accuracy;
+
+  /**
    * Position (3D) dilution of precision.
    *
    * This attribute is only valid if NMEAInfo::location_available is
    * true.  A negative value means "unknown".
    */
+   
   double pdop;
-
   /**
    * Vertical dilution of precision.
    *
