@@ -106,6 +106,7 @@
 #include <future>
 #include <memory>
 #include <span>
+#include <string>
 #include <thread>
 
 #ifdef _WIN32
@@ -2011,6 +2012,73 @@ TestFlytec()
   ok1(nmea_info.temperature_available);
   ok1(equals(nmea_info.temperature.ToKelvin(),
              Temperature::FromCelsius(17).ToKelvin()));
+
+  delete device;
+}
+
+class ScriptPort final : public Port {
+  std::string data;
+  std::size_t pos = 0;
+
+public:
+  ScriptPort(const std::string &_data, DataHandler &handler) noexcept
+    : Port(nullptr, handler), data(_data) {}
+
+  PortState GetState() const noexcept override {
+    return PortState::READY;
+  }
+
+  std::size_t Write(std::span<const std::byte> src) override {
+    return src.size();
+  }
+
+  bool Drain() override { return true; }
+  void Flush() override {}
+  unsigned GetBaudrate() const noexcept override { return 0; }
+  void SetBaudrate(unsigned) override {}
+
+  bool StopRxThread() override { return true; }
+  bool StartRxThread() override { return true; }
+
+  std::size_t Read(std::span<std::byte> dest) override {
+    std::size_t n = data.size() - pos;
+    if (n > dest.size())
+      n = dest.size();
+
+    std::memcpy(dest.data(), data.data() + pos, n);
+    pos += n;
+    return n;
+  }
+
+  void WaitRead(std::chrono::steady_clock::duration) override {
+    if (pos >= data.size())
+      throw std::runtime_error{"End of script"};
+  }
+};
+
+static void
+TestFlytecFlightList()
+{
+  static constexpr unsigned num_flights = 129;
+
+  std::string script;
+  script.push_back('\x13'); /* XOFF */
+
+  for (unsigned i = 0; i < num_flights; ++i)
+    script += fmt::format("$PBRTL,{},{},24.03.04,08:23:15,03:23:15*00\r\n",
+                          num_flights, i);
+
+  script.push_back('\x11'); /* XON */
+
+  NullDataHandler handler;
+  ScriptPort port(script, handler);
+  Device *device = flytec_driver.CreateOnPort(dummy_config, port);
+  ok1(device != NULL);
+
+  NullOperationEnvironment env;
+  RecordedFlightList flight_list;
+  ok1(device->ReadFlightList(flight_list, env));
+  ok1(flight_list.size() == RecordedFlightList::capacity());
 
   delete device;
 }
@@ -5335,7 +5403,8 @@ int main()
              + 43 /* POV */
              + 4 /* InvalidWind */
              + 10 /* CAI302DirectAltitudeMerge */
-             + 8 /* LXEosDeclare */);
+             + 8 /* LXEosDeclare */
+             + 3 /* FlytecFlightList */);
   TestGeneric();
   TestTasman();
   TestLK8EX1();
@@ -5358,6 +5427,7 @@ int main()
   TestEye();
   TestFlymasterF1();
   TestFlytec();
+  TestFlytecFlightList();
   TestLarus();
   TestLeonardo();
   TestLevilAHRS();
