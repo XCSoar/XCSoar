@@ -8,3 +8,113 @@ src/Kobo/* @XCSoar/kobo-team
 
 # LX Navigation Devices
 src/Device/Driver/LX_EOS/* @XCSoar/lxeos-team
+
+# Apple platforms
+src/Apple/ @XCSoar/apple-team
+src/Device/Port/Apple* @XCSoar/apple-team
+Data/iOS/ @XCSoar/apple-team
+darwin/ @XCSoar/apple-team
+build/darwin.mk @XCSoar/apple-team
+build/ios.mk @XCSoar/apple-team
+build/osx.mk @XCSoar/apple-team
+test/src/*Apple* @XCSoar/apple-team
+
+# Shared UI (feature/platform overrides must come after these rules)
+src/Widget/ @XCSoar/ui-team
+src/Form/ @XCSoar/ui-team
+src/ui/control/ @XCSoar/ui-team
+src/Look/ @XCSoar/ui-team
+src/InfoBoxes/InfoBox* @XCSoar/ui-team
+src/InfoBoxes/Border* @XCSoar/ui-team
+src/Dialogs/*Picker.* @XCSoar/ui-team
+src/Dialogs/*Entry.* @XCSoar/ui-team
+src/Dialogs/PickList.* @XCSoar/ui-team
+src/Dialogs/WidgetDialog.* @XCSoar/ui-team
+src/Dialogs/CoDialog.* @XCSoar/ui-team
+src/Dialogs/DataField.* @XCSoar/ui-team
+src/Dialogs/DialogSettings.* @XCSoar/ui-team
+src/Dialogs/JobDialog.* @XCSoar/ui-team
+src/Dialogs/Message.* @XCSoar/ui-team
+src/Dialogs/ProgressDialog.* @XCSoar/ui-team
+src/Dialogs/MapItemList* @XCSoar/ui-team
+src/Dialogs/InternalLink.* @XCSoar/ui-team
+src/Dialogs/Settings/dlgConfiguration.* @XCSoar/ui-team
+src/Dialogs/Settings/Panels/ConfigListPanel.* @XCSoar/ui-team
+src/Dialogs/Settings/Panels/DisplayConfigPanel.* @XCSoar/ui-team
+src/Dialogs/Settings/Panels/LayoutConfigPanel.* @XCSoar/ui-team
+src/Dialogs/Settings/Panels/InfoBoxesConfigPanel.* @XCSoar/ui-team
+src/Renderer/TextInBox.* @XCSoar/ui-team
+src/Renderer/UnitSymbolRenderer.* @XCSoar/ui-team
+src/Renderer/BadgeRenderer.* @XCSoar/ui-team
+src/Renderer/TabRenderer.* @XCSoar/ui-team
+src/Renderer/MapItemListRenderer.* @XCSoar/ui-team
+test/src/TestInfoBox* @XCSoar/ui-team
+test/src/FakeDialogs.cpp @XCSoar/ui-team
+test/src/FakeListPicker.cpp @XCSoar/ui-team
+test/src/RunCanvas.cpp @XCSoar/ui-team
+test/src/RunJobDialog.cpp @XCSoar/ui-team
+
+# Live position tracking
+src/Tracking/ @XCSoar/tracking-team
+src/Profile/TrackingProfile.* @XCSoar/tracking-team
+src/lua/Tracking.* @XCSoar/tracking-team
+src/Dialogs/Settings/Panels/*Track* @XCSoar/tracking-team
+src/Dialogs/Settings/Panels/CloudConfigPanel.* @XCSoar/tracking-team
+src/Dialogs/Settings/Panels/LoctomeConfigPanel.* @XCSoar/tracking-team
+src/Dialogs/Settings/Panels/SkyLinesConfigPanel.* @XCSoar/tracking-team
+src/Dialogs/Settings/Panels/FFVLConfigPanel.* @XCSoar/tracking-team
+test/src/Test*Track* @XCSoar/tracking-team
+test/src/TestSkyLines* @XCSoar/tracking-team
+test/src/TestLoctome* @XCSoar/tracking-team
+test/src/TestFFVL* @XCSoar/tracking-team
+test/src/RunLiveTrack24.cpp @XCSoar/tracking-team
+test/src/RunLoctome.cpp @XCSoar/tracking-team
+test/src/RunSkyLinesTracking.cpp @XCSoar/tracking-team
+
+# Weather overlays
+src/Weather/MapOverlay/ @XCSoar/weather-overlays-team
+src/Weather/SkySight/ @XCSoar/weather-overlays-team
+src/Weather/xctherm/ @XCSoar/weather-overlays-team
+src/Weather/Rasp/ @XCSoar/weather-overlays-team
+src/Weather/EUMET/ @XCSoar/weather-overlays-team
+src/Weather/EUMETView/ @XCSoar/weather-overlays-team
+src/Weather/OPERA/ @XCSoar/weather-overlays-team
+src/Weather/PCMet/ @XCSoar/weather-overlays-team
+src/Weather/EDL/ @XCSoar/weather-overlays-team
+src/Weather/WeGlide/PageOverlay.* @XCSoar/weather-overlays-team
+src/Weather/BackgroundDownloadProgress.* @XCSoar/weather-overlays-team
+src/Weather/WeatherUIState.hpp @XCSoar/weather-overlays-team
+src/Weather/Settings.hpp @XCSoar/weather-overlays-team
+src/Weather/Features.hpp @XCSoar/weather-overlays-team
+src/net/client/xctherm/ @XCSoar/weather-overlays-team
+src/Dialogs/Weather/*Overlay* @XCSoar/weather-overlays-team
+src/Dialogs/Weather/WeatherDialog.* @XCSoar/weather-overlays-team
+src/Dialogs/Weather/WeatherCredentialGateWidget.* @XCSoar/weather-overlays-team
+src/Dialogs/Weather/SkySightDialog.* @XCSoar/weather-overlays-team
+src/Dialogs/Weather/XCThermDialog.* @XCSoar/weather-overlays-team
+src/Dialogs/Weather/RASPDialog.* @XCSoar/weather-overlays-team
+src/Dialogs/Weather/PCMetDialog.* @XCSoar/weather-overlays-team
+src/Dialogs/Weather/EdlSettingsWidget.* @XCSoar/weather-overlays-team
+src/Dialogs/Weather/WeGlideDialog.* @XCSoar/weather-overlays-team
+src/Dialogs/Settings/Panels/Weather* @XCSoar/weather-overlays-team
+src/Dialogs/Settings/Panels/RaspConfigPanel.* @XCSoar/weather-overlays-team
+src/Dialogs/Settings/Panels/SkySightConfigPanel.* @XCSoar/weather-overlays-team
+src/Dialogs/Settings/Panels/XCThermConfigPanel.* @XCSoar/weather-overlays-team
+src/Dialogs/Settings/Panels/PCMetConfigPanel.* @XCSoar/weather-overlays-team
+src/Profile/WeatherProfile.* @XCSoar/weather-overlays-team
+src/Widget/CursorBarWidget.* @XCSoar/ui-team @XCSoar/weather-overlays-team
+test/src/TestSkySight* @XCSoar/weather-overlays-team
+test/src/TestXCTherm* @XCSoar/weather-overlays-team
+test/src/TestEDL.cpp @XCSoar/weather-overlays-team
+test/src/TestEumetview* @XCSoar/weather-overlays-team
+test/src/TestOperaRadar.cpp @XCSoar/weather-overlays-team
+test/src/TestPCMetGeoreference.cpp @XCSoar/weather-overlays-team
+test/src/TestWeather* @XCSoar/weather-overlays-team
+test/src/TestWeGlideTiles.cpp @XCSoar/weather-overlays-team
+test/src/FakeSkySight.cpp @XCSoar/weather-overlays-team
+
+# Canvas backend overrides (last match wins)
+src/ui/canvas/ @XCSoar/ui-team
+src/ui/canvas/apple/ @XCSoar/apple-team
+src/ui/canvas/kobo/ @XCSoar/kobo-team
+src/ui/canvas/memory/ @XCSoar/ui-team @XCSoar/kobo-team
