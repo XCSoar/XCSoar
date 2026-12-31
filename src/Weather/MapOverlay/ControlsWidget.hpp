@@ -28,8 +28,8 @@ void
 NotifyLiveCursorChange() noexcept;
 
 /**
- * Map-bottom weather cursor bar for all weather overlays (EDL, RASP,
- * XCTherm). Overlay-specific behaviour lives in #ControlsModel.
+ * Map-bottom weather cursor bar for weather overlays. Overlay-specific
+ * behaviour lives in #ControlsModel.
  */
 class ControlsWidget final : public CursorBarWidget,
                              public NullBlackboardListener {
@@ -38,6 +38,12 @@ class ControlsWidget final : public CursorBarWidget,
 
   std::unique_ptr<ControlsModel> model;
   BlackboardListenerRegistration blackboard_listener;
+
+  const bool has_primary_row;
+
+  [[nodiscard]] unsigned SecondaryRow() const noexcept {
+    return has_primary_row ? SECONDARY_ROW : PRIMARY_ROW;
+  }
 
   void RegisterBlackboard() noexcept;
   void UnregisterBlackboard() noexcept;

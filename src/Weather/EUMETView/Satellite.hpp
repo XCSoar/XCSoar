@@ -5,6 +5,7 @@
 
 #include "ui/canvas/custom/GeoBitmap.hpp"
 #include "system/Path.hpp"
+#include "util/StaticString.hxx"
 
 #include <cstddef>
 #include <stdexcept>
@@ -73,6 +74,8 @@ struct Layer {
    */
   unsigned max_age_minutes;
 };
+
+static constexpr unsigned LAYER_COUNT = 6;
 
 /** Every layer we offer, in the order the configuration lists them. */
 [[gnu::const]]
@@ -248,14 +251,25 @@ bool IsPNG(std::span<const std::byte> data) noexcept;
 std::string ExtractServiceException(std::string_view data) noexcept;
 
 /**
- * Download one tile of @p layer.
+ * The cache filename for one layer and tile.  The page overlay validates
+ * the frame separately, so a newer frame replaces the same file.
+ *
+ * Exposed for the unit test.
+ */
+[[gnu::pure]]
+StaticString<64>
+FormatTileCacheFilename(int layer_index,
+                        const GeoBitmap::TileData &tile) noexcept;
+
+/**
+ * Download one tile of @p layer_index.
  *
  * Throws on error.
  *
  * @return the path of the downloaded image
  */
 Co::Task<AllocatedPath>
-DownloadTile(const Layer &layer, const GeoBitmap::TileData &tile,
+DownloadTile(int layer_index, const GeoBitmap::TileData &tile,
              const BrokenDateTime &frame_time,
              CurlGlobal &curl, ProgressListener &progress);
 

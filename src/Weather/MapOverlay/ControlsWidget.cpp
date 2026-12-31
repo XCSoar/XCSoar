@@ -35,8 +35,9 @@ NotifyLiveCursorChange() noexcept
 }
 
 ControlsWidget::ControlsWidget(std::unique_ptr<ControlsModel> _model) noexcept
-  :CursorBarWidget(2),
-   model(std::move(_model))
+  :CursorBarWidget(_model->SupportsPrimaryAxis() ? 2 : 1),
+   model(std::move(_model)),
+   has_primary_row(model->SupportsPrimaryAxis())
 {
   assert(model != nullptr);
 
@@ -45,17 +46,17 @@ ControlsWidget::ControlsWidget(std::unique_ptr<ControlsModel> _model) noexcept
   });
 
   SetStepCallback([this](unsigned row, int delta) {
-    if (row == PRIMARY_ROW)
-      OnStepPrimary(delta);
-    else if (row == SECONDARY_ROW)
+    if (row == SecondaryRow())
       OnStepSecondary(delta);
+    else
+      OnStepPrimary(delta);
   });
 
   SetLabelClickCallback([this](unsigned row) {
-    if (row == PRIMARY_ROW)
-      OnPrimaryLabelClick();
-    else if (row == SECONDARY_ROW)
+    if (row == SecondaryRow())
       OnSecondaryLabelClick();
+    else
+      OnPrimaryLabelClick();
   });
 }
 
@@ -81,14 +82,16 @@ ControlsWidget::UnregisterBlackboard() noexcept
 void
 ControlsWidget::UpdateLabels() noexcept
 {
-  StaticString<64> primary_text;
-  model->FormatPrimaryLabel(primary_text);
-  SetRowText(PRIMARY_ROW, primary_text, model->HasPrimaryData());
-  SetRowEnabled(PRIMARY_ROW, model->IsPrimaryEnabled());
+  if (has_primary_row) {
+    StaticString<64> primary_text;
+    model->FormatPrimaryLabel(primary_text);
+    SetRowText(PRIMARY_ROW, primary_text, model->HasPrimaryData());
+    SetRowEnabled(PRIMARY_ROW, model->IsPrimaryEnabled());
+  }
 
   StaticString<64> secondary_text;
   model->FormatSecondaryLabel(secondary_text);
-  SetRowText(SECONDARY_ROW, secondary_text, model->HasSecondaryData());
+  SetRowText(SecondaryRow(), secondary_text, model->HasSecondaryData());
 }
 
 void
@@ -223,6 +226,8 @@ ControlsWidget::HandleWeatherOverlayInput(const char *misc) noexcept
     return;
 
   case OverlayInputAction::TIME_AUTO_TOGGLE:
+    if (!model->SupportsPrimaryAutoAdvance())
+      break;
     if (model->GetPrimaryAutoAdvance()) {
       model->SetPrimaryAutoAdvance(false);
       UpdateLabels();
@@ -232,20 +237,26 @@ ControlsWidget::HandleWeatherOverlayInput(const char *misc) noexcept
     break;
 
   case OverlayInputAction::TIME_AUTO_ON:
-    model->EnablePrimaryAutoFromInput();
+    if (model->SupportsPrimaryAutoAdvance())
+      model->EnablePrimaryAutoFromInput();
     break;
 
   case OverlayInputAction::TIME_AUTO_OFF:
-    model->SetPrimaryAutoAdvance(false);
-    UpdateLabels();
+    if (model->SupportsPrimaryAutoAdvance()) {
+      model->SetPrimaryAutoAdvance(false);
+      UpdateLabels();
+    }
     break;
 
   case OverlayInputAction::TIME_AUTO_SHOW:
-    ShowAutoTimeStatusMessage(model->GetPrimaryAutoAdvance());
+    if (model->SupportsPrimaryAutoAdvance())
+      ShowAutoTimeStatusMessage(model->GetPrimaryAutoAdvance());
     break;
 
   case OverlayInputAction::ALTITUDE_AUTO_TOGGLE:
     if (!model->SupportsSecondaryAutoAdvance()) {
+      if (!model->SupportsPrimaryAutoAdvance())
+        break;
       if (model->GetPrimaryAutoAdvance()) {
         model->SetPrimaryAutoAdvance(false);
         UpdateLabels();

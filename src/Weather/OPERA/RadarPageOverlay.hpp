@@ -48,6 +48,7 @@ class RadarDownloadGlue final {
      wall clock the frame URL is built from, not the frame time: the
      URL builder applies the dissemination margin itself. */
   BrokenDateTime request_time = BrokenDateTime::Invalid();
+  OPERA::Product request_product = OPERA::DEFAULT_PRODUCT;
 
   /**
    * The tile the block is centred on, which is what the pyramid level
@@ -74,7 +75,7 @@ class RadarDownloadGlue final {
   /**
    * Watches the age of the frame on the map while a radar page is
    * open: it fetches a newer one as soon as one exists, and takes the
-   * picture down once it is older than OPERA::MAX_AGE_MINUTES.
+   * picture down once it passes the selected product's age limit.
    */
   UI::PeriodicTimer age_timer{[this]{ OnAgeTimer(); }};
 
@@ -103,7 +104,8 @@ public:
    */
   void Start(BrokenDateTime _now, const GeoBitmap::TileData &_base,
              const GeoBitmap::TileData &_tile,
-             const BrokenDateTime &_frame_time, unsigned _slot) noexcept;
+             const BrokenDateTime &_frame_time,
+             OPERA::Product _product, unsigned _slot) noexcept;
 
   /** Begin watching the age of the displayed frame. */
   void ScheduleAgeCheck() noexcept;
@@ -126,6 +128,20 @@ namespace OPERA {
  * when there is a tile missing and nothing already in flight.
  */
 void ActivatePageOverlay() noexcept;
+
+/** Select a product and activate its page overlay. */
+void ActivatePageOverlay(Product product) noexcept;
+
+/** The active product index, or -1 when radar is inactive. */
+[[nodiscard]]
+int GetActiveProduct() noexcept;
+
+/**
+ * The common frame of all visible tiles, or an invalid time when no
+ * tiles are visible or they belong to different products or frames.
+ */
+[[nodiscard]]
+BrokenDateTime GetDisplayedFrameTime() noexcept;
 
 /**
  * The map's projection has been edited: the pilot zoomed, panned or

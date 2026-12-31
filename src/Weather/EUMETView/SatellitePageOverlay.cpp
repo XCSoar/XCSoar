@@ -19,6 +19,7 @@
 #include "ui/canvas/Bitmap.hpp"
 #include "ui/canvas/custom/LibPNG.hpp"
 #include "ui/canvas/custom/UncompressedImage.hpp"
+#include "system/FileUtil.hpp"
 #include "util/BindMethod.hxx"
 
 #include <fmt/format.h>
@@ -26,6 +27,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <deque>
 #include <memory>
 #include <string>
 #include <utility>
@@ -58,6 +60,14 @@ public:
 };
 
 static QuietProgress quiet_progress;
+
+namespace {
+
+void
+InvalidateCachedTile(int layer_index,
+                     const GeoBitmap::TileData &tile) noexcept;
+
+} // anonymous namespace
 
 SatelliteDownloadGlue *
 GetSatelliteDownloadGlue() noexcept
@@ -102,15 +112,18 @@ SatelliteDownloadGlue::Start(int _layer_index,
   path = nullptr;
   completion_error = {};
 
+  /* DownloadTile() replaces this layer/tile file.  An older frame must
+     not authorize a cache hit while that replacement is in flight. */
+  InvalidateCachedTile(layer_index, tile);
+
   task.Start(RunDownload(), BIND_THIS_METHOD(OnCompletion));
 }
 
 Co::InvokeTask
 SatelliteDownloadGlue::RunDownload()
 {
-  path = co_await EUMETView::DownloadTile(EUMETView::GetLayer(layer_index),
-                                          tile, frame_time, curl,
-                                          quiet_progress);
+  path = co_await EUMETView::DownloadTile(layer_index, tile, frame_time,
+                                          curl, quiet_progress);
 }
 
 void
@@ -143,12 +156,61 @@ struct Slot {
   /** the cached file, so the tile can be drawn again with a new stretch */
   AllocatedPath path{nullptr};
 
+  /** does #path still contain this tile, layer and frame? */
+  bool cache_valid = false;
+
   constexpr bool IsUsed() const noexcept {
     return overlay != nullptr;
   }
 };
 
 std::array<Slot, EUMETView::TILE_COUNT> slots;
+
+/** One released block per offered layer, replaced FIFO when full. */
+constexpr unsigned CACHE_SLOT_COUNT =
+  EUMETView::TILE_COUNT * EUMETView::LAYER_COUNT;
+
+struct CachedTile {
+  GeoBitmap::TileData tile{};
+  int layer = -1;
+  BrokenDateTime frame_time = BrokenDateTime::Invalid();
+  AllocatedPath path{nullptr};
+  bool valid = false;
+};
+
+std::deque<CachedTile> cache_slots;
+
+void
+RememberCachedTile(const Slot &source) noexcept
+{
+  if (!source.cache_valid || source.path == nullptr)
+    return;
+
+  try {
+    CachedTile fresh;
+    fresh.tile = source.tile;
+    fresh.layer = source.layer;
+    fresh.frame_time = source.frame_time;
+    fresh.path = AllocatedPath{source.path.c_str()};
+    fresh.valid = true;
+
+    const auto existing = std::find_if(
+      cache_slots.begin(), cache_slots.end(),
+      [&source](const CachedTile &cached) {
+        return cached.layer == source.layer && cached.tile == source.tile;
+      });
+    if (existing != cache_slots.end()) {
+      *existing = std::move(fresh);
+      return;
+    }
+
+    cache_slots.push_back(std::move(fresh));
+    if (cache_slots.size() > CACHE_SLOT_COUNT)
+      cache_slots.pop_front();
+  } catch (...) {
+    /* a cache allocation failure only loses the reuse opportunity */
+  }
+}
 
 /** the layer the open page selected, or -1 when no page shows one */
 int active_layer = -1;
@@ -288,6 +350,7 @@ ReleaseSlot(unsigned index) noexcept
       map != nullptr && map->GetOverlay(index) == slot.overlay)
     map->SetOverlay(index, nullptr);
 
+  RememberCachedTile(slot);
   slot = {};
 }
 
@@ -338,7 +401,6 @@ ReleaseUnwantedSlots() noexcept
  * second overlay on top and exhausting the slots; otherwise any free
  * one.
  */
-[[gnu::pure]]
 int
 FindSlotFor(const GeoBitmap::TileData &tile) noexcept
 {
@@ -463,11 +525,72 @@ InstallTile(Path path, int layer_index, const GeoBitmap::TileData &tile,
     slot.frame_time = frame_time;
     slot.path = AllocatedPath{path};
     map->SetOverlay(unsigned(index), std::move(bmp));
+    slot.cache_valid = true;
+    RememberCachedTile(slot);
     return true;
   } catch (...) {
     LogError(std::current_exception(), "Satellite overlay");
     return false;
   }
+}
+
+void
+InvalidateCachedTile(int layer_index,
+                     const GeoBitmap::TileData &tile) noexcept
+{
+  for (auto &slot : slots)
+    if (slot.cache_valid && slot.layer == layer_index &&
+        slot.tile == tile)
+      slot.cache_valid = false;
+
+  for (auto &cached : cache_slots)
+    if (cached.valid && cached.layer == layer_index &&
+        cached.tile == tile) {
+      cached.valid = false;
+      cached.path = nullptr;
+    }
+}
+
+CachedTile *
+FindCachedSlot(int layer_index, const GeoBitmap::TileData &tile,
+               const BrokenDateTime &frame_time) noexcept
+{
+  for (auto &cached : cache_slots) {
+    if (!cached.valid || cached.layer != layer_index ||
+        cached.tile != tile || !(cached.frame_time == frame_time))
+      continue;
+
+    if (cached.path != nullptr && File::ExistsAny(cached.path))
+      return &cached;
+
+    cached.valid = false;
+    cached.path = nullptr;
+  }
+
+  return nullptr;
+}
+
+/** Reinstall matching downloads before starting any network work. */
+void
+InstallCachedTiles() noexcept
+try {
+  for (const auto &tile : wanted) {
+    if (IsShown(tile, block_layer, block_frame))
+      continue;
+
+    const auto *cached = FindCachedSlot(block_layer, tile, block_frame);
+    if (cached == nullptr)
+      continue;
+
+    /* installing may evict the cache entry which supplied this path */
+    const AllocatedPath path{cached->path.c_str()};
+    if (InstallTile(path, block_layer, tile, block_frame))
+      consecutive_failures = 0;
+    else
+      InvalidateCachedTile(block_layer, tile);
+  }
+} catch (...) {
+  LogError(std::current_exception(), "Satellite overlay");
 }
 
 /**
@@ -766,6 +889,8 @@ EUMETView::ActivatePageOverlay(int layer_index) noexcept
     return;
   }
 
+  InstallCachedTiles();
+
   if (consecutive_failures >= wanted.size()) {
     /* the whole block failed in a row; back off to the slow tick
        rather than spin on a link or a layer that is not answering */
@@ -798,6 +923,34 @@ int
 EUMETView::GetActiveLayer() noexcept
 {
   return active_layer;
+}
+
+BrokenDateTime
+EUMETView::GetDisplayedFrameTime() noexcept
+{
+  if (active_layer < 0)
+    return BrokenDateTime::Invalid();
+
+  const auto *map = UIGlobals::GetMap();
+  if (map == nullptr)
+    return BrokenDateTime::Invalid();
+
+  BrokenDateTime result = BrokenDateTime::Invalid();
+  for (unsigned i = 0; i < slots.size(); ++i) {
+    const auto &slot = slots[i];
+    if (slot.overlay == nullptr || map->GetOverlay(i) != slot.overlay)
+      continue;
+
+    if (!slot.frame_time.IsPlausible() || slot.layer != active_layer)
+      return BrokenDateTime::Invalid();
+
+    if (!result.IsPlausible())
+      result = slot.frame_time;
+    else if (!(result == slot.frame_time))
+      return BrokenDateTime::Invalid();
+  }
+
+  return result;
 }
 
 void

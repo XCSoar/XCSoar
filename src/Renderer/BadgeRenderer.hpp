@@ -53,10 +53,10 @@ DrawBadgeBox(Canvas &canvas, const PixelRect &rc, Color color) noexcept;
  * Draw a short status text on a rounded box.
  *
  * The colour of a style could disappear on a selected, focused or
- * pressed row, so there the badge swaps the text and background colours
- * of the row.  Only #NEUTRAL looks the same on all rows.  Displays
- * without colours get pure black and white, with an outline for
- * #NEUTRAL.
+ * pressed row, so there the badge normally swaps the text and background
+ * colours of the row.  By default, only #NEUTRAL looks the same on all
+ * rows.  Displays without colours get pure black and white, with an
+ * outline for #NEUTRAL.
  *
  * The current text and background colours of the #Canvas must be those
  * of the row; #ListControl sets them for each item.
@@ -65,8 +65,11 @@ DrawBadgeBox(Canvas &canvas, const PixelRect &rc, Color color) noexcept;
  * clipped if the box is narrower
  * @param progress_percent how much of a #NEUTRAL box is filled; ignored
  * for other styles and on displays without colours
+ * @param keep_style on colour displays, keep a non-neutral style fill on
+ * a selected row and frame it with the row text colour instead of
+ * swapping to the row colours
  */
 void
 DrawBadge(Canvas &canvas, const DialogLook &look, const Font &font,
           const PixelRect &rc, const char *text, BadgeStyle style,
-          unsigned progress_percent=0) noexcept;
+          unsigned progress_percent=0, bool keep_style=false) noexcept;

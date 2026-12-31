@@ -11,6 +11,7 @@
 #include "util/StaticString.hxx"
 #include "util/Macros.hpp"
 #include "LocalPath.hpp"
+#include "LogFile.hpp"
 
 #include <stdexcept>
 
@@ -130,13 +131,18 @@ PCMet::DownloadOverlay(const OverlayInfo &info, BrokenDateTime now_utc,
   auto path = AllocatedPath::Build(cache_path,
                                    url.c_str() + sizeof(PCMET_FTP));
 
+  LogDebug("pc_met: downloading {} from {}",
+           info.label.c_str(), url.c_str());
+
   {
-    const auto ignored_response = co_await
+    [[maybe_unused]] const auto response = co_await
       Net::CoDownloadToFile(curl, url,
                             settings.ftp_credentials.username,
                             settings.ftp_credentials.password,
                             path, nullptr,
                             progress);
+    LogDebug("pc_met: downloaded {} with status {}",
+             info.label.c_str(), response.status);
   }
 
   BrokenDateTime run_time(now_utc.GetDate(), BrokenTime(run_hour, 0));

@@ -12,7 +12,7 @@
 
 /**
  * Dedicated-page and cursor-bar session flags shared by weather overlays
- * (EDL, RASP, XCTherm).
+ * (EDL, RASP, XCTherm, EUMET).
  */
 struct OverlaySession {
   bool page_entered = false;
@@ -150,6 +150,7 @@ struct WeatherUIState {
 
   OverlaySession xctherm;
   OverlaySession skysight;
+  OverlaySession eumet;
   OverlaySession weglide;
   struct XCThermCursorState {
     unsigned layer = 0;
@@ -173,6 +174,7 @@ struct WeatherUIState {
     edl.Clear();
     xctherm.Clear();
     skysight.Clear();
+    eumet.Clear();
     weglide.Clear();
     xctherm_cursor.Clear();
   }

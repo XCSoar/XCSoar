@@ -671,11 +671,14 @@ XCSOAR_SOURCES += \
 	$(SRC)/Weather/OPERA/Radar.cpp \
 	$(SRC)/Weather/OPERA/RadarData.cpp \
 	$(SRC)/Weather/OPERA/RadarPageOverlay.cpp \
+	$(SRC)/Weather/EUMET/Provider.cpp \
 	$(SRC)/Weather/EUMETView/Satellite.cpp \
 	$(SRC)/Weather/EUMETView/SatelliteData.cpp \
 	$(SRC)/Weather/EUMETView/Enhance.cpp \
 	$(SRC)/Weather/EUMETView/SatellitePageOverlay.cpp \
 	$(SRC)/Weather/WeGlide/PageOverlay.cpp \
+	$(SRC)/Weather/MapOverlay/EumetLayerRenderer.cpp \
+	$(SRC)/Weather/MapOverlay/EumetControlsModel.cpp \
 	$(SRC)/Weather/MapOverlay/WeGlideControlsModel.cpp
 endif
 endif

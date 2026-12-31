@@ -8,32 +8,28 @@
 #include "time/BrokenDateTime.hpp"
 #include "LocalPath.hpp"
 
-#include <fmt/format.h>
-
 #include <algorithm>
 #include <span>
 #include <stdexcept>
 #include <string_view>
 
 Co::Task<AllocatedPath>
-EUMETView::DownloadTile(const Layer &layer, const GeoBitmap::TileData &tile,
+EUMETView::DownloadTile(int layer_index, const GeoBitmap::TileData &tile,
                         const BrokenDateTime &frame_time,
                         CurlGlobal &curl, ProgressListener &progress)
 {
+  const auto &layer = GetLayer(layer_index);
   const auto url = MakeTileURL(layer, tile, frame_time);
   if (url.empty())
     throw std::runtime_error("No tile to fetch");
 
   const auto cache = MakeCacheDirectory("eumetview");
 
-  /* one file per tile of the current frame, so that a tile already on
-     disk is not fetched again while the aircraft moves across it, and
-     the name follows the "satellite-<zoom>-<x>-<y>" convention the
-     rest of XCSoar uses for georeferenced tiles */
-  auto path = AllocatedPath::Build(cache,
-                                   fmt::format("satellite-{}-{}-{}.png",
-                                               tile.zoom, tile.x,
-                                               tile.y).c_str());
+  /* One file per layer and tile.  The page overlay keeps the frame
+     metadata and reuses the file only when that metadata matches; a new
+     frame replaces it, so the cache does not grow with time. */
+  const auto filename = FormatTileCacheFilename(layer_index, tile);
+  auto path = AllocatedPath::Build(cache, filename.c_str());
 
   {
     const auto ignored_response = co_await

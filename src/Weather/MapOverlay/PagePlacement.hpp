@@ -17,7 +17,7 @@ enum class AddPageResult {
 static inline void
 ClearWeatherOverlayFromLayout(PageLayout &layout) noexcept
 {
-  if (!layout.UsesWeatherOverlay())
+  if (!layout.UsesExclusiveWeatherOverlay())
     return;
 
   layout.overlay = PageLayout::Overlay::NONE;
@@ -49,8 +49,8 @@ CopyWeatherOverlayCursors(PageLayout &dest,
     dest.skysight_time = src.skysight_time;
     break;
 
-  case PageLayout::Overlay::SATELLITE:
-    dest.satellite_layer = src.satellite_layer;
+  case PageLayout::Overlay::EUMET:
+    dest.eumet_layer = src.eumet_layer;
     break;
 
   case PageLayout::Overlay::WEGLIDE:
@@ -58,7 +58,6 @@ CopyWeatherOverlayCursors(PageLayout &dest,
     dest.weglide_time = src.weglide_time;
     break;
 
-  case PageLayout::Overlay::RADAR:
   case PageLayout::Overlay::NONE:
   case PageLayout::Overlay::MAX:
     break;
@@ -157,8 +156,9 @@ AddWeatherOverlayPageFromDraft(PageSettings &settings,
 }
 
 /**
- * Enable @p overlay on @p page_index (map page only). Clears weather
- * overlays on every other page. Does not persist — caller saves.
+ * Enable @p overlay on @p page_index (map page only). Clears exclusive
+ * weather overlays on other pages and preserves per-page EUMET choices.
+ * Does not persist — caller saves.
  *
  * @return false when the index is invalid or the page is not a map
  */
@@ -189,7 +189,7 @@ EnsureWeatherOverlayOnPage(PageSettings &settings,
       continue;
 
     auto &other = settings.pages[i];
-    if (!other.UsesWeatherOverlay())
+    if (!other.UsesExclusiveWeatherOverlay())
       continue;
 
     ClearWeatherOverlayFromLayout(other);

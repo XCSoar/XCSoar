@@ -13,7 +13,8 @@
 bool
 FormatOverlayLabel(std::span<char> buffer,
                    const PageLayout &layout,
-                   const RaspStore *rasp) noexcept
+                   const RaspStore *rasp,
+                   [[maybe_unused]] const BrokenDateTime *frame_time) noexcept
 {
   if (buffer.empty() || layout.overlay == PageLayout::Overlay::NONE)
     return false;
@@ -58,12 +59,10 @@ FormatOverlayLabel(std::span<char> buffer,
       }
       break;
 
-    case PageLayout::Overlay::RADAR:
-      builder.Append(_("Radar"));
-      break;
-
-    case PageLayout::Overlay::SATELLITE:
-      builder.Append(_("Satellite"));
+    case PageLayout::Overlay::EUMET:
+      builder.Append("EUMET: ");
+      builder.Append(layout.UsesEumetRadar() ? _("Radar")
+                                             : _("Satellite"));
       break;
 
     case PageLayout::Overlay::WEGLIDE:

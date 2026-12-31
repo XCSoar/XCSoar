@@ -4,6 +4,7 @@
 #include "Radar.hpp"
 #include "Geo/GeoBounds.hpp"
 #include "Geo/GeoPoint.hpp"
+#include "Language/Language.hpp"
 #include "time/BrokenDateTime.hpp"
 #include "Math/Constants.hpp"
 #include "co/Task.hxx"
@@ -50,11 +51,32 @@ static_assert(std::ranges::adjacent_find(CLASS_MINIMUM,
               CLASS_MINIMUM.end(),
               "the class bounds must be strictly increasing");
 
+/* RATE and ACRR carry zr_a=200 and zr_b=1.6 in their live COG
+   metadata: Z = 200 * R^1.6.  Converting rain rate back to dBZ lets
+   all products share the established DWD colour classes. */
+constexpr double ZR_A = 200, ZR_B = 1.6;
+
 constexpr std::array<uint32_t, OPERA::N_CLASSES> CLASS_COLOUR{
   0x33ffff, 0x1acc9a, 0x019934, 0x4db31b, 0x99cc01,
   0xcce601, 0xffff01, 0xffc401, 0xff8901, 0xff4501,
   0xfe0000, 0xe5004c, 0xcc0098, 0x6600cb, 0x0000fe,
 };
+
+/*
+ * Live bucket measurements on 2026-12-28: DBZH is published every five
+ * minutes, RATE and ACRR every fifteen.  RATE/ACRR appeared about 12.8
+ * minutes after their frame time, so their margin is fifteen minutes.
+ * Their age limit also leaves room for one missed publication cycle.
+ */
+constexpr std::array<OPERA::ProductInfo, OPERA::PRODUCT_COUNT> PRODUCTS{{
+  {OPERA::Product::DBZH, "DBZH", N_("Maximum reflectivity (dBZ)"),
+   OPERA::CADENCE_MINUTES, OPERA::LATENCY_MINUTES,
+   OPERA::MAX_AGE_MINUTES},
+  {OPERA::Product::RATE, "RATE", N_("Instantaneous rain rate (mm/h)"),
+   15, 15, 45},
+  {OPERA::Product::ACRR, "ACRR", N_("1-hour accumulation (mm)"),
+   15, 15, 45},
+}};
 
 /* ------------------------------------------------------------------
  * a very small TIFF directory reader
@@ -342,31 +364,53 @@ OPERA::TileMetresPerPixel(const GeoBounds &bounds, unsigned pixels) noexcept
                   extent.max_y - extent.min_y) / pixels;
 }
 
-BrokenDateTime
-OPERA::CompositeTime(const BrokenDateTime &utc)
+std::span<const OPERA::ProductInfo>
+OPERA::GetProducts() noexcept
 {
-  if (!utc.IsPlausible())
+  return PRODUCTS;
+}
+
+const OPERA::ProductInfo &
+OPERA::GetProduct(unsigned index) noexcept
+{
+  return PRODUCTS[index < PRODUCTS.size() ? index : 0];
+}
+
+const OPERA::ProductInfo &
+OPERA::GetProduct(Product product) noexcept
+{
+  return GetProduct(unsigned(product));
+}
+
+BrokenDateTime
+OPERA::CompositeTime(const BrokenDateTime &utc, Product product)
+{
+  if (!utc.IsPlausible() || unsigned(product) >= unsigned(Product::MAX))
     /* without a clock we cannot tell which composite is the current
        one, and guessing would show yesterday's weather */
     return BrokenDateTime::Invalid();
 
-  auto t = utc - std::chrono::minutes{LATENCY_MINUTES};
-  t.minute = (t.minute / CADENCE_MINUTES) * CADENCE_MINUTES;
+  const auto &info = GetProduct(product);
+  auto t = utc - std::chrono::minutes{info.latency_minutes};
+  t.minute = (t.minute / info.cadence_minutes) * info.cadence_minutes;
   t.second = 0;
   return t;
 }
 
 std::string
-OPERA::MakeCompositeURL(const BrokenDateTime &utc, unsigned bucket)
+OPERA::MakeCompositeURL(const BrokenDateTime &utc, unsigned bucket,
+                        Product product)
 {
-  const auto t = CompositeTime(utc);
-  if (!t.IsPlausible() || bucket >= BUCKET_URLS.size())
+  const auto t = CompositeTime(utc, product);
+  if (!t.IsPlausible() || bucket >= BUCKET_URLS.size() ||
+      unsigned(product) >= unsigned(Product::MAX))
     return {};
 
   return fmt::format("{}/{:04}/{:02}/{:02}/OPERA/COMP/"
-                     "OPERA@{:04}{:02}{:02}T{:02}{:02}@0@DBZH.tiff",
+                     "OPERA@{:04}{:02}{:02}T{:02}{:02}@0@{}.tiff",
                      BUCKET_URLS[bucket], t.year, t.month, t.day,
-                     t.year, t.month, t.day, t.hour, t.minute);
+                     t.year, t.month, t.day, t.hour, t.minute,
+                     GetProduct(product).code);
 }
 
 DoublePoint2D
@@ -413,6 +457,30 @@ OPERA::ClassifyReflectivity(double dbz) noexcept
     ++i;
 
   return int(i);
+}
+
+int
+OPERA::Classify(Product product, double value) noexcept
+{
+  switch (product) {
+  case Product::DBZH:
+    return ClassifyReflectivity(value);
+
+  case Product::RATE:
+  case Product::ACRR:
+    if (IsNotANumber(value) || value <= 0)
+      return -1;
+
+    /* ACRR is millimetres over exactly one hour, so its numeric value
+       is also the interval's average rain rate in mm/h. */
+    return ClassifyReflectivity(10 * std::log10(ZR_A *
+                                                std::pow(value, ZR_B)));
+
+  case Product::MAX:
+    break;
+  }
+
+  return -1;
 }
 
 uint32_t
@@ -583,16 +651,19 @@ OPERA::CoveringSourceTiles(const CompositeLevel &level,
 }
 
 Co::Task<void>
-OPERA::OpenCompositeWith(const BrokenDateTime &utc, std::string current_url,
-                         std::function<Co::Task<void>(const std::string &url)> open_url)
+OPERA::OpenCompositeWith(
+  const BrokenDateTime &utc, std::string current_url,
+  std::function<Co::Task<void>(const std::string &url)> open_url,
+  Product product)
 {
-  if (!CompositeTime(utc).IsPlausible())
+  if (!CompositeTime(utc, product).IsPlausible())
     throw std::runtime_error("The clock is not set");
 
-  /* already holding this frame, from whichever bucket served it */
+  /* already holding this frame and product, from whichever bucket
+     served it */
   if (!current_url.empty())
     for (unsigned b = 0; b < BUCKET_URLS.size(); ++b)
-      if (current_url == MakeCompositeURL(utc, b))
+      if (current_url == MakeCompositeURL(utc, b, product))
         co_return;
 
   /* the primary endpoint lost its cloud provider, so walk the bucket
@@ -601,7 +672,7 @@ OPERA::OpenCompositeWith(const BrokenDateTime &utc, std::string current_url,
   std::exception_ptr last_error;
   for (unsigned b = 0; b < BUCKET_URLS.size(); ++b) {
     try {
-      co_await open_url(MakeCompositeURL(utc, b));
+      co_await open_url(MakeCompositeURL(utc, b, product));
       co_return;
     } catch (...) {
       last_error = std::current_exception();

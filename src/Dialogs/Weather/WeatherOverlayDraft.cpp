@@ -88,8 +88,9 @@ State::IsDirty() const noexcept
     return draft.weglide_layer != baseline.weglide_layer ||
       draft.weglide_time != baseline.weglide_time;
 
-  case PageLayout::Overlay::RADAR:
-  case PageLayout::Overlay::SATELLITE:
+  case PageLayout::Overlay::EUMET:
+    return draft.eumet_layer != baseline.eumet_layer;
+
   case PageLayout::Overlay::NONE:
   case PageLayout::Overlay::MAX:
     return false;

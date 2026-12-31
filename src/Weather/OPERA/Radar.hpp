@@ -19,12 +19,12 @@ struct BrokenDateTime;
 struct GeoPoint;
 class GeoBounds;
 class CurlGlobal;
-class ProgressListener;
 namespace Co { template<typename T> class Task; }
 
 /**
- * The EUMETNET OPERA radar composite, a pan-European reflectivity
- * mosaic published every five minutes under CC BY 4.0.
+ * The EUMETNET OPERA radar composites: pan-European reflectivity,
+ * rain-rate and one-hour accumulation mosaics published under CC BY
+ * 4.0.  DBZH appears every five minutes, RATE and ACRR every fifteen.
  *
  * The composite is one cloud-optimized GeoTIFF of about five
  * megabytes covering the whole continent.  Pulling all of it down to
@@ -37,7 +37,34 @@ namespace Co { template<typename T> class Task; }
  */
 namespace OPERA {
 
-/** New composites appear on this grid, in minutes past the hour. */
+/** One radar product offered as a layer in the EUMET weather tab. */
+enum class Product : uint8_t {
+  DBZH,
+  RATE,
+  ACRR,
+  MAX,
+};
+
+static constexpr Product DEFAULT_PRODUCT = Product::DBZH;
+static constexpr unsigned PRODUCT_COUNT = 3;
+static_assert(unsigned(Product::MAX) == PRODUCT_COUNT);
+
+struct ProductInfo {
+  Product id;
+  const char *code;
+  const char *label;
+  unsigned cadence_minutes;
+  unsigned latency_minutes;
+  unsigned max_age_minutes;
+};
+
+std::span<const ProductInfo> GetProducts() noexcept;
+
+/** Clamp invalid/product-index values to the default product. */
+const ProductInfo &GetProduct(Product product) noexcept;
+const ProductInfo &GetProduct(unsigned index) noexcept;
+
+/** DBZH timing, retained as the defaults for existing callers. */
 static constexpr unsigned CADENCE_MINUTES = 5;
 
 /**
@@ -55,7 +82,7 @@ static constexpr unsigned CADENCE_MINUTES = 5;
 static constexpr unsigned LATENCY_MINUTES = 7;
 
 /**
- * How old the frame on the map may get, counted from the time it
+ * How old a DBZH frame on the map may get, counted from the time it
  * depicts, before it is taken down.
  *
  * A frame is already #LATENCY_MINUTES to #LATENCY_MINUTES +
@@ -85,7 +112,8 @@ inline constexpr std::array<const char *, 2> BUCKET_URLS{
 
 /**
  * Build the URL of the composite covering the given UTC time, in
- * bucket @p bucket.  The time is rounded down to #CADENCE_MINUTES.
+ * bucket @p bucket.  The time is rounded down to the product's
+ * publication cadence.
  *
  * @return an empty string if the time is not plausible or @p bucket
  * is out of range
@@ -94,19 +122,22 @@ inline constexpr std::array<const char *, 2> BUCKET_URLS{
  */
 [[gnu::pure]]
 std::string MakeCompositeURL(const BrokenDateTime &utc,
-                             unsigned bucket = 0);
+                             unsigned bucket = 0,
+                             Product product = DEFAULT_PRODUCT);
 
 /**
  * The time the composite that #MakeCompositeURL() points at nominally
  * depicts.  The caller needs it to tell how old the picture on the
- * map has become.
+ * map has become.  Each product uses its own dissemination margin and
+ * publication cadence.
  *
  * @return an invalid time if @p utc is not plausible
  *
  * Exposed for the unit test.
  */
 [[gnu::pure]]
-BrokenDateTime CompositeTime(const BrokenDateTime &utc);
+BrokenDateTime CompositeTime(const BrokenDateTime &utc,
+                             Product product = DEFAULT_PRODUCT);
 
 /**
  * Project a geographic location onto the composite's grid, which is
@@ -134,6 +165,10 @@ DoublePoint2D Project(const GeoPoint &p) noexcept;
  */
 [[gnu::const]]
 int ClassifyReflectivity(double dbz) noexcept;
+
+/** Classify a value in the units of the selected product. */
+[[gnu::const]]
+int Classify(Product product, double value) noexcept;
 
 /**
  * Is this "not a number"?
@@ -355,10 +390,11 @@ double TileMetresPerPixel(const GeoBounds &bounds, unsigned pixels) noexcept;
  * How much coarser than the requested resolution a level may be and
  * still be chosen.
  *
- * #TILE_PIXELS oversamples the composite by design, and the composite
- * is a maximum product, so halving the sampling loses no echo -- only
- * a little of the shape of its edge.  It does, though, quarter what
- * has to travel: one step up the pyramid is four times fewer pixels.
+ * #TILE_PIXELS oversamples the composite by design, and taking the
+ * strongest class preserves isolated echoes when the sampling halves
+ * -- only a little of the shape of their edges is lost.  It does,
+ * though, quarter what has to travel: one step up the pyramid is four
+ * times fewer pixels.
  * Measured over a live frame, insisting on the finer level cost 12.5%
  * of the whole file at the scale a 200 km tile is drawn at, against
  * 3% for the coarser one.
@@ -403,12 +439,12 @@ CoveringSourceTiles(const CompositeLevel &level,
 class RadarComposite {
   /**
    * One decoded tile of the composite, kept as colour classes rather
-   * than reflectivities.
+   * than product values.
    *
-   * A class is one byte where a reflectivity is four, and the
-   * classification is monotonic, so taking the strongest class over
-   * an area gives the same answer as classifying the strongest
-   * reflectivity.  On the machines XCSoar runs on that is worth
+   * A class is one byte where a float sample is four, and every
+   * product's classification is monotonic, so taking the strongest
+   * class over an area gives the same answer as classifying the
+   * strongest value.  On the machines XCSoar runs on that is worth
    * having: a tile of the full resolution level is 256 kB this way
    * rather than a megabyte.
    */
@@ -439,6 +475,7 @@ class RadarComposite {
   std::string url;
   CompositeIndex index;
   std::vector<SourceTile> tiles;
+  Product product = DEFAULT_PRODUCT;
 
 public:
   /** The composite this holds, empty before #Open(). */
@@ -456,6 +493,7 @@ public:
     url.clear();
     index = {};
     tiles.clear();
+    product = DEFAULT_PRODUCT;
   }
 
   [[gnu::pure]]
@@ -466,7 +504,8 @@ public:
    *
    * Throws on error.
    */
-  Co::Task<void> Open(std::string _url, CurlGlobal &curl);
+  Co::Task<void> Open(std::string _url, CurlGlobal &curl,
+                      Product product = DEFAULT_PRODUCT);
 
   /**
    * Fetch one tile of one level, unless it is already held.
@@ -506,9 +545,10 @@ public:
  *
  * Exposed for the unit test.
  */
-Co::Task<void> OpenCompositeWith(const BrokenDateTime &utc,
-                                 std::string current_url,
-                                 std::function<Co::Task<void>(const std::string &url)> open_url);
+Co::Task<void> OpenCompositeWith(
+  const BrokenDateTime &utc, std::string current_url,
+  std::function<Co::Task<void>(const std::string &url)> open_url,
+  Product product = DEFAULT_PRODUCT);
 
 /**
  * Open the newest composite, trying every URL in #BUCKET_URLS in
@@ -520,23 +560,7 @@ Co::Task<void> OpenCompositeWith(const BrokenDateTime &utc,
  */
 Co::Task<void> OpenComposite(RadarComposite &composite,
                              const BrokenDateTime &utc,
-                             CurlGlobal &curl);
-
-/**
- * Download the newest composite and draw the part covering @p bounds
- * as a single image.
- *
- * This is the Weather dialog's path, which shows one picture of the
- * area the map happens to be looking at inside a modal download.  The
- * page overlay does not use it: it fills the map tile by tile instead,
- * reusing one #RadarComposite across them.
- *
- * Throws on error.
- *
- * @return the path of the rendered image
- */
-Co::Task<AllocatedPath>
-DownloadArea(const GeoBounds &bounds, unsigned width, unsigned height,
-             CurlGlobal &curl, ProgressListener &progress);
+                             CurlGlobal &curl,
+                             Product product = DEFAULT_PRODUCT);
 
 } // namespace OPERA

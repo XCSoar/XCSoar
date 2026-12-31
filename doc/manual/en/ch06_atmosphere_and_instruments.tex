@@ -832,66 +832,105 @@ page.  Turn \emph{Enable} on, then \bmenuw{Connect} signs in.
 steps back from the live frame by 15 minutes and switches the layer.
 Auto follows the current frame.
 
-\section{Rain radar}\label{sec:rain-radar}
+\section{EUMET radar}\label{sec:rain-radar}
 
-XCSoar can draw the European weather radar composite on the map.  The
-data comes from EUMETNET's OPERA programme, is published under CC~BY
-4.0 and needs no account and no subscription.
+The \emph{EUMET} tab in
+\menulabelr{\bmenug{Info}\blink\bmenug{Weather}}
+groups the EUMETNET OPERA radar products and the EUMETView satellite
+layers (Section~\ref{sec:satellite}).  The radar data comes from
+EUMETNET's OPERA programme, is published under CC~BY~4.0 and needs no
+account and no subscription.
 
-The layer is listed as \emph{Radar (EUMETNET OPERA)} on the
-``Overlay'' page of the
-\menulabelr{\bmenug{Info}\blink\bmenug{Weather}} \bmenug{Info} menu.
-Select it and press \bmenug{Use}; \bmenug{Disable} switches it off
-again.
+The radar layers are:
+\begin{description}
+\item[Maximum reflectivity (dBZ) --- DBZH] the strongest reflectivity
+  in the composite, published every five minutes.
+\item[Instantaneous rain rate (mm/h) --- RATE] the rain rate at the
+  frame time, published every fifteen minutes.
+\item[1-hour accumulation (mm) --- ACRR] the rolling accumulation over
+  the one hour ending at the frame time, published every fifteen
+  minutes.
+\end{description}
 
-Selecting it draws the part of the newest composite covering the area
-the map is currently showing, so pan and zoom the map first and select
-the layer afterwards.  \bmenug{Update} fetches a fresh image for the
-area now visible.  A new composite is published every five minutes.
+Select a layer and press \bmenuw{Apply to page} to commit it to the
+current map page, \bmenuw{Add page} to create a page with that overlay,
+or \bmenuw{Pages setup} to open the page configuration
+(Section~\ref{conf:screenpages}).  A \emph{Current page} badge marks the
+product or satellite layer configured on the current page.  Each page keeps
+its own choice.  Apply and Add page also select \emph{Weather controls} as
+the bottom area.  A \emph{no data} badge marks a satellite layer when all
+requested tiles are blank.  Radar products and satellite layers use
+their source icons instead of \emph{Radar:} and \emph{Satellite:} text
+prefixes.
 
-A map page can also carry the radar permanently: set \emph{Map
-overlay} to \emph{Rain radar} in
-\config{screenpages}.  The picture is then fetched
-in the background whenever the page is shown, without a progress
-dialog interrupting the flight.
+These products always follow the newest published frame and have no
+manual forecast time cursor, so the bottom bar shows only the layer row.
+Its stepper cycles through all three OPERA products and all six satellite
+layers, and tapping the label opens a picker with the same source icons
+and \emph{Current page} and \emph{no data} badges.  The picker's
+\bmenuw{Setup} button opens
+\menulabelr{\bmenug{Info}\blink\bmenug{Weather Setup}}.  Changes apply
+to the current page immediately and are saved; other pages keep their
+own layer selections.
 
-It arrives in pieces, nearest first.  XCSoar divides the area around
-the aircraft into a block of tiles and fetches them in rings growing
-outwards from underneath the glider, so on a slow or intermittent
-connection the weather you are flying into is drawn before the
-distant weather is.  Each tile stays on the map on its own: flying on
-fetches only the tiles that come into range, and panning or zooming
-keeps whatever still fits.
+On radar and satellite map pages, the title includes the displayed
+frame's UTC time, for example \emph{EUMET: Satellite 17:45Z}.  The time
+appears only while all visible tiles belong to the same product or layer
+and frame; it is omitted during mixed-frame transitions.
+
+The tab also lists \emph{pc\_met} and local GeoTIFF images in the
+full-width list, without an image preview.  They are not EUMET layers and
+have no per-page setting: an \emph{Active} badge marks the direct image
+currently on the map.  On colour displays, the \emph{Current page} and
+\emph{Active} badges keep their accent colour, with a contrasting
+outline, on selected rows.
+\bmenuw{Use} installs the selected image immediately,
+the same button becomes \bmenuw{Disable} while it is active, and
+\bmenuw{Update} refreshes a \emph{pc\_met} image.
+
+On a map page, the selected radar product is fetched in the background
+whenever the page is shown, without a progress dialog interrupting the
+flight.  It arrives in pieces, nearest first.  XCSoar divides the area
+around the aircraft into a block of tiles and fetches them in rings
+growing outwards from underneath the glider, so on a slow or
+intermittent connection the weather you are flying into is drawn
+before the distant weather is.  Each tile stays on the map on its own:
+flying on fetches only the tiles that come into range, and panning or
+zooming keeps whatever still fits.
 
 This is also what keeps the feature affordable.  The composite is one
-file of about five megabytes covering the continent, but it is
-tiled and carries a pyramid of reduced-resolution copies, and the
-server serves byte ranges, so XCSoar reads its index and then only
-those tiles it actually needs, at the resolution the map is drawn at.
-At the scales one flies at that is between two and three per cent of
-the file -- typically a hundred and fifty kilobytes for the whole
-block, and about a hundred for the first tile, the one under the
-aircraft.  Zoomed out far enough to see half the continent it is more,
-because more ground is being asked for.
+file of a few megabytes covering the continent, but it is tiled and
+carries a pyramid of reduced-resolution copies, and the server serves
+byte ranges, so XCSoar reads its index and then only those tiles it
+actually needs, at the resolution the map is drawn at.  For DBZH at the
+scales one flies at, that is between two and three per cent of the
+file -- typically a hundred and fifty kilobytes for the whole block,
+and about a hundred for the first tile, the one under the aircraft.
+Zoomed out far enough to see half the continent it is more, because
+more ground is being asked for.
 
-While such a page is open, XCSoar watches how old the picture is.
-XCSoar asks for a frame seven minutes old, because one takes four to
-six minutes to reach the server after it is measured; frames are
+While such a page is open, XCSoar watches how old the picture is.  For
+DBZH, XCSoar asks for a frame seven minutes old, because one takes four
+to six minutes to reach the server after it is measured; frames are
 renewed every five minutes, so what is on the map is between seven and
 twelve minutes old.  Once a frame passes twenty minutes it is removed
-from the map \emph{before} a replacement is fetched, so a failing or
-slow connection can never leave a stale echo on display.  If the
-replacement then fails to arrive, a warning says so; that warning
-offers to stop appearing, and can be switched back on with
-\emph{Warn when radar expires} on the \emph{Look / Language, Input}
-configuration page (Section~\ref{sec:interface}).
+from the map \emph{before} a replacement is fetched.  RATE and ACRR
+use a fifteen-minute publication margin and are removed after
+forty-five minutes, leaving room for one missed publication cycle.  A
+failing or slow connection can therefore never leave a stale echo on
+display.  If the replacement then fails to arrive, a warning says so;
+that warning offers to stop appearing, and can be switched back on
+with \emph{Warn when radar expires} on the \emph{Look / Language,
+Input} configuration page (Section~\ref{sec:interface}).
 
 The colours are the classes the Deutscher Wetterdienst uses for its
 own radar images, from cyan for the weakest echo through green,
 yellow and orange to red and violet for the heaviest, so the picture
-reads the way German pilots are used to.  Areas the radar network
-does not reach are left transparent rather than shaded, because the
-map underneath should stay visible.
+reads the way German pilots are used to.  RATE and ACRR values are
+converted with the Z--R relation published in the file so that all
+three products share these colours.  Areas the radar network does not
+reach are left transparent rather than shaded, because the map
+underneath should stay visible.
 
 Coverage reaches from the Azores to northern Scandinavia and from
 Iceland to eastern Europe; nineteen national weather services
@@ -918,10 +957,12 @@ Wetterdienst sells on in its \emph{pc\_met} satellite images, taken
 one step earlier in the chain, and for the Meteosat Third Generation
 layers at a finer sampling than \emph{pc\_met} carries at all.
 
-To switch it on, set \emph{Map overlay} to \emph{Satellite} in
-\config{screenpages} and choose a product under \emph{Satellite
-layer}.  Each page keeps its own choice, so one page can carry visible
-light and another infrared.
+Choose a satellite layer on the \emph{EUMET} tab and press
+\bmenuw{Apply to page} or \bmenuw{Add page}.  In \config{screenpages},
+select \emph{EUMET} as the \emph{Map overlay}; choose the actual radar
+product or satellite layer in the EUMET Weather tab or the bottom
+weather controls, not in Pages setup.  Each page keeps its own choice,
+so one page can carry visible light and another infrared.
 
 The products offered are:
 
@@ -962,7 +1003,9 @@ The tiles sit on the standard map tile grid, so flying on does not
 throw the picture away: when the aircraft crosses into the next tile,
 the tiles the new block shares with the old one stay exactly where
 they are and only the ones that have come into range are fetched.
-Panning fetches nothing at all.
+Panning fetches nothing at all.  During the same session, turning
+between map pages also reuses downloaded tiles when the layer, frame
+and tile still match.
 
 Zooming the map \emph{in} fetches nothing either --- the satellite has
 no finer detail to give, so a closer look would only spend data
@@ -1005,9 +1048,11 @@ and the other is the FTP password (on \url{ftp.pcmet.de}).
 During preflight check and during the flight, you can check weather
 forecasts and live weather data in the
 \menulabelr{\bmenug{Info}\blink\bmenug{Weather}} \bmenug{Info} menu.
-Below ``Overlay'', you can choose layers for the map window.
-``pc\_met'' is a collection of live images which are usually displayed
-on the DWD web site \url{www.flugwetter.de}.
+The \emph{EUMET} tab also lists the available \emph{pc\_met} images
+for immediate use on the map.  These are DWD products, not EUMET
+layers, and they are not saved in the page setup.  ``pc\_met'' is a
+collection of live images which are usually displayed on the DWD web
+site \url{www.flugwetter.de}.
 
 In the radar images (``Radar''), the satellite images
 (``Satellitenbilder'') and in ``Sat Rad Blitz'', XCSoar draws the

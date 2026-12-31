@@ -11,8 +11,6 @@
 #include "util/AllocatedArray.hxx"
 #include "util/ByteOrder.hxx"
 #include "time/BrokenDateTime.hpp"
-#include "LocalPath.hpp"
-#include "Operation/ProgressListener.hpp"
 
 #include <zlib.h>
 
@@ -36,9 +34,6 @@ constexpr int8_t NO_CLASS = -1;
  */
 constexpr std::size_t MAX_TILE_PIXELS = 4u * 1024 * 1024;
 
-/** the largest single image the Weather dialog will draw */
-constexpr unsigned MAX_AREA_PIXELS = 1024;
-
 /**
  * Uncompress one tile, take its first band and classify it.
  *
@@ -48,7 +43,8 @@ constexpr unsigned MAX_AREA_PIXELS = 1024;
  */
 std::vector<int8_t>
 InflateTile(std::span<const std::byte> compressed,
-            const OPERA::CompositeLevel &level, bool foreign_byte_order)
+            const OPERA::CompositeLevel &level, bool foreign_byte_order,
+            OPERA::Product product)
 {
   const std::size_t pixels =
     std::size_t(level.tile_width) * level.tile_height;
@@ -83,7 +79,7 @@ InflateTile(std::span<const std::byte> compressed,
        "nothing to draw" class */
     out[i] = OPERA::IsNotANumber(value)
       ? NO_CLASS
-      : int8_t(OPERA::ClassifyReflectivity(value));
+      : int8_t(OPERA::Classify(product, value));
   }
 
   return out;
@@ -164,9 +160,13 @@ OPERA::RadarComposite::HasTile(unsigned level, unsigned tile) const noexcept
 }
 
 Co::Task<void>
-OPERA::RadarComposite::Open(std::string _url, CurlGlobal &curl)
+OPERA::RadarComposite::Open(std::string _url, CurlGlobal &curl,
+                            Product _product)
 {
-  if (IsOpen() && url == _url)
+  if (unsigned(_product) >= unsigned(Product::MAX))
+    throw std::runtime_error("Unknown radar product");
+
+  if (IsOpen() && url == _url && product == _product)
     co_return;
 
   Reset();
@@ -177,6 +177,7 @@ OPERA::RadarComposite::Open(std::string _url, CurlGlobal &curl)
                                                0, INDEX_BYTES);
 
   index = ParseIndex(std::as_bytes(std::span{header}));
+  product = _product;
   url = std::move(_url);
 }
 
@@ -207,7 +208,7 @@ OPERA::RadarComposite::FetchTile(unsigned level_index, unsigned tile,
     throw std::runtime_error("Truncated radar image");
 
   auto data = InflateTile(std::as_bytes(std::span{compressed}), level,
-                          index.foreign_byte_order);
+                          index.foreign_byte_order, product);
 
   /* the awaits above can have run concurrently with another fetch of
      the same tile; keep only one copy */
@@ -299,11 +300,10 @@ OPERA::RadarComposite::Render(unsigned level_index, const GeoBounds &bounds,
       const double column = (p.x - level.origin_x) / level.scale;
       const double row = (level.origin_y - p.y) / level.scale;
 
-      /* take the strongest of the source pixels this one covers; the
-         composite is a maximum product, and picking just one would
-         drop isolated echoes when zoomed out.  The classification is
-         monotonic, so the strongest class is the class of the
-         strongest echo. */
+      /* take the strongest of the source pixels this one covers, so
+         zooming out does not drop isolated echoes.  Every product's
+         classification is monotonic, so the strongest class is the
+         class of the strongest source value. */
       int8_t cls = NO_CLASS;
       for (unsigned dy = 0; dy < 2; ++dy)
         for (unsigned dx = 0; dx < 2; ++dx)
@@ -331,48 +331,11 @@ OPERA::RadarComposite::Render(unsigned level_index, const GeoBounds &bounds,
 
 Co::Task<void>
 OPERA::OpenComposite(RadarComposite &composite, const BrokenDateTime &utc,
-                     CurlGlobal &curl)
+                     CurlGlobal &curl, Product product)
 {
-  co_await OpenCompositeWith(utc,
-                             composite.IsOpen() ? composite.GetURL() : "",
-                             [&composite, &curl](const std::string &url) {
-                               return composite.Open(url, curl);
-                             });
-}
-
-Co::Task<AllocatedPath>
-OPERA::DownloadArea(const GeoBounds &bounds, unsigned width, unsigned height,
-                    CurlGlobal &curl, ProgressListener &progress)
-{
-  if (!bounds.IsValid())
-    throw std::runtime_error("No map area to cover");
-
-  width = std::clamp(width, 1u, MAX_AREA_PIXELS);
-  height = std::clamp(height, 1u, MAX_AREA_PIXELS);
-
-  const auto now = BrokenDateTime::NowUTC();
-  if (!CompositeTime(now).IsPlausible())
-    throw std::runtime_error("The clock is not set");
-
-  RadarComposite composite;
-  co_await OpenComposite(composite, now, curl);
-
-  const auto &index = composite.GetIndex();
-  const auto level = SelectLevel(index, TileMetresPerPixel(bounds, width));
-  const auto sources = CoveringSourceTiles(index.levels[level], bounds);
-  if (sources.empty())
-    throw std::runtime_error("Outside the radar composite");
-
-  progress.SetProgressRange(unsigned(sources.size()));
-
-  unsigned done = 0;
-  for (const auto source : sources) {
-    co_await composite.FetchTile(level, source, curl);
-    progress.SetProgressPosition(++done);
-  }
-
-  auto path = AllocatedPath::Build(MakeCacheDirectory("opera"), "area.png");
-  composite.Render(level, bounds, width, height, path);
-
-  co_return std::move(path);
+  co_await OpenCompositeWith(
+    utc, composite.IsOpen() ? composite.GetURL() : "",
+    [&composite, &curl, product](const std::string &url) {
+      return composite.Open(url, curl, product);
+    }, product);
 }

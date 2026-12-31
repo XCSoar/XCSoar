@@ -24,6 +24,9 @@
 #include "PageSettings.hpp"
 #include "PageOverlayTitle.hpp"
 #include "Weather/Features.hpp"
+#ifdef HAVE_WEATHER_OVERLAY
+#include "Weather/EUMET/Provider.hpp"
+#endif
 #include "DataComponents.hpp"
 #include "Observation/Publish.hpp"
 #include "LogFile.hpp"
@@ -450,9 +453,19 @@ UpdateMapScalePageInfo(UIState &state) noexcept
       {state.map_page_label.data(), state.map_page_label.capacity()},
       settings.info_boxes, true);
 
+    const BrokenDateTime *frame_time = nullptr;
+#ifdef HAVE_WEATHER_OVERLAY
+    BrokenDateTime displayed_frame = BrokenDateTime::Invalid();
+    if (overlay_layout.UsesEumetOverlay())
+      displayed_frame = EUMET::GetDisplayedFrameTime(
+        overlay_layout.eumet_layer);
+    if (displayed_frame.IsPlausible())
+      frame_time = &displayed_frame;
+#endif
+
     FormatOverlayLabel(
       {state.map_overlay_label.data(), state.map_overlay_label.capacity()},
-      overlay_layout, rasp);
+      overlay_layout, rasp, frame_time);
 
     if (overlay_layout.bottom == PageLayout::Bottom::CROSS_SECTION)
       state.map_bottom_label = "XS";

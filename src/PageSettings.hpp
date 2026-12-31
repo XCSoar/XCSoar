@@ -107,17 +107,18 @@ struct PageLayout
    * Optional weather overlay drawn on map pages.
    */
   enum class Overlay : uint8_t {
-    NONE,
-    RASP,
-    EDL,
-    XCTHERM,
-    SKYSIGHT,
-    RADAR,
-    SATELLITE,
-    WEGLIDE,
-
-    MAX
+    NONE = 0,
+    RASP = 1,
+    EDL = 2,
+    XCTHERM = 3,
+    SKYSIGHT = 4,
+    /* Profile values 5 and 6 were the legacy RADAR/SATELLITE providers. */
+    EUMET = 5,
+    WEGLIDE = 7,
+    MAX = 8
   } overlay;
+
+  static constexpr unsigned LEGACY_SATELLITE_OVERLAY = 6;
 
   /**
    * Selected RASP field when #overlay is Overlay::RASP.
@@ -161,14 +162,20 @@ struct PageLayout
   int xctherm_time;
 
   /**
-   * Selected EUMETView layer when #overlay is Overlay::SATELLITE, as
-   * an index into EUMETView::GetLayers().  Kept as a plain int so
-   * that this header does not have to pull the layer table in;
-   * #SATELLITE_LAYER_DEFAULT mirrors EUMETView::DEFAULT_LAYER.
+   * Selected layer when #overlay is Overlay::EUMET.  OPERA products
+   * occupy [0, #RADAR_PRODUCT_COUNT), followed by EUMETView layers.
+   * Kept as a plain int so this header does not pull in either table.
    */
+  static constexpr int RADAR_PRODUCT_DEFAULT = 0;
+  static constexpr int RADAR_PRODUCT_COUNT = 3;
   static constexpr int SATELLITE_LAYER_DEFAULT = 2;
+  static constexpr int SATELLITE_LAYER_COUNT = 6;
 
-  int satellite_layer;
+  static constexpr int EUMET_LAYER_DEFAULT = RADAR_PRODUCT_DEFAULT;
+  static constexpr int EUMET_LAYER_COUNT =
+    RADAR_PRODUCT_COUNT + SATELLITE_LAYER_COUNT;
+
+  int eumet_layer;
 
   /**
    * Copilot layer id when #overlay is Overlay::WEGLIDE.
@@ -197,7 +204,7 @@ struct PageLayout
      edl_isobar(0),
      xctherm_layer(XCTHERM_LAYER_AUTO),
      xctherm_time(XCTHERM_TIME_AUTO),
-     satellite_layer(SATELLITE_LAYER_DEFAULT),
+     eumet_layer(EUMET_LAYER_DEFAULT),
      weglide_layer{},
      weglide_time(WEGLIDE_TIME_AUTO) {}
 
@@ -214,7 +221,7 @@ struct PageLayout
      edl_isobar(0),
      xctherm_layer(XCTHERM_LAYER_AUTO),
      xctherm_time(XCTHERM_TIME_AUTO),
-     satellite_layer(SATELLITE_LAYER_DEFAULT),
+     eumet_layer(EUMET_LAYER_DEFAULT),
      weglide_layer{},
      weglide_time(WEGLIDE_TIME_AUTO) {}
 
@@ -296,16 +303,25 @@ struct PageLayout
 
   [[gnu::const]]
   constexpr bool
-  UsesRadarOverlay() const noexcept
+  UsesEumetOverlay() const noexcept
   {
-    return IsMapMain() && overlay == Overlay::RADAR;
+    return IsMapMain() && overlay == Overlay::EUMET;
   }
 
   [[gnu::const]]
   constexpr bool
-  UsesSatelliteOverlay() const noexcept
+  UsesEumetRadar() const noexcept
   {
-    return IsMapMain() && overlay == Overlay::SATELLITE;
+    return UsesEumetOverlay() && eumet_layer >= 0 &&
+      eumet_layer < RADAR_PRODUCT_COUNT;
+  }
+
+  [[gnu::const]]
+  constexpr bool
+  UsesEumetSatellite() const noexcept
+  {
+    return UsesEumetOverlay() && eumet_layer >= RADAR_PRODUCT_COUNT &&
+      eumet_layer < EUMET_LAYER_COUNT;
   }
 
   [[gnu::const]]
@@ -315,9 +331,13 @@ struct PageLayout
     return IsMapMain() && overlay == Overlay::WEGLIDE;
   }
 
+  /**
+   * Overlays whose placement is exclusive across pages.  EUMET provider
+   * selections are per-page and deliberately excluded.
+   */
   [[gnu::const]]
   constexpr bool
-  UsesWeatherOverlay() const noexcept
+  UsesExclusiveWeatherOverlay() const noexcept
   {
     return IsMapMain() &&
       (overlay == Overlay::EDL || overlay == Overlay::RASP ||
@@ -325,22 +345,28 @@ struct PageLayout
        overlay == Overlay::WEGLIDE);
   }
 
+  /** Does this page have weather controls and use weather input mode? */
+  [[gnu::const]]
+  constexpr bool
+  UsesWeatherOverlay() const noexcept
+  {
+    return UsesExclusiveWeatherOverlay() || UsesEumetOverlay();
+  }
+
   /**
    * Does this page carry an overlay that has to survive a pan?
    *
    * Panning shows the fullscreen map, whose layout carries no overlay
    * at all, so without this the overlay would be torn down on the way
-   * in and fetched again on the way out.  This is deliberately not
-   * #UsesWeatherOverlay(): that one also gates the weather controls
-   * widget and the "weather" input mode, and an overlay with no
-   * forecast cursors would land the pilot in an empty control bar.
+   * in and fetched again on the way out.  Keep this separate from
+   * #UsesWeatherOverlay(): pan survival and controls are independent
+   * policies, even though the same overlays currently need both.
    */
   [[gnu::const]]
   constexpr bool
   UsesSuspendableOverlay() const noexcept
   {
-    return UsesWeatherOverlay() || UsesRadarOverlay() ||
-      UsesSatelliteOverlay();
+    return UsesWeatherOverlay();
   }
 
   /**
@@ -357,7 +383,8 @@ struct PageLayout
         bottom = Bottom::WEATHER_CONTROLS;
     }
 
-    if (unsigned(overlay) >= unsigned(Overlay::MAX))
+    if (unsigned(overlay) == LEGACY_SATELLITE_OVERLAY ||
+        unsigned(overlay) >= unsigned(Overlay::MAX))
       overlay = Overlay::NONE;
 
     if (!IsMapMain()) {
@@ -414,6 +441,12 @@ struct PageLayout
         xctherm_layer = XCTHERM_LAYER_AUTO;
       if (xctherm_time < XCTHERM_TIME_AUTO || xctherm_time >= 24)
         xctherm_time = XCTHERM_TIME_AUTO;
+    }
+
+    if (overlay != Overlay::EUMET) {
+      eumet_layer = EUMET_LAYER_DEFAULT;
+    } else if (eumet_layer < 0 || eumet_layer >= EUMET_LAYER_COUNT) {
+      eumet_layer = EUMET_LAYER_DEFAULT;
     }
 
     if (overlay != Overlay::WEGLIDE || weglide_time < WEGLIDE_TIME_AUTO)

@@ -14,6 +14,7 @@
 #endif
 #include "XcthermControlsModel.hpp"
 #ifdef HAVE_WEATHER_OVERLAY
+#include "EumetControlsModel.hpp"
 #include "WeGlideControlsModel.hpp"
 #endif
 
@@ -47,9 +48,12 @@ CreateControlsModel(const PageLayout &layout) noexcept
     break;
 #endif
 
-  case PageLayout::Overlay::RADAR:
-  case PageLayout::Overlay::SATELLITE:
+  case PageLayout::Overlay::EUMET:
+#ifdef HAVE_WEATHER_OVERLAY
+    return std::make_unique<EumetControlsModel>(layout.eumet_layer);
+#else
     break;
+#endif
 
   case PageLayout::Overlay::WEGLIDE:
 #ifdef HAVE_WEATHER_OVERLAY

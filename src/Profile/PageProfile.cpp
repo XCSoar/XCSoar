@@ -66,9 +66,12 @@ Load(const ProfileMap &map, PageLayout &_pl, const unsigned page)
     pl.main = PageLayout::Main::MAP;
 
   strcpy(profileKey + prefixLen, "Overlay");
-  if (!map.GetEnum(profileKey, pl.overlay) ||
-      unsigned(pl.overlay) >= unsigned(PageLayout::Overlay::MAX))
+  unsigned overlay_value = 0;
+  if (!map.Get(profileKey, overlay_value) ||
+      overlay_value >= unsigned(PageLayout::Overlay::MAX))
     pl.overlay = PageLayout::Overlay::NONE;
+  else
+    pl.overlay = static_cast<PageLayout::Overlay>(overlay_value);
 
   strcpy(profileKey + prefixLen, "RaspField");
   map.Get(profileKey, pl.rasp_field);
@@ -92,9 +95,32 @@ Load(const ProfileMap &map, PageLayout &_pl, const unsigned page)
   if (!map.Get(profileKey, pl.xctherm_time))
     pl.xctherm_time = PageLayout::XCTHERM_TIME_AUTO;
 
+  int legacy_radar_product = PageLayout::RADAR_PRODUCT_DEFAULT;
+  strcpy(profileKey + prefixLen, "RadarProduct");
+  if (!map.Get(profileKey, legacy_radar_product) ||
+      legacy_radar_product < 0 ||
+      legacy_radar_product >= PageLayout::RADAR_PRODUCT_COUNT)
+    legacy_radar_product = PageLayout::RADAR_PRODUCT_DEFAULT;
+
+  int legacy_satellite_layer = PageLayout::SATELLITE_LAYER_DEFAULT;
   strcpy(profileKey + prefixLen, "SatelliteLayer");
-  if (!map.Get(profileKey, pl.satellite_layer) || pl.satellite_layer < 0)
-    pl.satellite_layer = PageLayout::SATELLITE_LAYER_DEFAULT;
+  if (!map.Get(profileKey, legacy_satellite_layer) ||
+      legacy_satellite_layer < 0 ||
+      legacy_satellite_layer >= PageLayout::SATELLITE_LAYER_COUNT)
+    legacy_satellite_layer = PageLayout::SATELLITE_LAYER_DEFAULT;
+
+  strcpy(profileKey + prefixLen, "EumetLayer");
+  const bool has_eumet_layer = map.Get(profileKey, pl.eumet_layer);
+  if (overlay_value == PageLayout::LEGACY_SATELLITE_OVERLAY) {
+    pl.overlay = PageLayout::Overlay::EUMET;
+    if (!has_eumet_layer)
+      pl.eumet_layer = PageLayout::RADAR_PRODUCT_COUNT +
+        legacy_satellite_layer;
+  } else if (pl.overlay == PageLayout::Overlay::EUMET &&
+             !has_eumet_layer) {
+    /* Overlay value 5 was RADAR before EUMET became the provider. */
+    pl.eumet_layer = legacy_radar_product;
+  }
 
   strcpy(profileKey + prefixLen, "WeGlideLayer");
   if (const char *value = map.Get(profileKey); value != nullptr)
@@ -195,8 +221,14 @@ Profile::Save(ProfileMap &map, const PageLayout &page, const unsigned i)
   strcpy(profileKey + prefixLen, "XCThermTime");
   map.Set(profileKey, page.xctherm_time);
 
+  strcpy(profileKey + prefixLen, "EumetLayer");
+  map.Set(profileKey, page.eumet_layer);
+
+  /* Remove the split provider keys after migrating an old profile. */
+  strcpy(profileKey + prefixLen, "RadarProduct");
+  map.Remove(profileKey);
   strcpy(profileKey + prefixLen, "SatelliteLayer");
-  map.Set(profileKey, page.satellite_layer);
+  map.Remove(profileKey);
 
   strcpy(profileKey + prefixLen, "WeGlideLayer");
   map.Set(profileKey, page.weglide_layer.c_str());

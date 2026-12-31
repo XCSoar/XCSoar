@@ -152,6 +152,13 @@ bool IsLayerEmpty(int layer_index) noexcept;
 int GetActiveLayer() noexcept;
 
 /**
+ * The common frame of all visible tiles, or an invalid time when no
+ * tiles are visible or they belong to different layers or frames.
+ */
+[[nodiscard]]
+BrokenDateTime GetDisplayedFrameTime() noexcept;
+
+/**
  * Leave the satellite page: stop fetching and take the tiles down.
  */
 void DeactivatePageOverlay() noexcept;
