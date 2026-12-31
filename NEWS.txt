@@ -140,6 +140,9 @@ Version 7.48 - not yet released
     and one minute after it was last received instead of ten
   - fix long names being cut in the middle of an accented letter when
     declaring a task to an LX Eos or Era #2188
+  - fix a crash when a Flytec logger lists more than 128 flights #3690
+  - fix a crash when more than 30 FlarmNet records share the callsign
+    that is searched for #3690
 
 * WeGlide
   - fix Upload Flight failing with "Unreadable WeGlide server
@@ -180,6 +183,7 @@ Version 7.48 - not yet released
     #3593
   - fix Escape removing the METAR/TAF station instead of cancelling
     the question
+  - fix a crash with more than 20 METAR/TAF stations #3690
 * android
   - fix a crash when the window is resized while the InfoBox picker
     is open in the arrange-InfoBoxes mode
