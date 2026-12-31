@@ -359,6 +359,16 @@ TEST_METAR_PARSER_SOURCES = \
 TEST_METAR_PARSER_DEPENDS = MATH UTIL UNITS
 $(eval $(call link-program,TestMETARParser,TEST_METAR_PARSER))
 
+TEST_NAMES += TestNOAAStore
+
+TEST_NOAA_STORE_SOURCES = \
+	$(SRC)/Weather/NOAAStore.cpp \
+	$(SRC)/Weather/NOAAGlue.cpp \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestNOAAStore.cpp
+TEST_NOAA_STORE_DEPENDS = GEO MATH TIME UTIL
+$(eval $(call link-program,TestNOAAStore,TEST_NOAA_STORE))
+
 TEST_NAMES += TestDeviceFlow
 
 TEST_DEVICE_FLOW_SOURCES = \

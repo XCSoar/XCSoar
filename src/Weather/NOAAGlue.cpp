@@ -6,6 +6,7 @@
 #include "Profile/Profile.hpp"
 
 #include <algorithm>
+#include <string>
 
 NOAAStore *noaa_store;
 
@@ -40,14 +41,12 @@ NOAAStore::LoadFromProfile()
 void
 NOAAStore::SaveToProfile()
 {
-  char buffer[120], *p = buffer;
+  std::string buffer;
   for (auto i = begin(), e = end(); i != e; ++i) {
     const char *code = i->code;
-    p = std::copy_n(code, strlen(code), p);
-    *p++ = ',';
+    buffer.append(code, strlen(code));
+    buffer.push_back(',');
   }
-
-  *p = '\0';
 
   Profile::Set(ProfileKeys::WeatherStations, buffer);
   Profile::Save();
