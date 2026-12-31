@@ -10,7 +10,7 @@
 
 int main()
 {
-  plan_tests(16);
+  plan_tests(18);
 
   FlarmNetDatabase db;
   int count = FlarmNetReader::LoadFile(Path("test/data/flarmnet/data.fln"),
@@ -59,6 +59,10 @@ int main()
   }
   ok1(foundDDA85C);
   ok1(foundDDA896);
+
+  /* the destination capacity must be honored */
+  ok1(db.FindRecordsByCallSign("TH", array, 1) == 1);
+  ok1(db.FindIdsByCallSign("TH", ids, 1) == 1);
 
   return exit_status();
 }

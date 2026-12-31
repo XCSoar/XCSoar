@@ -19,12 +19,15 @@ FlarmNetDatabase::Insert(const FlarmNetRecord &record) noexcept
 unsigned
 FlarmNetDatabase::FindRecordsByCallSign(const char *cn,
                                         const FlarmNetRecord *array[],
-                                        [[maybe_unused]] unsigned size) const noexcept
+                                        unsigned size) const noexcept
 {
   unsigned count = 0;
 
   for (const auto &[id, record] : map) {
     assert(id.IsDefined());
+
+    if (count >= size)
+      break;
 
     if (StringIsEqual(record.callsign, cn))
       array[count++] = &record;
@@ -35,12 +38,15 @@ FlarmNetDatabase::FindRecordsByCallSign(const char *cn,
 
 unsigned
 FlarmNetDatabase::FindIdsByCallSign(const char *cn, FlarmId array[],
-                                    [[maybe_unused]] unsigned size) const noexcept
+                                    unsigned size) const noexcept
 {
   unsigned count = 0;
 
   for (const auto &[id, record] : map) {
     assert(id.IsDefined());
+
+    if (count >= size)
+      break;
 
     if (StringIsEqual(record.callsign, cn))
       array[count++] = id;
