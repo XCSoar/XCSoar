@@ -25,11 +25,12 @@
 #include "co/InvokeTask.hxx"
 #include "co/Task.hxx"
 #include "net/http/Init.hpp"
-#include "util/TrivialArray.hxx"
 #include "util/StringAPI.hxx"
 #include "util/Compiler.h"
 #include "Renderer/NOAAListRenderer.hpp"
 #include "Renderer/TwoTextRowsRenderer.hpp"
+
+#include <vector>
 
 class NOAAListWidget final
   : public ListWidget {
@@ -42,7 +43,7 @@ class NOAAListWidget final
 
   ButtonPanelWidget *buttons_widget;
 
-  Button *details_button, *add_button, *update_button, *remove_button;
+  Button *details_button, *update_button, *remove_button;
 
   struct ListItem {
     StaticString<5> code;
@@ -54,7 +55,7 @@ class NOAAListWidget final
     }
   };
 
-  TrivialArray<ListItem, 20> stations;
+  std::vector<ListItem> stations;
 
   TwoTextRowsRenderer row_renderer;
 
@@ -96,7 +97,7 @@ void
 NOAAListWidget::CreateButtons(ButtonPanel &buttons)
 {
   details_button = buttons.Add(_("Details"), [this](){ DetailsClicked(); });
-  add_button = buttons.Add(C_("Button", "Add"), [this](){ AddClicked(); });
+  buttons.Add(C_("Button", "Add"), [this](){ AddClicked(); });
   update_button = buttons.Add(_("Update"), [this](){ UpdateClicked(); });
   remove_button = buttons.Add(_("Remove"), [this](){ RemoveClicked(); });
 
@@ -133,8 +134,7 @@ NOAAListWidget::UpdateList()
   list.SetLength(std::max(stations.size(), size_t{1}));
   list.Invalidate();
 
-  const bool empty = stations.empty(), full = stations.full();
-  add_button->SetEnabled(!full);
+  const bool empty = stations.empty();
   update_button->SetEnabled(!empty);
   remove_button->SetEnabled(!empty);
   details_button->SetEnabled(!empty);
