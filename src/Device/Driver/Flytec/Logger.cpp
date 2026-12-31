@@ -193,7 +193,10 @@ FlytecDevice::ReadFlightList(RecordedFlightList &flight_list,
       continue;
 
     flight.end_time = AddClock(flight.start_time, duration);
-    flight_list.append(flight);
+
+    /* keep reading until XON even if the list is full */
+    if (!flight_list.full())
+      flight_list.append(flight);
   }
 
   return true;
