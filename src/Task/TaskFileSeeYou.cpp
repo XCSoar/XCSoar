@@ -421,9 +421,9 @@ CreateOZ(const SeeYouTurnpointInformation &turnpoint_infos,
 
     const Angle A12adj = CalcIntermediateAngle(turnpoint_infos,
                                                wp->location,
+                                               wps[0]->location,
                                                wps[pos - 1]->location,
-                                               wps[pos + 1]->location,
-                                               wps[0]->location);
+                                               wps[pos + 1]->location);
 
     const Angle RadialStart = (A12adj - turnpoint_infos.angle1).AsBearing();
     const Angle RadialEnd   = (A12adj + turnpoint_infos.angle1).AsBearing();
