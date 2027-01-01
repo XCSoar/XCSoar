@@ -9,6 +9,7 @@
 #include "Components.hpp"
 #include "DataComponents.hpp"
 #include "LocalPath.hpp"
+#include "LogFile.hpp"
 #include "util/StringAPI.hxx"
 #include "util/StringCompare.hxx"
 
@@ -19,8 +20,10 @@ Java_org_xcsoar_FileProvider_getWaypointFileForUri(JNIEnv *env, jclass,
                                                    jint id, jstring _filename)
 {
   auto w = data_components->waypoints->LookupId(id);
-  if (!w)
+  if (!w) {
+    LogFormat("FileProvider: waypoint id %d not found", (int)id);
     return nullptr;
+  }
 
   const auto filename = Java::String::GetUTFChars(env, _filename);
 
@@ -33,6 +36,8 @@ Java_org_xcsoar_FileProvider_getWaypointFileForUri(JNIEnv *env, jclass,
     }
   }
 
+  LogFormat("FileProvider: '%s' is not a details file of waypoint %d",
+            filename.c_str(), (int)id);
   return nullptr;
 }
 
@@ -51,8 +56,10 @@ Java_org_xcsoar_FileProvider_getLocalFileForUri(JNIEnv *env, jclass,
     return nullptr;
 
   const auto path = LocalPath(rel);
-  if (!File::Exists(path))
+  if (!File::Exists(path)) {
+    LogFormat("FileProvider: local file '%s' does not exist", path.c_str());
     return nullptr;
+  }
 
   return env->NewStringUTF(path.c_str());
 }
