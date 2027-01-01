@@ -15,6 +15,7 @@ enum ControlIndex {
   FinalGlideBarDisplayModeControl,
   EnableFinalGlideBarMC0,
   EnableVarioBar,
+  EnableBearingDifference,
 };
 
 static constexpr StaticEnumChoice final_glide_bar_display_mode_list[] = {
@@ -89,6 +90,11 @@ MapOverlaysConfigPanel::Prepare(ContainerWindow &parent,
              _("If set to \"On\" the vario bar will be shown."),
              map_settings.vario_bar_enabled);
   SetExpertRow(EnableVarioBar);
+
+  AddBoolean(_("Direction commander"),
+             _("Shows the bearing difference to the active task point "
+               "at the top of the map."),
+             map_settings.bearing_difference_enabled);
 }
 
 bool
@@ -111,6 +117,10 @@ MapOverlaysConfigPanel::Save(bool &_changed) noexcept
 
   changed |= SaveValue(EnableVarioBar, ProfileKeys::EnableVarioBar,
                        map_settings.vario_bar_enabled);
+
+  changed |= SaveValue(EnableBearingDifference,
+                       ProfileKeys::EnableBearingDifference,
+                       map_settings.bearing_difference_enabled);
 
   _changed |= changed;
 
