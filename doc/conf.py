@@ -18,7 +18,7 @@
 # -- Project information -----------------------------------------------------
 
 project = 'XCSoar'
-copyright = '2000-2021 The XCSoar Project'
+copyright = '2000-2027 The XCSoar Project'
 author = 'Various XCSoar contributors'
 
 # The full version, including alpha/beta/rc tags
