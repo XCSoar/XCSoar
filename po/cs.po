@@ -1,5 +1,5 @@
 # Czech translation for XCSoar
-# Copyright (C) 2000-2021 The XCSoar Project
+# Copyright (C) 2000-2027 The XCSoar Project
 # This file is distributed under the same license as the XCSoar package.
 #. trigger gettext's locale fallback initialization eagerly
 msgid ""
