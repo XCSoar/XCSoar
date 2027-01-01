@@ -43,7 +43,7 @@ class NOAAListWidget final
 
   ButtonPanelWidget *buttons_widget;
 
-  Button *details_button, *update_button, *remove_button;
+  Button *details_button, *add_button, *update_button, *remove_button;
 
   struct ListItem {
     StaticString<5> code;
@@ -97,7 +97,7 @@ void
 NOAAListWidget::CreateButtons(ButtonPanel &buttons)
 {
   details_button = buttons.Add(_("Details"), [this](){ DetailsClicked(); });
-  buttons.Add(C_("Button", "Add"), [this](){ AddClicked(); });
+  add_button = buttons.Add(C_("Button", "Add"), [this](){ AddClicked(); });
   update_button = buttons.Add(_("Update"), [this](){ UpdateClicked(); });
   remove_button = buttons.Add(_("Remove"), [this](){ RemoveClicked(); });
 
@@ -135,6 +135,7 @@ NOAAListWidget::UpdateList()
   list.Invalidate();
 
   const bool empty = stations.empty();
+  add_button->SetEnabled(!noaa_store->full());
   update_button->SetEnabled(!empty);
   remove_button->SetEnabled(!empty);
   details_button->SetEnabled(!empty);
@@ -185,6 +186,9 @@ NOAAListWidget::AddClicked()
   }
 
   NOAAStore::iterator i = noaa_store->AddStation(code);
+  if (i == noaa_store->end())
+    return;
+
   noaa_store->SaveToProfile();
 
   PluggableOperationEnvironment env;

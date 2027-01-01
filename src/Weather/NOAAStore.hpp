@@ -39,7 +39,16 @@ public:
 
   StationContainer stations;
 
+  /**
+   * Maximum number of stations.  The map draws an icon for each
+   * station on every paint, so the list must stay bounded.
+   */
+  static constexpr unsigned MAX_STATIONS = 20;
+
 public:
+  /**
+   * Load stations from a comma-separated list, up to MAX_STATIONS.
+   */
   bool LoadFromString(const char *string);
   bool LoadFromProfile();
   void SaveToProfile();
@@ -74,8 +83,10 @@ public:
 
   /**
    * Add a station to the set of stations for which
-   * weather information should be downloaded.
+   * weather information should be downloaded.  At most MAX_STATIONS
+   * stations are stored; nothing is added when the list is full.
    * @param code Four letter ICAO-style code; stored upper-case
+   * @return Iterator to the new station, or end() when the list is full
    */
   iterator AddStation(const char *code);
 
@@ -86,5 +97,10 @@ public:
   [[gnu::pure]]
   unsigned Count() const {
     return std::distance(begin(), end());
+  }
+
+  [[gnu::pure]]
+  bool full() const noexcept {
+    return stations.size() >= MAX_STATIONS;
   }
 };

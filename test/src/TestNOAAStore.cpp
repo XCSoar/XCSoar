@@ -31,8 +31,8 @@ Profile::Set(std::string_view key, const std::string &value) noexcept
     saved_stations = value;
 }
 
-static void
-TestSaveLoad(unsigned n)
+static std::string
+MakeCodes(unsigned n)
 {
   std::string codes;
   for (unsigned i = 0; i < n; ++i) {
@@ -42,6 +42,13 @@ TestSaveLoad(unsigned n)
     codes.push_back(',');
   }
 
+  return codes;
+}
+
+static void
+TestSaveLoad(unsigned n)
+{
+  const std::string codes = MakeCodes(n);
   saved_stations = codes;
 
   NOAAStore store;
@@ -53,13 +60,43 @@ TestSaveLoad(unsigned n)
   ok1(saved_stations == codes);
 }
 
+static void
+TestCapacityLimit()
+{
+  saved_stations = MakeCodes(NOAAStore::MAX_STATIONS + 1);
+
+  NOAAStore store;
+  ok1(store.LoadFromProfile());
+  ok1(store.Count() == NOAAStore::MAX_STATIONS);
+  ok1(store.full());
+  ok1(store.AddStation("ZZZZ") == store.end());
+  ok1(store.Count() == NOAAStore::MAX_STATIONS);
+
+  saved_stations.clear();
+  store.SaveToProfile();
+  ok1(saved_stations == MakeCodes(NOAAStore::MAX_STATIONS));
+}
+
+static void
+TestAddStationLimit()
+{
+  NOAAStore store;
+  for (unsigned i = 0; i < NOAAStore::MAX_STATIONS; ++i)
+    store.AddStation("ZZZZ");
+
+  ok1(store.Count() == NOAAStore::MAX_STATIONS);
+  ok1(store.full());
+  ok1(store.AddStation("ZZZZ") == store.end());
+  ok1(store.Count() == NOAAStore::MAX_STATIONS);
+}
+
 int main()
 {
-  plan_tests(9);
+  plan_tests(13);
 
-  TestSaveLoad(20);
-  TestSaveLoad(24);
-  TestSaveLoad(100);
+  TestSaveLoad(NOAAStore::MAX_STATIONS);
+  TestCapacityLimit();
+  TestAddStationLimit();
 
   return exit_status();
 }

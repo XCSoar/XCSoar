@@ -2054,6 +2054,10 @@ public:
     if (pos >= data.size())
       throw std::runtime_error{"End of script"};
   }
+
+  bool IsEmpty() const noexcept {
+    return pos == data.size();
+  }
 };
 
 static void
@@ -2079,6 +2083,7 @@ TestFlytecFlightList()
   RecordedFlightList flight_list;
   ok1(device->ReadFlightList(flight_list, env));
   ok1(flight_list.size() == RecordedFlightList::capacity());
+  ok1(port.IsEmpty());
 
   delete device;
 }
@@ -5404,7 +5409,7 @@ int main()
              + 4 /* InvalidWind */
              + 10 /* CAI302DirectAltitudeMerge */
              + 8 /* LXEosDeclare */
-             + 3 /* FlytecFlightList */);
+             + 4 /* FlytecFlightList */);
   TestGeneric();
   TestTasman();
   TestLK8EX1();
