@@ -168,6 +168,28 @@ settings without opening the configuration dialog:
    - ``TextSize down``
    - Layout / display
 
+In ``mode=default``, ``ESCAPE`` and ``RETURN`` also operate the airspace
+warning banner:
+
+.. list-table::
+ :widths: 15 45 40
+ :header-rows: 1
+
+ * - Key
+   - Default event (``mode=default``)
+   - With a warning banner on the map
+ * - ``ESCAPE``
+   - ``Page restore``
+   - Highlights ACK
+ * - ``RETURN``
+   - ``Pan on``, ``ClearStatusMessages``
+   - Presses the highlighted button; without a highlight, runs the
+     default event and acknowledges nothing
+
+Holding Enter down acknowledges one warning at most, and nothing else
+happens until you release it.  This also applies to custom ``RETURN``
+bindings.
+
 File format
 -----------
 
