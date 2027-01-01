@@ -1115,9 +1115,10 @@ Murphy; NASA 9.3.3.4.7).  Do not invent a parallel gesture language.
    ``MainWindow::OverlayKeyPress()`` first, and Left, Right and Enter
    pick a button.  Without a highlight, Enter keeps its map function:
    pressing it twice is common there and must not answer a warning
-   nobody has read.  A screen that appears without the pilot's doing
-   must not act on its first Enter, and a held key
-   (``UI::IsKeyRepeat()``) must not answer it.
+   nobody has read.  For the same reason the highlight is dropped when
+   Near becomes Inside or another warning takes the banner.  A screen
+   that appears without the pilot's doing must not act on its first
+   Enter, and a held key (``UI::IsKeyRepeat()``) must not answer it.
    Dialogs ignore a key held since before they opened, and
    ``InputEvents::processKey()`` ignores a held Enter.  If the
    selected action becomes unavailable, Enter does nothing; never
