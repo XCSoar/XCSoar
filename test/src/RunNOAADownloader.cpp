@@ -142,8 +142,13 @@ try {
 
   NOAAStore store;
   for (int i = 1; i < argc; i++) {
+    const auto station = store.AddStation(argv[i]);
+    if (station == store.end()) {
+      fprintf(stderr, "Cannot add station %s: limit of %u reached\n",
+              argv[i], NOAAStore::MAX_STATIONS);
+      return EXIT_FAILURE;
+    }
     printf("Adding station %s\n", argv[i]);
-    store.AddStation(argv[i]);
   }
 
   Instance instance;
