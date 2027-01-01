@@ -51,7 +51,7 @@ struct ReachResult {
       return false;
 
     const int delta = abs(direct - terrain);
-    return delta >= 10 && delta * 100 / direct > 5;
+    return delta >= 10 && direct != 0 && delta * 100 / direct > 5;
   }
 
   constexpr bool IsReachRelevant() const noexcept {

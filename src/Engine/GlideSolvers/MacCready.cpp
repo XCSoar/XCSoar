@@ -281,8 +281,10 @@ MacCready::Solve(const GlideState &task) const
 
   // calc first final glide part
   GlideResult result_fg = SolveGlide(task, glide_polar.GetVBestLD(), true);
-  if (result_fg.validity == GlideResult::Validity::OK &&
-      task.vector.distance - result_fg.vector.distance <= 0)
+  if (result_fg.validity != GlideResult::Validity::OK)
+    // height_glide is not set on error; don't use it
+    return result_fg;
+  if (task.vector.distance - result_fg.vector.distance <= 0)
     // whole task final glided
     return result_fg;
 

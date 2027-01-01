@@ -40,8 +40,8 @@ AirspaceFilterData::Match(const GeoPoint &location,
 
   if (distance >= 0) {
     const auto closest = as.ClosestPoint(location, projection);
-    const auto distance = location.Distance(closest);
-    if (distance > distance)
+    const auto d = location.Distance(closest);
+    if (d > distance)
       return false;
   }
 

@@ -12,7 +12,7 @@ OZBoundary::GenerateArcExcluding(const GeoPoint &center, double radius,
   const Angle delta = Angle::FullCircle() / steps;
   const Angle start = start_radial.AsBearing();
   Angle end = end_radial.AsBearing();
-  if (end <= start + Angle::FullCircle() / 512)
+  if (end <= start)
     end += Angle::FullCircle();
 
   GeoVector vector(radius, start + delta);

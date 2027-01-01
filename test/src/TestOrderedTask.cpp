@@ -1356,9 +1356,19 @@ TestAll()
   TestLowTPFinal();
 }
 
+static void
+TestGetAATTaskPointEmpty()
+{
+  OrderedTask task(task_behaviour);
+
+  /* an empty task must not be indexed out of bounds */
+  ok1(task.GetAATTaskPoint(0) == nullptr);
+  ok1(task.GetAATTaskPoint(100) == nullptr);
+}
+
 int main()
 {
-  plan_tests(746 + 8 + 31 + 5 + 49 + 123 + 62 + 4 + 12 + 3 + 4 + 6 + 6);
+  plan_tests(746 + 8 + 31 + 5 + 49 + 123 + 62 + 4 + 12 + 3 + 4 + 6 + 6 + 2);
 
   task_behaviour.SetDefaults();
 
@@ -1393,6 +1403,7 @@ int main()
   TestStartCylinderExit();
   TestAreaBeforeTurnPoint();
   TestTurnPointSampledNotEntered();
+  TestGetAATTaskPointEmpty();
 
   return exit_status();
 }

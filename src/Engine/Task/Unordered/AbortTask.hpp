@@ -47,7 +47,7 @@ private:
   static constexpr AlternateTaskVector::size_type max_abort = 10;
 
   /** whether the AbortTask is the master or running in background */
-  bool is_active;
+  bool is_active = false;
 
   const Waypoints &waypoints;
 
@@ -55,7 +55,7 @@ private:
   AbortIntersectionTest* intersection_test;
 
   unsigned active_waypoint;
-  bool reachable_landable;
+  bool reachable_landable = false;
 
 public:
   /** 

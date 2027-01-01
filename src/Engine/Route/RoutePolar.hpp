@@ -30,13 +30,13 @@ class RoutePolar
   struct RoutePolarPoint
   {
     /** Inverse speed (s/m) */
-    double slowness;
+    double slowness = 0;
     /** Glide slope gradient (m loss / m travelled) */
-    double gradient;
+    double gradient = 0;
     /** Reciprocal gradient (m travelled / m loss) */
-    double inv_gradient;
+    double inv_gradient = 0;
     /** Whether this solution is valid (non-zero speed) */
-    bool valid;
+    bool valid = false;
 
     RoutePolarPoint() = default;
 

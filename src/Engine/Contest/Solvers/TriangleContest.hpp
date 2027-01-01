@@ -42,7 +42,7 @@ private:
    * This triggers a new closing-point search with the new points when
    * the solver is called.
    */
-  bool incremental;
+  bool incremental = false;
 
   /**
    * True if at least one closed track loop is found
