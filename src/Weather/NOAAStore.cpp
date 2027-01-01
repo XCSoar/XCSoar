@@ -22,6 +22,9 @@ NOAAStore::AddStation(const char *code)
 {
   assert(IsValidCode(code));
 
+  if (full())
+    return end();
+
   Item item;
 
   for (unsigned i = 0; i < 4; ++i)

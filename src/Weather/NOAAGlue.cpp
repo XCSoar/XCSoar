@@ -14,7 +14,7 @@ bool
 NOAAStore::LoadFromString(const char *string)
 {
   const char *s = string;
-  while (s != NULL && *s) {
+  while (s != NULL && *s && !full()) {
     const char *next = strchr(s, ',');
     if ((next != NULL && next - s == 4) || (next == NULL && strlen(s) == 4)) {
       char code[5];
