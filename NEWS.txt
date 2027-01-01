@@ -108,6 +108,8 @@ Version 7.48 - not yet released
     cancelled or fails, e.g. because the USB stick was removed
   - fix losing the existing file on Linux when replacing it fails at the
     very end of saving
+  - point the sector areas of AAT tasks loaded from SeeYou .cup files in
+    the direction given by the file
 
 * ui
   - show only the logger pressure altitude in the "Alt IGC" InfoBox and

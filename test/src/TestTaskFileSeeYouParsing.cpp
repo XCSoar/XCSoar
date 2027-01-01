@@ -5,7 +5,9 @@
 #include "Engine/Task/Ordered/Points/OrderedTaskPoint.hpp"
 #include "Engine/Task/ObservationZones/LineSectorZone.hpp"
 #include "Engine/Task/ObservationZones/CylinderZone.hpp"
+#include "Engine/Task/ObservationZones/SectorZone.hpp"
 #include "Task/TaskFile.hpp"
+#include "Task/TaskFileSeeYou.hpp"
 #include "Units/System.hpp"
 #include "system/Path.hpp"
 #include "system/FileUtil.hpp"
@@ -18,6 +20,7 @@
 #include <memory>
 #include <cstdio>
 #include <cmath>
+#include <string>
 #include <string_view>
 
 static TaskBehaviour task_behaviour;
@@ -277,19 +280,78 @@ TestLineZoneWithDecimalRadius()
   }
 }
 
+/**
+ * Load an assigned area task and check where the sector at its second
+ * area (T2) points to.  All legs to T2 have a different bearing:
+ *
+ *        T1 --- T2
+ *                |
+ *   S            F
+ */
+static bool
+CheckAreaSector(std::string_view style, double expected_centre)
+{
+  std::string cup{
+    "name,code,country,lat,lon,elev,style,rwdir,rwlen,freq,desc\n"
+    "\"S\",\"S\",,0100.000S,01000.000E,500.0m,1,,,,\n"
+    "\"T1\",\"T1\",,0000.000N,01100.000E,500.0m,1,,,,\n"
+    "\"T2\",\"T2\",,0000.000N,01200.000E,500.0m,1,,,,\n"
+    "\"F\",\"F\",,0100.000S,01200.000E,500.0m,1,,,,\n"
+    "-----Related Tasks-----\n"
+    "\"Areas\",\"S\",\"S\",\"T1\",\"T2\",\"F\",\"F\"\n"
+    "Options,WpDis=False,TaskTime=03:00:00\n"
+    "ObsZone=2,R1=20000m,A1=30,"};
+  cup += style;
+  cup += '\n';
+
+  const auto task = LoadSeeYouTaskText(cup, task_behaviour);
+  if (!task || !task->IsValidIndex(2)) return false;
+
+  const auto *sector = dynamic_cast<const SectorZone *>(
+    &task->GetTaskPoint(2).GetObservationZone());
+  if (sector == nullptr) return false;
+
+  const Angle centre = Angle::Degrees(expected_centre);
+  const Angle half   = Angle::Degrees(30);
+  return sector->GetStartRadial().CompareRoughly(centre - half,
+                                                 Angle::Degrees(1)) &&
+         sector->GetEndRadial().CompareRoughly(centre + half,
+                                               Angle::Degrees(1));
+}
+
+static void
+TestAreaSectorDirection()
+{
+  // Fixed: opposite of A12
+  ok1(CheckAreaSector("Style=0,A12=200", 20));
+
+  // Symmetrical: outside of the turn from T1 to F
+  ok1(CheckAreaSector("Style=1", 45));
+
+  // To next point: away from F
+  ok1(CheckAreaSector("Style=2", 0));
+
+  // To previous point: away from T1
+  ok1(CheckAreaSector("Style=3", 90));
+
+  // To start point: away from S
+  ok1(CheckAreaSector("Style=4", 63.5));
+}
+
 static void
 TestAll()
 {
   TestRadiusParsingWithUnits();
   TestAngleParsingWithDecimals();
   TestLineZoneWithDecimalRadius();
+  TestAreaSectorDirection();
 }
 
 int main()
 {
   Directory::Create(Path{"output/results"});
 
-  plan_tests(43);
+  plan_tests(43 + 5);
   task_behaviour.SetDefaults();
   TestAll();
   return exit_status();
