@@ -437,8 +437,8 @@ libpng = LibPngProject(
 
 libjpeg = github_tarball(
     CmakeProject,
-    "libjpeg-turbo/libjpeg-turbo", "3.2.1",
-    "c27ad72a68da151177929aa969ae773a2da5ac2af9ce946079314fdac8cece7f",
+    "libjpeg-turbo/libjpeg-turbo", "3.2.2",
+    "6d47c2b56790451c118a7a5d6a905c7a0f0ca51ba7adeaf5321f576d95ed385a",
     "lib/libjpeg.a",
     [
         "-DENABLE_STATIC=ON",
