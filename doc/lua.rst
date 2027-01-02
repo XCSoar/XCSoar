@@ -318,6 +318,15 @@ The following attributes are provided by ``xcsoar.task``:
 
  * - Name
    - Description
+ * - ``points``
+   - Array with the points of the task, in order, or ``nil`` without a
+     task. Each entry has ``name``, ``type`` (``start``, ``turnpoint``,
+     ``aat`` or ``finish``), ``latitude`` and ``longitude`` [°],
+     ``elevation`` [m] if known and ``radius`` [m] of the observation
+     zone.
+ * - ``active_index``
+   - Position in ``points`` of the active point, starting at 1. ``nil``
+     while the task is not being navigated, for example during a GoTo.
  * - ``bearing``
    - The true bearing to the next waypoint [°]. For AAT tasks,
      this is the true bearing to the target within the AAT sector.
