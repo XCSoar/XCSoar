@@ -4522,6 +4522,10 @@ msgstr "Contrastat baixos terres"
 msgid "Very low lands"
 msgstr "Baixos terres molt baixos"
 
+#, no-c-format
+msgid "Relative to aircraft"
+msgstr ""
+
 msgid "Terrain colors"
 msgstr "Colors del terreny"
 

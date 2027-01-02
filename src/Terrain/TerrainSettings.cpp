@@ -12,7 +12,7 @@ TerrainRendererSettings::SetDefaults()
   slope_shading = SlopeShading::WIND;
   contrast = 65;
   brightness = 192;
-  ramp = 0;
+  ramp = DEFAULT_RAMP;
   contours = Contours::OFF;
 }
 
@@ -98,4 +98,13 @@ ContourSpacing(Contours contours, unsigned height_scale,
   }
 
   return interval;
+}
+
+int
+GARelativeHeightOffset(double altitude, unsigned height_scale) noexcept
+{
+  /* Round down: rounding never moves terrain at the aircraft
+     altitude below the red sample. */
+  return ((int(altitude) - TerrainRendererSettings::GA_RELATIVE_RED)
+          >> height_scale) << height_scale;
 }

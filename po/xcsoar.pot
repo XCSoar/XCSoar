@@ -7310,6 +7310,10 @@ msgstr ""
 msgid "Very low lands"
 msgstr ""
 
+#, no-c-format
+msgid "Relative to aircraft"
+msgstr ""
+
 msgid "Terrain colors"
 msgstr ""
 

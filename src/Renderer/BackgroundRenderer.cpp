@@ -60,7 +60,7 @@ BackgroundRenderer::Draw(Canvas& canvas,
 #ifdef ENABLE_OPENGL
     renderer->SetScaleInFlux(scale_in_flux);
 #endif
-    if (renderer->Generate(proj, shading_angle))
+    if (renderer->Generate(proj, shading_angle, altitude))
       renderer->Draw(canvas, proj);
   }
 }

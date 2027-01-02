@@ -4509,6 +4509,10 @@ msgstr "Geländekontrast"
 msgid "Very low lands"
 msgstr "Flachland"
 
+#, no-c-format
+msgid "Relative to aircraft"
+msgstr ""
+
 msgid "Terrain colors"
 msgstr "Geländefarben"
 

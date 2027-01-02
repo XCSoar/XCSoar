@@ -36,6 +36,7 @@ MapWindow::RenderTerrain(Canvas &canvas) noexcept
 {
   background.SetShadingAngle(render_projection, GetMapSettings().terrain,
                              Calculated());
+  background.SetAltitude(Basic().GetGPSAltitude());
   background.Draw(canvas, render_projection, GetMapSettings().terrain);
 }
 

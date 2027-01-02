@@ -4465,6 +4465,10 @@ msgstr "Terrengkontrast"
 msgid "Very low lands"
 msgstr "Lavt terreng"
 
+#, no-c-format
+msgid "Relative to aircraft"
+msgstr ""
+
 msgid "Terrain colors"
 msgstr "Terrengfarger"
 

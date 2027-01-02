@@ -210,7 +210,8 @@ TerrainPreviewWindow::OnPaint(Canvas &canvas) noexcept
       CommonInterface::Calculated().sun_data_available)
     sun_azimuth = CommonInterface::Calculated().sun_azimuth;
 
-  renderer.Generate(projection, sun_azimuth);
+  renderer.Generate(projection, sun_azimuth,
+                    CommonInterface::Basic().GetGPSAltitude());
 
 #ifdef ENABLE_OPENGL
   /* enable clipping because the OpenGL terrain renderer uses a large
@@ -267,6 +268,7 @@ TerrainDisplayConfigPanel::Prepare(ContainerWindow &parent,
     {15, N_("High Contrast"), },
     {16, N_("High Contrast low lands"), },
     {17, N_("Very low lands"), },
+    {19, N_("Relative to aircraft"), },
     nullptr
   };
 
