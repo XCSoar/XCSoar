@@ -195,8 +195,8 @@ musl = MuslProject(
 
 openssl = github_tarball(
     OpenSSLProject,
-    "openssl/openssl", "openssl-3.1.7",
-    "053a31fa80cf4aebe1068c987d2ef1e44ce418881427c4464751ae800c31d06c",
+    "openssl/openssl", "openssl-3.6.5",
+    "a2157c2830efdec3788939b00c9b0638306d3f0bbb76dc4832ee503bb397df98",
     "include/openssl/ossl_typ.h",
 )
 
