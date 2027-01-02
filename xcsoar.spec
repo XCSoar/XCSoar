@@ -5,7 +5,7 @@
 # pins in build/libboost.mk and build/python/build/libs.py.
 # build/download.py verifies both archives against the Make build pins.
 #!RemoteAsset
-Source0:        https://archives.boost.io/release/1.92.0/source/boost_1_92_0.tar.bz2
+Source0:        https://archives.boost.io/release/1.93.0/source/boost_1_93_0.tar.bz2
 #!RemoteAsset: c3c02c29c0b519de7bd4e25b376e606e87f0761befd1282815642a2246613d14
 Source1:        https://github.com/zxing-cpp/zxing-cpp/releases/download/v3.1.1/zxing-cpp-3.1.1.tar.gz
 # Package-level assets: the Debian AppImage build (debian/rules) uses these.

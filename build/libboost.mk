@@ -1,6 +1,6 @@
 # One version. Both URLs are the same tarball; the SourceForge link is
 # the fallback. Renovate updates BOOST_VERSION and leaves BOOST_SHA256.
-BOOST_VERSION = 1.92.0
+BOOST_VERSION = 1.93.0
 BOOST_SHA256 = 5c1d40cb8e19adbf740a4ec2da35b3e58f3f5804b1dce44deb53df72193cbc6c
 BOOST_UNDERSCORE = $(subst .,_,$(BOOST_VERSION))
 BOOST_URL = https://archives.boost.io/release/$(BOOST_VERSION)/source/boost_$(BOOST_UNDERSCORE).tar.bz2
