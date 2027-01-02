@@ -392,8 +392,8 @@ sqlite3 = AutotoolsProject(
 
 proj = github_tarball(
     CmakeProject,
-    "OSGeo/PROJ", "9.4.0",
-    "3643b19b1622fe6b2e3113bdb623969f5117984b39f173b4e3fb19a8833bd216",
+    "OSGeo/PROJ", "9.9.1",
+    "26b62002f5ab5c8b0ea77172b7dcff32e01a69b080e473f3a3b8bf2de5e23fc6",
     "lib/libproj.a",
     [
         "-DBUILD_TESTING=OFF",
